@@ -9,6 +9,7 @@ from app.ai.jobs import recover_interrupted_jobs
 from app.ai.registry import get_config as get_ai_config
 from app.api.ai import router as ai_router
 from app.api.briefs import router as briefs_router
+from app.api.director import router as director_router
 from app.api.incident_documents import router as incident_documents_router
 from app.api.project_documents import router as project_documents_router
 from app.api.projects import router as projects_router
@@ -50,6 +51,7 @@ app.include_router(workflows_router)
 app.include_router(briefs_router)
 app.include_router(project_documents_router)
 app.include_router(ai_router)
+app.include_router(director_router)
 
 app.add_middleware(
     CORSMiddleware,

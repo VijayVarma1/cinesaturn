@@ -9,25 +9,106 @@
   "icon": "package",
   "default_genre": "Explainer",
   "brief_fields": [
-    { "key": "product_name", "label": "Product name", "type": "text", "required": true },
-    { "key": "product_information", "label": "Product information", "type": "textarea", "required": true },
-    { "key": "features", "label": "Key features", "type": "list" },
-    { "key": "benefits", "label": "Key benefits", "type": "list" },
-    { "key": "audience", "label": "Target audience", "type": "text", "required": true },
-    { "key": "duration", "label": "Target duration", "type": "select", "options": ["30 seconds", "60 seconds", "90 seconds", "2 minutes", "3 minutes"] },
-    { "key": "brand_identity", "label": "Brand identity notes", "type": "textarea" }
+    {
+      "key": "product_name",
+      "label": "Product name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "product_information",
+      "label": "Product information",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "features",
+      "label": "Key features",
+      "type": "list"
+    },
+    {
+      "key": "benefits",
+      "label": "Key benefits",
+      "type": "list"
+    },
+    {
+      "key": "audience",
+      "label": "Target audience",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "duration",
+      "label": "Target duration",
+      "type": "select",
+      "options": [
+        "30 seconds",
+        "60 seconds",
+        "90 seconds",
+        "2 minutes",
+        "3 minutes"
+      ]
+    },
+    {
+      "key": "brand_identity",
+      "label": "Brand identity notes",
+      "type": "textarea"
+    }
   ],
-  "required_inputs": ["product_images"],
+  "required_inputs": [
+    "product_images"
+  ],
   "stages": [
-    { "key": "creative_brief", "requires_approval": true, "exit_conditions": ["brief_complete"] },
-    { "key": "key_messaging", "requires_approval": true },
-    { "key": "screenplay", "requires_approval": true },
-    { "key": "storyboard", "requires_approval": true },
-    { "key": "image_generation" },
-    { "key": "video_generation" },
-    { "key": "audio_production" },
-    { "key": "editing" },
-    { "key": "quality_review", "requires_approval": true },
-    { "key": "final_export" }
-  ]
+    {
+      "key": "creative_brief",
+      "requires_approval": true,
+      "exit_conditions": [
+        "brief_complete"
+      ]
+    },
+    {
+      "key": "key_messaging",
+      "requires_approval": true,
+      "exit_conditions": [
+        "concept_selected",
+        "production_plan_approved"
+      ]
+    },
+    {
+      "key": "screenplay",
+      "requires_approval": true
+    },
+    {
+      "key": "storyboard",
+      "requires_approval": true
+    },
+    {
+      "key": "image_generation"
+    },
+    {
+      "key": "video_generation"
+    },
+    {
+      "key": "audio_production"
+    },
+    {
+      "key": "editing"
+    },
+    {
+      "key": "quality_review",
+      "requires_approval": true
+    },
+    {
+      "key": "final_export"
+    }
+  ],
+  "director": {
+    "enabled": true,
+    "concept_stage": "key_messaging",
+    "guidance": "Develop explainer approaches that make the product's value clear to the target audience within the time available.",
+    "constraints": [
+      "Use only product features and claims that appear in the brief; do not invent specifications, prices or performance figures.",
+      "Respect the brand identity notes in the brief."
+    ]
+  }
 }

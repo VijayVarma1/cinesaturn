@@ -40,6 +40,7 @@ def create_text_job(
     json_schema: dict | None = None,
     project_id: int | None = None,
     options: dict | None = None,
+    metadata: dict | None = None,
 ) -> GenerationJob:
     if not prompt or not prompt.strip():
         raise JobRequestError("prompt is required")
@@ -68,6 +69,7 @@ def create_text_job(
             "prompt": prompt,
             "json_schema": json_schema,
             "options": options or {},
+            "metadata": metadata or {},
         },
     )
     db.add(job)
@@ -140,6 +142,8 @@ def _execute(db: Session, job: GenerationJob) -> None:
             job.prompt_tokens = result.prompt_tokens
             job.completion_tokens = result.completion_tokens
             job.duration_ms = result.duration_ms
+            job.load_ms = result.load_ms
+            job.generation_ms = result.generation_ms
             job.finished_at = utc_now()
             db.commit()
             return
@@ -186,6 +190,12 @@ def serialize_job(job: GenerationJob) -> dict:
         "prompt_tokens": job.prompt_tokens,
         "completion_tokens": job.completion_tokens,
         "duration_ms": job.duration_ms,
+        "load_ms": job.load_ms,
+        "generation_ms": job.generation_ms,
+        "tokens_per_second": (
+            round(job.completion_tokens / (job.generation_ms / 1000), 1)
+            if job.completion_tokens and job.generation_ms else None
+        ),
         "created_at": job.created_at,
         "started_at": job.started_at,
         "finished_at": job.finished_at,

@@ -125,8 +125,8 @@ export default function Settings() {
     }
   }
 
-  const tokensPerSecond =
-    job?.completion_tokens && job.duration_ms ? (job.completion_tokens / (job.duration_ms / 1000)).toFixed(1) : null;
+  // Generation speed excludes model load time (a cold start can dominate short replies).
+  const tokensPerSecond = job?.tokens_per_second ?? null;
 
   return (
     <section className="content">
@@ -288,6 +288,7 @@ export default function Settings() {
                   {job.duration_ms && <span>{(job.duration_ms / 1000).toFixed(1)} s</span>}
                   {job.completion_tokens && <span>{job.completion_tokens} tokens</span>}
                   {tokensPerSecond && <span>{tokensPerSecond} tokens/s</span>}
+                  {job.load_ms ? <span>model load {(job.load_ms / 1000).toFixed(1)} s</span> : null}
                 </div>
                 {job.result_text && <p className="cf-job-output">{job.result_text}</p>}
                 {job.error_message && <p className="cf-field-error">{job.error_message}</p>}

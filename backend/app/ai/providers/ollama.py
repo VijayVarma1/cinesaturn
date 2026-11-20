@@ -125,11 +125,22 @@ class OllamaProvider(BaseProvider):
         elapsed = int((time.perf_counter() - started) * 1000)
 
         text = (data.get("message") or {}).get("content", "") or ""
+        if json_schema and data.get("done_reason") == "length":
+            raise InvalidOutputError(
+                "The model ran out of room before finishing (context or output limit). "
+                "Ask for less, or raise num_ctx for this model in config/ai_providers.json."
+            )
+
+        def ms(key: str) -> int | None:
+            return int(data[key] / 1_000_000) if data.get(key) else None
+
         result = GenerationResult(
             text=_THINK_BLOCK.sub("", text).strip(),
             prompt_tokens=data.get("prompt_eval_count"),
             completion_tokens=data.get("eval_count"),
             duration_ms=int(data["total_duration"] / 1_000_000) if data.get("total_duration") else elapsed,
+            load_ms=ms("load_duration"),
+            generation_ms=ms("eval_duration"),
             provider_model=data.get("model", model_name),
         )
         if json_schema:

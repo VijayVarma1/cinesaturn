@@ -71,6 +71,8 @@ class GenerationResult:
     prompt_tokens: int | None = None
     completion_tokens: int | None = None
     duration_ms: int | None = None
+    load_ms: int | None = None
+    generation_ms: int | None = None
     provider_model: str | None = None
 
 

@@ -6,6 +6,7 @@ import type {
   Brief,
   BriefValue,
   BriefVersion,
+  DirectorState,
   GenerationJob,
   Project,
   ProjectDocument,
@@ -144,4 +145,23 @@ export const api = {
   submitJob: (body: { task: string; prompt: string; system?: string; project_id?: number }) =>
     request<GenerationJob>("/api/ai/jobs", { method: "POST", body: JSON.stringify(body) }),
   getJob: (id: string) => request<GenerationJob>(`/api/ai/jobs/${id}`),
+
+  directorState: (projectId: number) => request<DirectorState>(`/api/projects/${projectId}/director`),
+  generateConcepts: (projectId: number, count: number, direction: string) =>
+    request<GenerationJob>(`/api/projects/${projectId}/director/concepts`, {
+      method: "POST",
+      body: JSON.stringify({ count, direction }),
+    }),
+  selectConcept: (projectId: number, outputId: number, conceptId: string) =>
+    request<DirectorState>(`/api/projects/${projectId}/director/concepts/${outputId}/select`, {
+      method: "POST",
+      body: JSON.stringify({ concept_id: conceptId }),
+    }),
+  generatePlan: (projectId: number, direction: string) =>
+    request<GenerationJob>(`/api/projects/${projectId}/director/plan`, {
+      method: "POST",
+      body: JSON.stringify({ direction }),
+    }),
+  approvePlan: (projectId: number, outputId: number) =>
+    request<DirectorState>(`/api/projects/${projectId}/director/plan/${outputId}/approve`, { method: "POST" }),
 };

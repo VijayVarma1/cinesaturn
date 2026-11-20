@@ -52,7 +52,30 @@ def _source_document_ingested(db: Session, project: Project) -> str | None:
     return None
 
 
+def _concept_selected(db: Session, project: Project) -> str | None:
+    from app.director.service import approved_brief, selected_concept
+
+    if approved_brief(db, project) is None:
+        return "the creative brief is not approved"
+    if selected_concept(db, project) is None:
+        return "no AI Director concept has been selected for the current brief"
+    return None
+
+
+def _production_plan_approved(db: Session, project: Project) -> str | None:
+    from app.director.service import approved_plan
+
+    reason = _concept_selected(db, project)
+    if reason:
+        return reason
+    if approved_plan(db, project) is None:
+        return "no production plan has been approved for the selected concept"
+    return None
+
+
 CONDITIONS: dict[str, tuple[str, ConditionCheck]] = {
+    "concept_selected": ("A concept has been selected in the AI Director", _concept_selected),
+    "production_plan_approved": ("A production plan has been approved for the selected concept", _production_plan_approved),
     "brief_complete": ("All required brief fields are filled in", _brief_complete),
     "source_document_ingested": ("A source document has been uploaded and its text extracted", _source_document_ingested),
 }

@@ -1,0 +1,254 @@
+"""
+Output contracts for the AI Director.
+
+Two layers of protection:
+1. A JSON schema is sent to the model (Ollama `format`), which constrains
+   generation to the expected shape.
+2. The parsed output is validated again here with Pydantic, because
+   size limits and enums are not always enforced by the runtime.
+"""
+
+import re
+
+from pydantic import BaseModel, Field, field_validator
+
+MIN_CONCEPTS = 2
+MAX_CONCEPTS = 5
+MAX_SCENES = 14
+
+
+class BriefAlignment(BaseModel):
+    brief_field: str = Field(max_length=80)
+    how_addressed: str = Field(max_length=400)
+
+
+class Concept(BaseModel):
+    title: str = Field(min_length=1, max_length=120)
+    logline: str = Field(min_length=1, max_length=400)
+    synopsis: str = Field(min_length=1, max_length=1500)
+    tone: str = Field(max_length=200)
+    visual_style: str = Field(max_length=300)
+    structure: list[str] = Field(min_length=1, max_length=8)
+    key_scenes: list[str] = Field(min_length=1, max_length=8)
+    brief_alignment: list[BriefAlignment] = Field(default_factory=list, max_length=12)
+    risks: list[str] = Field(default_factory=list, max_length=6)
+
+    @field_validator("structure", "key_scenes", "risks")
+    @classmethod
+    def _trim(cls, items: list[str]) -> list[str]:
+        return [item.strip()[:400] for item in items if item and item.strip()]
+
+
+class ConceptSet(BaseModel):
+    concepts: list[Concept] = Field(min_length=MIN_CONCEPTS, max_length=MAX_CONCEPTS)
+
+
+class PlanScene(BaseModel):
+    number: int = Field(ge=1, le=99)
+    title: str = Field(max_length=120)
+    purpose: str = Field(max_length=400)
+    duration_seconds: int = Field(ge=1, le=3600)
+    setting: str = Field(max_length=300)
+    characters: list[str] = Field(default_factory=list, max_length=12)
+    visual_notes: str = Field(default="", max_length=600)
+    audio_notes: str = Field(default="", max_length=400)
+
+
+class PlanCharacter(BaseModel):
+    name: str = Field(max_length=80)
+    role: str = Field(max_length=120)
+    description: str = Field(max_length=500)
+
+
+class PlanLocation(BaseModel):
+    name: str = Field(max_length=80)
+    description: str = Field(max_length=500)
+
+
+class PlanStage(BaseModel):
+    stage_key: str = Field(max_length=64)
+    objective: str = Field(max_length=400)
+    deliverables: list[str] = Field(default_factory=list, max_length=8)
+
+
+class PlanAudio(BaseModel):
+    narration_style: str = Field(default="", max_length=400)
+    music_direction: str = Field(default="", max_length=400)
+
+
+class ProductionPlan(BaseModel):
+    title: str = Field(max_length=120)
+    summary: str = Field(max_length=1500)
+    total_duration_seconds: int = Field(ge=1, le=4 * 3600)
+    scenes: list[PlanScene] = Field(min_length=1, max_length=MAX_SCENES)
+    characters: list[PlanCharacter] = Field(default_factory=list, max_length=12)
+    locations: list[PlanLocation] = Field(default_factory=list, max_length=12)
+    stage_plan: list[PlanStage] = Field(default_factory=list, max_length=20)
+    audio: PlanAudio = Field(default_factory=PlanAudio)
+    risks: list[str] = Field(default_factory=list, max_length=8)
+
+
+# ---------------------------------------------------------------- JSON schemas
+
+_STR = {"type": "string"}
+_STR_LIST = {"type": "array", "items": _STR}
+
+
+def concept_json_schema(count: int) -> dict:
+    return {
+        "type": "object",
+        "properties": {
+            "concepts": {
+                "type": "array",
+                "minItems": count,
+                "maxItems": count,
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "title": _STR,
+                        "logline": _STR,
+                        "synopsis": _STR,
+                        "tone": _STR,
+                        "visual_style": _STR,
+                        "structure": _STR_LIST,
+                        "key_scenes": _STR_LIST,
+                        "brief_alignment": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "properties": {"brief_field": _STR, "how_addressed": _STR},
+                                "required": ["brief_field", "how_addressed"],
+                            },
+                        },
+                        "risks": _STR_LIST,
+                    },
+                    "required": [
+                        "title", "logline", "synopsis", "tone", "visual_style",
+                        "structure", "key_scenes", "brief_alignment", "risks",
+                    ],
+                },
+            }
+        },
+        "required": ["concepts"],
+    }
+
+
+def plan_json_schema(stage_keys: list[str]) -> dict:
+    return {
+        "type": "object",
+        "properties": {
+            "title": _STR,
+            "summary": _STR,
+            "total_duration_seconds": {"type": "integer"},
+            "scenes": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "number": {"type": "integer"},
+                        "title": _STR,
+                        "purpose": _STR,
+                        "duration_seconds": {"type": "integer"},
+                        "setting": _STR,
+                        "characters": _STR_LIST,
+                        "visual_notes": _STR,
+                        "audio_notes": _STR,
+                    },
+                    "required": ["number", "title", "purpose", "duration_seconds", "setting", "characters", "visual_notes", "audio_notes"],
+                },
+            },
+            "characters": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {"name": _STR, "role": _STR, "description": _STR},
+                    "required": ["name", "role", "description"],
+                },
+            },
+            "locations": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {"name": _STR, "description": _STR},
+                    "required": ["name", "description"],
+                },
+            },
+            "stage_plan": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "stage_key": {"type": "string", "enum": stage_keys},
+                        "objective": _STR,
+                        "deliverables": _STR_LIST,
+                    },
+                    "required": ["stage_key", "objective", "deliverables"],
+                },
+            },
+            "audio": {
+                "type": "object",
+                "properties": {"narration_style": _STR, "music_direction": _STR},
+                "required": ["narration_style", "music_direction"],
+            },
+            "risks": _STR_LIST,
+        },
+        "required": ["title", "summary", "total_duration_seconds", "scenes", "characters", "locations", "stage_plan", "audio", "risks"],
+    }
+
+
+# ---------------------------------------------------------------- helpers
+
+_DURATION = re.compile(r"(\d+(?:\.\d+)?)\s*(second|sec|minute|min|hour|hr)", re.IGNORECASE)
+
+
+def parse_duration_seconds(value) -> int | None:
+    """'10 minutes' -> 600, '90 seconds' -> 90. None if not recognisable."""
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        return int(value)
+    if not isinstance(value, str):
+        return None
+    match = _DURATION.search(value)
+    if not match:
+        return None
+    amount, unit = float(match.group(1)), match.group(2).lower()
+    factor = 3600 if unit.startswith("h") else 60 if unit.startswith("m") else 1
+    return int(amount * factor)
+
+
+def check_plan(plan: ProductionPlan, target_seconds: int | None, valid_stage_keys: set[str]) -> list[str]:
+    """Deterministic checks the model cannot be trusted to do. Returns warnings."""
+    warnings: list[str] = []
+    scene_total = sum(scene.duration_seconds for scene in plan.scenes)
+
+    if target_seconds:
+        deviation = abs(scene_total - target_seconds) / target_seconds
+        if deviation > 0.2:
+            warnings.append(
+                f"Scene durations add up to {scene_total // 60}m {scene_total % 60}s, "
+                f"but the brief targets {target_seconds // 60}m {target_seconds % 60}s."
+            )
+    if plan.total_duration_seconds != scene_total:
+        warnings.append(
+            f"The plan states {plan.total_duration_seconds}s in total, but its scenes add up to {scene_total}s."
+        )
+
+    numbers = [scene.number for scene in plan.scenes]
+    if numbers != list(range(1, len(numbers) + 1)):
+        warnings.append("Scene numbers are not sequential from 1.")
+
+    unknown = sorted({stage.stage_key for stage in plan.stage_plan} - valid_stage_keys)
+    if unknown:
+        warnings.append(f"Plan refers to stages not in this workflow: {', '.join(unknown)}.")
+
+    def base_name(name: str) -> str:
+        # "Mara (in vision)" / "Mara (voice)" refer to the profiled "Mara".
+        return re.sub(r"\s*\(.*?\)\s*", " ", name).strip().lower()
+
+    named = {base_name(character.name) for character in plan.characters}
+    missing = sorted({
+        name.strip() for scene in plan.scenes for name in scene.characters
+        if name.strip() and base_name(name) not in named
+    })
+    if missing:
+        warnings.append(f"Scenes mention characters without a profile: {', '.join(missing[:6])}.")
+    return warnings

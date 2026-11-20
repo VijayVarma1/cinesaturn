@@ -184,7 +184,89 @@ export type GenerationJob = {
   prompt_tokens: number | null;
   completion_tokens: number | null;
   duration_ms: number | null;
+  load_ms: number | null;
+  generation_ms: number | null;
+  tokens_per_second: number | null;
   created_at: string;
   started_at: string | null;
   finished_at: string | null;
+};
+
+export type DirectorConcept = {
+  id: string;
+  title: string;
+  logline: string;
+  synopsis: string;
+  tone: string;
+  visual_style: string;
+  structure: string[];
+  key_scenes: string[];
+  brief_alignment: { brief_field: string; how_addressed: string }[];
+  risks: string[];
+};
+
+export type PlanContent = {
+  title: string;
+  summary: string;
+  total_duration_seconds: number;
+  scenes: {
+    number: number;
+    title: string;
+    purpose: string;
+    duration_seconds: number;
+    setting: string;
+    characters: string[];
+    visual_notes: string;
+    audio_notes: string;
+  }[];
+  characters: { name: string; role: string; description: string }[];
+  locations: { name: string; description: string }[];
+  stage_plan: { stage_key: string; objective: string; deliverables: string[] }[];
+  audio: { narration_style: string; music_direction: string };
+  risks: string[];
+  concept: { id: string; title: string; logline: string };
+  validation: { warnings: string[]; scene_total_seconds: number; target_seconds: number | null };
+};
+
+export type DirectorOutput<T> = {
+  id: number;
+  kind: "concepts" | "production_plan";
+  version: number;
+  status: "draft" | "approved" | "superseded";
+  brief_version: number;
+  stale: boolean;
+  based_on_output_id: number | null;
+  selected_concept_id: string | null;
+  job_id: string | null;
+  model_id: string | null;
+  direction: string;
+  content: T;
+  created_at: string;
+  approved_at: string | null;
+};
+
+export type DirectorState = {
+  project_id: number;
+  workflow_id: string;
+  workflow_name: string;
+  enabled: boolean;
+  disabled_reason: string | null;
+  concept_stage: string | null;
+  concept_stage_status: string | null;
+  locked: boolean;
+  brief: { approved: boolean; version: number | null; data: Record<string, BriefValue> | null };
+  last_job: GenerationJob | null;
+  concepts: DirectorOutput<{ concepts: DirectorConcept[] }> | null;
+  selected: { output_id: number; concept: DirectorConcept } | null;
+  plan: DirectorOutput<PlanContent> | null;
+  approved_plan_id: number | null;
+  history: {
+    id: number;
+    kind: string;
+    version: number;
+    status: string;
+    brief_version: number;
+    created_at: string;
+    model_id: string | null;
+  }[];
 };

@@ -313,7 +313,13 @@ function App() {
           </header>
 
           {activePage === "ai-director" ? (
-              <AIDirector />
+              <AIDirector
+                  projects={projects}
+                  projectsLoading={loading}
+                  projectsError={error}
+                  onOpenProject={setSelectedProject}
+                  onCreateProject={() => openCreateModal()}
+              />
           ) : activePage === "workflows" ? (
               <WorkflowLibrary
                   workflows={workflows}

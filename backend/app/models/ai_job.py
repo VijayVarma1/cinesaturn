@@ -34,6 +34,8 @@ class GenerationJob(Base):
     prompt_tokens: Mapped[int | None] = mapped_column(Integer, nullable=True)
     completion_tokens: Mapped[int | None] = mapped_column(Integer, nullable=True)
     duration_ms: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    load_ms: Mapped[int | None] = mapped_column(Integer, nullable=True)  # model load into memory
+    generation_ms: Mapped[int | None] = mapped_column(Integer, nullable=True)  # token generation only
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utc_now)
     started_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
     finished_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)

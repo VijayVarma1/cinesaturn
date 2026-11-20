@@ -59,6 +59,16 @@ class WorkflowStageRef(BaseModel):
         return value
 
 
+class DirectorConfig(BaseModel):
+    """How the shared AI Director engine behaves for one workflow."""
+
+    enabled: bool = True
+    concept_stage: str
+    guidance: str = ""
+    constraints: list[str] = Field(default_factory=list, max_length=12)
+    disabled_reason: str = ""
+
+
 class WorkflowDefinition(BaseModel):
     id: str = Field(pattern=r"^[a-z][a-z0-9_]*$")
     name: str
@@ -72,6 +82,7 @@ class WorkflowDefinition(BaseModel):
     brief_fields: list[BriefField] = Field(default_factory=list)
     required_inputs: list[str] = Field(default_factory=list)
     stages: list[WorkflowStageRef] = Field(min_length=1)
+    director: DirectorConfig | None = None
 
     @model_validator(mode="after")
     def _validate_stages(self):
@@ -86,6 +97,11 @@ class WorkflowDefinition(BaseModel):
                     f"workflow '{self.id}' (domain '{self.domain}') cannot use "
                     f"'{key}', which belongs to domain '{stage_domain}'"
                 )
+
+        if self.director and self.director.concept_stage not in keys:
+            raise ValueError(
+                f"workflow '{self.id}': director concept_stage '{self.director.concept_stage}' is not one of its stages"
+            )
 
         brief_keys = [field.key for field in self.brief_fields]
         if len(brief_keys) != len(set(brief_keys)):
