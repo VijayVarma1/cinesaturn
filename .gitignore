@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Local database & backups (never commit project data)
+backend/cineforge.db
+backend/backups/
+
+# Confidential source documents & generated data
+backend/data/
+backend/*.pdf
+backend/*.docx
+
+# AI engine: ComfyUI is its own git repo; models & outputs are large
+ai-engine/
+
+# Node
+node_modules/
+frontend/dist/
+
+# IDE
+.idea/workspace.xml
+.idea/shelf/
