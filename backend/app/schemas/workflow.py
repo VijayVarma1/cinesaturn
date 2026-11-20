@@ -17,6 +17,13 @@ class WorkflowSummary(BaseModel):
     required_inputs: list[str]
 
 
+class ExitConditionStatus(BaseModel):
+    name: str
+    description: str
+    satisfied: bool
+    reason: str | None = None
+
+
 class StageResponse(BaseModel):
     key: str
     label: str
@@ -30,6 +37,8 @@ class StageResponse(BaseModel):
     started_at: datetime | None = None
     completed_at: datetime | None = None
     approved_at: datetime | None = None
+    exit_conditions: list[ExitConditionStatus] = Field(default_factory=list)
+    manual: bool = False
 
 
 class ProjectStagesResponse(BaseModel):

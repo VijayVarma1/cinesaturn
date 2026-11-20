@@ -22,7 +22,7 @@
   ],
   "required_inputs": [],
   "stages": [
-    { "key": "creative_brief", "requires_approval": true },
+    { "key": "creative_brief", "requires_approval": true, "exit_conditions": ["brief_complete"] },
     { "key": "story_development", "requires_approval": true },
     { "key": "screenplay", "requires_approval": true },
     { "key": "characters_locations" },

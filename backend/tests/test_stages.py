@@ -1,3 +1,6 @@
+from tests.helpers import save_complete_brief, upload_source_document
+
+
 def _patch(client, project_id, key, status, notes=None):
     body = {"status": status}
     if notes is not None:
@@ -20,6 +23,7 @@ def test_stages_created_in_workflow_order(client, make_project):
 
 def test_approval_flow_and_progress(client, make_project):
     pid = make_project("Approval Flow")["id"]
+    save_complete_brief(client, pid, "ai_filmmaking")  # exit condition (Sprint 2)
 
     assert _patch(client, pid, "creative_brief", "in_progress").json()["started_at"]
     assert _patch(client, pid, "creative_brief", "completed").status_code == 409  # needs approval
@@ -50,6 +54,7 @@ def test_cannot_approve_without_review(client, make_project):
 
 def test_request_changes_returns_to_in_progress(client, make_project):
     pid = make_project("Changes")["id"]
+    save_complete_brief(client, pid, "ai_filmmaking")
     _patch(client, pid, "creative_brief", "in_progress")
     _patch(client, pid, "creative_brief", "in_review")
     assert _patch(client, pid, "creative_brief", "in_progress").json()["status"] == "in_progress"
@@ -57,6 +62,7 @@ def test_request_changes_returns_to_in_progress(client, make_project):
 
 def test_non_approval_stage_completes_directly(client, make_project):
     pid = make_project("Direct Complete", workflow_id="industrial_safety_lfi")["id"]
+    upload_source_document(client, pid)
     _patch(client, pid, "report_ingestion", "in_progress")
     assert _patch(client, pid, "report_ingestion", "in_review").status_code == 409
     assert _patch(client, pid, "report_ingestion", "completed").json()["status"] == "completed"
@@ -64,6 +70,7 @@ def test_non_approval_stage_completes_directly(client, make_project):
 
 def test_reopening_marks_later_work_for_revision(client, make_project):
     pid = make_project("Reopen", workflow_id="industrial_safety_lfi")["id"]
+    upload_source_document(client, pid)
     _patch(client, pid, "report_ingestion", "in_progress")
     _patch(client, pid, "report_ingestion", "completed")
     _patch(client, pid, "incident_extraction", "in_progress")

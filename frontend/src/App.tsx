@@ -28,18 +28,20 @@ import "./App.css";
 import "./styles/production.css";
 import AIDirector from "./AIDirector";
 import { api } from "./api/client";
-import StagePipeline from "./components/StagePipeline";
+import ProjectTabs from "./components/ProjectTabs";
 import MyProjects from "./pages/MyProjects";
+import SettingsPage from "./pages/Settings";
 import WorkflowLibrary from "./pages/WorkflowLibrary";
 import type { Project, WorkflowSummary } from "./types";
 
-type Page = "dashboard" | "projects" | "workflows" | "ai-director";
+type Page = "dashboard" | "projects" | "workflows" | "ai-director" | "settings";
 
 const PAGE_TITLES: Record<Page, string> = {
   dashboard: "Dashboard",
   projects: "My Projects",
   workflows: "Workflow Library",
   "ai-director": "AI Director",
+  settings: "Settings",
 };
 
 const GENRES = [
@@ -271,7 +273,14 @@ function App() {
               <small>Local storage will be configured later.</small>
             </div>
 
-            <a className="nav-item">
+            <a
+                className={`nav-item ${activePage === "settings" ? "active" : ""}`}
+                href="#"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setActivePage("settings");
+                }}
+            >
               <Settings size={18} /> Settings
             </a>
 
@@ -312,6 +321,8 @@ function App() {
                   error={workflowsError}
                   onStartProject={(id) => openCreateModal(id)}
               />
+          ) : activePage === "settings" ? (
+              <SettingsPage />
           ) : activePage === "projects" ? (
               <MyProjects
                   workflows={workflows}
@@ -509,7 +520,7 @@ function App() {
             )}
 
             <footer className="footer">
-              <span>CineForge AI Studio · Version 0.3.0</span>
+              <span>CineForge AI Studio · Version 0.4.0</span>
               <span>Craft your vision.</span>
             </footer>
           </section>
@@ -676,10 +687,10 @@ function App() {
                   </div>
                 </div>
 
-                <StagePipeline
+                <ProjectTabs
                     key={selectedProject.id}
-                    projectId={selectedProject.id}
-                    readOnly={selectedProject.archived_at !== null}
+                    project={selectedProject}
+                    workflow={workflows.find((w) => w.id === selectedProject.workflow_id)}
                     onChange={refreshAll}
                 />
 

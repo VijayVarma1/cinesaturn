@@ -21,11 +21,11 @@
   ],
   "required_inputs": ["incident_investigation_report"],
   "stages": [
-    { "key": "report_ingestion" },
+    { "key": "report_ingestion", "exit_conditions": ["source_document_ingested"] },
     { "key": "incident_extraction" },
     { "key": "discrepancy_review", "requires_approval": true },
     { "key": "evidence_verification", "requires_approval": true },
-    { "key": "creative_brief", "requires_approval": true },
+    { "key": "creative_brief", "requires_approval": true, "exit_conditions": ["brief_complete"] },
     { "key": "learning_narrative", "requires_approval": true },
     { "key": "screenplay", "requires_approval": true },
     { "key": "storyboard", "requires_approval": true },

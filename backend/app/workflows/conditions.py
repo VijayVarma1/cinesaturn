@@ -1,0 +1,84 @@
+"""
+Stage exit conditions.
+
+A workflow definition can attach conditions to a stage:
+
+    { "key": "report_ingestion", "exit_conditions": ["source_document_ingested"] }
+
+The stage cannot be submitted for review, completed or approved until
+every condition passes. This is what makes a stage's status mean that
+the work actually exists, instead of being a manually ticked box.
+
+Stages without conditions are reported as "manual" - their engines are
+not built yet, so progress there is tracked by hand and labelled as such.
+
+Each check returns None when satisfied, or a human-readable reason.
+"""
+
+from collections.abc import Callable
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.models import Project, ProjectDocument
+
+ConditionCheck = Callable[[Session, Project], "str | None"]
+
+
+def _brief_complete(db: Session, project: Project) -> str | None:
+    # Imported here: creative_briefs depends on the workflow registry,
+    # which depends on this module.
+    from app.creative_briefs.service import latest_brief, missing_required
+    from app.workflows.registry import get_workflow
+
+    workflow = get_workflow(project.workflow_id)
+    brief = latest_brief(db, project.id)
+    if brief is None:
+        return "no creative brief has been saved yet"
+    missing = missing_required(workflow, brief.data)
+    if missing:
+        return f"the brief is missing required fields: {', '.join(missing)}"
+    return None
+
+
+def _source_document_ingested(db: Session, project: Project) -> str | None:
+    documents = list(
+        db.scalars(select(ProjectDocument).where(ProjectDocument.project_id == project.id))
+    )
+    if not documents:
+        return "no source document has been uploaded"
+    if not any(doc.status == "extracted" for doc in documents):
+        return "uploaded documents need OCR before their text can be used"
+    return None
+
+
+CONDITIONS: dict[str, tuple[str, ConditionCheck]] = {
+    "brief_complete": ("All required brief fields are filled in", _brief_complete),
+    "source_document_ingested": ("A source document has been uploaded and its text extracted", _source_document_ingested),
+}
+
+
+def describe_condition(name: str) -> str:
+    return CONDITIONS[name][0]
+
+
+def failing_conditions(db: Session, project: Project, names: list[str]) -> list[str]:
+    reasons = []
+    for name in names:
+        reason = CONDITIONS[name][1](db, project)
+        if reason:
+            reasons.append(reason)
+    return reasons
+
+
+def condition_status(db: Session, project: Project, names: list[str]) -> list[dict]:
+    result = []
+    for name in names:
+        reason = CONDITIONS[name][1](db, project)
+        result.append({
+            "name": name,
+            "description": describe_condition(name),
+            "satisfied": reason is None,
+            "reason": reason,
+        })
+    return result

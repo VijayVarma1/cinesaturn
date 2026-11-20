@@ -15,6 +15,7 @@ from typing import Literal
 from pydantic import BaseModel, Field, field_validator, model_validator
 
 from app.core.config import WORKFLOW_DEFINITIONS_DIR
+from app.workflows.conditions import CONDITIONS
 from app.workflows.stages import CORE_DOMAIN, STAGE_CATALOGUE
 
 
@@ -40,6 +41,15 @@ class BriefField(BaseModel):
 class WorkflowStageRef(BaseModel):
     key: str
     requires_approval: bool = False
+    exit_conditions: list[str] = Field(default_factory=list)
+
+    @field_validator("exit_conditions")
+    @classmethod
+    def _known_conditions(cls, value: list[str]) -> list[str]:
+        unknown = [name for name in value if name not in CONDITIONS]
+        if unknown:
+            raise ValueError(f"unknown exit condition(s): {', '.join(unknown)}")
+        return value
 
     @field_validator("key")
     @classmethod

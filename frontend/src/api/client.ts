@@ -1,5 +1,14 @@
 import type {
+  AIModel,
+  AIProvider,
+  AIRuntime,
+  AITask,
+  Brief,
+  BriefValue,
+  BriefVersion,
+  GenerationJob,
   Project,
+  ProjectDocument,
   ProjectStage,
   ProjectStages,
   StageStatus,
@@ -19,8 +28,20 @@ export class ApiError extends Error {
   }
 }
 
+export type FieldErrors = Record<string, string>;
+
+export class ApiValidationError extends ApiError {
+  fieldErrors: FieldErrors;
+
+  constructor(message: string, status: number, fieldErrors: FieldErrors) {
+    super(message, status);
+    this.fieldErrors = fieldErrors;
+  }
+}
+
 function detailMessage(detail: unknown, fallback: string): string {
   if (typeof detail === "string") return detail;
+  if (detail && typeof detail === "object" && "message" in detail) return String(detail.message);
   if (Array.isArray(detail)) {
     return detail
       .map((item) => (item && typeof item === "object" && "msg" in item ? String(item.msg) : String(item)))
@@ -31,10 +52,12 @@ function detailMessage(detail: unknown, fallback: string): string {
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response;
+  const isForm = init?.body instanceof FormData;
   try {
     response = await fetch(`${API_URL}${path}`, {
       ...init,
-      headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
+      // FormData sets its own multipart boundary header.
+      headers: isForm ? init?.headers : { "Content-Type": "application/json", ...(init?.headers ?? {}) },
     });
   } catch {
     throw new ApiError(
@@ -45,6 +68,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
   const body = await response.json().catch(() => null);
   if (!response.ok) {
+    const errors = body?.detail?.errors;
+    if (errors && typeof errors === "object") {
+      throw new ApiValidationError(detailMessage(body.detail, "Invalid input"), response.status, errors);
+    }
     throw new ApiError(
       detailMessage(body?.detail, `Server returned ${response.status}`),
       response.status,
@@ -86,4 +113,35 @@ export const api = {
       method: "PATCH",
       body: JSON.stringify(notes === undefined ? { status } : { status, notes }),
     }),
+
+  getBrief: (projectId: number) => request<Brief>(`/api/projects/${projectId}/brief`),
+
+  saveBrief: (projectId: number, data: Record<string, BriefValue>, notes = "") =>
+    request<Brief>(`/api/projects/${projectId}/brief`, {
+      method: "PUT",
+      body: JSON.stringify({ data, notes }),
+    }),
+
+  getBriefVersions: (projectId: number) =>
+    request<BriefVersion[]>(`/api/projects/${projectId}/brief/versions`),
+
+  listDocuments: (projectId: number) =>
+    request<ProjectDocument[]>(`/api/projects/${projectId}/documents`),
+
+  uploadDocument: (projectId: number, file: File, role: string) => {
+    const form = new FormData();
+    form.append("file", file);
+    form.append("role", role);
+    return request<ProjectDocument>(`/api/projects/${projectId}/documents`, { method: "POST", body: form });
+  },
+
+  aiProviders: () => request<AIProvider[]>("/api/ai/providers"),
+  aiModels: () => request<AIModel[]>("/api/ai/models"),
+  aiTasks: () => request<Record<string, AITask>>("/api/ai/tasks"),
+  aiRuntime: () => request<AIRuntime>("/api/ai/runtime"),
+  aiUnload: (providerId: string) =>
+    request<{ provider: string; unloaded: string[] }>(`/api/ai/providers/${providerId}/unload`, { method: "POST" }),
+  submitJob: (body: { task: string; prompt: string; system?: string; project_id?: number }) =>
+    request<GenerationJob>("/api/ai/jobs", { method: "POST", body: JSON.stringify(body) }),
+  getJob: (id: string) => request<GenerationJob>(`/api/ai/jobs/${id}`),
 };

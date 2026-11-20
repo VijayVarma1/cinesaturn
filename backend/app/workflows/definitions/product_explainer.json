@@ -19,7 +19,7 @@
   ],
   "required_inputs": ["product_images"],
   "stages": [
-    { "key": "creative_brief", "requires_approval": true },
+    { "key": "creative_brief", "requires_approval": true, "exit_conditions": ["brief_complete"] },
     { "key": "key_messaging", "requires_approval": true },
     { "key": "screenplay", "requires_approval": true },
     { "key": "storyboard", "requires_approval": true },

@@ -17,7 +17,8 @@ from sqlalchemy.orm import Session
 
 from app.models import Project, ProjectStage
 from app.models.project import utc_now
-from app.workflows.registry import WorkflowDefinition, get_workflow
+from app.workflows.conditions import condition_status, failing_conditions
+from app.workflows.registry import WorkflowDefinition, WorkflowStageRef, get_workflow
 from app.workflows.stages import (
     APPROVED,
     COMPLETED,
@@ -109,6 +110,8 @@ def transition_stage(
 
     old = stage.status
     now = utc_now()
+    workflow = require_workflow(project.workflow_id)
+    ref = stage_ref(workflow, stage_key)
 
     def fail(reason: str):
         raise StageTransitionError(
@@ -141,18 +144,22 @@ def transition_stage(
             fail("only a stage in progress can be submitted for review")
         if not stage.requires_approval:
             fail("this stage does not require approval; mark it completed")
+        _require_exit_conditions(db, project, ref, fail)
 
     elif new_status == APPROVED:
         if old != IN_REVIEW:
             fail("only a stage in review can be approved")
+        _require_exit_conditions(db, project, ref, fail)
         stage.approved_at = now
         stage.completed_at = now
+        _on_stage_approved(db, project, stage_key)
 
     elif new_status == COMPLETED:
         if old != IN_PROGRESS:
             fail("only a stage in progress can be completed")
         if stage.requires_approval:
             fail("this stage requires review and approval")
+        _require_exit_conditions(db, project, ref, fail)
         stage.completed_at = now
 
     else:
@@ -168,9 +175,36 @@ def transition_stage(
     return stage
 
 
-def describe_stage(stage: ProjectStage) -> dict:
+def stage_ref(workflow: WorkflowDefinition, stage_key: str) -> WorkflowStageRef | None:
+    return next((ref for ref in workflow.stages if ref.key == stage_key), None)
+
+
+def _require_exit_conditions(db: Session, project: Project, ref: WorkflowStageRef | None, fail) -> None:
+    if ref is None or not ref.exit_conditions:
+        return
+    reasons = failing_conditions(db, project, ref.exit_conditions)
+    if reasons:
+        fail("; ".join(reasons))
+
+
+def _on_stage_approved(db: Session, project: Project, stage_key: str) -> None:
+    if stage_key == "creative_brief":
+        from app.creative_briefs.service import mark_latest_approved
+
+        mark_latest_approved(db, project.id)
+
+
+def describe_stage(stage: ProjectStage, db: Session | None = None) -> dict:
     stage_type = STAGE_CATALOGUE[stage.stage_key]
+    conditions: list[dict] = []
+    if db is not None:
+        workflow = get_workflow(stage.project.workflow_id)
+        ref = stage_ref(workflow, stage.stage_key) if workflow else None
+        if ref and ref.exit_conditions:
+            conditions = condition_status(db, stage.project, ref.exit_conditions)
     return {
+        "exit_conditions": conditions,
+        "manual": db is not None and not conditions,
         "key": stage.stage_key,
         "label": stage_type.label,
         "description": stage_type.description,

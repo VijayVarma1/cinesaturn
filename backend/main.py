@@ -5,7 +5,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
+from app.ai.jobs import recover_interrupted_jobs
+from app.ai.registry import get_config as get_ai_config
+from app.api.ai import router as ai_router
+from app.api.briefs import router as briefs_router
 from app.api.incident_documents import router as incident_documents_router
+from app.api.project_documents import router as project_documents_router
 from app.api.projects import router as projects_router
 from app.api.workflows import router as workflows_router
 from app.core.config import CORS_ORIGINS, DATABASE_URL  # noqa: F401  (re-export)
@@ -25,6 +30,9 @@ async def lifespan(_app: FastAPI):
     # and the database is backed up before any upgrade.
     run_migrations(engine)
     list_workflows()  # fail fast on an invalid workflow definition
+    get_ai_config()  # fail fast on an invalid AI provider configuration
+    with SessionLocal() as db:
+        recover_interrupted_jobs(db)
     yield
 
 
@@ -39,6 +47,9 @@ app = FastAPI(
 app.include_router(incident_documents_router)
 app.include_router(projects_router)
 app.include_router(workflows_router)
+app.include_router(briefs_router)
+app.include_router(project_documents_router)
+app.include_router(ai_router)
 
 app.add_middleware(
     CORSMiddleware,

@@ -54,6 +54,7 @@ def get_workflow_detail(workflow_id: str):
             "engine": STAGE_CATALOGUE[ref.key].engine,
             "domain": STAGE_CATALOGUE[ref.key].domain,
             "requires_approval": ref.requires_approval,
+            "exit_conditions": ref.exit_conditions,
             "sequence": index,
         }
         for index, ref in enumerate(workflow.stages, start=1)
@@ -82,7 +83,7 @@ def _stages_payload(db: Session, project: Project) -> dict:
         "workflow_name": get_workflow(project.workflow_id).name,
         "progress": progress_percent(stages),
         "current_stage": active.stage_key if active else None,
-        "stages": [describe_stage(stage) for stage in stages],
+        "stages": [describe_stage(stage, db) for stage in stages],
     }
 
 
@@ -115,4 +116,4 @@ def update_project_stage(
     except StageTransitionError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
 
-    return describe_stage(stage)
+    return describe_stage(stage, db)

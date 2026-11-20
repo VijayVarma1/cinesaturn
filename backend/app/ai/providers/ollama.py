@@ -1,0 +1,144 @@
+import json
+import re
+import time
+
+import httpx
+
+from app.ai.base import (
+    BaseProvider,
+    ChatMessage,
+    GenerationResult,
+    InvalidOutputError,
+    ModelNotFoundError,
+    ProviderError,
+    ProviderTimeoutError,
+    ProviderUnavailableError,
+)
+
+_THINK_BLOCK = re.compile(r"<think>.*?</think>", re.DOTALL)
+
+
+def parse_json_output(text: str):
+    """Parse model JSON output, tolerating a leading <think> block or ``` fences."""
+    cleaned = _THINK_BLOCK.sub("", text).strip()
+    if cleaned.startswith("```"):
+        cleaned = re.sub(r"^```(?:json)?\s*|\s*```$", "", cleaned).strip()
+    try:
+        return json.loads(cleaned)
+    except json.JSONDecodeError as exc:
+        raise InvalidOutputError(f"The model did not return valid JSON ({exc.msg} at char {exc.pos}).") from exc
+
+
+class OllamaProvider(BaseProvider):
+    """Ollama native API (http://127.0.0.1:11434)."""
+
+    kind = "ollama"
+
+    def _client(self, timeout: float | None = None) -> httpx.Client:
+        return httpx.Client(
+            base_url=self.base_url,
+            timeout=timeout or self.timeout_seconds,
+            transport=self._transport,
+        )
+
+    def _request(self, method: str, path: str, *, timeout: float | None = None, **kwargs) -> dict:
+        try:
+            with self._client(timeout) as client:
+                response = client.request(method, path, **kwargs)
+        except httpx.ConnectError as exc:
+            raise ProviderUnavailableError(
+                f"Ollama is not reachable at {self.base_url}. Start Ollama and try again.",
+                retryable=True,
+            ) from exc
+        except httpx.TimeoutException as exc:
+            raise ProviderTimeoutError(
+                f"Ollama did not respond within {timeout or self.timeout_seconds:.0f}s.",
+                retryable=True,
+            ) from exc
+
+        if response.status_code == 404:
+            detail = _error_text(response)
+            raise ModelNotFoundError(f"{detail}. Install it with: ollama pull <model>")
+        if response.status_code >= 400:
+            raise ProviderError(f"Ollama returned {response.status_code}: {_error_text(response)}")
+        return response.json()
+
+    def health(self) -> dict:
+        try:
+            data = self._request("GET", "/api/version", timeout=3)
+            return {"status": "online", "version": data.get("version")}
+        except ProviderError as exc:
+            return {"status": "offline", "detail": exc.message}
+
+    def list_models(self) -> list[str]:
+        data = self._request("GET", "/api/tags", timeout=5)
+        return [item["name"] for item in data.get("models", [])]
+
+    def loaded_models(self) -> list[dict]:
+        data = self._request("GET", "/api/ps", timeout=5)
+        return [
+            {
+                "name": item.get("name"),
+                "size_bytes": item.get("size"),
+                "vram_bytes": item.get("size_vram"),
+                "context_length": item.get("context_length"),
+                "expires_at": item.get("expires_at"),
+            }
+            for item in data.get("models", [])
+        ]
+
+    def unload(self, model_name: str | None = None) -> list[str]:
+        names = [model_name] if model_name else [m["name"] for m in self.loaded_models()]
+        for name in names:
+            self._request("POST", "/api/generate", json={"model": name, "keep_alive": 0}, timeout=30)
+        return names
+
+    def generate_text(
+        self,
+        model_name: str,
+        messages: list[ChatMessage],
+        *,
+        json_schema: dict | None = None,
+        options: dict | None = None,
+        think: bool | None = None,
+        keep_alive: str | None = None,
+    ) -> GenerationResult:
+        payload: dict = {
+            "model": model_name,
+            "messages": [
+                {"role": m.role, "content": m.content, **({"images": m.images} if m.images else {})}
+                for m in messages
+            ],
+            "stream": False,
+        }
+        if options:
+            payload["options"] = options
+        if json_schema:
+            payload["format"] = json_schema
+        if think is not None:
+            payload["think"] = think
+        if keep_alive is not None:
+            payload["keep_alive"] = keep_alive
+
+        started = time.perf_counter()
+        data = self._request("POST", "/api/chat", json=payload)
+        elapsed = int((time.perf_counter() - started) * 1000)
+
+        text = (data.get("message") or {}).get("content", "") or ""
+        result = GenerationResult(
+            text=_THINK_BLOCK.sub("", text).strip(),
+            prompt_tokens=data.get("prompt_eval_count"),
+            completion_tokens=data.get("eval_count"),
+            duration_ms=int(data["total_duration"] / 1_000_000) if data.get("total_duration") else elapsed,
+            provider_model=data.get("model", model_name),
+        )
+        if json_schema:
+            result.data = parse_json_output(text)
+        return result
+
+
+def _error_text(response: httpx.Response) -> str:
+    try:
+        return response.json().get("error") or response.text
+    except ValueError:
+        return response.text[:300]

@@ -156,8 +156,26 @@ export default function StagePipeline({ projectId, readOnly = false, onChange }:
                     </span>
                   )}
                   {stage.domain !== "core" && <span className="cf-stage-domain">Domain</span>}
+                  {stage.manual && (
+                    <span
+                      className="cf-stage-manual"
+                      title="This stage's engine is not built yet; its status is tracked by hand."
+                    >
+                      Manual
+                    </span>
+                  )}
                 </div>
                 <small>{stage.description}</small>
+                {stage.exit_conditions.length > 0 && (
+                  <ul className="cf-conditions">
+                    {stage.exit_conditions.map((condition) => (
+                      <li key={condition.name} className={condition.satisfied ? "ok" : "pending"}>
+                        {condition.satisfied ? <CheckCircle2 size={12} /> : <Circle size={12} />}
+                        {condition.satisfied ? condition.description : condition.reason}
+                      </li>
+                    ))}
+                  </ul>
+                )}
                 <span className="cf-stage-status">{STATUS_LABEL[stage.status]}</span>
               </div>
               <div className="cf-stage-actions">

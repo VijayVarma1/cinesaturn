@@ -1,0 +1,109 @@
+{
+  "allow_remote_providers": false,
+  "gpu_exclusive": true,
+  "providers": [
+    {
+      "id": "ollama",
+      "kind": "ollama",
+      "base_url": "http://127.0.0.1:11434",
+      "enabled": true,
+      "timeout_seconds": 600,
+      "description": "Local Ollama runtime (text and vision models)"
+    },
+    {
+      "id": "lmstudio",
+      "kind": "openai_compatible",
+      "base_url": "http://127.0.0.1:1234/v1",
+      "enabled": false,
+      "timeout_seconds": 600,
+      "description": "LM Studio local server (disabled until installed)"
+    },
+    {
+      "id": "llamacpp",
+      "kind": "openai_compatible",
+      "base_url": "http://127.0.0.1:8080/v1",
+      "enabled": false,
+      "timeout_seconds": 600,
+      "description": "llama.cpp llama-server (disabled until installed)"
+    },
+    {
+      "id": "comfyui",
+      "kind": "comfyui",
+      "base_url": "http://127.0.0.1:8188",
+      "enabled": true,
+      "timeout_seconds": 900,
+      "description": "Local ComfyUI image engine (generation arrives in Sprint 5)"
+    }
+  ],
+  "models": [
+    {
+      "id": "qwen3-14b",
+      "provider": "ollama",
+      "model_name": "qwen3:14b",
+      "capabilities": ["text_generation", "structured_output", "reasoning"],
+      "vram_gb": 9.4,
+      "context_length": 40960,
+      "default_options": { "temperature": 0.7, "num_ctx": 4096 },
+      "think": false,
+      "keep_alive": "5m",
+      "notes": "Measured 2026-11-21: ~9.4 GB VRAM at 4K context on RTX 3060. Larger num_ctx spills to CPU."
+    },
+    {
+      "id": "qwen2.5vl-7b",
+      "provider": "ollama",
+      "model_name": "qwen2.5vl:7b",
+      "capabilities": ["text_generation", "vision"],
+      "vram_gb": 5.4,
+      "context_length": 128000,
+      "default_options": { "temperature": 0.2, "num_ctx": 4096 },
+      "keep_alive": "5m",
+      "notes": "Measured 5.4 GB VRAM, 100% GPU at 4K context."
+    },
+    {
+      "id": "juggernaut-xl",
+      "provider": "comfyui",
+      "model_name": "juggernautXL_ragnarok.safetensors",
+      "capabilities": ["image_generation"],
+      "vram_gb": 8.0,
+      "notes": "SDXL checkpoint in ai-engine/models/checkpoints."
+    }
+  ],
+  "tasks": {
+    "diagnostic": {
+      "model": "qwen3-14b",
+      "capability": "text_generation",
+      "options": { "num_predict": 300 },
+      "description": "Connectivity and speed check"
+    },
+    "creative_concept": {
+      "model": "qwen3-14b",
+      "capability": "structured_output",
+      "description": "AI Director: concepts from a creative brief"
+    },
+    "production_plan": {
+      "model": "qwen3-14b",
+      "capability": "structured_output",
+      "description": "AI Director: stage-by-stage production plan"
+    },
+    "screenplay": {
+      "model": "qwen3-14b",
+      "capability": "text_generation",
+      "description": "Screenplay engine (Sprint 3)"
+    },
+    "image_understanding": {
+      "model": "qwen2.5vl-7b",
+      "capability": "vision",
+      "description": "Reference image analysis"
+    },
+    "document_understanding": {
+      "model": "qwen2.5vl-7b",
+      "capability": "vision",
+      "description": "Scanned/visual document pages (LFI)"
+    },
+    "storyboard_image": {
+      "model": "juggernaut-xl",
+      "capability": "image_generation",
+      "description": "Storyboard frames (Sprint 5)"
+    }
+  }
+}

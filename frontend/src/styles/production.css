@@ -360,3 +360,309 @@
   .cf-stage { grid-template-columns: 26px 1fr; }
   .cf-stage-actions { grid-column: 2; }
 }
+
+/* ===== Sprint 2: briefs, documents, exit conditions, AI runtime ===== */
+
+.cf-stage-manual {
+  display: inline-flex;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #302b3a;
+  color: #9c95a8;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.cf-conditions {
+  display: grid;
+  gap: 3px;
+  margin: 7px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cf-conditions li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.cf-conditions li.ok { color: #77d6ac; }
+.cf-conditions li.pending { color: #ffb477; }
+
+/* Tabs */
+.cf-project-tabs { margin-top: 20px; }
+
+.cf-tab-bar {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid #262230;
+  border-radius: 10px;
+  background: #100f17;
+}
+
+.cf-tab-bar button {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #a6a0b2;
+  font-size: 13px;
+}
+
+.cf-tab-bar button.active {
+  background: #251b3d;
+  color: #c3aaff;
+}
+
+/* Brief editor */
+.cf-brief { margin-top: 18px; }
+
+.cf-brief-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  color: #c5bfd1;
+  font-size: 13px;
+}
+
+.cf-brief-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 5px;
+  background: #302b3a;
+  color: #c5bfd1;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.cf-brief-pill.complete { background: #1f3c32; color: #77d6ac; }
+.cf-brief-pill.approved { background: #1d3047; color: #78b7ff; }
+.cf-brief-pill.pending { background: #453021; color: #ffb477; }
+
+.cf-brief-field { margin-bottom: 14px; }
+
+.cf-brief-field label {
+  display: block;
+  margin-bottom: 6px;
+  color: #c5bfd1;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.cf-brief-field input,
+.cf-brief-field select,
+.cf-brief-field textarea,
+.cf-test-prompt {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #2f2a3a;
+  border-radius: 8px;
+  background: #0f0d15;
+  color: #f4f2fa;
+  font-size: 14px;
+  resize: vertical;
+}
+
+.cf-brief-field input:focus,
+.cf-brief-field select:focus,
+.cf-brief-field textarea:focus,
+.cf-test-prompt:focus {
+  border-color: #8052eb;
+  outline: none;
+}
+
+.cf-brief-field.has-error input,
+.cf-brief-field.has-error select,
+.cf-brief-field.has-error textarea { border-color: #a34848; }
+
+.cf-brief-field small { display: block; margin-top: 4px; color: #817b8c; font-size: 12px; }
+.cf-req { color: #8e879a; }
+.cf-req.missing { color: #ffb477; }
+.cf-field-error { color: #ffb4b4 !important; }
+
+.cf-success {
+  margin: 12px 0;
+  padding: 10px 12px;
+  border: 1px solid #2c5b48;
+  border-radius: 8px;
+  background: #13261f;
+  color: #a6ecc9;
+  font-size: 13px;
+}
+
+.cf-brief-history {
+  display: grid;
+  gap: 6px;
+  margin: 16px 0 0;
+  padding: 14px 0 0;
+  border-top: 1px solid #262230;
+  list-style: none;
+}
+
+.cf-brief-history li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  color: #a6a0b2;
+  font-size: 12px;
+}
+
+.cf-brief-history em { color: #817b8c; }
+
+/* Documents */
+.cf-documents { margin-top: 18px; }
+.cf-muted-note { margin: 0 0 14px; color: #817b8c; font-size: 12px; }
+
+.cf-dropzone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 22px;
+  border: 1px dashed #46316b;
+  border-radius: 10px;
+  background: #15111e;
+  color: #c3aaff;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.cf-dropzone.busy { cursor: progress; opacity: 0.8; }
+.cf-dropzone input { display: none; }
+
+.cf-document-list {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cf-document-list li {
+  display: grid;
+  grid-template-columns: 22px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border: 1px solid #262230;
+  border-radius: 10px;
+  background: #121019;
+  color: #b895ff;
+}
+
+.cf-document-list strong { display: block; color: #f4f2fa; font-size: 14px; }
+.cf-document-list small { color: #817b8c; font-size: 12px; }
+
+/* Settings / AI runtime */
+.cf-settings-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 30px 0 12px;
+  font-size: 16px;
+}
+
+.cf-settings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 12px;
+}
+
+.cf-settings-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+  border: 1px solid #292532;
+  border-radius: 11px;
+  background: #121019;
+}
+
+.cf-settings-card.disabled { opacity: 0.55; }
+.cf-settings-card small { color: #8e879a; font-size: 12px; }
+.cf-settings-card code { color: #c5bfd1; font-size: 12px; }
+
+.cf-settings-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.cf-locality {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #77d6ac;
+  font-size: 11px;
+  text-transform: uppercase;
+}
+
+.cf-gpu .progress-track { margin: 10px 0 4px; }
+
+.cf-loaded {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  margin-top: 12px;
+  font-size: 13px;
+}
+
+.cf-loaded button { margin-top: 6px; }
+
+.cf-model-row {
+  display: grid;
+  grid-template-columns: minmax(200px, 2fr) 0.8fr 1.6fr 0.6fr 0.6fr;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 18px;
+  border-top: 1px solid #1f1c28;
+  font-size: 13px;
+}
+
+.cf-model-row:first-child { border-top: 0; }
+.cf-model-row strong, .cf-model-row small { display: block; }
+.cf-model-row small { color: #8e879a; font-size: 12px; }
+
+.cf-job {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid #262230;
+}
+
+.cf-job-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  color: #a6a0b2;
+  font-size: 12px;
+}
+
+.cf-job-output {
+  margin: 12px 0 0;
+  color: #eeeaf5;
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 900px) {
+  .cf-model-row { grid-template-columns: 1fr; gap: 6px; }
+}
