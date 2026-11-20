@@ -14,7 +14,6 @@ import {
   Play,
   Clock3,
   FolderOpen,
-  ArrowUpRight,
   Sparkles,
   MoreHorizontal,
   Video,
@@ -22,21 +21,42 @@ import {
   X,
   LoaderCircle,
   RefreshCw,
+  Layers,
 } from "lucide-react";
 
 import "./App.css";
+import "./styles/production.css";
 import AIDirector from "./AIDirector";
+import { api } from "./api/client";
+import StagePipeline from "./components/StagePipeline";
+import MyProjects from "./pages/MyProjects";
+import WorkflowLibrary from "./pages/WorkflowLibrary";
+import type { Project, WorkflowSummary } from "./types";
 
-const API_URL = "http://localhost:8000";
+type Page = "dashboard" | "projects" | "workflows" | "ai-director";
 
-type Project = {
-  id: number;
-  title: string;
-  genre: string;
-  description: string;
-  status: string;
-  created_at: string;
+const PAGE_TITLES: Record<Page, string> = {
+  dashboard: "Dashboard",
+  projects: "My Projects",
+  workflows: "Workflow Library",
+  "ai-director": "AI Director",
 };
+
+const GENRES = [
+  "Short Film",
+  "Feature Film",
+  "Cinematic Trailer",
+  "Science Fiction",
+  "Fantasy",
+  "Documentary",
+  "Advertisement",
+  "Music Video",
+  "Safety Training",
+  "Corporate",
+  "Educational",
+  "Explainer",
+  "Other",
+];
 
 const coverColors = ["purple", "blue", "orange"];
 
@@ -57,45 +77,62 @@ function formatUpdated(dateString: string) {
 }
 
 function App() {
-  const [activePage, setActivePage] = useState<
-      "dashboard" | "ai-director"
-  >("dashboard");
+  const [activePage, setActivePage] = useState<Page>("dashboard");
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [createError, setCreateError] = useState("");
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  const [workflows, setWorkflows] = useState<WorkflowSummary[]>([]);
+  const [workflowsLoading, setWorkflowsLoading] = useState(true);
+  const [workflowsError, setWorkflowsError] = useState("");
 
   const [title, setTitle] = useState("");
   const [genre, setGenre] = useState("Short Film");
   const [description, setDescription] = useState("");
+  const [workflowId, setWorkflowId] = useState("ai_filmmaking");
+
+  const activeWorkflows = workflows.filter((w) => w.status === "active");
 
   async function loadProjects() {
     setLoading(true);
     setError("");
 
     try {
-      const response = await fetch(`${API_URL}/api/projects`);
-
-      if (!response.ok) {
-        throw new Error(`Server returned ${response.status}`);
-      }
-
-      const data: Project[] = await response.json();
-      setProjects(data);
+      setProjects(await api.listProjects());
     } catch (err) {
       console.error("Unable to load projects:", err);
-      setError(
-          "Could not connect to CineForge backend. Make sure the FastAPI server is running on port 8000."
-      );
+      setError(err instanceof Error ? err.message : "Unable to load projects.");
     } finally {
       setLoading(false);
     }
   }
 
-  useEffect(() => {
+  function refreshAll() {
+    setRefreshKey((key) => key + 1);
     loadProjects();
+  }
+
+  useEffect(() => {
+    let cancelled = false;
+    const message = (err: unknown, fallback: string) =>
+        err instanceof Error ? err.message : fallback;
+
+    api.listProjects()
+        .then((data) => { if (!cancelled) setProjects(data); })
+        .catch((err) => { if (!cancelled) setError(message(err, "Unable to load projects.")); })
+        .finally(() => { if (!cancelled) setLoading(false); });
+
+    api.listWorkflows()
+        .then((data) => { if (!cancelled) setWorkflows(data); })
+        .catch((err) => { if (!cancelled) setWorkflowsError(message(err, "Unable to load workflows.")); })
+        .finally(() => { if (!cancelled) setWorkflowsLoading(false); });
+
+    return () => { cancelled = true; };
   }, []);
 
   async function handleCreateProject(event: React.FormEvent<HTMLFormElement>) {
@@ -104,36 +141,26 @@ function App() {
     if (!title.trim()) return;
 
     setSaving(true);
-    setError("");
+    setCreateError("");
 
     try {
-      const response = await fetch(`${API_URL}/api/projects`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          title: title.trim(),
-          genre,
-          description: description.trim(),
-        }),
+      const created = await api.createProject({
+        title: title.trim(),
+        genre,
+        description: description.trim(),
+        workflow_id: workflowId,
       });
-
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(result.detail || "Unable to create project");
-      }
 
       setTitle("");
       setGenre("Short Film");
       setDescription("");
       setShowCreateModal(false);
 
-      await loadProjects();
+      refreshAll();
+      setSelectedProject(created);
     } catch (err) {
       console.error("Project creation failed:", err);
-      setError(
+      setCreateError(
           err instanceof Error ? err.message : "Unable to create project."
       );
     } finally {
@@ -141,9 +168,23 @@ function App() {
     }
   }
 
-  function openCreateModal() {
-    setError("");
+  function openCreateModal(preselectedWorkflowId?: string) {
+    setCreateError("");
+    const chosen = preselectedWorkflowId ?? "ai_filmmaking";
+    setWorkflowId(chosen);
+    const workflow = workflows.find((w) => w.id === chosen);
+    if (workflow && GENRES.includes(workflow.default_genre)) {
+      setGenre(workflow.default_genre);
+    }
     setShowCreateModal(true);
+  }
+
+  function handleWorkflowChange(id: string) {
+    setWorkflowId(id);
+    const workflow = workflows.find((w) => w.id === id);
+    if (workflow && GENRES.includes(workflow.default_genre)) {
+      setGenre(workflow.default_genre);
+    }
   }
 
   return (
@@ -174,8 +215,26 @@ function App() {
               <LayoutDashboard size={18} /> Dashboard
             </a>
 
-            <a className="nav-item" href="#" onClick={(e) => e.preventDefault()}>
+            <a
+                className={`nav-item ${activePage === "projects" ? "active" : ""}`}
+                href="#"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setActivePage("projects");
+                }}
+            >
               <Film size={18} /> My Projects
+            </a>
+
+            <a
+                className={`nav-item ${activePage === "workflows" ? "active" : ""}`}
+                href="#"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setActivePage("workflows");
+                }}
+            >
+              <Layers size={18} /> Workflow Library
             </a>
 
             <a
@@ -230,9 +289,7 @@ function App() {
           <header className="topbar">
             <div className="breadcrumb">
               Workspace <span>/</span>
-              <strong>
-                {activePage === "ai-director" ? "AI Director" : "Dashboard"}
-              </strong>
+              <strong>{PAGE_TITLES[activePage]}</strong>
             </div>
 
             <div className="top-actions">
@@ -248,6 +305,21 @@ function App() {
 
           {activePage === "ai-director" ? (
               <AIDirector />
+          ) : activePage === "workflows" ? (
+              <WorkflowLibrary
+                  workflows={workflows}
+                  loading={workflowsLoading}
+                  error={workflowsError}
+                  onStartProject={(id) => openCreateModal(id)}
+              />
+          ) : activePage === "projects" ? (
+              <MyProjects
+                  workflows={workflows}
+                  refreshKey={refreshKey}
+                  onOpen={setSelectedProject}
+                  onCreate={() => openCreateModal()}
+                  onChanged={loadProjects}
+              />
           ) : (
               <section className="content">
             <div className="welcome-row">
@@ -261,7 +333,7 @@ function App() {
                 <p>Your ideas. Your vision. Powered by AI.</p>
               </div>
 
-              <button className="primary-button" onClick={openCreateModal}>
+              <button className="primary-button" onClick={() => openCreateModal()}>
                 <Plus size={18} /> New Project
               </button>
             </div>
@@ -280,7 +352,7 @@ function App() {
                   Transform your ideas into cinematic stories. Create scenes,
                   design characters and bring your imagination to life.
                 </p>
-                <button className="hero-button" onClick={openCreateModal}>
+                <button className="hero-button" onClick={() => openCreateModal()}>
                   <Plus size={17} /> Start creating
                 </button>
               </div>
@@ -378,7 +450,7 @@ function App() {
                   <FolderOpen size={32} />
                   <h3>No projects yet</h3>
                   <p>Create your first film project to get started.</p>
-                  <button className="primary-button" onClick={openCreateModal}>
+                  <button className="primary-button" onClick={() => openCreateModal()}>
                     <Plus size={17} /> Create first project
                   </button>
                 </div>
@@ -400,7 +472,7 @@ function App() {
                             <MoreHorizontal size={19} />
                           </button>
                           <div className="cover-label">
-                            <span>CREATIVE PROJECT</span>
+                            <span>{project.workflow_name.toUpperCase()}</span>
                           </div>
                         </div>
 
@@ -415,11 +487,11 @@ function App() {
 
                           <div className="progress-label">
                             <span>Production progress</span>
-                            <strong>0%</strong>
+                            <strong>{project.progress}%</strong>
                           </div>
 
                           <div className="progress-track">
-                            <div style={{ width: "0%" }} />
+                            <div style={{ width: `${project.progress}%` }} />
                           </div>
 
                           <div className="project-footer">
@@ -437,7 +509,7 @@ function App() {
             )}
 
             <footer className="footer">
-              <span>CineForge AI Studio · Version 0.2.0</span>
+              <span>CineForge AI Studio · Version 0.3.0</span>
               <span>Craft your vision.</span>
             </footer>
           </section>
@@ -472,6 +544,23 @@ function App() {
                 </div>
 
                 <form onSubmit={handleCreateProject}>
+                  <label htmlFor="project-workflow">Production workflow</label>
+                  <select
+                      id="project-workflow"
+                      value={workflowId}
+                      onChange={(event) => handleWorkflowChange(event.target.value)}
+                      disabled={activeWorkflows.length === 0}
+                  >
+                    {activeWorkflows.length === 0 && (
+                        <option value="ai_filmmaking">AI Filmmaking</option>
+                    )}
+                    {activeWorkflows.map((workflow) => (
+                        <option key={workflow.id} value={workflow.id}>
+                          {workflow.name}
+                        </option>
+                    ))}
+                  </select>
+
                   <label htmlFor="project-title">Project title</label>
                   <input
                       id="project-title"
@@ -489,15 +578,9 @@ function App() {
                       value={genre}
                       onChange={(event) => setGenre(event.target.value)}
                   >
-                    <option>Short Film</option>
-                    <option>Feature Film</option>
-                    <option>Cinematic Trailer</option>
-                    <option>Science Fiction</option>
-                    <option>Fantasy</option>
-                    <option>Documentary</option>
-                    <option>Advertisement</option>
-                    <option>Music Video</option>
-                    <option>Other</option>
+                    {GENRES.map((item) => (
+                        <option key={item}>{item}</option>
+                    ))}
                   </select>
 
                   <label htmlFor="project-description">Project description</label>
@@ -509,6 +592,10 @@ function App() {
                       rows={4}
                       maxLength={2000}
                   />
+
+                  {createError && (
+                      <div className="cf-stage-error" role="alert">{createError}</div>
+                  )}
 
                   <div className="cf-form-actions">
                     <button
@@ -550,7 +637,7 @@ function App() {
                   }
                 }}
             >
-              <div className="cf-modal">
+              <div className="cf-modal cf-modal-wide">
                 <div className="cf-modal-header">
                   <div>
                     <span className="eyebrow">PROJECT DETAILS</span>
@@ -573,8 +660,15 @@ function App() {
                     <span>#{selectedProject.id}</span>
                   </div>
                   <div>
+                    <strong>Workflow</strong>
+                    <span>{selectedProject.workflow_name}</span>
+                  </div>
+                  <div>
                     <strong>Status</strong>
-                    <span>{selectedProject.status}</span>
+                    <span>
+                      {selectedProject.status}
+                      {selectedProject.archived_at ? " · Archived" : ""}
+                    </span>
                   </div>
                   <div>
                     <strong>Created</strong>
@@ -582,18 +676,19 @@ function App() {
                   </div>
                 </div>
 
+                <StagePipeline
+                    key={selectedProject.id}
+                    projectId={selectedProject.id}
+                    readOnly={selectedProject.archived_at !== null}
+                    onChange={refreshAll}
+                />
+
                 <div className="cf-form-actions">
                   <button
                       className="cf-cancel-button"
                       onClick={() => setSelectedProject(null)}
                   >
                     Close
-                  </button>
-                  <button
-                      className="primary-button"
-                      onClick={() => setSelectedProject(null)}
-                  >
-                    Continue <ArrowUpRight size={16} />
                   </button>
                 </div>
               </div>

@@ -1,0 +1,33 @@
+{
+  "id": "product_explainer",
+  "name": "Product Explainer",
+  "category": "Marketing & product",
+  "domain": "core",
+  "status": "planned",
+  "version": "0.1.0",
+  "description": "Short videos that explain a product's features and benefits to a target audience, in the brand's identity.",
+  "icon": "package",
+  "default_genre": "Explainer",
+  "brief_fields": [
+    { "key": "product_name", "label": "Product name", "type": "text", "required": true },
+    { "key": "product_information", "label": "Product information", "type": "textarea", "required": true },
+    { "key": "features", "label": "Key features", "type": "list" },
+    { "key": "benefits", "label": "Key benefits", "type": "list" },
+    { "key": "audience", "label": "Target audience", "type": "text", "required": true },
+    { "key": "duration", "label": "Target duration", "type": "select", "options": ["30 seconds", "60 seconds", "90 seconds", "2 minutes", "3 minutes"] },
+    { "key": "brand_identity", "label": "Brand identity notes", "type": "textarea" }
+  ],
+  "required_inputs": ["product_images"],
+  "stages": [
+    { "key": "creative_brief", "requires_approval": true },
+    { "key": "key_messaging", "requires_approval": true },
+    { "key": "screenplay", "requires_approval": true },
+    { "key": "storyboard", "requires_approval": true },
+    { "key": "image_generation" },
+    { "key": "video_generation" },
+    { "key": "audio_production" },
+    { "key": "editing" },
+    { "key": "quality_review", "requires_approval": true },
+    { "key": "final_export" }
+  ]
+}

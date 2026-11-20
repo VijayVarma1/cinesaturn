@@ -1,0 +1,40 @@
+{
+  "id": "industrial_safety_lfi",
+  "name": "Industrial Safety LFI",
+  "category": "Safety & compliance",
+  "domain": "industrial_safety_lfi",
+  "status": "active",
+  "version": "1.0.0",
+  "description": "Turns an incident investigation report into an evidence-grounded Learning From Incidents film. Every factual claim stays traceable to the source report, and humans verify before production.",
+  "icon": "shield-alert",
+  "default_genre": "Safety Training",
+  "brief_fields": [
+    { "key": "audience", "label": "Audience", "type": "select", "required": true,
+      "options": ["Front-line operators", "Maintenance technicians", "Supervisors", "Engineers", "Contractors", "Leadership", "Mixed audience"] },
+    { "key": "learning_objective", "label": "Primary learning objective", "type": "textarea", "required": true },
+    { "key": "duration", "label": "Target duration", "type": "select", "required": true,
+      "options": ["2 minutes", "3 minutes", "5 minutes", "8 minutes", "10 minutes"] },
+    { "key": "language", "label": "Language", "type": "text", "required": true },
+    { "key": "tone", "label": "Tone", "type": "select", "options": ["Factual and calm", "Reflective", "Urgent"] },
+    { "key": "confidentiality", "label": "Confidentiality", "type": "select", "required": true,
+      "options": ["Internal", "Restricted", "Confidential"] }
+  ],
+  "required_inputs": ["incident_investigation_report"],
+  "stages": [
+    { "key": "report_ingestion" },
+    { "key": "incident_extraction" },
+    { "key": "discrepancy_review", "requires_approval": true },
+    { "key": "evidence_verification", "requires_approval": true },
+    { "key": "creative_brief", "requires_approval": true },
+    { "key": "learning_narrative", "requires_approval": true },
+    { "key": "screenplay", "requires_approval": true },
+    { "key": "storyboard", "requires_approval": true },
+    { "key": "image_generation" },
+    { "key": "video_generation" },
+    { "key": "audio_production" },
+    { "key": "editing" },
+    { "key": "factual_review", "requires_approval": true },
+    { "key": "quality_review", "requires_approval": true },
+    { "key": "final_export" }
+  ]
+}

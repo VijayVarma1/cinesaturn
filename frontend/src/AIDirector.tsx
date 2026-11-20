@@ -5,7 +5,6 @@ import {
     Film,
     Sparkles,
     Clock,
-    MonitorPlay,
     WandSparkles,
 } from "lucide-react";
 

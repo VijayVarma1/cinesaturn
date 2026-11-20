@@ -1,0 +1,37 @@
+{
+  "id": "ai_filmmaking",
+  "name": "AI Filmmaking",
+  "category": "Film & storytelling",
+  "domain": "core",
+  "status": "active",
+  "version": "1.0.0",
+  "description": "Original films and short films, from a creative concept to a finished, rendered film.",
+  "icon": "clapperboard",
+  "default_genre": "Short Film",
+  "brief_fields": [
+    { "key": "concept", "label": "Story concept", "type": "textarea", "required": true },
+    { "key": "genre", "label": "Genre", "type": "select", "required": true,
+      "options": ["Adventure", "Action", "Thriller", "Mystery", "Horror", "Drama", "Comedy", "Romance", "Historical", "Fantasy", "Science Fiction", "Documentary", "Animation", "Other"] },
+    { "key": "audience", "label": "Audience", "type": "text" },
+    { "key": "duration", "label": "Target duration", "type": "select", "required": true,
+      "options": ["1 minute", "5 minutes", "10 minutes", "20 minutes", "30 minutes", "60 minutes", "90 minutes", "120 minutes"] },
+    { "key": "language", "label": "Language", "type": "text" },
+    { "key": "visual_style", "label": "Visual style", "type": "select",
+      "options": ["Cinematic realism", "Hollywood blockbuster", "Dark and atmospheric", "Documentary style", "Fantasy and surreal", "Anime", "Vintage cinema"] },
+    { "key": "aspect_ratio", "label": "Aspect ratio", "type": "select", "options": ["16:9", "2.39:1", "9:16", "1:1", "4:3"] }
+  ],
+  "required_inputs": [],
+  "stages": [
+    { "key": "creative_brief", "requires_approval": true },
+    { "key": "story_development", "requires_approval": true },
+    { "key": "screenplay", "requires_approval": true },
+    { "key": "characters_locations" },
+    { "key": "storyboard", "requires_approval": true },
+    { "key": "image_generation" },
+    { "key": "video_generation" },
+    { "key": "audio_production" },
+    { "key": "editing" },
+    { "key": "quality_review", "requires_approval": true },
+    { "key": "final_export" }
+  ]
+}

@@ -1,143 +1,125 @@
+from contextlib import asynccontextmanager
 
-from datetime import datetime, timezone
-from pathlib import Path
-
-from fastapi import FastAPI, HTTPException, Depends
+from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy import select, text
+from sqlalchemy.orm import Session
 
-from sqlalchemy import create_engine, String, DateTime
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker, Session
 from app.api.incident_documents import router as incident_documents_router
+from app.api.projects import router as projects_router
+from app.api.workflows import router as workflows_router
+from app.core.config import CORS_ORIGINS, DATABASE_URL  # noqa: F401  (re-export)
+from app.core.database import Base, SessionLocal, engine, get_db  # noqa: F401  (re-export)
+from app.core.migrations import current_revision, run_migrations
+from app.core.version import APP_NAME, APP_VERSION
+from app.models import Project, ProjectStage  # noqa: F401  (re-export)
+from app.schemas.project import ProjectCreate, ProjectResponse  # noqa: F401  (re-export)
+from app.services.project_service import serialize_project
+from app.workflows.registry import get_workflow, list_workflows
 
 
-# DATABASE
-BASE_DIR = Path(__file__).resolve().parent
-DATABASE_URL = f"sqlite:///{BASE_DIR / 'cineforge.db'}"
-
-engine = create_engine(
-    DATABASE_URL,
-    connect_args={"check_same_thread": False}
-)
-
-SessionLocal = sessionmaker(
-    bind=engine,
-    autoflush=False,
-    autocommit=False
-)
-
-
-class Base(DeclarativeBase):
-    pass
-
-
-# DATABASE MODEL
-class Project(Base):
-    __tablename__ = "projects"
-
-    id: Mapped[int] = mapped_column(primary_key=True, index=True)
-    title: Mapped[str] = mapped_column(String(200))
-    genre: Mapped[str] = mapped_column(String(100), default="Other")
-    description: Mapped[str] = mapped_column(String(2000), default="")
-    status: Mapped[str] = mapped_column(String(50), default="Draft")
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True),
-        default=lambda: datetime.now(timezone.utc)
-    )
-
-
-Base.metadata.create_all(bind=engine)
-
-
-# API SCHEMAS
-class ProjectCreate(BaseModel):
-    title: str = Field(min_length=1, max_length=200)
-    genre: str = "Other"
-    description: str = ""
-
-
-class ProjectResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    id: int
-    title: str
-    genre: str
-    description: str
-    status: str
-    created_at: datetime
+# APPLICATION LIFECYCLE
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    # Replaces Base.metadata.create_all(): schema changes are versioned,
+    # and the database is backed up before any upgrade.
+    run_migrations(engine)
+    list_workflows()  # fail fast on an invalid workflow definition
+    yield
 
 
 # APPLICATION
 app = FastAPI(
-    title="CineForge AI Studio",
+    title=APP_NAME,
     description="AI-powered cinematic production platform",
-    version="0.2.0"
+    version=APP_VERSION,
+    lifespan=lifespan,
 )
 
 app.include_router(incident_documents_router)
+app.include_router(projects_router)
+app.include_router(workflows_router)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://localhost:5174",
-    ],
+    allow_origins=CORS_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 
-# DATABASE SESSION
-def get_db():
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
-
-
 # BASIC ROUTES
 @app.get("/")
 def root():
     return {
-        "name": "CineForge AI Studio",
+        "name": APP_NAME,
         "status": "online",
-        "version": "0.2.0"
+        "version": APP_VERSION,
     }
 
 
 @app.get("/api/health")
-def health():
+def health(db: Session = Depends(get_db)):
+    try:
+        db.execute(text("SELECT 1"))
+        database = "connected"
+    except Exception:  # pragma: no cover - reported, not raised
+        database = "unavailable"
+
     return {
-        "status": "healthy",
+        "status": "healthy" if database == "connected" else "degraded",
         "service": "CineForge Backend",
-        "database": "connected"
+        "database": database,
+        "version": APP_VERSION,
+        "schema_revision": current_revision(engine) if database == "connected" else None,
+        "workflows": len(list_workflows()),
     }
 
 
 # PROJECT ROUTES
 @app.post("/api/projects", response_model=ProjectResponse, status_code=201)
 def create_project(data: ProjectCreate, db: Session = Depends(get_db)):
-    project = Project(
-        title=data.title.strip(),
-        genre=data.genre,
-        description=data.description
-    )
-
-    if not project.title:
+    title = data.title.strip()
+    if not title:
         raise HTTPException(status_code=422, detail="Project title is required")
+
+    workflow = get_workflow(data.workflow_id)
+    if workflow is None:
+        raise HTTPException(status_code=422, detail=f"Unknown workflow '{data.workflow_id}'")
+    if workflow.status != "active":
+        raise HTTPException(
+            status_code=422,
+            detail=f"Workflow '{workflow.name}' is planned and not yet available",
+        )
+
+    project = Project(
+        title=title,
+        genre=data.genre,
+        description=data.description,
+        workflow_id=workflow.id,
+    )
 
     db.add(project)
     db.commit()
     db.refresh(project)
 
-    return project
+    return serialize_project(db, project)
 
 
 @app.get("/api/projects", response_model=list[ProjectResponse])
-def get_projects(db: Session = Depends(get_db)):
-    return db.query(Project).order_by(Project.id.desc()).all()
+def get_projects(
+    include_archived: bool = False,
+    workflow_id: str | None = None,
+    db: Session = Depends(get_db),
+):
+    query = select(Project).order_by(Project.id.desc())
+    if not include_archived:
+        query = query.where(Project.archived_at.is_(None))
+    if workflow_id:
+        query = query.where(Project.workflow_id == workflow_id)
+
+    return [serialize_project(db, project) for project in db.scalars(query).all()]
 
 
 @app.get("/api/projects/{project_id}", response_model=ProjectResponse)
@@ -147,7 +129,7 @@ def get_project(project_id: int, db: Session = Depends(get_db)):
     if not project:
         raise HTTPException(status_code=404, detail="Project not found")
 
-    return project
+    return serialize_project(db, project)
 
 
 @app.delete("/api/projects/{project_id}")
@@ -162,5 +144,5 @@ def delete_project(project_id: int, db: Session = Depends(get_db)):
 
     return {
         "message": "Project deleted successfully",
-        "project_id": project_id
+        "project_id": project_id,
     }

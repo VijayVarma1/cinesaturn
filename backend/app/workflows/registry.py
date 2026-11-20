@@ -1,0 +1,128 @@
+"""
+Workflow registry.
+
+Workflows are configuration: one JSON file per workflow in
+app/workflows/definitions/. Adding a workflow should normally mean
+adding a JSON file plus any domain-specific services - not changing
+this module or the shared engines.
+"""
+
+import json
+from functools import lru_cache
+from pathlib import Path
+from typing import Literal
+
+from pydantic import BaseModel, Field, field_validator, model_validator
+
+from app.core.config import WORKFLOW_DEFINITIONS_DIR
+from app.workflows.stages import CORE_DOMAIN, STAGE_CATALOGUE
+
+
+class WorkflowRegistryError(Exception):
+    pass
+
+
+class BriefField(BaseModel):
+    key: str = Field(pattern=r"^[a-z][a-z0-9_]*$")
+    label: str
+    type: Literal["text", "textarea", "select", "number", "file", "list"] = "text"
+    required: bool = False
+    options: list[str] = Field(default_factory=list)
+    help: str = ""
+
+    @model_validator(mode="after")
+    def _select_needs_options(self):
+        if self.type == "select" and not self.options:
+            raise ValueError(f"brief field '{self.key}' is a select without options")
+        return self
+
+
+class WorkflowStageRef(BaseModel):
+    key: str
+    requires_approval: bool = False
+
+    @field_validator("key")
+    @classmethod
+    def _known_stage(cls, value: str) -> str:
+        if value not in STAGE_CATALOGUE:
+            raise ValueError(f"unknown stage '{value}'")
+        return value
+
+
+class WorkflowDefinition(BaseModel):
+    id: str = Field(pattern=r"^[a-z][a-z0-9_]*$")
+    name: str
+    category: str
+    domain: str = CORE_DOMAIN
+    status: Literal["active", "planned"] = "active"
+    version: str = "1.0.0"
+    description: str
+    icon: str = "clapperboard"
+    default_genre: str = "Other"
+    brief_fields: list[BriefField] = Field(default_factory=list)
+    required_inputs: list[str] = Field(default_factory=list)
+    stages: list[WorkflowStageRef] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _validate_stages(self):
+        keys = [stage.key for stage in self.stages]
+        if len(keys) != len(set(keys)):
+            raise ValueError(f"workflow '{self.id}' lists a stage more than once")
+
+        for key in keys:
+            stage_domain = STAGE_CATALOGUE[key].domain
+            if stage_domain not in (CORE_DOMAIN, self.domain):
+                raise ValueError(
+                    f"workflow '{self.id}' (domain '{self.domain}') cannot use "
+                    f"'{key}', which belongs to domain '{stage_domain}'"
+                )
+
+        brief_keys = [field.key for field in self.brief_fields]
+        if len(brief_keys) != len(set(brief_keys)):
+            raise ValueError(f"workflow '{self.id}' has duplicate brief fields")
+        return self
+
+
+def load_workflows(directory: Path = WORKFLOW_DEFINITIONS_DIR) -> dict[str, WorkflowDefinition]:
+    workflows: dict[str, WorkflowDefinition] = {}
+
+    files = sorted(Path(directory).glob("*.json"))
+    if not files:
+        raise WorkflowRegistryError(f"No workflow definitions found in {directory}")
+
+    for path in files:
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            workflow = WorkflowDefinition.model_validate(data)
+        except (json.JSONDecodeError, ValueError) as exc:
+            raise WorkflowRegistryError(f"Invalid workflow definition {path.name}: {exc}") from exc
+
+        if workflow.id != path.stem:
+            raise WorkflowRegistryError(
+                f"{path.name}: id '{workflow.id}' must match the file name"
+            )
+        workflows[workflow.id] = workflow
+
+    return workflows
+
+
+@lru_cache(maxsize=1)
+def _registry() -> dict[str, WorkflowDefinition]:
+    return load_workflows()
+
+
+def list_workflows(include_planned: bool = True) -> list[WorkflowDefinition]:
+    items = list(_registry().values())
+    if not include_planned:
+        items = [workflow for workflow in items if workflow.status == "active"]
+    # Active first, then by name
+    return sorted(items, key=lambda w: (w.status != "active", w.name))
+
+
+def get_workflow(workflow_id: str) -> WorkflowDefinition | None:
+    return _registry().get(workflow_id)
+
+
+def reload_workflows() -> None:
+    _registry.cache_clear()
+    _registry()
