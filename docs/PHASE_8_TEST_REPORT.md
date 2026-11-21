@@ -55,6 +55,11 @@ change to the workstation than pinning one test-only dependency.
 |---|---|---|---|---|
 | 22.13.1 (same version as the workstation) | 238 packages, no engine warnings | built | **3 files, 12 tests passed, 0 failed** | 0 errors (1 pre-existing warning) |
 | 22.23.5 (dev VM) | ok | built | 12 passed, 0 failed | 0 errors |
+| **22.13.1, Windows workstation (operator, 2026-11-22 00:11 IST)** | 236 packages, 0 vulnerabilities | built (2151 modules) | **3 files, 12 tests passed, 0 failed** | 0 errors (1 pre-existing warning, `AIDirector.tsx`) |
+
+Note for Windows: the first `npm ci` on the workstation failed with `EPERM ... unlink rolldown-binding.win32-x64-msvc.node`
+because the Vite dev server was still running and held the native bundler file open. `npm ci` deletes `node_modules`
+first, so stop the dev server (`start-frontend.ps1` / `npm run dev`) before running `npm ci`.
 The 12 tests executed individually: StagePipeline approval gates 6, Storage clean-up 1, Diagnostics 1, Image Studio review 4.
 
 **Supported Node.js for the frontend:** `^22.13.0 || ^24.0.0 || >=26.0.0`. Minimum: 22.13.0. Node 23 and 25 are
