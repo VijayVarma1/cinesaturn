@@ -72,9 +72,12 @@ request middleware logs those.
 
 ## H-09 Frontend tests
 - Dev dependencies: vitest 5.1, @testing-library/react 16.3, @testing-library/dom 10, @testing-library/jest-dom 8,
-  @testing-library/user-event 14.6, jsdom 31. `npm test` runs `vitest run`; `vitest.config.ts` merges the Vite config.
+  @testing-library/user-event 14.6, jsdom 29.1 (pinned below 30 for Node 22.13 — see PHASE_8_TEST_REPORT.md,
+  "Vitest startup failure on Node 22.13.1").
+- Supported Node.js for the frontend: `^22.13.0 || ^24.0.0 || >=26.0.0` (`engines` in `frontend/package.json`;
+  npm warns but does not block outside this range). `npm test` runs `vitest run`; `vitest.config.ts` merges the Vite config.
 - 12 tests: StagePipeline approval gates (6), Image Studio review (4), clean-up and diagnostics panels (2).
-- **On Windows, run `npm install` once in `frontend\`** (only `package.json`/`package-lock.json` were changed on G:).
+- **On Windows, run `npm ci` once in `frontend\`** (Node 22.13 or newer) (only `package.json`/`package-lock.json` were changed on G:).
 
 ## H-10 Diagnostics
 - `GET /api/system/diagnostics`: engines (status, version, required/optional), GPU (coordinator state, card, memory),

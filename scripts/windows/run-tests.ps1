@@ -5,7 +5,7 @@
   The tests never touch backend\cineforge.db or backend\data: they use a temporary folder that is removed afterwards.
   -RenderOnly runs just the real-FFmpeg rendering tests (cards, labels, subtitles in 16:9, 9:16 and 1:1), which
   catch Windows-only rendering defects like those found in Phase 7.2.
-  -Frontend runs the frontend component tests (Vitest) instead; run `npm install` in frontend\ once first.
+  -Frontend runs the frontend component tests (Vitest) instead; run `npm ci` in frontend\ once first.
 .EXAMPLE
   .\scripts\windows\run-tests.ps1
   .\scripts\windows\run-tests.ps1 -RenderOnly
@@ -17,7 +17,7 @@ if ($Frontend) {
     Push-Location -LiteralPath (Join-Path $Root 'frontend')
     try {
         if (-not (Test-Path -LiteralPath 'node_modules\vitest')) {
-            Write-Host 'Vitest is not installed yet. Run "npm install" in the frontend folder first.' -ForegroundColor Yellow
+            Write-Host 'Vitest is not installed yet. Run "npm ci" in the frontend folder first.' -ForegroundColor Yellow
             exit 1
         }
         npm test
