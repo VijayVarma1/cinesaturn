@@ -59,6 +59,11 @@ def get_asset(asset_id: int, verify: bool = False, db: Session = Depends(get_db)
 
 @router.post("/api/projects/{project_id}/images/generate", status_code=202)
 def generate(project_id: int, body: GenerateRequest, background: BackgroundTasks, db: Session = Depends(get_db)):
+    from app.core import config
+
+    if config.OPERATING_MODE == "standard":
+        raise HTTPException(status_code=409, detail="Image generation needs GPU Production Mode. Standard Mode is "
+                                                    "selected; text cards, editing and rendering still work.")
     project = _project(db, project_id, True)
     job_ids = _call(service.start_images, db, project, body.shot_ids, body.mode)
     background.add_task(service.run_image_batch, job_ids)

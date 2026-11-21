@@ -20,7 +20,7 @@ from pathlib import Path
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.config import BACKEND_DIR, DATA_DIR
+from app.core.config import CONFIG_DIR, DATA_DIR
 from app.core.logging import logged_jobs
 from app.editing import ffmpeg
 from app.editing.ffmpeg import XFADE, _clip_filter
@@ -44,7 +44,7 @@ MB = 1024 * 1024
 
 
 def font_path() -> str | None:
-    cfg = BACKEND_DIR / "config" / "render.json"
+    cfg = CONFIG_DIR / "render.json"
     if cfg.exists():
         try:
             configured = json.loads(cfg.read_text(encoding="utf-8")).get("font_path")

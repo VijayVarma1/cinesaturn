@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 
 import { api } from "../api/client";
-import { BackupsPanel, CleanupPanel, DiagnosticsPanel } from "../components/StudioPanels";
+import { BackupsPanel, CleanupPanel, DiagnosticsPanel, NetworkPolicyPanel, OperatingModePanel, RendererPanel, StorageLocationsPanel } from "../components/StudioPanels";
 import type { AIModel, AIProvider, AIRuntime, AITask, GenerationJob, GpuOwnership } from "../types";
 
 type Snapshot = {
@@ -268,6 +268,10 @@ export default function Settings() {
             </div>
             <GpuOwner onChange={refresh} />
             <DiagnosticsPanel />
+            <OperatingModePanel />
+            <StorageLocationsPanel />
+            <RendererPanel />
+            <NetworkPolicyPanel />
             <BackupsPanel />
             <CleanupPanel />
             {snapshot.runtime.gpu_exclusive && (

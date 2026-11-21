@@ -18,9 +18,9 @@ from collections.abc import Callable
 from functools import lru_cache
 from pathlib import Path
 
-from app.core.config import BACKEND_DIR
+from app.core.config import CONFIG_DIR
 
-CONFIG_FILE = BACKEND_DIR / "config" / "render.json"
+CONFIG_FILE = CONFIG_DIR / "render.json"
 XFADE = {"dissolve": "fade", "fade_to_black": "fadeblack", "wipe": "wipeleft"}
 SUPERSAMPLE = 2  # motion is computed on a 2x image so slow zooms/pans do not jitter
 
@@ -48,9 +48,9 @@ def discover() -> dict:
     ffmpeg = configured if configured and Path(configured).exists() else shutil.which("ffmpeg")
     if not ffmpeg:
         return {"available": False, "path": None, "configured": configured,
-                "detail": "FFmpeg was not found. Install it into the cineforge environment "
-                          "(conda install -n cineforge -c conda-forge ffmpeg) or set ffmpeg_path in "
-                          "backend/config/render.json."}
+                "detail": "FFmpeg was not found. Install an approved FFmpeg and set its path in "
+                          "Settings -> Renderer (stored as ffmpeg_path in render.json in the settings folder), "
+                          "or put it on PATH. FFmpeg is not bundled with CineForge."}
     sibling = Path(ffmpeg).with_name("ffprobe" + Path(ffmpeg).suffix)
     ffprobe = str(sibling) if sibling.exists() else shutil.which("ffprobe")
     try:
@@ -70,6 +70,44 @@ def discover() -> dict:
         (["ffprobe"] if not ffprobe else []) + (["libx264 encoder"] if not have["libx264"] else []) + need))
     return {"available": ok, "path": ffmpeg, "ffprobe": ffprobe, "configured": configured, "version": version,
             "encoders": have, "detail": detail}
+
+
+class FFmpegPathError(ValueError):
+    pass
+
+
+def set_configured_path(path: str | None) -> dict:
+    """Validate and save the FFmpeg location (None clears it). Merges into render.json; other keys are kept."""
+    data = {}
+    if CONFIG_FILE.exists():
+        try:
+            data = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            raise FFmpegPathError(f"render.json could not be read: {exc}") from exc
+    if path:
+        candidate = Path(path.strip().strip('"')).expanduser()
+        if candidate.is_dir():
+            candidate = candidate / ("ffmpeg.exe" if os.name == "nt" else "ffmpeg")
+        if not candidate.is_file():
+            raise FFmpegPathError(f"No file at {candidate}.")
+        if candidate.stem.lower() != "ffmpeg":
+            raise FFmpegPathError("Choose the ffmpeg executable (ffmpeg.exe), not another program.")
+        try:
+            first = subprocess.run([str(candidate), "-hide_banner", "-version"], capture_output=True, text=True,
+                                   timeout=15).stdout.splitlines()[:1]
+        except (OSError, subprocess.SubprocessError) as exc:
+            raise FFmpegPathError(f"The file did not run: {exc}") from exc
+        if not first or not first[0].startswith("ffmpeg version"):
+            raise FFmpegPathError("The file ran but is not FFmpeg.")
+        data["ffmpeg_path"] = str(candidate)
+    else:
+        data.pop("ffmpeg_path", None)
+    CONFIG_FILE.parent.mkdir(parents=True, exist_ok=True)
+    tmp = CONFIG_FILE.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    tmp.replace(CONFIG_FILE)
+    discover.cache_clear()
+    return discover()
 
 
 def _even(n: float) -> int:

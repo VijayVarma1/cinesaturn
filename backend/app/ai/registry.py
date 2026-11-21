@@ -25,7 +25,7 @@ from pydantic import BaseModel, Field, model_validator
 
 from app.ai.base import BaseProvider, Capability
 from app.ai.providers import PROVIDER_KINDS
-from app.core.config import BACKEND_DIR
+from app.core.config import CONFIG_DIR
 
 LOOPBACK_HOSTS = {"localhost", "127.0.0.1", "::1"}
 
@@ -97,7 +97,14 @@ class AIConfig(BaseModel):
         if len(models) != len(self.models):
             raise ValueError("duplicate model ids")
 
+        from app.core import config as core_config
+
         for provider in self.providers:
+            if provider.locality == "remote" and provider.enabled and core_config.OFFLINE:
+                raise ValueError(
+                    f"provider '{provider.id}' is remote, but offline mode is on. Disable the provider or turn "
+                    "offline mode off (CINEFORGE_OFFLINE)."
+                )
             if provider.locality == "remote" and provider.enabled and not self.allow_remote_providers:
                 raise ValueError(
                     f"provider '{provider.id}' is remote, but allow_remote_providers is false. "
@@ -119,7 +126,7 @@ class AIConfig(BaseModel):
 
 def config_path() -> Path:
     override = os.environ.get("CINEFORGE_AI_CONFIG")
-    return Path(override).expanduser() if override else BACKEND_DIR / "config" / "ai_providers.json"
+    return Path(override).expanduser() if override else CONFIG_DIR / "ai_providers.json"
 
 
 def load_config(path: Path | None = None) -> AIConfig:

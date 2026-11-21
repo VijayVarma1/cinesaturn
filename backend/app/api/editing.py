@@ -113,6 +113,18 @@ def renderer_health(refresh: bool = False):
     return ffmpeg.discover()
 
 
+class FFmpegPathRequest(BaseModel):
+    path: str | None = Field(default=None, max_length=1000)
+
+
+@router.put("/api/render/ffmpeg-path")
+def set_ffmpeg_path(body: FFmpegPathRequest):
+    try:
+        return ffmpeg.set_configured_path(body.path)
+    except ffmpeg.FFmpegPathError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
 class FinalRequest(BaseModel):
     profile: str | None = Field(default=None, pattern="^(1080p|2160p|vertical_1080|square_1080)$")   # None: workflow default
     codec: str | None = Field(default=None, pattern="^(h264|h265)$")

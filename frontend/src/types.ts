@@ -682,6 +682,27 @@ export type Diagnostics = {
   recent: { failed_jobs_24h: number; failed_ai_jobs_24h: number; failed_renders_24h: number; log_errors: number; log_file: string };
 };
 
+export type OperatingMode = {
+  configured: "auto" | "standard" | "gpu"; effective: "standard" | "gpu"; reason: string; offline: boolean;
+  gpu: { present: boolean; name?: string; total_mib?: number; used_mib?: number | null; suitable?: boolean; reason: string | null };
+  capabilities: { feature: string; available: boolean; needs: string; reason: string | null }[];
+};
+export type StorageLocation = {
+  label: string; path: string; holds: string; exists: boolean; writable: boolean; free_gb: number | null;
+  total_gb: number | null; on_system_drive: boolean; warnings: string[]; file?: string;
+};
+export type StoragePaths = { root: string | null; frozen: boolean; locations: StorageLocation[] };
+export type NetworkPolicy = {
+  offline_mode: boolean; allow_remote_providers: boolean; remote_enabled: number; telemetry: string; updates: string;
+  frontend_external_resources: string; summary: string;
+  connections: { name: string; kind: string; address: string | null; locality: string; enabled: boolean; purpose: string }[];
+};
+
+export type RendererHealth = {
+  available: boolean; path: string | null; configured: string | null; version?: string; detail: string;
+  encoders?: Record<string, boolean>;
+};
+
 export type BackupInfo = { name: string; bytes: number; created_at?: string; app_version?: string; schema_revision?: string; files?: number; note?: string; error?: string };
 
 export type LfiEvidence = {

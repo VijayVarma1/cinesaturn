@@ -25,3 +25,10 @@ frontend/dist/
 
 # Restore staging (should never be committed)
 backend/restore_staging_*/
+
+# Phase 9 build outputs (never committed)
+backend/dist/
+backend/build/
+release/
+frontend/src-tauri/target/
+frontend/src-tauri/gen/

@@ -19,6 +19,10 @@ import type {
   AudioState,
   BackupInfo,
   CleanupReport,
+  NetworkPolicy,
+  RendererHealth,
+  OperatingMode,
+  StoragePaths,
   CleanupResult,
   Diagnostics,
   LfiEvidence,
@@ -43,8 +47,13 @@ import type {
   WorkflowSummary,
 } from "../types";
 
+// The desktop app injects the address of its local service (127.0.0.1, port chosen at start-up) before the page loads;
+// development uses VITE_API_URL or the usual uvicorn port.
+declare global {
+  interface Window { __CINEFORGE_API__?: string }
+}
 export const API_URL: string =
-  import.meta.env.VITE_API_URL ?? "http://localhost:8000";
+  (typeof window !== "undefined" && window.__CINEFORGE_API__) || import.meta.env.VITE_API_URL || "http://localhost:8000";
 
 export class ApiError extends Error {
   status: number;
@@ -357,6 +366,12 @@ export const api = {
   storage: () => request<StudioStorage>("/api/system/storage"),
   backups: () => request<BackupInfo[]>("/api/system/backups"),
   diagnostics: () => request<Diagnostics>("/api/system/diagnostics"),
+  operatingMode: () => request<OperatingMode>("/api/system/mode"),
+  storagePaths: () => request<StoragePaths>("/api/system/paths"),
+  networkPolicy: () => request<NetworkPolicy>("/api/system/network"),
+  rendererHealth: () => request<RendererHealth>("/api/render/health?refresh=true"),
+  setFfmpegPath: (path: string | null) =>
+    request<RendererHealth>("/api/render/ffmpeg-path", { method: "PUT", body: JSON.stringify({ path }) }),
   cleanupReport: () => request<CleanupReport>("/api/system/cleanup"),
   cleanupMove: (ids: string[], confirm: string) =>
     request<CleanupResult>("/api/system/cleanup", { method: "POST", body: JSON.stringify({ ids, confirm }) }),

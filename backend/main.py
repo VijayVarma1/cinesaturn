@@ -22,12 +22,13 @@ from app.api.images import router as images_router
 from app.api.editing import router as editing_router
 from app.api.audio import router as audio_router
 from app.api.production import router as production_router
+from app.api.system import router as system_router
 from app.api.lfi import router as lfi_router
 from app.api.incident_documents import router as incident_documents_router
 from app.api.project_documents import router as project_documents_router
 from app.api.projects import router as projects_router
 from app.api.workflows import router as workflows_router
-from app.core.config import CORS_ORIGINS, DATABASE_URL  # noqa: F401  (re-export)
+from app.core.config import ALLOWED_HOSTS, CORS_ORIGINS, DATABASE_URL  # noqa: F401  (re-export)
 from app.core.database import Base, SessionLocal, engine, get_db  # noqa: F401  (re-export)
 from app.core.logging import configure_logging, get_logger, request_id
 from app.core.migrations import current_revision, run_migrations
@@ -89,6 +90,7 @@ app.include_router(images_router)
 app.include_router(editing_router)
 app.include_router(audio_router)
 app.include_router(production_router)
+app.include_router(system_router)
 app.include_router(lfi_router)
 
 @app.middleware("http")
@@ -119,6 +121,11 @@ async def request_logging(request: Request, call_next):
     response.headers["X-Request-ID"] = rid
     return response
 
+
+if ALLOWED_HOSTS:  # desktop build: refuse requests whose Host is not this computer (DNS-rebinding protection)
+    from starlette.middleware.trustedhost import TrustedHostMiddleware
+
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=ALLOWED_HOSTS)
 
 app.add_middleware(
     CORSMiddleware,

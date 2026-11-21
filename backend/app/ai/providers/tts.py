@@ -16,9 +16,9 @@ import time
 from pathlib import Path
 
 from app.ai.base import BaseProvider, ProviderError, ProviderUnavailableError
-from app.core.config import BACKEND_DIR
+from app.core.config import CONFIG_DIR
 
-AUDIO_CONFIG = BACKEND_DIR / "config" / "audio.json"
+AUDIO_CONFIG = CONFIG_DIR / "audio.json"
 _NO_WINDOW = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
 
 

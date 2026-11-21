@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { api } from "../api/client";
 import type { CleanupReport, Diagnostics } from "../types";
-import { CleanupPanel, DiagnosticsPanel } from "./StudioPanels";
+import { CleanupPanel, DiagnosticsPanel, NetworkPolicyPanel, OperatingModePanel, RendererPanel } from "./StudioPanels";
 
 vi.mock("../api/client", () => ({ api: { cleanupReport: vi.fn(), cleanupMove: vi.fn(), diagnostics: vi.fn() }, API_URL: "" }));
 const mocked = vi.mocked(api);
@@ -51,5 +51,47 @@ describe("Diagnostics panel", () => {
     expect(screen.getByText("comfyui is offline")).toBeInTheDocument();
     expect(screen.getByText(/RTX 3060 · coordinator idle · 900 \/ 12288 MiB/)).toBeInTheDocument();
     expect(screen.getByText(/120 GB free of 900 GB/)).toBeInTheDocument();
+  });
+});
+
+describe("Desktop panels", () => {
+  it("shows Standard Mode and which features need an optional runtime", async () => {
+    vi.mocked(api).operatingMode = vi.fn().mockResolvedValue({
+      configured: "auto", effective: "standard", reason: "No NVIDIA GPU detected.", offline: false,
+      gpu: { present: false, reason: "No NVIDIA GPU detected." },
+      capabilities: [
+        { feature: "Projects, workflows, approvals, asset library", available: true, needs: "built in", reason: null },
+        { feature: "Image generation", available: false, needs: "GPU Production Mode + ComfyUI", reason: "ComfyUI is not running or not installed." },
+      ],
+    });
+    render(<OperatingModePanel />);
+    expect(await screen.findByText("Standard Mode")).toBeInTheDocument();
+    expect(screen.getByText(/ComfyUI is not running/)).toBeInTheDocument();
+    expect(screen.getAllByText("Unavailable")).toHaveLength(1);
+  });
+
+  it("lists every connection and states that there is no telemetry", async () => {
+    vi.mocked(api).networkPolicy = vi.fn().mockResolvedValue({
+      offline_mode: true, allow_remote_providers: false, remote_enabled: 0, telemetry: "none", updates: "none (no automatic update checks)",
+      frontend_external_resources: "none (fonts are bundled)", summary: "All enabled connections are on this computer.",
+      connections: [{ name: "ollama", kind: "ollama", address: "http://127.0.0.1:11434", locality: "local", enabled: true, purpose: "AI runtime" }],
+    });
+    render(<NetworkPolicyPanel />);
+    expect(await screen.findByText(/All enabled connections are on this computer\. Telemetry: none/)).toBeInTheDocument();
+    expect(screen.getByText("http://127.0.0.1:11434")).toBeInTheDocument();
+  });
+});
+
+describe("Renderer panel", () => {
+  it("saves an FFmpeg path the user typed and shows the backend's verdict", async () => {
+    vi.mocked(api).rendererHealth = vi.fn().mockResolvedValue({ available: false, path: null, configured: null, detail: "FFmpeg was not found." });
+    vi.mocked(api).setFfmpegPath = vi.fn().mockResolvedValue({ available: true, path: "C:\\\\ffmpeg\\\\bin\\\\ffmpeg.exe", configured: "C:\\\\ffmpeg\\\\bin\\\\ffmpeg.exe", version: "ffmpeg version 8.1", detail: "Ready." });
+    render(<RendererPanel />);
+    expect(await screen.findByText("Not ready")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
+    await userEvent.type(screen.getByLabelText("FFmpeg path"), "C:\\\\ffmpeg\\\\bin");
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(vi.mocked(api).setFfmpegPath).toHaveBeenCalledWith("C:\\\\ffmpeg\\\\bin"));
+    expect(await screen.findByText("Ready")).toBeInTheDocument();
   });
 });

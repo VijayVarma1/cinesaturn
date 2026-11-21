@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { Activity, DatabaseBackup, LoaderCircle, RefreshCw, ShieldCheck, Trash2 } from "lucide-react";
+import { Activity, Clapperboard, Cpu, DatabaseBackup, FolderOpen, Globe, LoaderCircle, RefreshCw, ShieldCheck, Trash2 } from "lucide-react";
 
 import { api } from "../api/client";
-import type { BackupInfo, CleanupKind, CleanupReport, Diagnostics, StudioStorage } from "../types";
+import type { BackupInfo, CleanupKind, CleanupReport, Diagnostics, NetworkPolicy, OperatingMode, RendererHealth, StoragePaths, StudioStorage } from "../types";
 import { bytes } from "../utils/format";
 
 /** Sidebar card: real disk usage of the studio data folder and free space on its drive. */
@@ -234,6 +234,146 @@ export function DiagnosticsPanel() {
           <small className="cf-muted">Log file: <code>{d.recent.log_file}</code></small>
         </>
       )}
+    </div>
+  );
+}
+
+/** Phase 9: Standard / GPU Production Mode and which features need an optional local runtime. */
+export function OperatingModePanel() {
+  const [m, setM] = useState<OperatingMode | null>(null);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    let cancelled = false;
+    api.operatingMode().then((v) => { if (!cancelled) setM(v); })
+      .catch((err) => { if (!cancelled) setError(err instanceof Error ? err.message : "Mode unavailable."); });
+    return () => { cancelled = true; };
+  }, []);
+  return (
+    <div className="cf-au-panel" data-testid="mode-panel">
+      <h2><Cpu size={16} /> Operating mode</h2>
+      {error && <small className="cf-stage-error">{error}</small>}
+      {m && (
+        <>
+          <p><strong>{m.effective === "gpu" ? "GPU Production Mode" : "Standard Mode"}</strong>
+            {m.configured !== "auto" && ` (selected: ${m.configured})`} — {m.reason}{m.offline ? " · Offline mode on" : ""}</p>
+          <ul className="cf-ed-issues">
+            {m.capabilities.map((c) => (
+              <li key={c.feature}>
+                <span className={c.available ? "cf-muted" : "cf-stage-error"}>{c.available ? "Available" : "Unavailable"}</span>
+                {" · "}{c.feature} <small className="cf-muted">({c.needs}{c.reason ? ` — ${c.reason}` : ""})</small>
+              </li>
+            ))}
+          </ul>
+          <small className="cf-muted">Change the mode in settings.json in the storage folder (mode: auto, standard or gpu), then restart.</small>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** Phase 9: where data is stored, free space and warnings (read-only; relocation is a guided command). */
+export function StorageLocationsPanel() {
+  const [p, setP] = useState<StoragePaths | null>(null);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    let cancelled = false;
+    api.storagePaths().then((v) => { if (!cancelled) setP(v); })
+      .catch((err) => { if (!cancelled) setError(err instanceof Error ? err.message : "Storage information unavailable."); });
+    return () => { cancelled = true; };
+  }, []);
+  return (
+    <div className="cf-au-panel" data-testid="storage-panel">
+      <h2><FolderOpen size={16} /> Storage locations</h2>
+      {error && <small className="cf-stage-error">{error}</small>}
+      {p && (
+        <>
+          {p.root && <p className="cf-muted">Storage folder: <code>{p.root}</code></p>}
+          <ul className="cf-ed-issues">
+            {p.locations.map((l) => (
+              <li key={l.label}>
+                <strong>{l.label}</strong>: <code>{l.file ?? l.path}</code> · {l.free_gb ?? "?"} GB free · {l.holds}
+                {l.warnings.map((w) => <span key={w} className="cf-stage-error"> · {w}</span>)}
+              </li>
+            ))}
+          </ul>
+          <small className="cf-muted">To move everything to another drive: close CineForge, then run <code>cineforge-backend relocate --to D:\CineForgeData</code>. Files are copied and verified; the old folder is kept.</small>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** Phase 9: every outbound connection the application may make. */
+export function NetworkPolicyPanel() {
+  const [n, setN] = useState<NetworkPolicy | null>(null);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    let cancelled = false;
+    api.networkPolicy().then((v) => { if (!cancelled) setN(v); })
+      .catch((err) => { if (!cancelled) setError(err instanceof Error ? err.message : "Network policy unavailable."); });
+    return () => { cancelled = true; };
+  }, []);
+  return (
+    <div className="cf-au-panel" data-testid="network-panel">
+      <h2><Globe size={16} /> Network and privacy</h2>
+      {error && <small className="cf-stage-error">{error}</small>}
+      {n && (
+        <>
+          <p>{n.summary} Telemetry: {n.telemetry}. Updates: {n.updates}. Offline mode: {n.offline_mode ? "on" : "off"}.</p>
+          <ul className="cf-ed-issues">
+            {n.connections.map((c) => (
+              <li key={c.name}>{c.name} · {c.locality} · {c.enabled ? "enabled" : "disabled"} · <code>{c.address ?? "-"}</code> · {c.purpose}</li>
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** Phase 9: FFmpeg is not bundled; the user points CineForge at an approved copy. */
+export function RendererPanel() {
+  const [h, setH] = useState<RendererHealth | null>(null);
+  const [path, setPath] = useState("");
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    api.rendererHealth().then((v) => { if (!cancelled) setH(v); })
+      .catch((err) => { if (!cancelled) setMessage(err instanceof Error ? err.message : "Renderer status unavailable."); });
+    return () => { cancelled = true; };
+  }, []);
+  async function save(value: string | null) {
+    setBusy(true);
+    setMessage("");
+    try {
+      const next = await api.setFfmpegPath(value);
+      setH(next);
+      setPath("");
+      setMessage(value ? "Saved." : "Cleared: CineForge will look for FFmpeg on PATH.");
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : "Could not save the path.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="cf-au-panel" data-testid="renderer-panel">
+      <h2><Clapperboard size={16} /> Renderer (FFmpeg)</h2>
+      {h && (
+        <p>
+          <span className={h.available ? "cf-muted" : "cf-stage-error"}>{h.available ? "Ready" : "Not ready"}</span>
+          {" · "}{h.path ? <code>{h.path}</code> : "not found"}{h.version ? ` · ${h.version}` : ""} · {h.detail}
+        </p>
+      )}
+      <div className="cf-dir-controls">
+        <input className="cf-ed-note" placeholder="Path to ffmpeg.exe (or its folder)" value={path} maxLength={1000}
+          aria-label="FFmpeg path" onChange={(e) => setPath(e.target.value)} />
+        <button className="cf-stage-btn primary" disabled={busy || !path.trim()} onClick={() => save(path.trim())}>Save</button>
+        {h?.configured && <button className="cf-stage-btn" disabled={busy} onClick={() => save(null)}>Clear</button>}
+      </div>
+      {message && <small>{message}</small>}
+      <small className="cf-muted">FFmpeg is not included with CineForge. Use the copy approved by your IT department.</small>
     </div>
   );
 }
