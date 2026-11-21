@@ -149,7 +149,7 @@ def test_full_storyboard_prompts_built_from_identities(client, make_project, sb_
     spec = shot["image_spec"]
     assert "weathered woman in her 50s, navy oilskin coat" in spec["prompt"]   # identity text injected by code
     assert "whitewashed stone tower" in spec["prompt"]
-    assert spec["width"] == 1344 and spec["height"] == 768 and spec["spec_version"] == "1.0"
+    assert spec["width"] == 1344 and spec["height"] == 768 and spec["spec_version"] == "1.1"
     assert spec["disclosure_label"] is None and spec["provenance"] == "creative"
     assert {r["name"] for r in spec["identity_refs"]} == {"Mara", "Lighthouse"}
     assert shot["shot_id"].startswith(f"P{pid}-SB1-S01-")
@@ -234,6 +234,30 @@ def test_lfi_conventions_and_provenance_rules():
                             negative_prompt=lfi.negative_prompt, disclosure_labels=lfi.disclosure_labels)
     assert spec["disclosure_label"].startswith("ILLUSTRATIVE")
     assert "real incident photograph" in spec["negative_prompt"] or "photojournalism" in spec["negative_prompt"]
+
+
+def test_prompt_assembly_v11_selective_and_budgeted():
+    long_fragment = "MARA: " + " ".join(["weathered"] * 30) + ". Second sentence about her coat. " + "x " * 40
+    ids = {
+        "Mara": {"id": 1, "kind": "character", "name": "Mara", "version": 1, "prompt_fragment": long_fragment},
+        "Lighthouse": {"id": 2, "kind": "location", "name": "Lighthouse", "version": 1,
+                       "prompt_fragment": "LIGHTHOUSE: stone tower on a cliff. Its beam sweeps the sea."},
+        "Logbook": {"id": 3, "kind": "prop", "name": "Logbook", "version": 1, "prompt_fragment": "LOGBOOK: leather book"},
+        "Rusted Key": {"id": 4, "kind": "prop", "name": "Rusted Key", "version": 1, "prompt_fragment": "KEY: iron key"},
+    }
+    shot = Shot.model_validate({**shots_reply()["shots"][0],
+        "description": "Mara opens the logbook at the desk. The sound of waves echoes through the room.",
+        "lighting": "beam dark, single lantern", "props": ["Logbook", "Rusted Key"]})
+    spec = build_image_spec(shot=shot, shot_id="T1", identities=ids, style="Dark and atmospheric",
+                            aspect_ratio="2.39:1", negative_prompt="n", disclosure_labels={})
+    p = spec["prompt"]
+    assert "LOGBOOK: leather book" in p and "KEY: iron key" not in p          # only props in frame
+    assert spec["omitted_props"] == ["Rusted Key"]
+    assert {r["name"] for r in spec["identity_refs"]} == {"Mara", "Lighthouse", "Logbook"}
+    assert "echoes" not in p and spec["removed_non_visual"]                    # sounds removed
+    assert p.index("beam dark") < p.index("LIGHTHOUSE:")                       # shot lighting before identity
+    assert spec["prompt_words"] <= 45 + 15 + 40 + 35 + 15 + 15 + 12 + 20      # within budget
+    assert (spec["width"], spec["height"]) == (1536, 640)
 
 
 def test_transitions_use_fixed_vocabulary():

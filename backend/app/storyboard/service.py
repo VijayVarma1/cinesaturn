@@ -117,7 +117,9 @@ def start_identities(db: Session, project: Project) -> GenerationJob:
           "description (at most 50 words) that will be reused verbatim in every shot.\n"
           "The prompt_fragment must stand alone in ANY scene: a character's describes only the person (age, build, "
           "face, hair, wardrobe) - no setting, lighting, pose or action; a location's describes only the place - no "
-          "people. Start each prompt_fragment with the name in capitals, e.g. 'MARA: ...'.\n"
+          "people. A location's describes permanent physical features only - no lighting, weather, time of day "
+          "or state of lights (shots set those). Start each prompt_fragment with the name in capitals, "
+          "e.g. 'MARA: ...'.\n"
           "Include recurring props that appear in more than one scene (e.g. a logbook, a lantern), if any.\n"
         + (f"Already locked (do not change, but you may omit them): {', '.join(sorted(locked))}\n" if locked else "")
         + "Rules:\n" + "\n".join(f"- {r}" for r in config.identity_rules)
@@ -333,7 +335,9 @@ def _create_scene_job(db: Session, sb: Storyboard, scene: StoryboardScene) -> st
         f"Scene {scene.number} of {len(ordered)} — {scene.source_scene['plan_scene'].get('title')}\n"
         f"{_scene_text(scene.source_scene.get('content'))}\n\n"
         f"Break this scene into shots that cover all of its action and lines, in order. The shots' durations must "
-        f"add up to about {target:.0f} seconds. Describe in each 'description' only what happens in the frame.\n"
+        f"add up to about {target:.0f} seconds. Describe in each 'description' only what is VISIBLE in the frame - "
+        f"no sounds. List under 'props' only props visible in that shot, and name them in the description. Put "
+        f"the shot's own lighting state (e.g. 'beam dark', 'lantern lit') in 'lighting'.\n"
         + (f"The previous scene ended on: {prev_last}. Do not repeat that shot.\n" if prev_last else "")
         + (f"\nREVISION requested by the producer: {notes}\nCurrent shots:\n"
            + "\n".join(f"{n}. {s['shot_type']}: {s['description']}" for n, s in enumerate(scene.shots or [], 1))
@@ -434,12 +438,11 @@ def _identity_map(db: Session, project_id: int) -> dict[str, dict]:
 
 
 def _visual_style(db: Session, project: Project) -> tuple[str, str]:
+    # Only the brief's short style label. The concept's visual_style is narrative prose about specific
+    # scenes (e.g. "the beam casting shadows... the sea as a ghostly presence") and must not be appended
+    # to every prompt.
     brief = approved_brief(db, project)
-    selection = selected_concept(db, project)
-    style = ", ".join(filter(None, [
-        selection[1].get("visual_style") if selection else None,
-        brief.data.get("visual_style") if brief else None,
-    ]))
+    style = (brief.data.get("visual_style") if brief else "") or ""
     aspect = (brief.data.get("aspect_ratio") if brief else None) or "16:9"
     return style, aspect
 

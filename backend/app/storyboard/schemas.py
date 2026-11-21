@@ -37,7 +37,16 @@ def normalise_transition(value: str | None) -> str:
         if needle in v:
             return result
     return "cut"
-IMAGE_SPEC_VERSION = "1.0"
+IMAGE_SPEC_VERSION = "1.1"
+
+# Prompt assembly budgets (words). SDXL reads prompts in 77-token chunks and follows text beyond the
+# first one or two chunks poorly, so each part is trimmed at sentence boundaries to its budget.
+BUDGET = {"description": 45, "character": 40, "location": 35, "prop": 15, "lighting": 15,
+          "composition": 15, "style": 12}
+_NON_VISUAL = re.compile(
+    r"\b(sound|sounds|hear|hears|heard|hearing|echo|echoes|echoing|roar|roars|roaring|howl|howls|howling|"
+    r"whisper|whispers|whispering|noise|noises|silence|audible|voice|voices)\b", re.IGNORECASE)
+_SENTENCE = re.compile(r"(?<=[.!?])\s+")
 
 ASPECT_SIZES = {  # SDXL-friendly sizes, ~1 megapixel
     "16:9": (1344, 768), "2.39:1": (1536, 640), "9:16": (768, 1344), "1:1": (1024, 1024), "4:3": (1152, 896),
@@ -227,6 +236,39 @@ def check_shots(
 
 # --------------------------------------------------------------- image spec
 
+def _sentences(text: str) -> list[str]:
+    return [s.strip() for s in _SENTENCE.split(text or "") if s.strip()]
+
+
+def visual_only(text: str) -> tuple[str, list[str]]:
+    """Drop sentences about sound; an image cannot show them. Keeps the first sentence if all would go."""
+    sentences = _sentences(text)
+    kept = [s for s in sentences if not _NON_VISUAL.search(s)]
+    removed = [s for s in sentences if _NON_VISUAL.search(s)]
+    if not kept and sentences:
+        return sentences[0], removed[1:]
+    return " ".join(kept), removed
+
+
+def fit(text: str, words: int) -> str:
+    """Trim to a word budget, preferring whole sentences."""
+    out: list[str] = []
+    for sentence in _sentences(text):
+        if len(" ".join(out + [sentence]).split()) <= words:
+            out.append(sentence)
+        else:
+            break
+    if not out:  # first sentence alone is too long
+        return " ".join((text or "").split()[:words]).rstrip(",;:")
+    return " ".join(out)
+
+
+def _mentioned(name: str, *texts: str) -> bool:
+    haystack = " ".join(texts).lower()
+    keywords = [w for w in re.findall(r"[a-z]+", name.lower()) if len(w) > 3]
+    return any(w in haystack for w in keywords) if keywords else name.lower() in haystack
+
+
 def build_image_spec(
     *,
     shot: Shot,
@@ -237,9 +279,23 @@ def build_image_spec(
     negative_prompt: str,
     disclosure_labels: dict[str, str],
 ) -> dict:
-    """Deterministic, provider-independent image-generation specification."""
+    """
+    Deterministic, provider-independent image-generation specification (assembly v1.1).
+
+    Order = priority: camera, what is visible, the shot's own lighting, then the identities that are
+    actually in frame, then a short project style. Shot lighting comes before identity text so a
+    shot-specific state (e.g. "beam dark") outweighs a location's general description.
+    Props are included only when the shot's description or composition mentions them.
+    """
     width, height = ASPECT_SIZES.get(aspect_ratio, ASPECT_SIZES["16:9"])
-    refs = [identities[n] for n in [*shot.characters, shot.location, *shot.props] if n and n in identities]
+    description, removed = visual_only(shot.description)
+    characters = [identities[n] for n in shot.characters if n in identities]
+    location = identities.get(shot.location) if shot.location else None
+    props_in_frame = [n for n in shot.props if n in identities and _mentioned(n, shot.description, shot.composition)]
+    omitted_props = [n for n in shot.props if n not in props_in_frame]
+    props = [identities[n] for n in props_in_frame]
+    refs = [*characters, *([location] if location else []), *props]
+
     camera = ", ".join(filter(None, [
         f"{shot.shot_type.replace('_', ' ')} shot",
         f"{shot.camera_angle.replace('_', ' ')} angle",
@@ -247,11 +303,13 @@ def build_image_spec(
     ]))
     parts = [
         camera,
-        shot.description,
-        *[r["prompt_fragment"] for r in refs],
-        shot.lighting and f"lighting: {shot.lighting}",
-        shot.composition and f"composition: {shot.composition}",
-        style,
+        fit(description, BUDGET["description"]),
+        shot.lighting and f"lighting: {fit(shot.lighting, BUDGET['lighting'])}",
+        *[fit(r["prompt_fragment"], BUDGET["character"]) for r in characters],
+        location and fit(location["prompt_fragment"], BUDGET["location"]),
+        *[fit(r["prompt_fragment"], BUDGET["prop"]) for r in props],
+        shot.composition and f"composition: {fit(shot.composition, BUDGET['composition'])}",
+        style and fit(style, BUDGET["style"]),
     ]
     prompt = ". ".join(p.strip().rstrip(".") for p in parts if p and p.strip())
     seed = int(sha1(shot_id.encode()).hexdigest()[:8], 16)
@@ -259,6 +317,9 @@ def build_image_spec(
         "spec_version": IMAGE_SPEC_VERSION,
         "shot_id": shot_id,
         "prompt": prompt,
+        "prompt_words": len(prompt.split()),
+        "omitted_props": omitted_props,
+        "removed_non_visual": removed,
         "negative_prompt": negative_prompt,
         "width": width,
         "height": height,
