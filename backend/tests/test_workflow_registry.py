@@ -11,10 +11,15 @@ def test_all_definitions_load():
     assert {"ai_filmmaking", "industrial_safety_lfi", "product_explainer"} <= ids
 
 
-def test_planned_workflows_can_be_hidden():
+def test_planned_workflows_can_be_hidden(monkeypatch):
+    import app.workflows.registry as registry
+
+    real = registry._registry()
+    planned = real["product_explainer"].model_copy(update={"id": "future_workflow", "status": "planned"})
+    monkeypatch.setattr(registry, "_registry", lambda: {**real, "future_workflow": planned})
     active = {w.id for w in list_workflows(include_planned=False)}
-    assert "product_explainer" not in active
-    assert "ai_filmmaking" in active
+    assert "future_workflow" not in active
+    assert {"ai_filmmaking", "product_explainer"} <= active
 
 
 def test_lfi_workflow_keeps_human_verification_gates():

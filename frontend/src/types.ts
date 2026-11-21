@@ -47,12 +47,14 @@ export type StageStatus =
   | "in_review"
   | "approved"
   | "completed"
-  | "needs_revision";
+  | "needs_revision"
+  | "skipped";
 
 export type ProjectStage = WorkflowStageInfo & {
   status: StageStatus;
   exit_conditions: ExitCondition[];
   manual: boolean;
+  optional?: boolean;
   notes: string;
   started_at: string | null;
   completed_at: string | null;
@@ -551,6 +553,8 @@ export type EditingState = {
   stage_status: string | null;
   locked: boolean;
   formats: string[];
+  default_format?: string;
+  render_defaults?: { default_profile: string; default_codec: string; default_subtitles: string; formats: string[] };
   transitions: string[];
   motions: string[];
   fps_options: number[];

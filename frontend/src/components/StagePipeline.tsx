@@ -20,9 +20,10 @@ const STATUS_LABEL: Record<StageStatus, string> = {
   approved: "Approved",
   completed: "Completed",
   needs_revision: "Needs revision",
+  skipped: "Skipped (optional)",
 };
 
-const DONE: StageStatus[] = ["approved", "completed"];
+const DONE: StageStatus[] = ["approved", "completed", "skipped"];
 
 type Action = { label: string; status: StageStatus; primary?: boolean };
 
@@ -30,11 +31,17 @@ function actionsFor(stage: ProjectStage, earlierDone: boolean): Action[] {
   switch (stage.status) {
     case "not_started":
     case "needs_revision":
-      return earlierDone ? [{ label: "Start", status: "in_progress", primary: true }] : [];
+      if (!earlierDone) return [];
+      return stage.optional
+        ? [{ label: "Start", status: "in_progress", primary: true }, { label: "Skip (optional)", status: "skipped" }]
+        : [{ label: "Start", status: "in_progress", primary: true }];
     case "in_progress":
-      return stage.requires_approval
-        ? [{ label: "Submit for review", status: "in_review", primary: true }]
-        : [{ label: "Mark complete", status: "completed", primary: true }];
+      return [
+        ...(stage.requires_approval
+          ? [{ label: "Submit for review", status: "in_review" as StageStatus, primary: true }]
+          : [{ label: "Mark complete", status: "completed" as StageStatus, primary: true }]),
+        ...(stage.optional ? [{ label: "Skip (optional)", status: "skipped" as StageStatus }] : []),
+      ];
     case "in_review":
       return [
         { label: "Approve", status: "approved", primary: true },
@@ -42,6 +49,7 @@ function actionsFor(stage: ProjectStage, earlierDone: boolean): Action[] {
       ];
     case "approved":
     case "completed":
+    case "skipped":
       return [{ label: "Reopen", status: "in_progress" }];
   }
 }

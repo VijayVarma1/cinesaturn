@@ -27,6 +27,7 @@ from app.workflows.stages import (
     IN_REVIEW,
     NEEDS_REVISION,
     NOT_STARTED,
+    SKIPPED,
     STAGE_CATALOGUE,
 )
 
@@ -154,6 +155,16 @@ def transition_stage(
         stage.completed_at = now
         _on_stage_approved(db, project, stage_key)
 
+    elif new_status == SKIPPED:
+        if ref is None or not ref.optional:
+            fail("only stages this workflow marks as optional can be skipped")
+        if old not in (NOT_STARTED, NEEDS_REVISION, IN_PROGRESS):
+            fail("only a stage that is not finished can be skipped")
+        blocking = [s.stage_key for s in stages if s.sequence < stage.sequence and s.status not in DONE_STATUSES]
+        if blocking:
+            fail(f"earlier stages are not finished ({', '.join(blocking)})")
+        stage.completed_at = now
+
     elif new_status == COMPLETED:
         if old != IN_PROGRESS:
             fail("only a stage in progress can be completed")
@@ -197,6 +208,7 @@ def _on_stage_approved(db: Session, project: Project, stage_key: str) -> None:
 def describe_stage(stage: ProjectStage, db: Session | None = None) -> dict:
     stage_type = STAGE_CATALOGUE[stage.stage_key]
     conditions: list[dict] = []
+    ref = None
     if db is not None:
         workflow = get_workflow(stage.project.workflow_id)
         ref = stage_ref(workflow, stage.stage_key) if workflow else None
@@ -213,6 +225,7 @@ def describe_stage(stage: ProjectStage, db: Session | None = None) -> dict:
         "sequence": stage.sequence,
         "status": stage.status,
         "requires_approval": stage.requires_approval,
+        "optional": bool(db is not None and ref is not None and ref.optional),
         "notes": stage.notes,
         "started_at": stage.started_at,
         "completed_at": stage.completed_at,

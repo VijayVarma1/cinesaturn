@@ -37,6 +37,11 @@ def system_prompt(workflow: WorkflowDefinition) -> str:
         parts.append(director.guidance)
     rules = CORE_RULES + (director.constraints if director else [])
     parts.append("Rules:\n" + "\n".join(f"{i}. {rule}" for i, rule in enumerate(rules, start=1)))
+    audio = workflow.audio
+    if audio.narration_style or audio.music_direction:
+        parts.append("Audio conventions: " + " ".join(filter(None, [
+            audio.narration_style and f"Narration: {audio.narration_style}",
+            audio.music_direction and f"Music: {audio.music_direction}"])))
     return "\n\n".join(parts)
 
 

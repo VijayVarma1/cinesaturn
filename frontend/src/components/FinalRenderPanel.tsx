@@ -16,7 +16,9 @@ const PROFILE_FORMAT: Record<string, string> = { "1080p": "16:9", "2160p": "16:9
 export default function FinalRenderPanel({ projectId, state, working, act }: Props) {
   const approved = state.history.find((h) => h.id === state.approved_id) ?? null;
   const format = state.latest?.id === state.approved_id ? state.latest?.content.format : undefined;
-  const [form, setForm] = useState({ profile: "1080p", codec: "h264", subtitles: "soft", intro_text: "", outro_text: "", intro_seconds: 4, outro_seconds: 4 });
+  const defaults = state.render_defaults;
+  const [form, setForm] = useState({ profile: "", codec: defaults?.default_codec ?? "h264", subtitles: defaults?.default_subtitles ?? "soft",
+    intro_text: "", outro_text: "", intro_seconds: 4, outro_seconds: 4 });
   const [ack, setAck] = useState<RenderJobView | null>(null);
   const finals = state.renders.filter((r) => r.kind === "final");
   const rendering = state.renders.some((r) => r.status === "queued" || r.status === "running");
@@ -33,6 +35,7 @@ export default function FinalRenderPanel({ projectId, state, working, act }: Pro
           <div className="cf-ed-settings">
             <label>Profile
               <select value={form.profile} onChange={(e) => setForm({ ...form, profile: e.target.value })}>
+                <option value="">Match the timeline format</option>
                 {profiles.map((p) => <option key={p} value={p}>{p.replace("_", " ")}</option>)}
               </select>
             </label>
@@ -54,7 +57,7 @@ export default function FinalRenderPanel({ projectId, state, working, act }: Pro
             <label>Outro card text <input value={form.outro_text} maxLength={200} onChange={(e) => setForm({ ...form, outro_text: e.target.value })} /></label>
             <label>Seconds <input type="number" min={1} max={15} value={form.outro_seconds} onChange={(e) => setForm({ ...form, outro_seconds: Number(e.target.value) })} /></label>
             <button className="primary-button" disabled={working || rendering || !state.renderer.available}
-              onClick={() => act(() => api.renderFinal(projectId, approved.id, form), true)}><Film size={14} /> Render final film</button>
+              onClick={() => act(() => api.renderFinal(projectId, approved.id, { ...form, profile: form.profile || null }), true)}><Film size={14} /> Render final film</button>
           </div>
         </>
       )}

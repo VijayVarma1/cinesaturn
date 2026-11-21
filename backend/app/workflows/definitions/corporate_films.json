@@ -1,0 +1,232 @@
+{
+  "id": "corporate_films",
+  "name": "Corporate Films",
+  "category": "Corporate & internal communication",
+  "status": "active",
+  "version": "1.0.0",
+  "icon": "building",
+  "default_genre": "Corporate",
+  "description": "Company overviews, leadership messages, culture, change and recruitment films built from approved key messages.",
+  "brief_fields": [
+    {
+      "key": "organisation",
+      "label": "Organisation / business unit",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "purpose",
+      "label": "Film purpose",
+      "type": "select",
+      "required": true,
+      "options": [
+        "Company overview",
+        "Leadership message",
+        "Culture and values",
+        "Change announcement",
+        "Recruitment",
+        "Annual review",
+        "Event opener"
+      ]
+    },
+    {
+      "key": "key_messages",
+      "label": "Approved key messages",
+      "type": "list",
+      "required": true,
+      "help": "Only these messages and facts will be used."
+    },
+    {
+      "key": "audience",
+      "label": "Audience",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "tone",
+      "label": "Tone",
+      "type": "select",
+      "required": true,
+      "options": [
+        "Inspiring",
+        "Reassuring",
+        "Professional",
+        "Celebratory",
+        "Direct"
+      ]
+    },
+    {
+      "key": "duration",
+      "label": "Duration",
+      "type": "select",
+      "required": true,
+      "options": [
+        "60 seconds",
+        "90 seconds",
+        "2 minutes",
+        "3 minutes",
+        "5 minutes"
+      ]
+    },
+    {
+      "key": "brand_guidelines",
+      "label": "Brand guidelines (colours, style)",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "sign_off",
+      "label": "Who signs off the film",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "aspect_ratio",
+      "label": "Frame format",
+      "type": "select",
+      "required": true,
+      "options": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ],
+      "help": "Images are generated natively in this format (vertical and square are composed for their frame, not cropped)."
+    },
+    {
+      "key": "language",
+      "label": "Language",
+      "type": "text",
+      "required": false
+    }
+  ],
+  "required_inputs": [],
+  "stages": [
+    {
+      "key": "creative_brief",
+      "requires_approval": true,
+      "exit_conditions": [
+        "brief_complete"
+      ]
+    },
+    {
+      "key": "key_messaging",
+      "requires_approval": true,
+      "exit_conditions": [
+        "concept_selected",
+        "production_plan_approved"
+      ]
+    },
+    {
+      "key": "screenplay",
+      "requires_approval": true,
+      "exit_conditions": [
+        "screenplay_approved"
+      ]
+    },
+    {
+      "key": "characters_locations",
+      "exit_conditions": [
+        "identities_locked"
+      ]
+    },
+    {
+      "key": "storyboard",
+      "requires_approval": true,
+      "exit_conditions": [
+        "storyboard_approved"
+      ]
+    },
+    {
+      "key": "image_generation",
+      "exit_conditions": [
+        "images_approved"
+      ]
+    },
+    {
+      "key": "video_generation",
+      "optional": true
+    },
+    {
+      "key": "audio_production",
+      "exit_conditions": [
+        "audio_approved"
+      ]
+    },
+    {
+      "key": "editing",
+      "exit_conditions": [
+        "timeline_approved"
+      ]
+    },
+    {
+      "key": "quality_review",
+      "requires_approval": true,
+      "exit_conditions": [
+        "final_render_qa_passed"
+      ]
+    },
+    {
+      "key": "final_export",
+      "exit_conditions": [
+        "final_film_approved"
+      ]
+    }
+  ],
+  "director": {
+    "enabled": true,
+    "concept_stage": "key_messaging",
+    "guidance": "Develop corporate film approaches that carry the approved key messages clearly and credibly for the audience.",
+    "constraints": [
+      "Use only the key messages and facts in the brief; never invent figures, results, quotes or commitments.",
+      "Do not depict or name real executives or employees; use generic presenters and role holders.",
+      "Keep claims modest and verifiable; no superlatives that the brief does not support."
+    ]
+  },
+  "storyboard": {
+    "conventions": "Polished corporate coverage: workplace establishing shots, people at work (generic, diverse, non-identifiable), presenter medium shots, text cards for each key message, brand-colour graphics.",
+    "shot_types": [
+      "establishing",
+      "wide",
+      "medium",
+      "medium_close_up",
+      "close_up",
+      "insert",
+      "presenter",
+      "text_card",
+      "diagram"
+    ],
+    "provenance": [
+      "creative"
+    ],
+    "rules": [
+      "Each key message appears once on screen as a text_card or on_screen_text.",
+      "No logos or trademarks other than those named in the brief."
+    ]
+  },
+  "screenplay": {
+    "conventions": [
+      "Narration or a generic presenter speaks; no invented quotes from named people.",
+      "Each scene carries exactly one key message from the brief."
+    ]
+  },
+  "audio": {
+    "narration_style": "Professional, clear, measured pace.",
+    "music_direction": "Corporate, unobtrusive underscore.",
+    "require_subtitles": true
+  },
+  "render": {
+    "default_format": "16:9",
+    "formats": [
+      "16:9",
+      "9:16",
+      "1:1"
+    ],
+    "default_profile": "1080p",
+    "default_codec": "h264",
+    "default_subtitles": "soft"
+  },
+  "validation": {
+    "min_film_seconds": 30,
+    "max_film_seconds": 600
+  }
+}

@@ -1,0 +1,228 @@
+{
+  "id": "education_training",
+  "name": "Education & Training",
+  "category": "Learning & development",
+  "status": "active",
+  "version": "1.0.0",
+  "icon": "graduation-cap",
+  "default_genre": "Educational",
+  "description": "Instructional films with explicit learning objectives, plain-language explanation, recaps and knowledge checks; subtitles required.",
+  "brief_fields": [
+    {
+      "key": "topic",
+      "label": "Topic",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "learning_objectives",
+      "label": "Learning objectives",
+      "type": "list",
+      "required": true,
+      "help": "What learners can do after watching. One per line."
+    },
+    {
+      "key": "audience",
+      "label": "Learners",
+      "type": "select",
+      "required": true,
+      "options": [
+        "New starters",
+        "Front-line staff",
+        "Technicians",
+        "Supervisors",
+        "Managers",
+        "School students",
+        "General public"
+      ]
+    },
+    {
+      "key": "prior_knowledge",
+      "label": "Assumed prior knowledge",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "source_material",
+      "label": "Approved source material / facts",
+      "type": "textarea",
+      "required": true,
+      "help": "The film teaches only what is stated here."
+    },
+    {
+      "key": "knowledge_checks",
+      "label": "Knowledge checks",
+      "type": "select",
+      "required": true,
+      "options": [
+        "None",
+        "Recap questions at the end",
+        "A question after each section"
+      ]
+    },
+    {
+      "key": "duration",
+      "label": "Duration",
+      "type": "select",
+      "required": true,
+      "options": [
+        "2 minutes",
+        "3 minutes",
+        "5 minutes",
+        "8 minutes",
+        "12 minutes"
+      ]
+    },
+    {
+      "key": "aspect_ratio",
+      "label": "Frame format",
+      "type": "select",
+      "required": true,
+      "options": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ],
+      "help": "Images are generated natively in this format (vertical and square are composed for their frame, not cropped)."
+    },
+    {
+      "key": "language",
+      "label": "Language",
+      "type": "text",
+      "required": false
+    }
+  ],
+  "required_inputs": [],
+  "stages": [
+    {
+      "key": "creative_brief",
+      "requires_approval": true,
+      "exit_conditions": [
+        "brief_complete"
+      ]
+    },
+    {
+      "key": "learning_design",
+      "requires_approval": true,
+      "exit_conditions": [
+        "concept_selected",
+        "production_plan_approved"
+      ]
+    },
+    {
+      "key": "screenplay",
+      "requires_approval": true,
+      "exit_conditions": [
+        "screenplay_approved"
+      ]
+    },
+    {
+      "key": "characters_locations",
+      "exit_conditions": [
+        "identities_locked"
+      ]
+    },
+    {
+      "key": "storyboard",
+      "requires_approval": true,
+      "exit_conditions": [
+        "storyboard_approved"
+      ]
+    },
+    {
+      "key": "image_generation",
+      "exit_conditions": [
+        "images_approved"
+      ]
+    },
+    {
+      "key": "video_generation",
+      "optional": true
+    },
+    {
+      "key": "audio_production",
+      "exit_conditions": [
+        "audio_approved"
+      ]
+    },
+    {
+      "key": "editing",
+      "exit_conditions": [
+        "timeline_approved"
+      ]
+    },
+    {
+      "key": "quality_review",
+      "requires_approval": true,
+      "exit_conditions": [
+        "final_render_qa_passed"
+      ]
+    },
+    {
+      "key": "final_export",
+      "exit_conditions": [
+        "final_film_approved"
+      ]
+    }
+  ],
+  "director": {
+    "enabled": true,
+    "concept_stage": "learning_design",
+    "guidance": "Design instructional approaches: each scene serves one learning objective, explain, show, then recap.",
+    "constraints": [
+      "Teach only what the approved source material in the brief states; never invent procedures, values or rules.",
+      "Plain language at the learners' level; define any technical term the first time it is used.",
+      "If knowledge checks are requested, plan them as text_card scenes with the answer revealed after a pause."
+    ]
+  },
+  "storyboard": {
+    "conventions": "Clear instructional coverage: wide shots that orient, close-ups and inserts that show the exact detail being taught, diagrams for processes, text cards for objectives, key points and questions.",
+    "shot_types": [
+      "establishing",
+      "wide",
+      "medium",
+      "close_up",
+      "extreme_close_up",
+      "insert",
+      "presenter",
+      "diagram",
+      "text_card",
+      "screen_capture"
+    ],
+    "provenance": [
+      "creative",
+      "illustrative"
+    ],
+    "disclosure_labels": {},
+    "rules": [
+      "Open with the learning objectives on a text_card.",
+      "Every procedure step gets its own shot, in order."
+    ]
+  },
+  "screenplay": {
+    "conventions": [
+      "Narration-led and plain-language; at most two sentences per idea.",
+      "Begin with the objectives, end with a recap of the key points.",
+      "Knowledge-check questions are written in full, followed by their answers from the source material."
+    ]
+  },
+  "audio": {
+    "narration_style": "Patient, clear, friendly teacher; slower pace.",
+    "music_direction": "Minimal or none under explanation.",
+    "require_subtitles": true
+  },
+  "render": {
+    "default_format": "16:9",
+    "formats": [
+      "16:9",
+      "1:1"
+    ],
+    "default_profile": "1080p",
+    "default_codec": "h264",
+    "default_subtitles": "burned"
+  },
+  "validation": {
+    "min_film_seconds": 60,
+    "max_film_seconds": 1200
+  }
+}

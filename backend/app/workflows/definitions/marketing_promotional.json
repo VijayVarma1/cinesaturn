@@ -1,0 +1,233 @@
+{
+  "id": "marketing_promotional",
+  "name": "Marketing & Promotional",
+  "category": "Marketing & advertising",
+  "status": "active",
+  "version": "1.0.0",
+  "icon": "megaphone",
+  "default_genre": "Promotional",
+  "description": "Short campaign and social films: one message, one offer, a clear call to action and mandatory disclaimers; vertical by default.",
+  "brief_fields": [
+    {
+      "key": "product_or_offer",
+      "label": "Product, service or offer",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "campaign_goal",
+      "label": "Campaign goal",
+      "type": "select",
+      "required": true,
+      "options": [
+        "Awareness",
+        "Launch",
+        "Promotion / offer",
+        "Event",
+        "Lead generation",
+        "Recruitment"
+      ]
+    },
+    {
+      "key": "key_message",
+      "label": "Single key message",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "approved_claims",
+      "label": "Approved claims",
+      "type": "list",
+      "required": false,
+      "help": "Only these claims may be stated."
+    },
+    {
+      "key": "call_to_action",
+      "label": "Call to action",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "mandatory_disclaimers",
+      "label": "Mandatory disclaimers / offer terms",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "channels",
+      "label": "Channels",
+      "type": "list",
+      "required": false,
+      "help": "e.g. Instagram Reels, YouTube Shorts, LinkedIn"
+    },
+    {
+      "key": "audience",
+      "label": "Audience",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "brand_identity",
+      "label": "Brand identity",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "duration",
+      "label": "Duration",
+      "type": "select",
+      "required": true,
+      "options": [
+        "6 seconds",
+        "15 seconds",
+        "30 seconds",
+        "60 seconds"
+      ]
+    },
+    {
+      "key": "aspect_ratio",
+      "label": "Frame format",
+      "type": "select",
+      "required": true,
+      "options": [
+        "9:16",
+        "1:1",
+        "16:9"
+      ],
+      "help": "Images are generated natively in this format (vertical and square are composed for their frame, not cropped)."
+    },
+    {
+      "key": "language",
+      "label": "Language",
+      "type": "text",
+      "required": false
+    }
+  ],
+  "required_inputs": [],
+  "stages": [
+    {
+      "key": "creative_brief",
+      "requires_approval": true,
+      "exit_conditions": [
+        "brief_complete"
+      ]
+    },
+    {
+      "key": "key_messaging",
+      "requires_approval": true,
+      "exit_conditions": [
+        "concept_selected",
+        "production_plan_approved"
+      ]
+    },
+    {
+      "key": "screenplay",
+      "requires_approval": true,
+      "exit_conditions": [
+        "screenplay_approved"
+      ]
+    },
+    {
+      "key": "characters_locations",
+      "exit_conditions": [
+        "identities_locked"
+      ]
+    },
+    {
+      "key": "storyboard",
+      "requires_approval": true,
+      "exit_conditions": [
+        "storyboard_approved"
+      ]
+    },
+    {
+      "key": "image_generation",
+      "exit_conditions": [
+        "images_approved"
+      ]
+    },
+    {
+      "key": "video_generation",
+      "optional": true
+    },
+    {
+      "key": "audio_production",
+      "exit_conditions": [
+        "audio_approved"
+      ]
+    },
+    {
+      "key": "editing",
+      "exit_conditions": [
+        "timeline_approved"
+      ]
+    },
+    {
+      "key": "quality_review",
+      "requires_approval": true,
+      "exit_conditions": [
+        "final_render_qa_passed"
+      ]
+    },
+    {
+      "key": "final_export",
+      "exit_conditions": [
+        "final_film_approved"
+      ]
+    }
+  ],
+  "director": {
+    "enabled": true,
+    "concept_stage": "key_messaging",
+    "guidance": "Develop short, punchy campaign approaches: hook in the first two seconds, one message, one call to action.",
+    "constraints": [
+      "State only the key message and the approved claims in the brief; no invented statistics, prices, awards or testimonials.",
+      "Never name or show competitors; no comparative claims unless approved in the brief.",
+      "If mandatory disclaimers are given, plan an on-screen text card that shows them in full."
+    ]
+  },
+  "storyboard": {
+    "conventions": "Social-first coverage: bold hero product shots, close-ups, people using the product (generic, non-identifiable), big on-screen text, fast rhythm.",
+    "shot_types": [
+      "close_up",
+      "extreme_close_up",
+      "medium",
+      "insert",
+      "wide",
+      "text_card"
+    ],
+    "provenance": [
+      "creative"
+    ],
+    "rules": [
+      "Hook shot first; call to action and disclaimers as the last text_card.",
+      "Keep text in the safe area away from the frame edges."
+    ]
+  },
+  "screenplay": {
+    "conventions": [
+      "Very short lines; the whole script fits the duration with pauses.",
+      "The call to action and disclaimers appear verbatim from the brief."
+    ]
+  },
+  "audio": {
+    "narration_style": "Energetic, concise voice-over.",
+    "music_direction": "Upbeat track with a clear beat; ends on a button.",
+    "require_subtitles": true
+  },
+  "render": {
+    "default_format": "9:16",
+    "formats": [
+      "9:16",
+      "1:1",
+      "16:9"
+    ],
+    "default_profile": "vertical_1080",
+    "default_codec": "h264",
+    "default_subtitles": "burned"
+  },
+  "validation": {
+    "min_film_seconds": 5,
+    "max_film_seconds": 90
+  }
+}

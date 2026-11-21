@@ -39,6 +39,7 @@ class StageResponse(BaseModel):
     approved_at: datetime | None = None
     exit_conditions: list[ExitConditionStatus] = Field(default_factory=list)
     manual: bool = False
+    optional: bool = False
 
 
 class ProjectStagesResponse(BaseModel):

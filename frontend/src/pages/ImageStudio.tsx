@@ -76,7 +76,9 @@ export default function ImageStudio({ projects, projectsLoading, projectsError, 
   const running = busy(state);
   const comfyOnline = state?.comfyui.status === "online";
   const canGenerate = !!state?.storyboard && comfyOnline && !running && !state.locked && state.gpu.state !== "recovery_required";
-  const missing = state?.shots.filter((s) => !s.assets.some((a) => a.status !== "rejected")).length ?? 0;
+  const isCard = (s: { shot: { shot_type: string } }) => s.shot.shot_type === "text_card";
+  const missing = state?.shots.filter((s) => !isCard(s) && !s.assets.some((a) => a.status !== "rejected")).length ?? 0;
+  const cardShots = state?.shots.filter(isCard).length ?? 0;
 
   return (
     <section className="content">
@@ -133,6 +135,13 @@ export default function ImageStudio({ projects, projectsLoading, projectsError, 
                       onClick={() => act(async () => { await api.generateImages(effectiveId!, "selected", [...selected]); setSelected(new Set()); })}>
                       New variant for {selected.size} selected
                     </button>
+                    {cardShots > 0 && (
+                      <button className="cf-stage-btn" disabled={!state.storyboard || working || state.locked}
+                        title="Draws each text-card shot legibly at its native frame size, with the storyboard's exact words. Cards are candidates to review like any image."
+                        onClick={() => act(() => api.renderTextCards(effectiveId!))}>
+                        Render {cardShots} text card(s)
+                      </button>
+                    )}
                     {running && <span className="cf-muted"><LoaderCircle className="cf-spinner" size={14} /> Generating {state.active_jobs} image(s)…</span>}
                   </div>
 

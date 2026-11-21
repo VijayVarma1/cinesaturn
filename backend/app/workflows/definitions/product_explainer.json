@@ -3,8 +3,8 @@
   "name": "Product Explainer",
   "category": "Marketing & product",
   "domain": "core",
-  "status": "planned",
-  "version": "0.1.0",
+  "status": "active",
+  "version": "2.0.0",
   "description": "Short videos that explain a product's features and benefits to a target audience, in the brand's identity.",
   "icon": "package",
   "default_genre": "Explainer",
@@ -47,12 +47,38 @@
         "90 seconds",
         "2 minutes",
         "3 minutes"
-      ]
+      ],
+      "required": true
     },
     {
       "key": "brand_identity",
       "label": "Brand identity notes",
       "type": "textarea"
+    },
+    {
+      "key": "call_to_action",
+      "label": "Call to action",
+      "type": "text",
+      "required": true,
+      "help": "What the viewer should do next, e.g. 'Book a demo at example.com'."
+    },
+    {
+      "key": "aspect_ratio",
+      "label": "Frame format",
+      "type": "select",
+      "required": true,
+      "options": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ],
+      "help": "Images are generated natively in this format (vertical and square are composed for their frame, not cropped)."
+    },
+    {
+      "key": "language",
+      "label": "Language",
+      "type": "text",
+      "required": false
     }
   ],
   "required_inputs": [
@@ -82,6 +108,12 @@
       ]
     },
     {
+      "key": "characters_locations",
+      "exit_conditions": [
+        "identities_locked"
+      ]
+    },
+    {
       "key": "storyboard",
       "requires_approval": true,
       "exit_conditions": [
@@ -95,7 +127,8 @@
       ]
     },
     {
-      "key": "video_generation"
+      "key": "video_generation",
+      "optional": true
     },
     {
       "key": "audio_production",
@@ -129,7 +162,9 @@
     "guidance": "Develop explainer approaches that make the product's value clear to the target audience within the time available.",
     "constraints": [
       "Use only product features and claims that appear in the brief; do not invent specifications, prices or performance figures.",
-      "Respect the brand identity notes in the brief."
+      "Respect the brand identity notes in the brief.",
+      "Structure: problem, product, how it works (features), benefits, call to action.",
+      "Use only product features and claims that appear in the brief; no prices, statistics or performance figures that are not in the brief."
     ]
   },
   "storyboard": {
@@ -151,7 +186,35 @@
     ],
     "rules": [
       "Show only features stated in the brief.",
-      "Each key message gets a text_card or on_screen_text."
+      "Each key message gets a text_card or on_screen_text.",
+      "End on the call to action as a text_card."
     ]
+  },
+  "screenplay": {
+    "conventions": [
+      "Narration-led: a single clear narrator voice; dialogue only if a presenter is planned.",
+      "One benefit per scene, stated in plain words the audience uses.",
+      "The last line states the call to action from the brief verbatim."
+    ]
+  },
+  "audio": {
+    "narration_style": "Warm, confident, conversational; short sentences.",
+    "music_direction": "Light, upbeat underscore under the narration.",
+    "require_subtitles": false
+  },
+  "render": {
+    "default_format": "16:9",
+    "formats": [
+      "16:9",
+      "9:16",
+      "1:1"
+    ],
+    "default_profile": "1080p",
+    "default_codec": "h264",
+    "default_subtitles": "soft"
+  },
+  "validation": {
+    "min_film_seconds": 15,
+    "max_film_seconds": 180
   }
 }

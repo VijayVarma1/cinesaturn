@@ -30,9 +30,16 @@ def test_create_with_workflow(make_project):
     assert project["current_stage"] == "report_ingestion"
 
 
-def test_unknown_or_planned_workflow_rejected(client):
+def test_unknown_or_planned_workflow_rejected(client, monkeypatch):
+    import app.workflows.registry as registry
+
+    real = registry._registry()
+    planned = real["product_explainer"].model_copy(update={"id": "future_workflow", "status": "planned"})
+    monkeypatch.setattr(registry, "_registry", lambda: {**real, "future_workflow": planned})
     assert client.post("/api/projects", json={"title": "x", "workflow_id": "nope"}).status_code == 422
-    assert client.post("/api/projects", json={"title": "x", "workflow_id": "product_explainer"}).status_code == 422
+    assert client.post("/api/projects", json={"title": "x", "workflow_id": "future_workflow"}).status_code == 422
+    # Phase 7: Product Explainer is active
+    assert client.post("/api/projects", json={"title": "x", "workflow_id": "product_explainer"}).status_code == 201
 
 
 def test_blank_title_rejected(client):

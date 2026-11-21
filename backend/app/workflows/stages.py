@@ -35,6 +35,7 @@ _STAGES = [
     StageType("quality_review", "Quality review", "Visual, audio, continuity and content review.", "quality"),
     StageType("final_export", "Render & export", "Final render in the chosen export profile.", "rendering"),
     StageType("key_messaging", "Key messaging", "Value proposition, features and benefits to communicate.", "creative_briefs"),
+    StageType("learning_design", "Learning design", "Learning objectives, structure and knowledge checks.", "screenplay"),
     # ---- Industrial Safety LFI domain ---------------------------------
     StageType("report_ingestion", "Report ingestion", "Upload and extract the incident investigation report.", "industrial_safety_lfi.ingestion", "industrial_safety_lfi"),
     StageType("incident_extraction", "Incident intelligence", "Metadata, chronology, findings, root causes, barriers and recommendations.", "industrial_safety_lfi.incident_intelligence", "industrial_safety_lfi"),
@@ -55,7 +56,8 @@ IN_REVIEW = "in_review"
 APPROVED = "approved"
 COMPLETED = "completed"
 NEEDS_REVISION = "needs_revision"
+SKIPPED = "skipped"  # only for stages a workflow marks optional (e.g. video generation without a provider)
 
-STAGE_STATUSES = [NOT_STARTED, IN_PROGRESS, IN_REVIEW, APPROVED, COMPLETED, NEEDS_REVISION]
+STAGE_STATUSES = [NOT_STARTED, IN_PROGRESS, IN_REVIEW, APPROVED, COMPLETED, NEEDS_REVISION, SKIPPED]
 
-DONE_STATUSES = {APPROVED, COMPLETED}
+DONE_STATUSES = {APPROVED, COMPLETED, SKIPPED}

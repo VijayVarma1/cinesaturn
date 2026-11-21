@@ -41,6 +41,7 @@ class BriefField(BaseModel):
 class WorkflowStageRef(BaseModel):
     key: str
     requires_approval: bool = False
+    optional: bool = False   # may be skipped (e.g. video generation while no provider exists)
     exit_conditions: list[str] = Field(default_factory=list)
 
     @field_validator("exit_conditions")
@@ -97,6 +98,16 @@ class StoryboardConfig(BaseModel):
     generated_image_label: str = ""          # label for ANY generated image whose provenance has no label
     forbidden_terms: list[str] = Field(default_factory=list)   # shot text that must never be depicted
     reconstruction_requires: str = ""        # hook: is 'verified_reconstruction' allowed yet?
+    # Native framing guidance per aspect ratio, added to shot planning and to every image prompt so vertical and
+    # square films are composed for their frame instead of being cropped from landscape images.
+    composition_guidance: dict[str, str] = Field(default_factory=lambda: {
+        "16:9": "landscape 16:9 frame, subject on a rule-of-thirds line, room to see the setting",
+        "2.39:1": "wide cinemascope frame, strong horizontal composition, subject off-centre",
+        "4:3": "4:3 frame, centred balanced composition",
+        "9:16": "vertical 9:16 frame, subject centred in the upper two thirds, full figure or head-and-shoulders, "
+                "clear space at the bottom for captions, vertical lines and depth",
+        "1:1": "square 1:1 frame, subject centred and filling most of the frame, simple uncluttered background",
+    })
     negative_prompt: str = (
         "low quality, blurry, deformed hands, extra limbs, distorted face, text, watermark, logo, signature, "
         "jpeg artifacts, oversaturated"
@@ -115,6 +126,37 @@ class StoryboardConfig(BaseModel):
         return self
 
 
+class ScreenplayConfig(BaseModel):
+    """Writing conventions added to the shared screenwriter's instructions for this workflow."""
+
+    conventions: list[str] = Field(default_factory=list, max_length=12)
+
+
+class AudioConfig(BaseModel):
+    narration_style: str = ""
+    music_direction: str = ""
+    require_subtitles: bool = False   # final renders must carry subtitles (accessibility)
+
+
+class RenderConfig(BaseModel):
+    default_format: Literal["16:9", "9:16", "1:1"] = "16:9"
+    formats: list[Literal["16:9", "9:16", "1:1"]] = Field(default_factory=lambda: ["16:9", "9:16", "1:1"])
+    default_profile: str = "1080p"
+    default_codec: Literal["h264", "h265"] = "h264"
+    default_subtitles: Literal["none", "soft", "burned"] = "soft"
+
+    @model_validator(mode="after")
+    def _check(self):
+        if self.default_format not in self.formats:
+            raise ValueError("render.default_format must be one of render.formats")
+        return self
+
+
+class ValidationConfig(BaseModel):
+    min_film_seconds: int | None = Field(default=None, ge=1)
+    max_film_seconds: int | None = Field(default=None, ge=1)
+
+
 class WorkflowDefinition(BaseModel):
     id: str = Field(pattern=r"^[a-z][a-z0-9_]*$")
     name: str
@@ -130,6 +172,10 @@ class WorkflowDefinition(BaseModel):
     stages: list[WorkflowStageRef] = Field(min_length=1)
     director: DirectorConfig | None = None
     storyboard: StoryboardConfig = Field(default_factory=StoryboardConfig)
+    screenplay: ScreenplayConfig = Field(default_factory=ScreenplayConfig)
+    audio: AudioConfig = Field(default_factory=AudioConfig)
+    render: RenderConfig = Field(default_factory=RenderConfig)
+    validation: ValidationConfig = Field(default_factory=ValidationConfig)
 
     @model_validator(mode="after")
     def _validate_stages(self):

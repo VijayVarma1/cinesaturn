@@ -253,6 +253,11 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ mode, shot_ids: shotIds ?? null }),
     }),
+  renderTextCards: (projectId: number, shotIds?: string[]) =>
+    request<{ created: ImageAsset[] }>(`/api/projects/${projectId}/images/text-cards`, {
+      method: "POST",
+      body: JSON.stringify({ shot_ids: shotIds ?? null }),
+    }),
   reviewAsset: (assetId: number, decision: "approve" | "reject" | "reset", note = "") =>
     request<ImageAsset>(`/api/assets/${assetId}/${decision}`, { method: "POST", body: JSON.stringify({ note }) }),
   assets: (f: { projectId?: number; status?: string; search?: string; limit?: number; offset?: number }) => {
@@ -267,7 +272,7 @@ export const api = {
   asset: (assetId: number, verify = false) => request<AssetDetail>(`/api/assets/${assetId}${verify ? "?verify=true" : ""}`),
   editingState: (projectId: number) => request<EditingState>(`/api/projects/${projectId}/timeline`),
   generateTimeline: (projectId: number, format: string, fps = 24) =>
-    request<TimelineView>(`/api/projects/${projectId}/timeline/generate`, { method: "POST", body: JSON.stringify({ format, fps }) }),
+    request<TimelineView>(`/api/projects/${projectId}/timeline/generate`, { method: "POST", body: JSON.stringify({ format: format || null, fps }) }),
   saveTimeline: (projectId: number, timelineId: number, content: TimelineContent, note: string) =>
     request<TimelineView>(`/api/projects/${projectId}/timeline/${timelineId}`, { method: "PUT", body: JSON.stringify({ content, note }) }),
   refreshTimelineMedia: (projectId: number, timelineId: number) =>

@@ -13,7 +13,7 @@ router = APIRouter(tags=["Editing & rendering"])
 
 
 class GenerateTimeline(BaseModel):
-    format: str = Field(default="16:9", pattern=r"^(16:9|9:16|1:1)$")
+    format: str | None = Field(default=None, pattern=r"^(16:9|9:16|1:1)$")   # default: brief aspect / workflow
     fps: int = 24
 
 
@@ -114,9 +114,9 @@ def renderer_health(refresh: bool = False):
 
 
 class FinalRequest(BaseModel):
-    profile: str = Field(default="1080p", pattern="^(1080p|2160p|vertical_1080|square_1080)$")
-    codec: str = Field(default="h264", pattern="^(h264|h265)$")
-    subtitles: str = Field(default="soft", pattern="^(none|soft|burned)$")
+    profile: str | None = Field(default=None, pattern="^(1080p|2160p|vertical_1080|square_1080)$")   # None: workflow default
+    codec: str | None = Field(default=None, pattern="^(h264|h265)$")
+    subtitles: str | None = Field(default=None, pattern="^(none|soft|burned)$")
     intro_text: str = Field(default="", max_length=200)
     outro_text: str = Field(default="", max_length=200)
     intro_seconds: float = Field(default=4.0, ge=1, le=15)

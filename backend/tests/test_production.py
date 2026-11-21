@@ -29,9 +29,11 @@ def test_stage_sync_follows_order_and_stops_when_not_ready(client, make_project,
     done = [c["stage"] for c in r["changes"]]
     assert done[:4] == ["story_development", "screenplay", "characters_locations", "storyboard"]
     assert "image_generation" in done          # every shot approved
-    assert "video_generation" not in done      # no exit conditions: a person must complete it
+    results = {c["stage"]: c["result"] for c in r["changes"]}
+    assert results["video_generation"] == "skipped"   # Phase 7: optional, no provider yet
+    assert "audio_production" not in done      # not ready: sync stops there
     status = {s["key"]: s["status"] for s in r["stages"]}
-    assert status["storyboard"] == "approved" and status["video_generation"] == "not_started"
+    assert status["storyboard"] == "approved" and status["video_generation"] == "skipped"
     assert client.post(f"/api/projects/{pid}/stages/sync").json()["changes"] == []   # idempotent
 
 

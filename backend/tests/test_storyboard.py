@@ -44,6 +44,7 @@ def shots_reply(total=None, **over):
 class SBOllama:
     def __init__(self):
         self.shots = lambda prompt: shots_reply()
+        self.plan_reply = None
         self.requests: list[dict] = []
 
     def __call__(self, request):
@@ -62,7 +63,7 @@ class SBOllama:
         elif "heading" in props:
             reply = good_scene(1)
         else:
-            reply = plan()
+            reply = self.plan_reply or plan()
         return httpx.Response(200, json={"model": body["model"], "message": {"content": json.dumps(reply)},
                                          "done_reason": "stop", "eval_count": 100, "eval_duration": 3_000_000_000})
 

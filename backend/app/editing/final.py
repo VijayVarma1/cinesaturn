@@ -71,10 +71,17 @@ def _srt_shift(srt: str, offset: float) -> str:
 def start_final(db: Session, project: Project, timeline_id: int, settings: dict) -> RenderJob:
     from app.audio import mix as mixes
 
-    profile = settings.get("profile", "1080p")
-    codec = settings.get("codec", "h264")
-    subtitles = settings.get("subtitles", "soft")
-    if profile not in PROFILES or codec not in CODECS or subtitles not in ("none", "soft", "burned"):
+    from app.workflows.registry import get_workflow
+
+    workflow = get_workflow(project.workflow_id)
+    render_defaults = workflow.render if workflow else None
+    profile = settings.get("profile") or "auto"   # auto: the profile matching the timeline's format
+    codec = settings.get("codec") or (render_defaults.default_codec if render_defaults else "h264")
+    subtitles = settings.get("subtitles") or (render_defaults.default_subtitles if render_defaults else "soft")
+    if workflow and workflow.audio.require_subtitles and subtitles == "none":
+        raise TimelineError(f"{workflow.name} films must carry subtitles (accessibility). Choose soft or burned.", 422)
+    settings = {**settings, "profile": profile, "codec": codec, "subtitles": subtitles}
+    if (profile != "auto" and profile not in PROFILES) or codec not in CODECS or subtitles not in ("none", "soft", "burned"):
         raise TimelineError("Unknown profile, codec or subtitle mode.", 422)
     tl = _timeline(db, project, timeline_id)
     approved = approved_timeline(db, project)
@@ -83,6 +90,11 @@ def start_final(db: Session, project: Project, timeline_id: int, settings: dict)
     check = validate(db, project, tl)
     if check["errors"]:
         raise TimelineError("The approved timeline no longer validates: " + " ".join(check["errors"][:3]))
+    if profile == "auto":
+        wanted = render_defaults.default_profile if render_defaults else "1080p"
+        profile = wanted if PROFILES.get(wanted, ("",))[0] == tl.content["format"] else \
+            {"16:9": "1080p", "9:16": "vertical_1080", "1:1": "square_1080"}[tl.content["format"]]
+        settings = {**settings, "profile": profile}
     fmt, w, h = PROFILES[profile]
     if fmt != tl.content["format"]:
         raise TimelineError(f"Profile {profile} is {fmt}; the timeline is {tl.content['format']}.", 422)

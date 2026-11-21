@@ -1,0 +1,223 @@
+{
+  "id": "creative_storytelling",
+  "name": "Creative Storytelling",
+  "category": "Film & storytelling",
+  "status": "active",
+  "version": "1.0.0",
+  "icon": "book-open",
+  "default_genre": "Story",
+  "description": "Short original stories — fables, fairy tales, bedtime stories, myths retold — narrated over illustrated scenes.",
+  "brief_fields": [
+    {
+      "key": "story_idea",
+      "label": "Story idea",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "form",
+      "label": "Form",
+      "type": "select",
+      "required": true,
+      "options": [
+        "Fable",
+        "Fairy tale",
+        "Bedtime story",
+        "Short story",
+        "Myth retold",
+        "Poem film"
+      ]
+    },
+    {
+      "key": "audience",
+      "label": "Audience",
+      "type": "select",
+      "required": true,
+      "options": [
+        "Young children",
+        "Children 7-12",
+        "Teens",
+        "Adults",
+        "All ages"
+      ]
+    },
+    {
+      "key": "themes",
+      "label": "Themes",
+      "type": "list",
+      "required": false
+    },
+    {
+      "key": "visual_style",
+      "label": "Visual style",
+      "type": "select",
+      "required": true,
+      "options": [
+        "Storybook watercolour",
+        "Painterly",
+        "Paper cut-out",
+        "Soft 3D animation look",
+        "Ink and wash",
+        "Cinematic realism"
+      ]
+    },
+    {
+      "key": "duration",
+      "label": "Duration",
+      "type": "select",
+      "required": true,
+      "options": [
+        "1 minute",
+        "3 minutes",
+        "5 minutes",
+        "10 minutes"
+      ]
+    },
+    {
+      "key": "aspect_ratio",
+      "label": "Frame format",
+      "type": "select",
+      "required": true,
+      "options": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ],
+      "help": "Images are generated natively in this format (vertical and square are composed for their frame, not cropped)."
+    },
+    {
+      "key": "language",
+      "label": "Language",
+      "type": "text",
+      "required": false
+    }
+  ],
+  "required_inputs": [],
+  "stages": [
+    {
+      "key": "creative_brief",
+      "requires_approval": true,
+      "exit_conditions": [
+        "brief_complete"
+      ]
+    },
+    {
+      "key": "story_development",
+      "requires_approval": true,
+      "exit_conditions": [
+        "concept_selected",
+        "production_plan_approved"
+      ]
+    },
+    {
+      "key": "screenplay",
+      "requires_approval": true,
+      "exit_conditions": [
+        "screenplay_approved"
+      ]
+    },
+    {
+      "key": "characters_locations",
+      "exit_conditions": [
+        "identities_locked"
+      ]
+    },
+    {
+      "key": "storyboard",
+      "requires_approval": true,
+      "exit_conditions": [
+        "storyboard_approved"
+      ]
+    },
+    {
+      "key": "image_generation",
+      "exit_conditions": [
+        "images_approved"
+      ]
+    },
+    {
+      "key": "video_generation",
+      "optional": true
+    },
+    {
+      "key": "audio_production",
+      "exit_conditions": [
+        "audio_approved"
+      ]
+    },
+    {
+      "key": "editing",
+      "exit_conditions": [
+        "timeline_approved"
+      ]
+    },
+    {
+      "key": "quality_review",
+      "requires_approval": true,
+      "exit_conditions": [
+        "final_render_qa_passed"
+      ]
+    },
+    {
+      "key": "final_export",
+      "exit_conditions": [
+        "final_film_approved"
+      ]
+    }
+  ],
+  "director": {
+    "enabled": true,
+    "concept_stage": "story_development",
+    "guidance": "Develop original, emotionally clear short stories with a simple arc, a small cast and strong visual moments that suit narration.",
+    "constraints": [
+      "Original stories only: no existing copyrighted characters, settings or plots; retold myths must be public-domain.",
+      "Content must suit the audience in the brief; for children, no frightening violence or peril without comfort and resolution.",
+      "Keep the cast to at most three main characters so they stay visually consistent."
+    ]
+  },
+  "storyboard": {
+    "conventions": "Storybook coverage: establishing tableaux, characters in clear poses, close-ups for feelings, visual motifs repeated across scenes, the chosen illustration style throughout.",
+    "shot_types": [
+      "establishing",
+      "wide",
+      "full",
+      "medium",
+      "medium_close_up",
+      "close_up",
+      "insert",
+      "two_shot"
+    ],
+    "provenance": [
+      "creative"
+    ],
+    "rules": [
+      "Each scene has one memorable image that carries the moment."
+    ]
+  },
+  "screenplay": {
+    "conventions": [
+      "Told by a narrator in the story's voice; short dialogue lines for characters are welcome.",
+      "Clear beginning, turn and resolution; the last lines land the theme without preaching."
+    ]
+  },
+  "audio": {
+    "narration_style": "Warm storyteller; expressive but gentle.",
+    "music_direction": "Light orchestral or folk underscore matching the mood.",
+    "require_subtitles": false
+  },
+  "render": {
+    "default_format": "16:9",
+    "formats": [
+      "16:9",
+      "9:16",
+      "1:1"
+    ],
+    "default_profile": "1080p",
+    "default_codec": "h264",
+    "default_subtitles": "soft"
+  },
+  "validation": {
+    "min_film_seconds": 30,
+    "max_film_seconds": 900
+  }
+}

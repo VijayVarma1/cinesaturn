@@ -88,7 +88,8 @@ def start_images(db: Session, project: Project, shot_ids: list[str] | None, mode
     existing = _assets(db, project.id, sb.id)
     if mode == "missing":
         covered = {a.shot_id for a in existing if a.status != "rejected"}
-        targets = [sid for sid in specs if sid not in covered]
+        # text cards are drawn legibly by app.images.text_cards, not painted by the diffusion model
+        targets = [sid for sid in specs if sid not in covered and specs[sid]["shot"]["shot_type"] != "text_card"]
     else:
         unknown = [sid for sid in (shot_ids or []) if sid not in specs]
         if unknown or not shot_ids:

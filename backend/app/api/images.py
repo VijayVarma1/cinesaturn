@@ -65,6 +65,19 @@ def generate(project_id: int, body: GenerateRequest, background: BackgroundTasks
     return {"queued": len(job_ids), "job_ids": job_ids}
 
 
+class TextCardRequest(BaseModel):
+    shot_ids: list[str] | None = Field(default=None, max_length=100)
+
+
+@router.post("/api/projects/{project_id}/images/text-cards", status_code=201)
+def text_cards(project_id: int, body: TextCardRequest | None = None, db: Session = Depends(get_db)):
+    from app.images.text_cards import create_text_cards
+
+    project = _project(db, project_id, True)
+    assets = _call(create_text_cards, db, project, body.shot_ids if body else None)
+    return {"created": [service.serialize_asset(a) for a in assets]}
+
+
 @router.post("/api/assets/{asset_id}/{decision}")
 def review(asset_id: int, decision: str, body: ReviewRequest | None = None, db: Session = Depends(get_db)):
     if decision not in ("approve", "reject", "reset"):

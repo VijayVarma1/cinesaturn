@@ -1,5 +1,10 @@
 import { useEffect, useState } from "react";
 import {
+  BookOpen,
+  Building2,
+  Camera,
+  GraduationCap,
+  Megaphone,
   ChevronDown,
   ChevronUp,
   Clapperboard,
@@ -18,6 +23,11 @@ const ICONS: Record<string, typeof Clapperboard> = {
   clapperboard: Clapperboard,
   "shield-alert": ShieldAlert,
   package: Package,
+  building: Building2,
+  "graduation-cap": GraduationCap,
+  camera: Camera,
+  megaphone: Megaphone,
+  "book-open": BookOpen,
 };
 
 type Props = {

@@ -158,6 +158,15 @@ def _map_transitions(specs: list[dict]) -> tuple[list[str], bool, bool]:
     return out, fade_in, fade_out
 
 
+def native_framing(assets: dict[str, Asset], fmt: str) -> str:
+    """Images generated in the film's own aspect fill the frame; others use the format's default."""
+    out_w, out_h = FORMATS[fmt]
+    sizes = [(a.width, a.height) for a in assets.values() if a.width and a.height]
+    if sizes and all(abs((w / h) / (out_w / out_h) - 1) < 0.05 for w, h in sizes):
+        return "fill"
+    return DEFAULT_FRAMING[fmt]
+
+
 def build_content(specs: list[dict], assets: dict[str, Asset], fmt: str = "16:9", fps: int = 24) -> dict:
     transitions, fade_in, fade_out = _map_transitions(specs)
     clips = []
@@ -173,7 +182,7 @@ def build_content(specs: list[dict], assets: dict[str, Asset], fmt: str = "16:9"
     # a film fade may use at most half of the shot it sits on (live: the last shot was 1.0 s)
     limits = ([clips[0].duration / 2] if fade_in else []) + ([clips[-1].duration / 2] if fade_out else [])
     fade = round(max(0.2, min([1.0, *limits])), 2)
-    return TimelineContent(format=fmt, framing=DEFAULT_FRAMING[fmt], fps=fps, fade_in=fade_in,
+    return TimelineContent(format=fmt, framing=native_framing(assets, fmt), fps=fps, fade_in=fade_in,
                            fade_out=fade_out, fade_duration=fade, clips=clips).model_dump()
 
 
@@ -258,6 +267,16 @@ def validate(db: Session, project: Project, tl: Timeline) -> dict:
                 warnings.append(f"{content['format']} 'fill' keeps only {kept:.0%} of each frame's width. "
                                 f"{len(untouched)} shot(s) still use the centre crop; set each shot's focus so the "
                                 "subject stays in frame (live check: centred crops cut the subject out).")
+    from app.workflows.registry import get_workflow
+
+    rules = get_workflow(project.workflow_id)
+    total = total_duration(content) if clips else 0.0
+    if rules and rules.validation.max_film_seconds and total > rules.validation.max_film_seconds:
+        warnings.append(f"The edit runs {total:.0f}s; {rules.name} films should be at most "
+                        f"{rules.validation.max_film_seconds}s.")
+    if rules and rules.validation.min_film_seconds and clips and total < rules.validation.min_film_seconds:
+        warnings.append(f"The edit runs {total:.0f}s; {rules.name} films should be at least "
+                        f"{rules.validation.min_film_seconds}s.")
     labelled = [c["shot_id"] for c in clips if c.get("disclosure_label")]
     if labelled:
         warnings.append(f"{len(labelled)} shot(s) carry a disclosure label (e.g. illustrative reconstruction). "
@@ -278,8 +297,26 @@ def _new_version(db: Session, project: Project, storyboard_id: int, content: dic
     return tl
 
 
-def generate(db: Session, project: Project, fmt: str = "16:9", fps: int = 24) -> Timeline:
+def default_format(db: Session, project: Project) -> str:
+    from app.director.service import approved_brief
+    from app.workflows.registry import get_workflow
+
+    workflow = get_workflow(project.workflow_id)
+    brief = approved_brief(db, project)
+    aspect = (brief.data.get("aspect_ratio") if brief else None) or ""
+    if aspect in FORMATS:
+        return aspect
+    return workflow.render.default_format if workflow else "16:9"
+
+
+def generate(db: Session, project: Project, fmt: str | None = None, fps: int = 24) -> Timeline:
+    from app.workflows.registry import get_workflow
+
     _require_unlocked(db, project)
+    fmt = fmt or default_format(db, project)
+    workflow = get_workflow(project.workflow_id)
+    if workflow and fmt not in workflow.render.formats:
+        raise TimelineError(f"{workflow.name} delivers {', '.join(workflow.render.formats)} only.", 422)
     if fmt not in FORMATS or fps not in FPS:
         raise TimelineError("Unsupported format or frame rate.", 422)
     sb, specs = _storyboard_shots(db, project)
@@ -368,6 +405,8 @@ def serialize(db: Session, project: Project, tl: Timeline, with_validation: bool
 
 
 def state(db: Session, project: Project) -> dict:
+    from app.workflows.registry import get_workflow
+
     versions = list(db.scalars(select(Timeline).where(Timeline.project_id == project.id)
                                .order_by(Timeline.version.desc())))
     latest = versions[0] if versions else None
@@ -380,7 +419,10 @@ def state(db: Session, project: Project) -> dict:
         "storyboard": {"id": sb.id, "version": sb.version} if sb else None,
         "stage_status": stage.status if stage else None,
         "locked": _locked(db, project),
-        "formats": list(FORMATS), "transitions": TRANSITIONS, "motions": MOTIONS, "fps_options": FPS,
+        "formats": (wf.render.formats if (wf := get_workflow(project.workflow_id)) else list(FORMATS)),
+        "default_format": default_format(db, project),
+        "render_defaults": wf.render.model_dump() if wf else None,
+        "transitions": TRANSITIONS, "motions": MOTIONS, "fps_options": FPS,
         "latest": serialize(db, project, latest) if latest else None,
         "history": [{"id": t.id, "version": t.version, "status": t.status, "source": t.source, "note": t.note,
                      "created_at": t.created_at, "clips": len(t.content.get("clips", [])),

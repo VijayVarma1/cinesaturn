@@ -30,7 +30,7 @@ export default function EditingStudio({ projects, projectsLoading, projectsError
   const [working, setWorking] = useState(false);
   const [ack, setAck] = useState<TimelineView | null>(null);
   const [scene, setScene] = useState<number | "">("");
-  const [genFormat, setGenFormat] = useState("16:9");
+  const [genFormat, setGenFormat] = useState("");
   const timer = useRef<number | undefined>(undefined);
 
   function apply(next: EditingState) {
@@ -142,6 +142,7 @@ export default function EditingStudio({ projects, projectsLoading, projectsError
             <div className="cf-dir-steps">
               <div className="cf-dir-controls">
                 <select value={genFormat} onChange={(e) => setGenFormat(e.target.value)} disabled={locked}>
+                  <option value="">Brief / workflow default{state.default_format ? ` (${state.default_format})` : ""}</option>
                   {state.formats.map((f) => <option key={f} value={f}>{f}</option>)}
                 </select>
                 <button className={latest ? "cf-stage-btn" : "primary-button"} disabled={locked || working}

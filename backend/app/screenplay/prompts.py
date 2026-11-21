@@ -31,6 +31,8 @@ def system_prompt(workflow: WorkflowDefinition) -> str:
         )
         + "\n\nScreenwriting rules:\n"
         + "\n".join(f"- {rule}" for rule in SCREENWRITER_RULES)
+        + ("\n\nConventions for this workflow:\n" + "\n".join(f"- {c}" for c in workflow.screenplay.conventions)
+           if workflow.screenplay.conventions else "")
     )
 
 

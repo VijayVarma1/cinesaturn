@@ -1,6 +1,6 @@
 # CineForge AI Studio — Project Completion Master
 
-Living document. Updated at the end of every phase. Last update: 2026-11-21 (Phase 1 closed; Phase 2 backend live-verified, UI built — awaiting UI check).
+Living document. Updated at the end of every phase. Last update: 2026-11-21 (Phase 7 closed, v0.13.0).
 
 ## Status
 | Phase | Status |
@@ -12,7 +12,7 @@ Living document. Updated at the end of every phase. Last update: 2026-11-21 (Pha
 | 4 Final rendering + QA | **Done (v0.10.0)** — see PHASE_4_RENDERING_AND_QA.md. Windows final render awaits human approvals H-5..H-7 |
 | 5 Project management | **Done (v0.11.0)** — see PHASE_5_PROJECT_MANAGEMENT.md |
 | 6 Industrial Safety LFI | **Done (v0.12.0)** — see PHASE_6_INDUSTRIAL_SAFETY_LFI.md, PHASE_6_TEST_REPORT.md |
-| 7 Workflow expansion | Not started (3 workflows exist: ai_filmmaking, industrial_safety_lfi, product_explainer) |
+| 7 Workflow expansion | **Done (v0.13.0)** — 8 active workflows; Product Explainer live end to end (9:16). See PHASE_7_WORKFLOW_EXPANSION.md, PHASE_7_TEST_REPORT.md |
 | 8 Enterprise deployment | Not started |
 | 9 End-to-end acceptance | Not started |
 
@@ -33,8 +33,8 @@ Living document. Updated at the end of every phase. Last update: 2026-11-21 (Pha
 | B-12 | Packaging evaluation (Tauri / portable), backups, health checks, upgrade/rollback | all |
 | B-13 | End-to-end acceptance project | all |
 | B-14 | Sidebar 'Studio storage' card is a placeholder ("configured later") → real disk usage + free space (also needed for Phase 4 disk checks) | — |
-| B-15 | `video_generation` stage has no engine (image-to-video) — decide: implement later or make optional per workflow | — |
-| B-16 | Native 9:16 / 1:1 image generation per format (crops keep only 23–43% of 2.39:1 frames) | — |
+| B-15 | ✅ `video_generation` optional per workflow (`skipped` status) until a video provider exists | — |
+| B-16 | ✅ Native 9:16 / 1:1 images (spec 1.2 with composition guidance) | — |
 
 ## Requirements needing the user / IT
 - **R-1 FFmpeg on Windows — RESOLVED.** FFmpeg 8.1 essentials (gyan.dev) found at C:\ffmpeg on PATH; libx264/libx265/NVENC available. Original note: Not installed silently. Recommended (no admin):
@@ -53,12 +53,13 @@ Living document. Updated at the end of every phase. Last update: 2026-11-21 (Pha
 
 ## Database migration history
 0001 baseline · 0002 workflows · 0003 briefs/documents/jobs · 0004 director · 0005 screenplays ·
-0006 storyboards · 0007 gpu_state + assets · 0008 timelines + render_jobs · 0009 voice_profiles + audio_mixes · 0010 lfi_evidence + lfi_discrepancies + lfi_outputs + document fingerprints. Each migration runs after an automatic backup.
+0006 storyboards · 0007 gpu_state + assets · 0008 timelines + render_jobs · 0009 voice_profiles + audio_mixes · 0010 lfi_evidence + lfi_discrepancies + lfi_outputs + document fingerprints. Phase 7 needed no migration (new status and configuration only). Each migration runs after an automatic backup.
 
 ## Test record
 | Date | Backend | Frontend |
 |---|---|---|
 | 2026-11-21 Phase 1 | 128 passed | tsc clean, eslint 0 errors (1 pre-existing warning) |
+| 2026-11-21 Phase 7 | 184 passed (dev VM) + live Product Explainer end to end on Windows | tsc clean, eslint 0 errors |
 | 2026-11-21 Phase 6 | 172 passed (dev VM) | tsc clean, eslint 0 errors |
 | 2026-11-21 Phase 5 | 161 passed (dev VM); Windows: 160 passed + 1 expected skip (off-Windows SAPI check), FFmpeg 8.1 | tsc clean, eslint 0 errors; Windows `npm run build` OK |
 | 2026-11-21 Phase 4 | 154 passed | tsc clean, eslint 0 errors |
@@ -69,6 +70,8 @@ Living document. Updated at the end of every phase. Last update: 2026-11-21 (Pha
 - Stage records lag approvals (B-02).
 - Lighthouse Keeper identity lacks presentation (H-1).
 - Vite production build is verified on Windows only (dev VM lacks the native rolldown binary).
+- Product/prop appearance drifts between SDXL shots (Phase 7 live run) → B-26.
+- No image-to-video provider; `video_generation` is optional and skipped.
 
 ## Continuation instructions
 - Tests (dev VM): `PYTHONDONTWRITEBYTECODE=1 $HOME/cfenv12/bin/python -m pytest -p no:cacheprovider -p no:warnings -q`

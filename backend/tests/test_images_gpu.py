@@ -37,6 +37,8 @@ class FakeComfy:
         self.prompts: list[dict] = []
         self.free_calls = 0
         self.fail_next = False
+        self.native_size = False      # opt-in: return images at the size the graph asked for
+        self.size = (1536, 640)
 
     def __call__(self, request: httpx.Request) -> httpx.Response:
         if not self.online:
@@ -57,6 +59,8 @@ class FakeComfy:
         if path == "/prompt":
             body = json.loads(request.content)
             self.prompts.append(body["prompt"])
+            latent = body["prompt"].get("5", {}).get("inputs", {})
+            self.size = (latent.get("width", 1536), latent.get("height", 640))
             self.vram_free = 3 * GB  # checkpoint loaded; torch counter does not move (as measured live)
             return httpx.Response(200, json={"prompt_id": f"p{len(self.prompts)}", "number": 1, "node_errors": {}})
         if path.startswith("/history/"):
@@ -68,7 +72,7 @@ class FakeComfy:
             return httpx.Response(200, json={pid: {"status": {"status_str": "success"}, "outputs": {
                 "9": {"images": [{"filename": f"{pid}.png", "subfolder": "cineforge", "type": "output"}]}}}})
         if path == "/view":
-            return httpx.Response(200, content=png())
+            return httpx.Response(200, content=png(*self.size) if self.native_size else png())
         return httpx.Response(404)
 
 

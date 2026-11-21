@@ -134,7 +134,8 @@
       ]
     },
     {
-      "key": "video_generation"
+      "key": "video_generation",
+      "optional": true
     },
     {
       "key": "audio_production",

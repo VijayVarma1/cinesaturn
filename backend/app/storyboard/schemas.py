@@ -287,6 +287,7 @@ def build_image_spec(
     negative_prompt: str,
     disclosure_labels: dict[str, str],
     generated_image_label: str = "",
+    composition_guidance: str = "",
 ) -> dict:
     """
     Deterministic, provider-independent image-generation specification (assembly v1.1).
@@ -310,8 +311,10 @@ def build_image_spec(
         f"{shot.camera_angle.replace('_', ' ')} angle",
         shot.framing, shot.lens and f"{shot.lens} lens",
     ]))
+    native = aspect_ratio in ("9:16", "1:1") and composition_guidance
     parts = [
         camera,
+        native and fit(composition_guidance, 26),   # vertical/square: composed for the frame, not cropped later
         fit(description, BUDGET["description"]),
         shot.lighting and f"lighting: {fit(shot.lighting, BUDGET['lighting'])}",
         *[fit(r["prompt_fragment"], BUDGET["character"]) for r in characters],
@@ -323,7 +326,7 @@ def build_image_spec(
     prompt = ". ".join(p.strip().rstrip(".") for p in parts if p and p.strip())
     seed = int(sha1(shot_id.encode()).hexdigest()[:8], 16)
     return {
-        "spec_version": IMAGE_SPEC_VERSION,
+        "spec_version": "1.2" if native else IMAGE_SPEC_VERSION,   # 1.2 = native vertical/square composition
         "shot_id": shot_id,
         "prompt": prompt,
         "prompt_words": len(prompt.split()),

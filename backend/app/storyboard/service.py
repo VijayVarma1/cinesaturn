@@ -351,8 +351,12 @@ def _create_scene_job(db: Session, sb: Storyboard, scene: StoryboardScene) -> st
     target = _scene_seconds(scene.source_scene)
 
     identity_lines = "\n".join(f"- [{i.kind}] {i.name}" for i in ids)
+    _, aspect = _visual_style(db, project)
+    frame = (f"Frame format: {aspect}. Compose every shot natively for this frame ({config.composition_guidance[aspect]}); "
+             f"do not plan wide landscape compositions that would have to be cropped.\n\n"
+             if aspect in ("9:16", "1:1") and aspect in config.composition_guidance else "")
     prompt = (
-        f"Visual conventions for this production:\n{config.conventions}\n\n"
+        f"Visual conventions for this production:\n{config.conventions}\n\n" + frame +
         f"Rules:\n" + "\n".join(f"- {r}" for r in config.rules) + "\n\n"
         f"Locked visual identities (refer to them ONLY by these exact names; never describe their appearance - "
         f"appearance is added automatically):\n{identity_lines}\n\n"
@@ -509,7 +513,8 @@ def _scene_views(db: Session, project: Project, sb: Storyboard) -> list[dict]:
                      shot=s, shot_id=f"P{project.id}-SB{sb.version}-S{scene.number:02d}-{i:02d}",
                      identities=id_map, style=style, aspect_ratio=aspect,
                      negative_prompt=negative, disclosure_labels=config.disclosure_labels,
-                     generated_image_label=config.generated_image_label)}
+                     generated_image_label=config.generated_image_label,
+                     composition_guidance=config.composition_guidance.get(aspect, ""))}
                 for i, s in enumerate(shots, start=1)
             ],
         })
@@ -602,8 +607,9 @@ def export_specs(db: Session, project: Project, storyboard_id: int) -> dict:
         "storyboard_version": sb.version,
         "status": sb.status,
         "shots": [{"scene": s["number"], **shot["image_spec"],
-                   "shot": {k: shot[k] for k in ("shot_type", "camera_angle", "movement", "lens",
-                                                  "duration_seconds", "transition", "description")}}
+                   "shot": {k: shot.get(k, "") for k in ("shot_type", "camera_angle", "movement", "lens",
+                                                  "duration_seconds", "transition", "description",
+                                                  "on_screen_text")}}
                   for s in view["scenes"] for shot in s["shots"]],
     }
 

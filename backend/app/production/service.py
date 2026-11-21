@@ -81,6 +81,7 @@ def _stages(db: Session, project: Project) -> list[dict]:
         ref = refs.get(st.stage_key)
         conditions = condition_status(db, project, ref.exit_conditions) if ref and ref.exit_conditions else []
         out.append({"key": st.stage_key, "status": st.status, "requires_approval": st.requires_approval,
+                    "optional": bool(ref and ref.optional),
                     "conditions": conditions, "ready": bool(conditions) and all(c["satisfied"] for c in conditions)})
     return out
 
@@ -179,8 +180,16 @@ def sync_stages(db: Session, project: Project) -> list[dict]:
 
     changes = []
     for st in _stages(db, project):
-        if st["status"] in ("approved", "completed"):
+        if st["status"] in ("approved", "completed", "skipped"):
             continue
+        if st["optional"] and not st["conditions"]:
+            try:
+                transition_stage(db, project, st["key"], "skipped", "Optional stage skipped (no engine for it yet)")
+                changes.append({"stage": st["key"], "result": "skipped"})
+                continue
+            except StageTransitionError as exc:
+                changes.append({"stage": st["key"], "result": f"stopped: {exc}"})
+                break
         if not st["ready"]:
             break
         path = ["in_progress", "in_review", "approved"] if st["requires_approval"] else ["in_progress", "completed"]
