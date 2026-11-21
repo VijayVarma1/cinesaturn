@@ -53,9 +53,9 @@ They are listed as superseded and are not review targets. They were left untouch
 - No application code, workflow configuration, model or GPU setting was changed. No images, narration, timelines or films were generated.
 
 ## Human review status
-**NOT YET PERFORMED.** No film has been watched, listened to, or accepted by a human. Every decision field is NOT REVIEWED.
+At preparation time it was **not yet performed**. **Update 2026-11-21 23:21 IST:** the operator confirmed in session that all six films were watched in full and the narration listened to, and accepted all six (ACCEPTED), with no issues reported. The decisions are recorded in `HUMAN_ACCEPTANCE_REVIEW.md` and `REVIEW_TRACKER.csv`.
 
 ## Phase 8 readiness
-**PENDING HUMAN REVIEW.** Phase 8 should start only after the gate in `HUMAN_ACCEPTANCE_REVIEW.md` section 10 is met.
+**READY** after the operator's acceptance (above); before that, it was PENDING HUMAN REVIEW. Phase 8 should start only after the gate in `HUMAN_ACCEPTANCE_REVIEW.md` section 10 is met.
 In particular, Education & Training must pass its safety-accuracy review, the documentary disclosure must be verified,
 and Product Explainer product consistency must be reviewed.
