@@ -101,7 +101,10 @@
       "key": "audio_production"
     },
     {
-      "key": "editing"
+      "key": "editing",
+      "exit_conditions": [
+        "timeline_approved"
+      ]
     },
     {
       "key": "quality_review",

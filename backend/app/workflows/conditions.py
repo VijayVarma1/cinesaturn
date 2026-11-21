@@ -114,7 +114,14 @@ def _images_approved(db: Session, project: Project) -> str | None:
     return reason or all_shots_approved(db, project)
 
 
+def _timeline_approved(db: Session, project: Project) -> str | None:
+    from app.editing.timeline import timeline_approved_reason
+
+    return _images_approved(db, project) or timeline_approved_reason(db, project)
+
+
 CONDITIONS: dict[str, tuple[str, ConditionCheck]] = {
+    "timeline_approved": ("An edit timeline using only approved images has been approved", _timeline_approved),
     "images_approved": ("Every shot of the approved storyboard has an approved image", _images_approved),
     "identities_locked": ("Every character and location has a locked visual identity", _identities_locked),
     "storyboard_approved": ("A storyboard for the approved screenplay has been approved", _storyboard_approved),

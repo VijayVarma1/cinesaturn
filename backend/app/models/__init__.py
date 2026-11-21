@@ -7,5 +7,6 @@ from app.models.director import DirectorOutput
 from app.models.screenplay import Screenplay, ScreenplayScene
 from app.models.storyboard import Storyboard, StoryboardScene, VisualIdentity
 from app.models.gpu_asset import Asset, GpuState
+from app.models.editing import RenderJob, Timeline
 
-__all__ = ["Project", "ProjectStage", "ProjectBrief", "ProjectDocument", "GenerationJob", "DirectorOutput", "Screenplay", "ScreenplayScene", "Storyboard", "StoryboardScene", "VisualIdentity", "Asset", "GpuState"]
+__all__ = ["Project", "ProjectStage", "ProjectBrief", "ProjectDocument", "GenerationJob", "DirectorOutput", "Screenplay", "ScreenplayScene", "Storyboard", "StoryboardScene", "VisualIdentity", "Asset", "GpuState", "Timeline", "RenderJob"]

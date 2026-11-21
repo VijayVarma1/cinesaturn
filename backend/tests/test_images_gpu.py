@@ -19,7 +19,8 @@ GB = 1024**3
 
 
 def png(width=1536, height=640) -> bytes:
-    raw = b"".join(b"\x00" + b"\x00\x00\x00" * width for _ in range(2))
+    row = b"\x00" + b"".join(bytes((x * 255 // width, 60, 120)) for x in range(width))
+    raw = row * height  # complete, decodable image (a horizontal gradient)
     def chunk(t, d):
         return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xFFFFFFFF)
     return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0))
