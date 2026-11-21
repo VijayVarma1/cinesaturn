@@ -92,6 +92,10 @@ excluded by Vitest 5.1.1's own engine range.
   (`C:\ProgramData\Anaconda3\condabin\conda_hook.bat & if exist "...\miniconda3\condabin\conda_hook.bat" ...`), so
   the message still appears. Remaining optional step: set the value to the Miniconda part only, e.g.
   `Set-ItemProperty 'HKCU:\Software\Microsoft\Command Processor' -Name AutoRun -Value 'if exist "C:\Users\studio-user\miniconda3\condabin\conda_hook.bat" "C:\Users\studio-user\miniconda3\condabin\conda_hook.bat"'`.
+- **Resolved and verified on Windows 2026-11-22 00:52 IST:** AutoRun set to the Miniconda part only
+  (`if exist "C:\Users\studio-user\miniconda3\condabin\conda_hook.bat" "...conda_hook.bat"`) with `Set-ItemProperty`;
+  in a new shell `reg query` shows only that value and `cmd /c echo test` prints just `test`. Backup kept at
+  `%USERPROFILE%\cmd-autorun-backup.reg` (restore with `reg import`).
 - **Status:** cause verified. It is a machine setting outside the repository, so no repository change is needed, and
   none was made to conda or the registry. Optional operator fix (back up first with
   `reg export "HKCU\Software\Microsoft\Command Processor" "%USERPROFILE%\cmd-autorun-backup.reg"`): either run
@@ -123,8 +127,8 @@ on their own, by about 11:08 IST and 22:08 IST on 2026-11-22. They are kept as r
   started; the three historical jobs above).
 
 ### Outstanding limitations
-1. Path messages: cause confirmed (stale cmd AutoRun to a removed Anaconda). Harmless; fixing it is an optional
-   machine setting outside the repository (see above).
+1. Path messages: resolved on the workstation (stale cmd AutoRun to a removed Anaconda; machine setting, no repository
+   change). A run of `run-tests.ps1` without the message was not repeated after the fix.
 2. `check-health.ps1` display change: verified on Windows. ComfyUI offline at the time (not started) — expected.
 3. One backend test is skipped on Windows, by design: `test_audio.py::test_windows_speech_unavailable_off_windows`
    checks that SAPI reports itself offline on non-Windows systems and skips itself on Windows (the real SAPI engine is
@@ -135,4 +139,4 @@ on their own, by about 11:08 IST and 22:08 IST on 2026-11-22. They are kept as r
 1. Done 2026-11-22: frontend, backend, render tests and health check (see "Final Windows results").
 2. Done 2026-11-22: path-message cause confirmed (HKCU AutoRun to `C:\ProgramData\Anaconda3`; none in HKLM).
 3. Done 2026-11-22: `check-health.ps1` display verified.
-4. Optional, machine setting: finish the AutoRun clean-up (see the path-message section).
+4. Done 2026-11-22: AutoRun clean-up verified (`cmd /c echo test` prints only `test`).
