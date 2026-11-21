@@ -5,5 +5,6 @@ from app.models.document import ProjectDocument
 from app.models.ai_job import GenerationJob
 from app.models.director import DirectorOutput
 from app.models.screenplay import Screenplay, ScreenplayScene
+from app.models.storyboard import Storyboard, StoryboardScene, VisualIdentity
 
-__all__ = ["Project", "ProjectStage", "ProjectBrief", "ProjectDocument", "GenerationJob", "DirectorOutput", "Screenplay", "ScreenplayScene"]
+__all__ = ["Project", "ProjectStage", "ProjectBrief", "ProjectDocument", "GenerationJob", "DirectorOutput", "Screenplay", "ScreenplayScene", "Storyboard", "StoryboardScene", "VisualIdentity"]

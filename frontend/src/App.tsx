@@ -28,16 +28,18 @@ import {
 import "./App.css";
 import "./styles/production.css";
 import "./styles/screenplay.css";
+import "./styles/storyboard.css";
 import AIDirector from "./AIDirector";
 import { api } from "./api/client";
 import ProjectTabs from "./components/ProjectTabs";
 import MyProjects from "./pages/MyProjects";
 import ScreenplayStudio from "./pages/ScreenplayStudio";
 import SettingsPage from "./pages/Settings";
+import StoryboardStudio from "./pages/StoryboardStudio";
 import WorkflowLibrary from "./pages/WorkflowLibrary";
 import type { Project, WorkflowSummary } from "./types";
 
-type Page = "dashboard" | "projects" | "workflows" | "ai-director" | "screenplay" | "settings";
+type Page = "dashboard" | "projects" | "workflows" | "ai-director" | "screenplay" | "storyboard" | "settings";
 
 const PAGE_TITLES: Record<Page, string> = {
   dashboard: "Dashboard",
@@ -45,6 +47,7 @@ const PAGE_TITLES: Record<Page, string> = {
   workflows: "Workflow Library",
   "ai-director": "AI Director",
   screenplay: "Screenplay Studio",
+  storyboard: "Storyboard Studio",
   settings: "Settings",
 };
 
@@ -266,7 +269,14 @@ function App() {
               <FileText size={18} /> Screenplay Studio
             </a>
 
-            <a className="nav-item" href="#" onClick={(e) => e.preventDefault()}>
+            <a
+                className={`nav-item ${activePage === "storyboard" ? "active" : ""}`}
+                href="#"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setActivePage("storyboard");
+                }}
+            >
               <Images size={18} /> Storyboards
             </a>
 
@@ -344,6 +354,13 @@ function App() {
               />
           ) : activePage === "screenplay" ? (
               <ScreenplayStudio
+                  projects={projects}
+                  projectsLoading={loading}
+                  projectsError={error}
+                  onOpenProject={setSelectedProject}
+              />
+          ) : activePage === "storyboard" ? (
+              <StoryboardStudio
                   projects={projects}
                   projectsLoading={loading}
                   projectsError={error}
@@ -548,7 +565,7 @@ function App() {
             )}
 
             <footer className="footer">
-              <span>CineForge AI Studio · Version 0.5.0</span>
+              <span>CineForge AI Studio · Version 0.6.0</span>
               <span>Craft your vision.</span>
             </footer>
           </section>

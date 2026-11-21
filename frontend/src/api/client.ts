@@ -9,6 +9,7 @@ import type {
   DirectorState,
   SceneContent,
   ScreenplayState,
+  StoryboardState,
   GenerationJob,
   Project,
   ProjectDocument,
@@ -194,4 +195,38 @@ export const api = {
     }),
   screenplayExportUrl: (projectId: number, screenplayId: number) =>
     `${API_URL}/api/projects/${projectId}/screenplay/${screenplayId}/export.fountain`,
+
+  storyboardState: (projectId: number) => request<StoryboardState>(`/api/projects/${projectId}/storyboard`),
+  proposeIdentities: (projectId: number) =>
+    request<StoryboardState>(`/api/projects/${projectId}/storyboard/identities/propose`, { method: "POST" }),
+  editIdentity: (projectId: number, identityId: number, promptFragment: string) =>
+    request<StoryboardState>(`/api/projects/${projectId}/storyboard/identities/${identityId}`, {
+      method: "PUT",
+      body: JSON.stringify({ prompt_fragment: promptFragment }),
+    }),
+  lockIdentity: (projectId: number, identityId: number, locked: boolean) =>
+    request<StoryboardState>(
+      `/api/projects/${projectId}/storyboard/identities/${identityId}/${locked ? "lock" : "unlock"}`,
+      { method: "POST" },
+    ),
+  generateStoryboard: (projectId: number) =>
+    request<StoryboardState>(`/api/projects/${projectId}/storyboard/generate`, { method: "POST" }),
+  reviseStoryboardScene: (projectId: number, storyboardId: number, number: number, notes: string) =>
+    request<StoryboardState>(`/api/projects/${projectId}/storyboard/${storyboardId}/scenes/${number}/revise`, {
+      method: "POST",
+      body: JSON.stringify({ notes }),
+    }),
+  regenerateStoryboardFailed: (projectId: number, storyboardId: number) =>
+    request<StoryboardState>(`/api/projects/${projectId}/storyboard/${storyboardId}/regenerate-failed`, {
+      method: "POST",
+    }),
+  approveStoryboard: (projectId: number, storyboardId: number, acknowledgeWarnings: boolean) =>
+    request<StoryboardState>(`/api/projects/${projectId}/storyboard/${storyboardId}/approve`, {
+      method: "POST",
+      body: JSON.stringify({ acknowledge_warnings: acknowledgeWarnings }),
+    }),
+  storyboardSpecsUrl: (projectId: number, storyboardId: number) =>
+    `${API_URL}/api/projects/${projectId}/storyboard/${storyboardId}/image-specs.json`,
+  storyboardCsvUrl: (projectId: number, storyboardId: number) =>
+    `${API_URL}/api/projects/${projectId}/storyboard/${storyboardId}/shot-list.csv`,
 };

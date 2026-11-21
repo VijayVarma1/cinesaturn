@@ -112,7 +112,10 @@
     },
     {
       "key": "storyboard",
-      "requires_approval": true
+      "requires_approval": true,
+      "exit_conditions": [
+        "storyboard_approved"
+      ]
     },
     {
       "key": "image_generation"
@@ -148,5 +151,41 @@
       "Do not reconcile discrepancies in the source report; present them as open questions.",
       "Do not name or blame individuals; focus on systems, barriers and learning."
     ]
+  },
+  "storyboard": {
+    "conventions": "Documentary reconstruction for learning, not drama. Calm, factual coverage: wide shots that show the work area and layout, medium shots of tasks, inserts and diagrams for equipment, barriers and failure points, text cards for key facts and lessons. No dramatised injuries, no suspense techniques, no blame on individuals.",
+    "shot_types": [
+      "establishing",
+      "wide",
+      "full",
+      "medium",
+      "medium_close_up",
+      "close_up",
+      "insert",
+      "pov",
+      "diagram",
+      "text_card",
+      "screen_capture"
+    ],
+    "provenance": [
+      "evidence_reference",
+      "verified_reconstruction",
+      "illustrative"
+    ],
+    "disclosure_labels": {
+      "verified_reconstruction": "RECONSTRUCTION BASED ON VERIFIED INVESTIGATION FINDINGS — NOT INCIDENT FOOTAGE",
+      "illustrative": "ILLUSTRATIVE ONLY — NOT INCIDENT FOOTAGE"
+    },
+    "rules": [
+      "Mark every shot's provenance: 'verified_reconstruction' only for facts verified in the investigation; otherwise 'illustrative'. Use 'evidence_reference' only for actual incident evidence.",
+      "Use diagram or insert shots to show the barrier or equipment that failed.",
+      "Show people as generic role holders (e.g. 'Operator'); never depict identifiable individuals or injuries.",
+      "Use text_card shots for the key learning points."
+    ],
+    "identity_rules": [
+      "Represent people only as generic roles in correct PPE for the site; no names, no faces resembling real people.",
+      "Describe equipment and locations accurately and plainly, without dramatic styling."
+    ],
+    "negative_prompt": "low quality, blurry, deformed hands, text, watermark, logo, gore, blood, injury, dramatic action-movie lighting, news photograph, photojournalism, real incident photograph, identifiable real person"
   }
 }

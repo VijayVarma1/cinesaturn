@@ -325,3 +325,89 @@ export type ScreenplayState = {
   approved_id: number | null;
   history: { id: number; version: number; status: string; created_at: string; approved_at: string | null }[];
 };
+
+export type VisualIdentityView = {
+  id: number;
+  kind: "character" | "location" | "prop";
+  name: string;
+  attributes: { appearance?: string; details?: string; palette?: string; distinguishing_features?: string };
+  prompt_fragment: string;
+  locked: boolean;
+  version: number;
+  source: "ai" | "user";
+};
+
+export type ImageSpec = {
+  spec_version: string;
+  shot_id: string;
+  prompt: string;
+  negative_prompt: string;
+  width: number;
+  height: number;
+  aspect_ratio: string;
+  seed: number;
+  identity_refs: { id: number; kind: string; name: string; version: number }[];
+  reference_asset_ids: number[];
+  provenance: string;
+  disclosure_label: string | null;
+  on_screen_text: string | null;
+};
+
+export type StoryboardShot = {
+  shot_id: string;
+  shot_type: string;
+  camera_angle: string;
+  framing: string;
+  movement: string;
+  lens: string;
+  lighting: string;
+  composition: string;
+  description: string;
+  duration_seconds: number;
+  transition: string;
+  characters: string[];
+  location: string;
+  props: string[];
+  provenance: string;
+  on_screen_text: string;
+  image_spec: ImageSpec;
+};
+
+export type StoryboardSceneView = {
+  number: number;
+  title: string;
+  heading: string | null;
+  status: "pending" | "generating" | "ready" | "failed";
+  error: string | null;
+  revision: number;
+  history_count: number;
+  target_seconds: number;
+  checks: { errors: string[]; warnings: string[]; total_seconds: number };
+  shots: StoryboardShot[];
+};
+
+export type StoryboardState = {
+  project_id: number;
+  plan_approved: boolean;
+  screenplay: { id: number; version: number } | null;
+  required_identities: string[];
+  missing_or_unlocked: string[];
+  identities: VisualIdentityView[];
+  identity_job: { id: string; status: string; error: string | null } | null;
+  stage_status: string | null;
+  locked: boolean;
+  approved_id: number | null;
+  storyboard: {
+    id: number;
+    version: number;
+    status: "draft" | "approved" | "superseded";
+    generation_status: string;
+    current: boolean;
+    approval: { warnings_acknowledged: string[]; acknowledged_at: string | null } | null;
+    shot_count: number;
+    total_seconds: number;
+    error_count: number;
+    warning_count: number;
+    scenes: StoryboardSceneView[];
+  } | null;
+};

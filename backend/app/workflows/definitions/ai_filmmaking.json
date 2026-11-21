@@ -115,11 +115,17 @@
       ]
     },
     {
-      "key": "characters_locations"
+      "key": "characters_locations",
+      "exit_conditions": [
+        "identities_locked"
+      ]
     },
     {
       "key": "storyboard",
-      "requires_approval": true
+      "requires_approval": true,
+      "exit_conditions": [
+        "storyboard_approved"
+      ]
     },
     {
       "key": "image_generation"

@@ -83,7 +83,10 @@
     },
     {
       "key": "storyboard",
-      "requires_approval": true
+      "requires_approval": true,
+      "exit_conditions": [
+        "storyboard_approved"
+      ]
     },
     {
       "key": "image_generation"
@@ -112,6 +115,28 @@
     "constraints": [
       "Use only product features and claims that appear in the brief; do not invent specifications, prices or performance figures.",
       "Respect the brand identity notes in the brief."
+    ]
+  },
+  "storyboard": {
+    "conventions": "Clear, bright explainer coverage: product hero shots, close-ups of features, presenter or user shots demonstrating benefits, screen captures and text cards for key messages.",
+    "shot_types": [
+      "establishing",
+      "wide",
+      "medium",
+      "close_up",
+      "extreme_close_up",
+      "insert",
+      "presenter",
+      "screen_capture",
+      "text_card",
+      "diagram"
+    ],
+    "provenance": [
+      "creative"
+    ],
+    "rules": [
+      "Show only features stated in the brief.",
+      "Each key message gets a text_card or on_screen_text."
     ]
   }
 }

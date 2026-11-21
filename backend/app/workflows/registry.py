@@ -69,6 +69,48 @@ class DirectorConfig(BaseModel):
     disabled_reason: str = ""
 
 
+PROVENANCE_TYPES = {"creative", "evidence_reference", "verified_reconstruction", "illustrative"}
+
+
+class StoryboardConfig(BaseModel):
+    """Visual conventions for the shared storyboard engine. Defaults suit fiction film."""
+
+    conventions: str = (
+        "Cinematic coverage: establish geography with wide shots, then move closer for emotion. Motivate every "
+        "camera move. Vary shot sizes; respect the 180-degree rule; use close-ups for key reveals."
+    )
+    shot_types: list[str] = Field(default_factory=lambda: [
+        "establishing", "wide", "full", "medium", "medium_close_up", "close_up", "extreme_close_up",
+        "over_the_shoulder", "two_shot", "insert", "pov", "aerial",
+    ])
+    provenance: list[str] = Field(default_factory=lambda: ["creative"])
+    disclosure_labels: dict[str, str] = Field(default_factory=dict)
+    rules: list[str] = Field(default_factory=lambda: [
+        "Typical shots last 2 to 8 seconds; hold longer only for deliberate effect.",
+        "Every speaking character should be on screen at least once in the scene unless the line is off-screen.",
+    ])
+    identity_rules: list[str] = Field(default_factory=lambda: [
+        "Invent fictional people only; never base a character on a real, identifiable person.",
+        "Keep each prompt fragment concrete and visual: age, build, face, hair, wardrobe, colours.",
+    ])
+    negative_prompt: str = (
+        "low quality, blurry, deformed hands, extra limbs, distorted face, text, watermark, logo, signature, "
+        "jpeg artifacts, oversaturated"
+    )
+
+    @model_validator(mode="after")
+    def _check(self):
+        from app.storyboard.schemas import SHOT_TYPES
+
+        unknown = [t for t in self.shot_types if t not in SHOT_TYPES]
+        if unknown:
+            raise ValueError(f"unknown shot types: {', '.join(unknown)}")
+        bad = [p for p in self.provenance if p not in PROVENANCE_TYPES]
+        if bad or not self.provenance:
+            raise ValueError(f"invalid provenance list: {self.provenance}")
+        return self
+
+
 class WorkflowDefinition(BaseModel):
     id: str = Field(pattern=r"^[a-z][a-z0-9_]*$")
     name: str
@@ -83,6 +125,7 @@ class WorkflowDefinition(BaseModel):
     required_inputs: list[str] = Field(default_factory=list)
     stages: list[WorkflowStageRef] = Field(min_length=1)
     director: DirectorConfig | None = None
+    storyboard: StoryboardConfig = Field(default_factory=StoryboardConfig)
 
     @model_validator(mode="after")
     def _validate_stages(self):

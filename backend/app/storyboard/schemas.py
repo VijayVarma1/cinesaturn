@@ -1,0 +1,254 @@
+"""
+Storyboard contracts, validation and the provider-independent image spec.
+
+Safeguards
+1. Identity is separate from prompts: shots may only *reference* locked
+   identities by name (enum in the JSON schema); prompts are assembled
+   here from the identities' canonical prompt fragments.
+2. Provenance: every shot declares one of the workflow's allowed
+   provenance types; non-evidence imagery carries a disclosure label.
+3. The hand-off is an `image_spec` dict, not a ComfyUI workflow.
+"""
+
+import re
+from hashlib import sha1
+
+from pydantic import BaseModel, Field, field_validator
+
+SHOT_TYPES = [
+    "establishing", "wide", "full", "medium", "medium_close_up", "close_up", "extreme_close_up",
+    "over_the_shoulder", "two_shot", "insert", "pov", "aerial",
+    "diagram", "presenter", "screen_capture", "text_card",
+]
+ANGLES = ["eye_level", "high", "low", "overhead", "dutch", "ground_level"]
+MOVEMENTS = ["static", "pan", "tilt", "push_in", "dolly_in", "dolly_out", "tracking", "handheld", "crane", "zoom"]
+MAX_SHOTS = 12
+IMAGE_SPEC_VERSION = "1.0"
+
+ASPECT_SIZES = {  # SDXL-friendly sizes, ~1 megapixel
+    "16:9": (1344, 768), "2.39:1": (1536, 640), "9:16": (768, 1344), "1:1": (1024, 1024), "4:3": (1152, 896),
+}
+
+# --------------------------------------------------------------- identities
+
+class IdentityProposal(BaseModel):
+    kind: str = Field(pattern="^(character|location|prop)$")
+    name: str = Field(min_length=1, max_length=80)
+    appearance: str = Field(max_length=500)
+    details: str = Field(default="", max_length=500)       # wardrobe / spatial layout / material
+    palette: str = Field(default="", max_length=200)
+    distinguishing_features: str = Field(default="", max_length=300)
+    prompt_fragment: str = Field(min_length=5, max_length=600)
+
+
+class IdentitySet(BaseModel):
+    identities: list[IdentityProposal] = Field(min_length=1, max_length=24)
+
+
+def identity_json_schema(required_names: list[str]) -> dict:
+    item = {
+        "type": "object",
+        "properties": {
+            "kind": {"type": "string", "enum": ["character", "location", "prop"]},
+            "name": {"type": "string"},
+            "appearance": {"type": "string"},
+            "details": {"type": "string"},
+            "palette": {"type": "string"},
+            "distinguishing_features": {"type": "string"},
+            "prompt_fragment": {"type": "string"},
+        },
+        "required": ["kind", "name", "appearance", "details", "palette", "distinguishing_features", "prompt_fragment"],
+    }
+    return {
+        "type": "object",
+        "properties": {"identities": {"type": "array", "minItems": max(1, len(required_names)), "items": item}},
+        "required": ["identities"],
+    }
+
+
+# --------------------------------------------------------------- shots
+
+class Shot(BaseModel):
+    shot_type: str
+    camera_angle: str
+    framing: str = Field(default="", max_length=200)
+    movement: str = "static"
+    lens: str = Field(default="", max_length=60)
+    lighting: str = Field(default="", max_length=300)
+    composition: str = Field(default="", max_length=300)
+    description: str = Field(min_length=3, max_length=600)  # action only - no appearance
+    duration_seconds: float = Field(gt=0, le=120)
+    transition: str = Field(default="cut", max_length=40)
+    characters: list[str] = Field(default_factory=list, max_length=8)
+    location: str = Field(default="", max_length=80)
+    props: list[str] = Field(default_factory=list, max_length=8)
+    provenance: str = "creative"
+    on_screen_text: str = Field(default="", max_length=200)
+
+    @field_validator("shot_type")
+    @classmethod
+    def _shot_type(cls, v: str) -> str:
+        v = v.strip().lower().replace("-", "_").replace(" ", "_")
+        if v not in SHOT_TYPES:
+            raise ValueError(f"unknown shot type '{v}'")
+        return v
+
+    @field_validator("camera_angle")
+    @classmethod
+    def _angle(cls, v: str) -> str:
+        v = v.strip().lower().replace("-", "_").replace(" ", "_")
+        if v not in ANGLES:
+            raise ValueError(f"unknown camera angle '{v}'")
+        return v
+
+    @field_validator("movement")
+    @classmethod
+    def _movement(cls, v: str) -> str:
+        v = (v or "static").strip().lower().replace("-", "_").replace(" ", "_")
+        if v not in MOVEMENTS:
+            raise ValueError(f"unknown camera movement '{v}'")
+        return v
+
+
+class ShotList(BaseModel):
+    shots: list[Shot] = Field(min_length=1, max_length=MAX_SHOTS)
+
+
+def shot_json_schema(shot_types: list[str], provenance: list[str], characters: list[str],
+                     locations: list[str], props: list[str]) -> dict:
+    def enum_or_str(values: list[str]) -> dict:
+        return {"type": "string", "enum": values} if values else {"type": "string"}
+
+    item = {
+        "type": "object",
+        "properties": {
+            "shot_type": {"type": "string", "enum": shot_types},
+            "camera_angle": {"type": "string", "enum": ANGLES},
+            "framing": {"type": "string"},
+            "movement": {"type": "string", "enum": MOVEMENTS},
+            "lens": {"type": "string"},
+            "lighting": {"type": "string"},
+            "composition": {"type": "string"},
+            "description": {"type": "string"},
+            "duration_seconds": {"type": "number"},
+            "transition": {"type": "string"},
+            "characters": {"type": "array", "items": enum_or_str(characters)},
+            "location": enum_or_str(locations + [""]),
+            "props": {"type": "array", "items": enum_or_str(props)},
+            "provenance": {"type": "string", "enum": provenance},
+            "on_screen_text": {"type": "string"},
+        },
+        "required": list(Shot.model_fields.keys()),
+    }
+    return {"type": "object", "properties": {"shots": {"type": "array", "items": item}}, "required": ["shots"]}
+
+
+# --------------------------------------------------------------- validation
+
+def _norm(text: str) -> str:
+    return " ".join(re.sub(r"[^a-z0-9 ]", " ", text.lower()).split())
+
+
+def check_shots(
+    shots: list[Shot],
+    *,
+    target_seconds: float | None,
+    speaking_characters: set[str],
+    identities: dict[str, set[str]],          # kind -> names (locked identities)
+    allowed_shot_types: list[str],
+    allowed_provenance: list[str],
+    evidence_available: bool,
+    previous_last_shot: Shot | None = None,
+) -> dict:
+    errors: list[str] = []
+    warnings: list[str] = []
+
+    for i, shot in enumerate(shots, start=1):
+        if shot.shot_type not in allowed_shot_types:
+            errors.append(f"Shot {i}: '{shot.shot_type}' is not a shot type this workflow allows.")
+        if shot.provenance not in allowed_provenance:
+            errors.append(f"Shot {i}: provenance '{shot.provenance}' is not allowed in this workflow.")
+        if shot.provenance == "evidence_reference" and not evidence_available:
+            errors.append(f"Shot {i}: marked as incident evidence, but no verified evidence records exist yet.")
+        unknown_chars = [c for c in shot.characters if c not in identities.get("character", set())]
+        if unknown_chars:
+            errors.append(f"Shot {i}: characters without a locked visual identity: {', '.join(unknown_chars)}.")
+        if shot.location and shot.location not in identities.get("location", set()):
+            errors.append(f"Shot {i}: location '{shot.location}' has no locked visual identity.")
+        unknown_props = [p for p in shot.props if p not in identities.get("prop", set())]
+        if unknown_props:
+            warnings.append(f"Shot {i}: props without a visual identity: {', '.join(unknown_props)}.")
+        if not shot.location and shot.shot_type not in ("diagram", "text_card", "screen_capture"):
+            warnings.append(f"Shot {i}: no location set.")
+
+    seen: dict[str, int] = {}
+    for i, shot in enumerate(shots, start=1):
+        key = _norm(shot.description)
+        if key in seen:
+            warnings.append(f"Shot {i} repeats the description of shot {seen[key]}.")
+        seen.setdefault(key, i)
+    for i in range(1, len(shots)):
+        a, b = shots[i - 1], shots[i]
+        if (a.shot_type, a.camera_angle, a.movement, sorted(a.characters)) == (b.shot_type, b.camera_angle, b.movement, sorted(b.characters)):
+            warnings.append(f"Shots {i} and {i + 1} use an identical setup; consider varying the coverage.")
+    if previous_last_shot is not None and shots and _norm(shots[0].description) == _norm(previous_last_shot.description):
+        warnings.append("The first shot repeats the previous scene's last shot.")
+
+    on_screen = {c for shot in shots for c in shot.characters}
+    missing_speakers = sorted(s for s in speaking_characters if s not in on_screen)
+    if missing_speakers:
+        warnings.append(f"Speaking characters never shown in this scene: {', '.join(missing_speakers)}.")
+
+    total = sum(shot.duration_seconds for shot in shots)
+    if target_seconds and not (0.75 * target_seconds <= total <= 1.25 * target_seconds):
+        warnings.append(f"Shots total {total:.0f}s; the scene runs about {target_seconds:.0f}s.")
+
+    return {"errors": errors, "warnings": warnings, "total_seconds": round(total, 1)}
+
+
+# --------------------------------------------------------------- image spec
+
+def build_image_spec(
+    *,
+    shot: Shot,
+    shot_id: str,
+    identities: dict[str, dict],      # name -> {id, version, kind, prompt_fragment}
+    style: str,
+    aspect_ratio: str,
+    negative_prompt: str,
+    disclosure_labels: dict[str, str],
+) -> dict:
+    """Deterministic, provider-independent image-generation specification."""
+    width, height = ASPECT_SIZES.get(aspect_ratio, ASPECT_SIZES["16:9"])
+    refs = [identities[n] for n in [*shot.characters, shot.location, *shot.props] if n and n in identities]
+    camera = ", ".join(filter(None, [
+        f"{shot.shot_type.replace('_', ' ')} shot",
+        f"{shot.camera_angle.replace('_', ' ')} angle",
+        shot.framing, shot.lens and f"{shot.lens} lens",
+    ]))
+    parts = [
+        camera,
+        shot.description,
+        *[r["prompt_fragment"] for r in refs],
+        shot.lighting and f"lighting: {shot.lighting}",
+        shot.composition and f"composition: {shot.composition}",
+        style,
+    ]
+    prompt = ". ".join(p.strip().rstrip(".") for p in parts if p and p.strip())
+    seed = int(sha1(shot_id.encode()).hexdigest()[:8], 16)
+    return {
+        "spec_version": IMAGE_SPEC_VERSION,
+        "shot_id": shot_id,
+        "prompt": prompt,
+        "negative_prompt": negative_prompt,
+        "width": width,
+        "height": height,
+        "aspect_ratio": aspect_ratio if aspect_ratio in ASPECT_SIZES else "16:9",
+        "seed": seed,
+        "identity_refs": [{"id": r["id"], "kind": r["kind"], "name": n, "version": r["version"]}
+                          for n, r in ((r["name"], r) for r in refs)],
+        "reference_asset_ids": sorted({a for r in refs for a in r.get("reference_asset_ids", [])}),
+        "provenance": shot.provenance,
+        "disclosure_label": disclosure_labels.get(shot.provenance),
+        "on_screen_text": shot.on_screen_text or None,
+    }

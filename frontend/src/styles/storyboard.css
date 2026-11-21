@@ -1,0 +1,25 @@
+
+/* ===== Sprint 4: Storyboard Studio ===== */
+.cf-identity-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); align-items: start; gap: 12px; margin-top: 14px; }
+.cf-identity { display: flex; flex-direction: column; gap: 6px; padding: 14px; border: 1px solid #292532; border-radius: 10px; background: #0f0d15; font-size: 13px; }
+.cf-identity.locked { border-color: #2c4a63; }
+.cf-identity-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cf-identity-top strong { color: #fff; }
+.cf-identity-top small { color: #756e83; }
+.cf-identity-kind { padding: 2px 6px; border-radius: 4px; background: #251b3d; color: #c3aaff; font-size: 10px; font-weight: 700; text-transform: uppercase; }
+.cf-identity-fragment { margin: 0; padding: 8px 10px; border-radius: 6px; background: #17141f; color: #d9d4e3; font-size: 12px; line-height: 1.5; }
+.cf-identity textarea { width: 100%; padding: 8px; border: 1px solid #2f2a3a; border-radius: 6px; background: #0b0a10; color: #f4f2fa; font-size: 12px; }
+
+.cf-shot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); align-items: start; gap: 10px; margin-top: 10px; }
+.cf-shot { display: flex; flex-direction: column; gap: 5px; padding: 12px; border: 1px solid #262230; border-radius: 9px; background: #121019; font-size: 13px; color: #c5bfd1; }
+.cf-shot p { margin: 0; color: #eeeaf5; line-height: 1.45; }
+.cf-shot-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; font-size: 12px; color: #a6a0b2; }
+.cf-shot-head strong { color: #fff; font-size: 13px; text-transform: capitalize; }
+.cf-shot-dur { margin-left: auto; font-variant-numeric: tabular-nums; }
+.cf-shot .text-button { align-self: flex-start; padding: 0; font-size: 12px; }
+.cf-disclosure { display: inline-flex; align-items: center; gap: 5px; padding: 3px 7px; border-radius: 4px; background: #453021; color: #ffcf99; font-size: 10px; font-weight: 700; letter-spacing: 0.02em; }
+.cf-spec { display: grid; gap: 4px; padding: 8px; border-radius: 6px; background: #0b0a10; }
+.cf-spec code { color: #c3aaff; font-size: 11px; white-space: pre-wrap; word-break: break-word; }
+.cf-spec small { color: #817b8c; font-size: 11px; }
+.cf-sb-revise { display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; }
+.cf-sb-revise textarea { flex: 1; }

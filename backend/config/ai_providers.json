@@ -121,6 +121,16 @@
       "model": "juggernaut-xl",
       "capability": "image_generation",
       "description": "Storyboard frames (Sprint 5)"
+    },
+    "visual_identity": {
+      "model": "qwen3-14b",
+      "capability": "structured_output",
+      "description": "Storyboard: canonical visual identities"
+    },
+    "storyboard": {
+      "model": "qwen3-14b",
+      "capability": "structured_output",
+      "description": "Storyboard: shot list, one scene per request"
     }
   }
 }

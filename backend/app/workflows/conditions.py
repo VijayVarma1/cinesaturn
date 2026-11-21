@@ -84,7 +84,32 @@ def _screenplay_approved(db: Session, project: Project) -> str | None:
     return None
 
 
+def _identities_locked(db: Session, project: Project) -> str | None:
+    from app.director.service import approved_plan
+    from app.storyboard.service import missing_or_unlocked
+
+    if approved_plan(db, project) is None:
+        return "no approved production plan to take characters and locations from"
+    missing = missing_or_unlocked(db, project)
+    if missing:
+        return "visual identities not locked: " + "; ".join(missing)
+    return None
+
+
+def _storyboard_approved(db: Session, project: Project) -> str | None:
+    from app.storyboard.service import approved_storyboard
+
+    reason = _screenplay_approved(db, project)
+    if reason:
+        return reason
+    if approved_storyboard(db, project) is None:
+        return "no approved storyboard for the current screenplay and visual identities"
+    return None
+
+
 CONDITIONS: dict[str, tuple[str, ConditionCheck]] = {
+    "identities_locked": ("Every character and location has a locked visual identity", _identities_locked),
+    "storyboard_approved": ("A storyboard for the approved screenplay has been approved", _storyboard_approved),
     "screenplay_approved": ("A screenplay written from the approved plan has been approved", _screenplay_approved),
     "concept_selected": ("A concept has been selected in the AI Director", _concept_selected),
     "production_plan_approved": ("A production plan has been approved for the selected concept", _production_plan_approved),
