@@ -15,6 +15,10 @@ import type {
   ImageState,
   AssetDetail,
   AssetLibraryPage,
+  EditingState,
+  RenderJobView,
+  TimelineContent,
+  TimelineView,
   GenerationJob,
   Project,
   ProjectDocument,
@@ -250,6 +254,23 @@ export const api = {
     return request<AssetLibraryPage>(`/api/assets?${q.toString()}`);
   },
   asset: (assetId: number, verify = false) => request<AssetDetail>(`/api/assets/${assetId}${verify ? "?verify=true" : ""}`),
+  editingState: (projectId: number) => request<EditingState>(`/api/projects/${projectId}/timeline`),
+  generateTimeline: (projectId: number, format: string, fps = 24) =>
+    request<TimelineView>(`/api/projects/${projectId}/timeline/generate`, { method: "POST", body: JSON.stringify({ format, fps }) }),
+  saveTimeline: (projectId: number, timelineId: number, content: TimelineContent, note: string) =>
+    request<TimelineView>(`/api/projects/${projectId}/timeline/${timelineId}`, { method: "PUT", body: JSON.stringify({ content, note }) }),
+  refreshTimelineMedia: (projectId: number, timelineId: number) =>
+    request<TimelineView>(`/api/projects/${projectId}/timeline/${timelineId}/refresh-media`, { method: "POST" }),
+  approveTimeline: (projectId: number, timelineId: number, acknowledge: boolean) =>
+    request<TimelineView>(`/api/projects/${projectId}/timeline/${timelineId}/approve`, {
+      method: "POST", body: JSON.stringify({ acknowledge_warnings: acknowledge }),
+    }),
+  renderTimeline: (projectId: number, timelineId: number, scene: number | null) =>
+    request<RenderJobView>(`/api/projects/${projectId}/timeline/${timelineId}/render`, {
+      method: "POST", body: JSON.stringify({ kind: "preview", scene }),
+    }),
+  cancelRender: (projectId: number, jobId: string) =>
+    request<RenderJobView>(`/api/projects/${projectId}/renders/${jobId}/cancel`, { method: "POST" }),
   gpuState: () => request<GpuOwnership & { live: Record<string, unknown> }>("/api/ai/gpu"),
   gpuRelease: () => request<GpuOwnership>("/api/ai/gpu/release", { method: "POST" }),
   gpuRecover: () => request<GpuOwnership>("/api/ai/gpu/recover", { method: "POST" }),

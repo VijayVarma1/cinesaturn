@@ -31,6 +31,7 @@ import "./styles/screenplay.css";
 import "./styles/storyboard.css";
 import "./styles/images.css";
 import "./styles/assets.css";
+import "./styles/editing.css";
 import AIDirector from "./AIDirector";
 import { api } from "./api/client";
 import ProjectTabs from "./components/ProjectTabs";
@@ -40,10 +41,11 @@ import SettingsPage from "./pages/Settings";
 import StoryboardStudio from "./pages/StoryboardStudio";
 import ImageStudio from "./pages/ImageStudio";
 import AssetLibrary from "./pages/AssetLibrary";
+import EditingStudio from "./pages/EditingStudio";
 import WorkflowLibrary from "./pages/WorkflowLibrary";
 import type { Project, WorkflowSummary } from "./types";
 
-type Page = "dashboard" | "projects" | "workflows" | "ai-director" | "screenplay" | "storyboard" | "images" | "assets" | "settings";
+type Page = "dashboard" | "projects" | "workflows" | "ai-director" | "screenplay" | "storyboard" | "images" | "editing" | "assets" | "settings";
 
 const PAGE_TITLES: Record<Page, string> = {
   dashboard: "Dashboard",
@@ -53,6 +55,7 @@ const PAGE_TITLES: Record<Page, string> = {
   screenplay: "Screenplay Studio",
   storyboard: "Storyboard Studio",
   images: "Image Studio",
+  editing: "Editing Studio",
   assets: "Asset Library",
   settings: "Settings",
 };
@@ -298,6 +301,17 @@ function App() {
             </a>
 
             <a
+                className={`nav-item ${activePage === "editing" ? "active" : ""}`}
+                href="#"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setActivePage("editing");
+                }}
+            >
+              <Clapperboard size={18} /> Editing Studio
+            </a>
+
+            <a
                 className={`nav-item ${activePage === "assets" ? "active" : ""}`}
                 href="#"
                 onClick={(e) => {
@@ -397,6 +411,8 @@ function App() {
                   projectsError={error}
                   onOpenProject={setSelectedProject}
               />
+          ) : activePage === "editing" ? (
+              <EditingStudio projects={projects} projectsLoading={loading} projectsError={error} />
           ) : activePage === "assets" ? (
               <AssetLibrary projects={projects} onOpenImages={() => setActivePage("images")} />
           ) : activePage === "settings" ? (
@@ -598,7 +614,7 @@ function App() {
             )}
 
             <footer className="footer">
-              <span>CineForge AI Studio · Version 0.7.0</span>
+              <span>CineForge AI Studio · Version 0.8.0</span>
               <span>Craft your vision.</span>
             </footer>
           </section>

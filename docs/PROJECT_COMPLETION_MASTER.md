@@ -1,13 +1,13 @@
 # CineForge AI Studio — Project Completion Master
 
-Living document. Updated at the end of every phase. Last update: 2026-11-21 (Phase 1 closed, Phase 2 started).
+Living document. Updated at the end of every phase. Last update: 2026-11-21 (Phase 1 closed; Phase 2 backend live-verified, UI built — awaiting UI check).
 
 ## Status
 | Phase | Status |
 |---|---|
 | 0 Audit | Done 2026-11-21 |
 | 1 Close image generation | **Done** — see SPRINT_5_CLOSURE_REPORT.md; human decisions H-1..H-4 open |
-| 2 Editing & assembly engine | In progress |
+| 2 Editing & assembly engine | **Backend done + live-verified; Editing Studio UI built** (B-03..B-06). Pending: user UI check |
 | 3 Audio | Not started |
 | 4 Final rendering | Not started |
 | 5 Automated QA | Not started |
@@ -19,12 +19,12 @@ Living document. Updated at the end of every phase. Last update: 2026-11-21 (Pha
 ## Backlog (dependency order)
 | ID | Item | Depends on |
 |---|---|---|
-| B-01 | Render backend interface + FFmpeg CLI implementation, discovery, health in Settings | FFmpeg on Windows (R-1) |
+| B-01 | ✅ FFmpeg CLI backend, discovery, health (`/api/render/health`) | — |
 | B-02 | Stage sync: offer "bring stages up to date" from approved artifacts (human-triggered) | — |
-| B-03 | Timeline model (versioned), generation from approved storyboard + approved images | — |
-| B-04 | Timeline validation (missing/unapproved media, durations, transitions, formats) | B-03 |
-| B-05 | Editing Studio UI: order, durations, transitions, motion, format, preview | B-03, B-04 |
-| B-06 | Preview render job (low-res, async, progress, cancel) | B-01, B-03 |
+| B-03 | ✅ Versioned timelines from approved storyboard + approved images | — |
+| B-04 | ✅ Timeline validation | B-03 |
+| B-05 | ✅ Editing Studio UI (needs user visual check) | B-03, B-04 |
+| B-06 | ✅ Preview renders (scene/film, progress, cancel, validation) | B-01, B-03 |
 | B-07 | Audio engine: tracks model, TTS provider interface (local), SRT import/export, mixing via FFmpeg | B-01 |
 | B-08 | Final render queue: H.264/H.265, 1080p, formats, subtitles, WAV, disk checks, logs, output validation | B-01, B-07 |
 | B-09 | QA engine: ffprobe/blackdetect/freezedetect/silencedetect/astats + timeline checks, report, human approval | B-08 |
@@ -32,9 +32,12 @@ Living document. Updated at the end of every phase. Last update: 2026-11-21 (Pha
 | B-11 | LFI evidence chain (ingestion, evidence register, provenance, verification) using structured_findings | — |
 | B-12 | Packaging evaluation (Tauri / portable), backups, health checks, upgrade/rollback | all |
 | B-13 | End-to-end acceptance project | all |
+| B-14 | Sidebar 'Studio storage' card is a placeholder ("configured later") → real disk usage + free space (also needed for Phase 4 disk checks) | — |
+| B-15 | `video_generation` stage has no engine (image-to-video) — decide: implement later or make optional per workflow | — |
+| B-16 | Native 9:16 / 1:1 image generation per format (crops keep only 23–43% of 2.39:1 frames) | — |
 
 ## Requirements needing the user / IT
-- **R-1 FFmpeg on Windows.** Not present on the machine. Not installed silently. Recommended (no admin):
+- **R-1 FFmpeg on Windows — RESOLVED.** FFmpeg 8.1 essentials (gyan.dev) found at C:\ffmpeg on PATH; libx264/libx265/NVENC available. Original note: Not installed silently. Recommended (no admin):
   `conda install -n cineforge -c conda-forge ffmpeg`. Licensing: conda-forge's build includes GPL encoders
   (libx264/libx265) — fine for internal use; redistribution in an installer needs an LGPL build + NVENC/openh264
   for H.264 (Phase 8 review). The renderer also accepts an explicit `ffmpeg_path`.
@@ -50,12 +53,13 @@ Living document. Updated at the end of every phase. Last update: 2026-11-21 (Pha
 
 ## Database migration history
 0001 baseline · 0002 workflows · 0003 briefs/documents/jobs · 0004 director · 0005 screenplays ·
-0006 storyboards · 0007 gpu_state + assets. Each migration runs after an automatic backup.
+0006 storyboards · 0007 gpu_state + assets · 0008 timelines + render_jobs. Each migration runs after an automatic backup.
 
 ## Test record
 | Date | Backend | Frontend |
 |---|---|---|
 | 2026-11-21 Phase 1 | 128 passed | tsc clean, eslint 0 errors (1 pre-existing warning) |
+| 2026-11-21 Phase 2 | 140 passed (incl. real FFmpeg renders in dev VM, FFmpeg 4.4) | tsc clean, eslint 0 errors |
 
 ## Known defects / limitations
 - Stage records lag approvals (B-02).
@@ -67,3 +71,17 @@ Living document. Updated at the end of every phase. Last update: 2026-11-21 (Pha
 - Windows: `conda activate cineforge`; backend `uvicorn main:app --reload --port 8000`; ComfyUI in `cineforge-ai`.
 - Git from the VM: `git -c core.fileMode=false -c core.autocrlf=true -c user.name=studio-user -c user.email=…`
 - Next task: see the first unfinished backlog item of the phase in progress.
+
+## Phase 2 live evidence (Windows, FFmpeg 8.1, project 4)
+- Timeline v2 generated from storyboard v1: 66 clips, 271.75 s, 0 errors, 0 warnings (v1 kept in history:
+  blocked by a 1.0 s fade on a 1.0 s last shot -> fixed: generated fades fit the shot).
+- Scene 1 preview: 7 clips, 35.25 s, 640x360 H.264, rendered in 2 s. Whole film: 66 clips, 271.75 s = expected,
+  ~20 s, progress reported 0 -> 1.
+- Defect found live and fixed: xfade after concat failed (timebase 1/1000000 vs 1/fps); settb after every join.
+- 9:16 'fill' crops keep 23% of each 2.39:1 frame; centred crops cut the subject out -> per-clip focus + warning.
+- UI: Editing Studio renders and navigates; the dev browser pane cannot call the API cross-origin, so the
+  interactive UI check is done by the user.
+
+## Next task
+Phase 2 close-out after the user's UI check, then Phase 3 (audio): tracks model, local TTS provider interface,
+SRT import/export, FFmpeg mixing, silence/clipping detection.

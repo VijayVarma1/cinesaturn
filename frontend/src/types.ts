@@ -485,3 +485,74 @@ export type AssetDetail = LibraryAsset & {
   file_bytes: number | null;
   integrity: { ok: boolean; sha256?: string; detail: string } | null;
 };
+
+export type TimelineClip = {
+  shot_id: string;
+  scene: number;
+  asset_id: number | null;
+  asset_sha256: string | null;
+  duration: number;
+  transition: string;
+  transition_duration: number;
+  motion: string;
+  motion_strength: number;
+  focus_x: number;
+  focus_y: number;
+  description: string;
+  disclosure_label: string | null;
+};
+
+export type TimelineContent = {
+  format: string;
+  framing: "fit" | "fill";
+  fps: number;
+  fade_in: boolean;
+  fade_out: boolean;
+  fade_duration: number;
+  clips: TimelineClip[];
+};
+
+export type TimelineView = {
+  id: number;
+  version: number;
+  status: "draft" | "approved" | "superseded";
+  storyboard_id: number;
+  parent_id: number | null;
+  source: string;
+  note: string;
+  content: TimelineContent;
+  duration: number;
+  created_at: string;
+  approved_at: string | null;
+  validation: { errors: string[]; warnings: string[]; duration: number };
+};
+
+export type RenderJobView = {
+  id: string;
+  timeline_id: number;
+  kind: string;
+  scene: number | null;
+  status: "queued" | "running" | "succeeded" | "failed" | "cancelled";
+  progress: number;
+  settings: Record<string, unknown>;
+  output: { duration?: number; size?: number; expected_duration?: number; sha256?: string };
+  error: string | null;
+  has_file: boolean;
+  created_at: string;
+};
+
+export type EditingState = {
+  project_id: number;
+  storyboard: { id: number; version: number } | null;
+  stage_status: string | null;
+  locked: boolean;
+  formats: string[];
+  transitions: string[];
+  motions: string[];
+  fps_options: number[];
+  latest: TimelineView | null;
+  history: { id: number; version: number; status: string; source: string; note: string; created_at: string; clips: number; duration: number }[];
+  approved_id: number | null;
+  renders: RenderJobView[];
+  renderer: { available: boolean; detail: string; version?: string; path?: string | null };
+};
