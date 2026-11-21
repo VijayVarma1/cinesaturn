@@ -65,6 +65,24 @@ def generate(project_id: int, body: GenerateRequest, background: BackgroundTasks
     return {"queued": len(job_ids), "job_ids": job_ids}
 
 
+class ConsistencyRequest(BaseModel):
+    asset_ids: list[int] | None = Field(default=None, max_length=200)
+
+
+@router.post("/api/projects/{project_id}/images/consistency", status_code=202)
+def consistency_check(project_id: int, background: BackgroundTasks, body: ConsistencyRequest | None = None,
+                      db: Session = Depends(get_db)):
+    from app.images import drift
+
+    project = _project(db, project_id)
+    try:
+        job_ids = drift.start(db, project, body.asset_ids if body else None)
+    except (drift.DriftError, ImageError) as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
+    background.add_task(drift.run_all, job_ids)
+    return {"queued": len(job_ids), "job_ids": job_ids}
+
+
 class TextCardRequest(BaseModel):
     shot_ids: list[str] | None = Field(default=None, max_length=100)
 

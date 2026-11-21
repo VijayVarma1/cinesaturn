@@ -1,6 +1,7 @@
 """GPU coordinator and image engine tests against simulated Ollama + ComfyUI."""
 
 import json
+import re
 import struct
 import zlib
 
@@ -39,6 +40,8 @@ class FakeComfy:
         self.fail_next = False
         self.native_size = False      # opt-in: return images at the size the graph asked for
         self.size = (1536, 640)
+        self.ipadapter = False        # IPAdapter Plus nodes + models installed
+        self.uploads: list[tuple[str, bytes]] = []
 
     def __call__(self, request: httpx.Request) -> httpx.Response:
         if not self.online:
@@ -71,6 +74,20 @@ class FakeComfy:
                     ["execution_error", {"exception_message": "CUDA out of memory"}]]}, "outputs": {}}})
             return httpx.Response(200, json={pid: {"status": {"status_str": "success"}, "outputs": {
                 "9": {"images": [{"filename": f"{pid}.png", "subfolder": "cineforge", "type": "output"}]}}}})
+        if path.startswith("/object_info/"):
+            node = path.rsplit("/", 1)[1]
+            options = {"IPAdapterAdvanced": ("weight_type", ["linear"]),
+                       "IPAdapterModelLoader": ("ipadapter_file", ["ip-adapter-plus_sdxl_vit-h.safetensors"]),
+                       "CLIPVisionLoader": ("clip_name", ["CLIP-ViT-H-14-laion2B-s32B-b79K.safetensors"])}
+            if node in options and (self.ipadapter or node == "CLIPVisionLoader"):
+                field, values = options[node]
+                return httpx.Response(200, json={node: {"input": {"required": {field: [values]}}}})
+            return httpx.Response(200, json={})
+        if path == "/upload/image":
+            body = request.content
+            name = re.search(rb'filename="([^"]+)"', body).group(1).decode()
+            self.uploads.append((name, body))
+            return httpx.Response(200, json={"name": name, "subfolder": "cineforge_refs", "type": "input"})
         if path == "/view":
             return httpx.Response(200, content=png(*self.size) if self.native_size else png())
         return httpx.Response(404)

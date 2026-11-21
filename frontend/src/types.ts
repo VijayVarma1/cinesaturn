@@ -338,6 +338,33 @@ export type VisualIdentityView = {
   version: number;
   source: "ai" | "user";
   warnings?: string[];
+  reference?: IdentityReference | null;
+  reference_candidates?: { asset_id: number; variant: number; width: number | null; height: number | null; status: string }[];
+};
+
+export type IdentityReference = {
+  asset_id: number;
+  sha256: string;
+  width: number | null;
+  height: number | null;
+  origin: "upload" | "shot_image" | "generated_candidate";
+  source_asset_id?: number | null;
+  crop?: number[] | null;
+  created_at: string;
+};
+
+export type ConsistencyResult = {
+  identity: string;
+  identity_kind: string;
+  reference_asset_id: number;
+  generated_with_reference: boolean;
+  job_status: string;
+  error: string | null;
+  present?: boolean;
+  consistency?: number | null;
+  differences?: string;
+  verdict?: "consistent" | "drift" | "absent";
+  failed_checks?: string[];
 };
 
 export type ImageSpec = {
@@ -391,6 +418,7 @@ export type StoryboardSceneView = {
 
 export type StoryboardState = {
   project_id: number;
+  reference_jobs_running?: number;
   plan_approved: boolean;
   screenplay: { id: number; version: number } | null;
   required_identities: string[];
@@ -437,6 +465,8 @@ export type ImageAsset = {
   review_note: string;
   created_at: string;
   reviewed_at: string | null;
+  consistency?: ConsistencyResult[];
+  references?: { identity: string; asset_id: number }[];
 };
 
 export type ImageShot = {
@@ -461,6 +491,7 @@ export type ImageState = {
   storyboard: { id: number; version: number } | null;
   shots: ImageShot[];
   active_jobs?: number;
+  consistency_running?: number;
   approved_count?: number;
   image_count?: number;
 };

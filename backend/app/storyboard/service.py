@@ -570,6 +570,9 @@ def approve(db: Session, project: Project, storyboard_id: int, acknowledge: bool
 
 
 def state(db: Session, project: Project) -> dict:
+    from app.images.references import candidates as reference_candidates
+    from app.images.references import current_reference, serialize_reference
+
     config = config_for(project)
     stage = _stage(db, project.id, STORYBOARD_STAGE)
     screenplay = approved_screenplay(db, project)
@@ -586,6 +589,10 @@ def state(db: Session, project: Project) -> dict:
         "identities": [{"id": i.id, "kind": i.kind, "name": i.name, "attributes": i.attributes,
                         "prompt_fragment": i.prompt_fragment, "locked": i.locked, "version": i.version,
                         "warnings": identity_warnings(i),
+                        "reference": serialize_reference(current_reference(db, i)),
+                        "reference_candidates": [{"asset_id": a.id, "variant": a.variant, "width": a.width,
+                                                  "height": a.height, "status": a.status}
+                                                 for a in reference_candidates(db, project.id, i.id)],
                         "source": i.source} for i in identities(db, project.id)],
         "identity_job": ({"id": last_identity_job.id, "status": last_identity_job.status,
                           "error": last_identity_job.error_message} if last_identity_job else None),
@@ -593,6 +600,9 @@ def state(db: Session, project: Project) -> dict:
         "locked": bool(stage and stage.status in LOCKED_STAGES),
         "storyboard": serialize(db, project, _latest(db, project.id)),
         "approved_id": (sb.id if (sb := approved_storyboard(db, project)) else None),
+        "reference_jobs_running": sum(1 for j in db.scalars(select(GenerationJob).where(
+            GenerationJob.project_id == project.id, GenerationJob.task == "storyboard_image",
+            GenerationJob.status.in_(["queued", "running"]))) if (j.request or {}).get("reference_for")),
     }
 
 

@@ -1,6 +1,6 @@
 import json
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
+from fastapi import APIRouter, BackgroundTasks, Depends, File, HTTPException, UploadFile
 from fastapi.responses import PlainTextResponse, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
@@ -35,6 +35,15 @@ class Approve(BaseModel):
     acknowledge_warnings: bool = False
 
 
+class ReferenceFromAsset(BaseModel):
+    asset_id: int
+    crop: list[int] | None = Field(default=None, min_length=4, max_length=4)
+
+
+class ReferenceGenerate(BaseModel):
+    count: int = Field(default=2, ge=1, le=4)
+
+
 def _project(db: Session, project_id: int, writable: bool = False) -> Project:
     project = db.get(Project, project_id)
     if not project:
@@ -45,9 +54,11 @@ def _project(db: Session, project_id: int, writable: bool = False) -> Project:
 
 
 def _call(fn, *args):
+    from app.images.references import ReferenceError
+
     try:
         return fn(*args)
-    except StoryboardError as exc:
+    except (StoryboardError, ReferenceError) as exc:
         raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
 
 
@@ -83,6 +94,48 @@ def edit_identity(project_id: int, identity_id: int, body: IdentityEdit, db: Ses
 def lock_identity(project_id: int, identity_id: int, db: Session = Depends(get_db)):
     project = _project(db, project_id, True)
     _call(service.set_locked, db, project, identity_id, True)
+    return service.state(db, project)
+
+
+# ---- reference images (Phase 7.1, B-26): always a person's choice
+@router.post("/identities/{identity_id}/reference")
+def set_reference(project_id: int, identity_id: int, body: ReferenceFromAsset, db: Session = Depends(get_db)):
+    from app.images import references
+
+    project = _project(db, project_id, True)
+    _call(references.set_from_asset, db, project, identity_id, body.asset_id, body.crop)
+    return service.state(db, project)
+
+
+@router.post("/identities/{identity_id}/reference/upload")
+async def upload_reference(project_id: int, identity_id: int, file: UploadFile = File(...),
+                           db: Session = Depends(get_db)):
+    from app.images import references
+
+    project = _project(db, project_id, True)
+    data = await file.read(references.MAX_UPLOAD_BYTES + 1)
+    _call(references.set_from_upload, db, project, identity_id, data, file.filename or "upload")
+    return service.state(db, project)
+
+
+@router.post("/identities/{identity_id}/reference/generate", status_code=202)
+def generate_reference(project_id: int, identity_id: int, background: BackgroundTasks,
+                       body: ReferenceGenerate | None = None, db: Session = Depends(get_db)):
+    from app.images import references
+    from app.images.service import run_image_batch
+
+    project = _project(db, project_id, True)
+    job_ids = _call(references.start_reference_generation, db, project, identity_id, (body.count if body else 2))
+    background.add_task(run_image_batch, job_ids)
+    return {"queued": len(job_ids), "job_ids": job_ids}
+
+
+@router.delete("/identities/{identity_id}/reference")
+def clear_reference(project_id: int, identity_id: int, db: Session = Depends(get_db)):
+    from app.images import references
+
+    project = _project(db, project_id, True)
+    _call(references.clear, db, project, identity_id)
     return service.state(db, project)
 
 

@@ -6,6 +6,11 @@ Uses ComfyUI's HTTP API only: POST /prompt (API-format graph), GET
 The graph mirrors the manually verified CineForge_First_Image_Workflow
 (checkpoint -> 2x CLIP text encode -> empty latent -> KSampler -> VAE
 decode -> save), built from a provider-independent image_spec.
+
+Reference images (Phase 7.1, B-26): when a spec carries `references`, each
+reference image is uploaded to ComfyUI's input folder and applied with the
+IPAdapter Plus custom node (ComfyUI_IPAdapter_plus) before the sampler. A spec
+without references produces exactly the original graph.
 """
 
 import time
@@ -87,10 +92,74 @@ class ComfyUIProvider(BaseProvider):
         self.free()
         return ["comfyui"]
 
+    # ------------------------------------------------------------ reference images
+
+    def _choices(self, node: str, field: str) -> list[str] | None:
+        """Options ComfyUI offers for a node input, or None when the node is not installed."""
+        data = self._call("GET", f"/object_info/{node}", timeout=10).json()
+        info = (data.get(node) or {}).get("input", {})
+        if not info:
+            return None
+        spec = {**info.get("required", {}), **info.get("optional", {})}.get(field, [[]])
+        return list(spec[0]) if spec and isinstance(spec[0], list) else []
+
+    def reference_support(self, settings: dict) -> str | None:
+        """None when reference images can be used with these settings, otherwise the reason they cannot."""
+        ref = settings.get("reference") or {}
+        if not ref.get("ipadapter_model") or not ref.get("clip_vision_model"):
+            return "Reference images are not configured for this image model (settings.reference in ai_providers.json)."
+        try:
+            if self._choices("IPAdapterAdvanced", "weight_type") is None:
+                return ("The IPAdapter Plus nodes are not loaded in ComfyUI. Install custom_nodes/ComfyUI_IPAdapter_plus "
+                        "and restart ComfyUI.")
+            adapters = self._choices("IPAdapterModelLoader", "ipadapter_file") or []
+            encoders = self._choices("CLIPVisionLoader", "clip_name") or []
+        except ProviderError as exc:
+            return exc.message
+        missing = [f for f, have in ((ref["ipadapter_model"], adapters), (ref["clip_vision_model"], encoders))
+                   if f not in have]
+        if missing:
+            return f"ComfyUI cannot find {', '.join(missing)} (ai-engine/models/ipadapter and clip_vision). Restart ComfyUI after copying."
+        return None
+
+    def upload_reference(self, data: bytes, name: str) -> str:
+        """Store a reference image in ComfyUI's input folder; returns the LoadImage name."""
+        result = self._call("POST", "/upload/image", timeout=30,
+                            files={"image": (name, data, "image/png")},
+                            data={"overwrite": "true", "type": "input", "subfolder": "cineforge_refs"}).json()
+        sub = result.get("subfolder") or ""
+        return f"{sub}/{result['name']}" if sub else result["name"]
+
     # ------------------------------------------------------------ generation
 
     @staticmethod
-    def build_graph(spec: dict, checkpoint: str, settings: dict, filename_prefix: str) -> dict:
+    def build_graph(spec: dict, checkpoint: str, settings: dict, filename_prefix: str,
+                    reference_names: list[str] | None = None) -> dict:
+        graph = ComfyUIProvider._base_graph(spec, checkpoint, settings, filename_prefix)
+        refs = spec.get("references") or []
+        if not refs:
+            return graph
+        if len(reference_names or []) != len(refs):
+            raise ProviderError("Reference images were not uploaded to ComfyUI.")
+        ref = settings.get("reference") or {}
+        graph["20"] = {"class_type": "IPAdapterModelLoader", "inputs": {"ipadapter_file": ref["ipadapter_model"]}}
+        graph["21"] = {"class_type": "CLIPVisionLoader", "inputs": {"clip_name": ref["clip_vision_model"]}}
+        model = ["4", 0]
+        for i, (r, name) in enumerate(zip(refs, reference_names)):
+            load, apply = str(30 + 2 * i), str(31 + 2 * i)
+            graph[load] = {"class_type": "LoadImage", "inputs": {"image": name}}
+            graph[apply] = {"class_type": "IPAdapterAdvanced", "inputs": {
+                "model": model, "ipadapter": ["20", 0], "image": [load, 0], "clip_vision": ["21", 0],
+                "weight": float(r["weight"]), "weight_type": ref.get("weight_type", "linear"),
+                "combine_embeds": "concat", "start_at": float(ref.get("start_at", 0.0)),
+                "end_at": float(ref.get("end_at", 1.0)), "embeds_scaling": ref.get("embeds_scaling", "V only"),
+            }}
+            model = [apply, 0]
+        graph["3"]["inputs"]["model"] = model
+        return graph
+
+    @staticmethod
+    def _base_graph(spec: dict, checkpoint: str, settings: dict, filename_prefix: str) -> dict:
         return {
             "4": {"class_type": "CheckpointLoaderSimple", "inputs": {"ckpt_name": checkpoint}},
             "6": {"class_type": "CLIPTextEncode", "inputs": {"text": spec["prompt"], "clip": ["4", 1]}},
@@ -107,9 +176,12 @@ class ComfyUIProvider(BaseProvider):
         }
 
     def generate_image(self, spec: dict, checkpoint: str, settings: dict, filename_prefix: str,
-                       timeout: float | None = None, poll: float = 1.0, sleep=time.sleep) -> dict:
+                       timeout: float | None = None, poll: float = 1.0, sleep=time.sleep,
+                       reference_images: list[bytes] | None = None) -> dict:
         """Submit, wait, download. Returns {"image": bytes, "prompt_id", "filename", "duration_ms"}."""
-        graph = self.build_graph(spec, checkpoint, settings, filename_prefix)
+        names = [self.upload_reference(data, f"ref_{r['sha256'][:16]}.png")
+                 for r, data in zip(spec.get("references") or [], reference_images or [])]
+        graph = self.build_graph(spec, checkpoint, settings, filename_prefix, names)
         started = time.perf_counter()
         submitted = self._call("POST", "/prompt", json={"prompt": graph, "client_id": f"cineforge-{uuid.uuid4()}"},
                                timeout=30).json()

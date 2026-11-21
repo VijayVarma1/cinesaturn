@@ -98,19 +98,35 @@ def start_images(db: Session, project: Project, shot_ids: list[str] | None, mode
     if not targets:
         raise ImageError("Every shot already has an image. Select shots to make new variants.")
 
-    job_ids = []
+    from app.images.references import resolve_for_spec
+
+    settings = {**model.default_options, **task.options}
+    planned = []
     for sid in targets:
+        refs = resolve_for_spec(db, specs[sid], settings)
+        planned.append((sid, refs))
+    if any(refs for _, refs in planned):
+        problem = get_provider(model.provider).reference_support(settings) \
+            if hasattr(get_provider(model.provider), "reference_support") else "This image provider cannot use reference images."
+        if problem:
+            raise ImageError(f"Some identities in these shots have reference images, but they cannot be applied: {problem} "
+                             "Remove the references in Storyboard Studio to generate without them.")
+
+    job_ids = []
+    for sid, refs in planned:
         highest = db.scalar(select(func.max(Asset.variant)).where(
             Asset.storyboard_id == sb.id, Asset.shot_id == sid))
         variant = 0 if highest is None else highest + 1  # (0 is a real variant, not "none")
         if variant > MAX_VARIANTS and mode != "missing":
             raise ImageError(f"Shot {sid} already has {MAX_VARIANTS + 1} variants. Reject or approve before making more.")
         spec = {**specs[sid], "seed": variant_seed(specs[sid]["seed"], variant)}
+        if refs:
+            spec["references"] = refs
         job = GenerationJob(
             id=str(uuid.uuid4()), project_id=project.id, task=IMAGE_TASK, provider_id=model.provider,
             model_id=model.id, status="queued",
             request={"spec": spec, "storyboard_id": sb.id, "shot_id": sid, "variant": variant,
-                     "checkpoint": model.model_name, "settings": {**model.default_options, **task.options},
+                     "checkpoint": model.model_name, "settings": settings,
                      "vram_bytes": int((model.vram_gb or 8) * 1024**3)},
         )
         db.add(job)
@@ -146,10 +162,19 @@ def _run_one(db: Session, job: GenerationJob, sleep) -> None:
     db.commit()
     req = job.request
     try:
+        reference_images = []
+        for ref in req["spec"].get("references") or []:
+            path = DATA_DIR / ref["relative_path"]
+            data = path.read_bytes() if path.exists() else b""
+            if hashlib.sha256(data).hexdigest() != ref["sha256"]:
+                raise ProviderError(f"The reference image of {ref['name']} is missing or changed on disk.",
+                                    code="reference_changed")
+            reference_images.append(data)
         provider = get_provider(job.provider_id)
+        kwargs = {"reference_images": reference_images} if reference_images else {}
         result = provider.generate_image(
             req["spec"], req["checkpoint"], req["settings"],
-            filename_prefix=f"cineforge/{req['shot_id']}_v{req['variant']:02d}", sleep=sleep,
+            filename_prefix=f"cineforge/{req['shot_id']}_v{req['variant']:02d}", sleep=sleep, **kwargs,
         )
     except ProviderError as exc:
         job.status, job.error_code, job.error_message = "failed", exc.code, exc.message
@@ -158,8 +183,8 @@ def _run_one(db: Session, job: GenerationJob, sleep) -> None:
         return
 
     data = result["image"]
-    relative = Path("assets") / f"project_{job.project_id}" / f"storyboard_{req['storyboard_id']}" / \
-        f"{req['shot_id']}_v{req['variant']:02d}.png"
+    folder = "references" if req.get("reference_for") else f"storyboard_{req['storyboard_id']}"
+    relative = Path("assets") / f"project_{job.project_id}" / folder / f"{req['shot_id']}_v{req['variant']:02d}.png"
     target = DATA_DIR / relative
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_bytes(data)
@@ -304,10 +329,15 @@ def state(db: Session, project: Project) -> dict:
             "locked": bool(stage and stage.status in ("in_review", "approved", "completed"))}
     if sb is None:
         return {**base, "storyboard": None, "shots": [], "jobs": []}
+    from app.images.drift import report
+
     specs = export_specs(db, project, sb.id)["shots"]
+    consistency = report(db, project.id)
     by_shot: dict[str, list] = {}
     for a in _assets(db, project.id, sb.id):
-        by_shot.setdefault(a.shot_id, []).append(serialize_asset(a))
+        by_shot.setdefault(a.shot_id, []).append({**serialize_asset(a), "consistency": consistency.get(a.id, []),
+                                                  "references": [{"identity": r["name"], "asset_id": r["asset_id"]}
+                                                                 for r in a.spec.get("references") or []]})
     jobs = list(db.scalars(select(GenerationJob).where(GenerationJob.project_id == project.id,
                                                         GenerationJob.task == IMAGE_TASK)
                            .order_by(GenerationJob.created_at.desc()).limit(200)))
@@ -326,5 +356,7 @@ def state(db: Session, project: Project) -> dict:
         })
     return {**base, "storyboard": {"id": sb.id, "version": sb.version}, "shots": shots,
             "active_jobs": sum(1 for j in jobs if j.status in ("queued", "running")),
+            "consistency_running": sum(1 for results in consistency.values() for c in results
+                                       if c["job_status"] in ("queued", "running")),
             "approved_count": sum(1 for s in shots if s["approved_asset_id"]),
             "image_count": sum(len(s["assets"]) for s in shots)}

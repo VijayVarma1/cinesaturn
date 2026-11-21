@@ -23,7 +23,9 @@ Updated 2026-11-21 (after Phase 3). Done items stay listed for traceability.
 | B-25 | Live LFI run with a real report and the local model (AI evidence + narrative) | open |
 | B-15 | `video_generation` optional per workflow (engine still open) | ✅ Phase 7 (optional) |
 | B-16 | Native 9:16 / 1:1 image generation per format | ✅ Phase 7 |
-| B-26 | Product/prop appearance consistency (reference image / IP-adapter via ComfyUI) | open |
+| B-26 | Product/prop appearance consistency (reference image / IP-adapter via ComfyUI) | ✅ Phase 7.1 |
+| B-29 | Masked (subject-only) IP-Adapter conditioning; per-identity weight/start overrides | open |
+| B-30 | Redistribution review of GPL-3.0 ComfyUI_IPAdapter_plus before any installer | Phase 9 |
 | B-27 | Image-to-video provider for the optional `video_generation` stage | open |
 | B-28 | Live runs of the other five new workflows and of a 1:1 project | open |
 | B-17 | Piper voices installation (user/IT); Kokoro provider via GPU coordinator | open |

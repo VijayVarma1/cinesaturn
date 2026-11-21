@@ -224,6 +224,28 @@ export const api = {
       method: "PUT",
       body: JSON.stringify({ prompt_fragment: promptFragment }),
     }),
+  setReference: (projectId: number, identityId: number, assetId: number, crop?: number[]) =>
+    request<StoryboardState>(`/api/projects/${projectId}/storyboard/identities/${identityId}/reference`, {
+      method: "POST", body: JSON.stringify({ asset_id: assetId, crop: crop ?? null }),
+    }),
+  uploadReference: (projectId: number, identityId: number, file: File) => {
+    const form = new FormData();
+    form.append("file", file);
+    return request<StoryboardState>(`/api/projects/${projectId}/storyboard/identities/${identityId}/reference/upload`, {
+      method: "POST", body: form,
+    });
+  },
+  generateReferences: (projectId: number, identityId: number, count = 2) =>
+    request<{ queued: number; job_ids: string[] }>(
+      `/api/projects/${projectId}/storyboard/identities/${identityId}/reference/generate`,
+      { method: "POST", body: JSON.stringify({ count }) },
+    ),
+  clearReference: (projectId: number, identityId: number) =>
+    request<StoryboardState>(`/api/projects/${projectId}/storyboard/identities/${identityId}/reference`, { method: "DELETE" }),
+  checkConsistency: (projectId: number, assetIds?: number[]) =>
+    request<{ queued: number; job_ids: string[] }>(`/api/projects/${projectId}/images/consistency`, {
+      method: "POST", body: JSON.stringify({ asset_ids: assetIds ?? null }),
+    }),
   lockIdentity: (projectId: number, identityId: number, locked: boolean) =>
     request<StoryboardState>(
       `/api/projects/${projectId}/storyboard/identities/${identityId}/${locked ? "lock" : "unlock"}`,

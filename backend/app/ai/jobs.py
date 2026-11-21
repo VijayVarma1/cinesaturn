@@ -41,7 +41,10 @@ def create_text_job(
     project_id: int | None = None,
     options: dict | None = None,
     metadata: dict | None = None,
+    images: list[dict] | None = None,
 ) -> GenerationJob:
+    """`images`: [{"relative_path", "sha256"}] under DATA_DIR, attached to the user message (vision tasks only).
+    They are read, verified and downscaled when the job runs; the job record stores only paths and hashes."""
     if not prompt or not prompt.strip():
         raise JobRequestError("prompt is required")
     if len(prompt) + len(system or "") > MAX_PROMPT_CHARS:
@@ -53,8 +56,10 @@ def create_text_job(
         raise JobRequestError(str(exc)) from exc
     if task_config.capability not in TEXT_CAPABILITIES:
         raise JobRequestError(f"task '{task}' is not a text task")
-    if json_schema is not None and task_config.capability != Capability.STRUCTURED_OUTPUT:
+    if json_schema is not None and task_config.capability not in (Capability.STRUCTURED_OUTPUT, Capability.VISION):
         raise JobRequestError(f"task '{task}' does not support structured output")
+    if images and task_config.capability != Capability.VISION:
+        raise JobRequestError(f"task '{task}' does not accept images")
 
     primary = candidates[0]
     job = GenerationJob(
@@ -70,6 +75,7 @@ def create_text_job(
             "json_schema": json_schema,
             "options": options or {},
             "metadata": metadata or {},
+            **({"images": images} if images else {}),
         },
     )
     db.add(job)
@@ -103,7 +109,12 @@ def _execute(db: Session, job: GenerationJob) -> None:
     messages = []
     if request.get("system"):
         messages.append(ChatMessage("system", request["system"]))
-    messages.append(ChatMessage("user", request["prompt"]))
+    try:
+        attached = _load_images(request.get("images") or [])
+    except ValueError as exc:
+        _fail(db, job, "image_changed", str(exc))
+        return
+    messages.append(ChatMessage("user", request["prompt"], images=attached))
 
     try:
         task_config, candidates = resolve_task(job.task)
@@ -159,6 +170,30 @@ def _execute(db: Session, job: GenerationJob) -> None:
             return
 
     _fail(db, job, last_error.code, last_error.message)
+
+
+def _load_images(items: list[dict], max_side: int = 768) -> list[str]:
+    """Read images under DATA_DIR, verify SHA-256, downscale, return base64 JPEG."""
+    import base64
+    import hashlib
+    import io
+
+    from PIL import Image
+
+    from app.core.config import DATA_DIR
+
+    out = []
+    for item in items:
+        path = DATA_DIR / item["relative_path"]
+        data = path.read_bytes() if path.exists() else b""
+        if hashlib.sha256(data).hexdigest() != item["sha256"]:
+            raise ValueError(f"Image {item['relative_path']} is missing or changed since the job was queued.")
+        image = Image.open(io.BytesIO(data)).convert("RGB")
+        image.thumbnail((max_side, max_side))
+        buffer = io.BytesIO()
+        image.save(buffer, format="JPEG", quality=88)
+        out.append(base64.b64encode(buffer.getvalue()).decode())
+    return out
 
 
 def _fail(db: Session, job: GenerationJob, code: str, message: str) -> None:

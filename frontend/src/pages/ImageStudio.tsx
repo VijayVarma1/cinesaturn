@@ -12,6 +12,8 @@ type Props = {
 };
 
 const busy = (s: ImageState | null) => !!s && (s.active_jobs ?? 0) > 0;
+// polling also waits for consistency checks (they do not block image generation buttons)
+const watching = (s: ImageState | null) => busy(s) || (s?.consistency_running ?? 0) > 0;
 
 function poll(id: number, timer: { current: number | undefined }, onState: (s: ImageState) => void, onError: (m: string) => void) {
   window.clearTimeout(timer.current);
@@ -19,7 +21,7 @@ function poll(id: number, timer: { current: number | undefined }, onState: (s: I
     try {
       const next = await api.imageState(id);
       onState(next);
-      if (busy(next)) poll(id, timer, onState, onError);
+      if (watching(next)) poll(id, timer, onState, onError);
     } catch (err) {
       onError(err instanceof Error ? err.message : "Lost connection to the backend.");
     }
@@ -41,7 +43,7 @@ export default function ImageStudio({ projects, projectsLoading, projectsError, 
   const refresh = useCallback(async (id: number) => {
     const next = await api.imageState(id);
     setState(next);
-    if (busy(next)) poll(id, timer, setState, setError);
+    if (watching(next)) poll(id, timer, setState, setError);
   }, []);
 
   useEffect(() => {
@@ -53,7 +55,7 @@ export default function ImageStudio({ projects, projectsLoading, projectsError, 
         if (cancelled) return;
         setState(next);
         setError("");
-        if (busy(next)) poll(effectiveId, timer, setState, setError);
+        if (watching(next)) poll(effectiveId, timer, setState, setError);
       })
       .catch((err) => { if (!cancelled) setError(err instanceof Error ? err.message : "Unable to load images."); });
     return () => { cancelled = true; window.clearTimeout(pending.current); };
@@ -142,7 +144,13 @@ export default function ImageStudio({ projects, projectsLoading, projectsError, 
                         Render {cardShots} text card(s)
                       </button>
                     )}
+                    <button className="cf-stage-btn" disabled={working || running || (state.consistency_running ?? 0) > 0}
+                      title="Compares each shot with the reference images of the identities it shows, using the local vision model. Advisory only: nothing is approved or rejected."
+                      onClick={() => act(() => api.checkConsistency(effectiveId!))}>
+                      Check consistency
+                    </button>
                     {running && <span className="cf-muted"><LoaderCircle className="cf-spinner" size={14} /> Generating {state.active_jobs} image(s)…</span>}
+                    {(state.consistency_running ?? 0) > 0 && <span className="cf-muted"><LoaderCircle className="cf-spinner" size={14} /> Checking consistency ({state.consistency_running})…</span>}
                   </div>
 
                   <div className="cf-img-grid">
@@ -175,6 +183,17 @@ export default function ImageStudio({ projects, projectsLoading, projectsError, 
                                 <span>v{a.variant} · seed {a.seed}</span>
                                 <span className={`cf-brief-pill ${a.status === "approved" ? "approved" : a.status === "rejected" ? "pending" : ""}`}>{a.status}</span>
                               </figcaption>
+                              {(a.references?.length ?? 0) > 0 && (
+                                <small className="cf-muted">Reference: {a.references!.map((r) => r.identity).join(", ")}</small>
+                              )}
+                              {a.consistency?.map((c) => (
+                                <small key={c.identity} title={c.differences || c.error || ""}
+                                  className={c.verdict === "drift" ? "cf-err-count" : "cf-muted"}>
+                                  {c.identity}: {c.verdict === "consistent" ? `consistent ${c.consistency}` : c.verdict === "drift"
+                                    ? `drift ${c.consistency} — ${c.differences}` : c.verdict === "absent" ? "not visible"
+                                    : c.job_status === "failed" ? "check failed" : "checking…"}
+                                </small>
+                              ))}
                               {!state.locked && (
                                 <div className="cf-variant-actions">
                                   {a.status !== "approved" && <button className="cf-stage-btn primary" disabled={working}

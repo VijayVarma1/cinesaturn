@@ -15,7 +15,7 @@ import {
   WandSparkles,
 } from "lucide-react";
 
-import { api } from "../api/client";
+import { api, API_URL } from "../api/client";
 import type { Project, StoryboardShot, StoryboardState, VisualIdentityView } from "../types";
 
 type Props = {
@@ -30,7 +30,7 @@ function isBusy(s: StoryboardState | null) {
   const job = s.identity_job && ["queued", "running"].includes(s.identity_job.status);
   const sb = s.storyboard;
   const planning = !!sb && (sb.generation_status === "generating" || sb.scenes.some((x) => x.status === "pending" || x.status === "generating"));
-  return !!job || planning;
+  return !!job || planning || (s.reference_jobs_running ?? 0) > 0;
 }
 
 function pollWhileBusy(id: number, timer: { current: number | undefined }, onState: (s: StoryboardState) => void, onError: (m: string) => void) {
@@ -48,12 +48,17 @@ function pollWhileBusy(id: number, timer: { current: number | undefined }, onSta
 
 const label = (v: string) => v.replaceAll("_", " ");
 
-function IdentityCard({ identity, busy, onSave, onLock }: {
+function IdentityCard({ identity, busy, onSave, onLock, onUpload, onGenerate, onPick, onClear }: {
   identity: VisualIdentityView;
   busy: boolean;
   onSave: (fragment: string) => Promise<void>;
   onLock: (locked: boolean) => Promise<void>;
+  onUpload: (file: File) => Promise<void>;
+  onGenerate: () => Promise<void>;
+  onPick: (assetId: number) => Promise<void>;
+  onClear: () => Promise<void>;
 }) {
+  const fileInput = useRef<HTMLInputElement>(null);
   const [editing, setEditing] = useState(false);
   const [fragment, setFragment] = useState(identity.prompt_fragment);
   return (
@@ -77,6 +82,35 @@ function IdentityCard({ identity, busy, onSave, onLock }: {
         </>
       ) : (
         <p className="cf-identity-fragment">{identity.prompt_fragment}</p>
+      )}
+      {identity.locked && (
+        <div className="cf-identity-reference">
+          {identity.reference ? (
+            <figure>
+              <img src={`${API_URL}/api/assets/${identity.reference.asset_id}/file`} alt={`${identity.name} reference`} />
+              <figcaption>Reference · {identity.reference.origin.replaceAll("_", " ")}</figcaption>
+            </figure>
+          ) : <small className="cf-muted">No reference image. Shots are generated from the text description only.</small>}
+          {(identity.reference_candidates?.length ?? 0) > 0 && (
+            <div className="cf-variants">
+              {identity.reference_candidates!.map((c) => (
+                <figure key={c.asset_id} className="cf-variant">
+                  <img src={`${API_URL}/api/assets/${c.asset_id}/file`} alt={`${identity.name} candidate ${c.variant + 1}`} loading="lazy" />
+                  <button className="cf-stage-btn" disabled={busy} onClick={() => onPick(c.asset_id)}>Use as reference</button>
+                </figure>
+              ))}
+            </div>
+          )}
+          <div className="cf-sp-actions">
+            <input ref={fileInput} type="file" accept="image/png,image/jpeg,image/webp" hidden
+              onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void onUpload(f); }} />
+            <button className="cf-stage-btn" disabled={busy} onClick={() => fileInput.current?.click()}
+              title="A real photo of the product, person or place.">Upload reference</button>
+            <button className="cf-stage-btn" disabled={busy} onClick={() => onGenerate()}
+              title="Generates two clean images of this identity alone; you pick one.">Generate candidates</button>
+            {identity.reference && <button className="cf-stage-btn" disabled={busy} onClick={() => onClear()}>Remove reference</button>}
+          </div>
+        </div>
       )}
       <div className="cf-sp-actions">
         {!identity.locked && !editing && (
@@ -230,7 +264,11 @@ export default function StoryboardStudio({ projects, projectsLoading, projectsEr
                   {state.identities.map((identity) => (
                     <IdentityCard key={`${identity.id}-${identity.version}`} identity={identity} busy={busy}
                       onSave={(fragment) => act(() => api.editIdentity(effectiveId!, identity.id, fragment))}
-                      onLock={(locked) => act(() => api.lockIdentity(effectiveId!, identity.id, locked))} />
+                      onLock={(locked) => act(() => api.lockIdentity(effectiveId!, identity.id, locked))}
+                      onUpload={(file) => act(() => api.uploadReference(effectiveId!, identity.id, file))}
+                      onGenerate={() => act(() => api.generateReferences(effectiveId!, identity.id))}
+                      onPick={(assetId) => act(() => api.setReference(effectiveId!, identity.id, assetId))}
+                      onClear={() => act(() => api.clearReference(effectiveId!, identity.id))} />
                   ))}
                 </div>
               </section>

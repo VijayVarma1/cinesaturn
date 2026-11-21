@@ -1,6 +1,6 @@
 # CineForge AI Studio — Project Completion Master
 
-Living document. Updated at the end of every phase. Last update: 2026-11-21 (Phase 7 closed, v0.13.0).
+Living document. Updated at the end of every phase. Last update: 2026-11-21 (Phase 7.1 closed, v0.13.1).
 
 ## Status
 | Phase | Status |
@@ -13,6 +13,7 @@ Living document. Updated at the end of every phase. Last update: 2026-11-21 (Pha
 | 5 Project management | **Done (v0.11.0)** — see PHASE_5_PROJECT_MANAGEMENT.md |
 | 6 Industrial Safety LFI | **Done (v0.12.0)** — see PHASE_6_INDUSTRIAL_SAFETY_LFI.md, PHASE_6_TEST_REPORT.md |
 | 7 Workflow expansion | **Done (v0.13.0)** — 8 active workflows; Product Explainer live end to end (9:16). See PHASE_7_WORKFLOW_EXPANSION.md, PHASE_7_TEST_REPORT.md |
+| 7.1 Reference consistency (B-26) | **Done (v0.13.1)** — IP-Adapter Plus references, drift check; see PHASE_7_1_REFERENCE_CONSISTENCY.md, PHASE_7_1_TEST_REPORT.md |
 | 8 Enterprise deployment | Not started |
 | 9 End-to-end acceptance | Not started |
 
@@ -59,6 +60,7 @@ Living document. Updated at the end of every phase. Last update: 2026-11-21 (Pha
 | Date | Backend | Frontend |
 |---|---|---|
 | 2026-11-21 Phase 1 | 128 passed | tsc clean, eslint 0 errors (1 pre-existing warning) |
+| 2026-11-21 Phase 7.1 | 195 passed (dev VM) + live A/B on Windows (1:1) | tsc clean, eslint 0 errors |
 | 2026-11-21 Phase 7 | 184 passed (dev VM) + live Product Explainer end to end on Windows | tsc clean, eslint 0 errors |
 | 2026-11-21 Phase 6 | 172 passed (dev VM) | tsc clean, eslint 0 errors |
 | 2026-11-21 Phase 5 | 161 passed (dev VM); Windows: 160 passed + 1 expected skip (off-Windows SAPI check), FFmpeg 8.1 | tsc clean, eslint 0 errors; Windows `npm run build` OK |
@@ -70,7 +72,7 @@ Living document. Updated at the end of every phase. Last update: 2026-11-21 (Pha
 - Stage records lag approvals (B-02).
 - Lighthouse Keeper identity lacks presentation (H-1).
 - Vite production build is verified on Windows only (dev VM lacks the native rolldown binary).
-- Product/prop appearance drifts between SDXL shots (Phase 7 live run) → B-26.
+- Product/prop drift: reduced with references (mean consistency 25 → 72 live), not eliminated; whole-frame conditioning → B-29.
 - No image-to-video provider; `video_generation` is optional and skipped.
 
 ## Continuation instructions
