@@ -14,6 +14,9 @@ from app.models import Project
 from app.models.lfi import Discrepancy, EvidenceItem
 from app.models.project import utc_now
 from app.services.discrepancy_engine import detect_timing_discrepancies
+from app.core.logging import get_logger
+
+_log = get_logger("lfi.discrepancies")
 
 STOP = set("""a an and are as at be been by for from has have in into is it its of on or that the their there this
 to was were which with will not no all any after before during between per than then also other such these those
@@ -168,6 +171,7 @@ def analyse(db: Session, project: Project) -> dict:
                           "severity": "review", "description": str(d.get("description") or d), "evidence_ids": ids,
                           "details": d})
     except Exception as exc:  # the legacy engine is report-specific; never let it block analysis
+        _log.warning("Timing comparison skipped (%s)", type(exc).__name__)
         found.append({"fingerprint": _fp("timing_engine", [], type(exc).__name__), "kind": "analysis_note",
                       "severity": "review", "description": f"Timing comparison could not run on this layout ({type(exc).__name__}).",
                       "evidence_ids": [], "details": {}})

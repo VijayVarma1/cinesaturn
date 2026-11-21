@@ -24,6 +24,7 @@ from app.ai.jobs import GPU_LOCK
 from app.ai.registry import AIRegistryError, get_config, get_provider, resolve_task
 from app.core.config import DATA_DIR
 from app.core.database import SessionLocal
+from app.core.logging import logged_jobs
 from app.director.service import _stage
 from app.models import GenerationJob, Project
 from app.models.gpu_asset import Asset
@@ -135,6 +136,7 @@ def start_images(db: Session, project: Project, shot_ids: list[str] | None, mode
     return job_ids
 
 
+@logged_jobs("image batch", "generation")
 def run_image_batch(job_ids: list[str], session_factory=SessionLocal, sleep=None) -> None:
     """Acquire the GPU for ComfyUI once, then generate each image in order."""
     import time as _time

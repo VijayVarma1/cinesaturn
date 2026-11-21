@@ -20,6 +20,7 @@ from app.ai.base import ProviderError
 from app.ai.registry import AIRegistryError, get_config, get_provider, resolve_task
 from app.core.config import DATA_DIR
 from app.core.database import SessionLocal
+from app.core.logging import logged_jobs
 from app.director.service import _stage
 from app.models import GenerationJob, Project
 from app.models.audio import VoiceProfile
@@ -205,6 +206,7 @@ def wav_info(path: Path) -> dict:
         return {"duration": round(frames / rate, 3) if rate else 0.0, "sample_rate": rate, "channels": w.getnchannels()}
 
 
+@logged_jobs("speech batch", "generation")
 def run_speech_batch(job_ids: list[str], session_factory=SessionLocal) -> None:
     with SPEECH_LOCK:  # CPU engines, one line at a time; never touches the GPU
         for job_id in job_ids:
@@ -258,10 +260,8 @@ def _run_one(db: Session, job: GenerationJob) -> None:
 _SAFE = re.compile(r"[^A-Za-z0-9._-]+")
 
 
-def import_audio(db: Session, project: Project, filename: str, data: bytes, category: str, licence: str,
-                 source_note: str) -> Asset:
-    from app.editing import ffmpeg
-
+def validate_import(db: Session, project: Project, filename: str, category: str, licence: str, source_note: str) -> str:
+    """Checks that need no file content; run before an upload is streamed to disk. Returns the extension."""
     _require_unlocked(db, project)
     if category not in CATEGORIES:
         raise AudioError(f"Category must be one of {', '.join(CATEGORIES)}.", 422)
@@ -272,23 +272,44 @@ def import_audio(db: Session, project: Project, filename: str, data: bytes, cate
     ext = Path(filename).suffix.lower()
     if ext not in IMPORT_EXTENSIONS:
         raise AudioError(f"Unsupported audio type '{ext}'. Allowed: {', '.join(sorted(IMPORT_EXTENSIONS))}.", 415)
+    return ext
+
+
+def staging_path(project: Project, filename: str) -> Path:
+    folder = AUDIO_ROOT / f"project_{project.id}" / "imported"
+    safe = _SAFE.sub("_", Path(filename).stem)[:60] or "audio"
+    return folder / f"{uuid.uuid4().hex[:8]}_{safe}{Path(filename).suffix.lower()}"
+
+
+def import_audio(db: Session, project: Project, filename: str, data: bytes, category: str, licence: str,
+                 source_note: str) -> Asset:
+    """In-memory variant (kept for callers that already hold the bytes)."""
+    validate_import(db, project, filename, category, licence, source_note)
     if len(data) > MAX_IMPORT_BYTES:
         raise AudioError("Maximum audio import size is 200 MB.", 413)
+    out = staging_path(project, filename)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_bytes(data)
+    return import_audio_file(db, project, filename, out, hashlib.sha256(data).hexdigest(), category, licence, source_note)
+
+
+def import_audio_file(db: Session, project: Project, filename: str, out: Path, sha256: str, category: str, licence: str,
+                      source_note: str) -> Asset:
+    """Register an audio file already streamed to `out` (Phase 8: uploads are never held in memory)."""
+    from app.editing import ffmpeg
+
+    validate_import(db, project, filename, category, licence, source_note)
     tool = ffmpeg.discover()
     if not tool["available"]:
+        out.unlink(missing_ok=True)
         raise AudioError(tool["detail"])
-    folder = AUDIO_ROOT / f"project_{project.id}" / "imported"
-    folder.mkdir(parents=True, exist_ok=True)
-    safe = _SAFE.sub("_", Path(filename).stem)[:60] or "audio"
-    out = folder / f"{uuid.uuid4().hex[:8]}_{safe}{ext}"
-    out.write_bytes(data)
     try:
         info = ffmpeg.probe_audio(tool["ffprobe"], out)
     except ffmpeg.FFmpegError as exc:
         out.unlink(missing_ok=True)
         raise AudioError(f"Not a readable audio file: {exc}", 422) from exc
     asset = Asset(project_id=project.id, kind="audio", status="candidate", storyboard_id=None, shot_id=None, variant=0,
-                  relative_path=out.relative_to(DATA_DIR).as_posix(), sha256=hashlib.sha256(data).hexdigest(),
+                  relative_path=out.relative_to(DATA_DIR).as_posix(), sha256=sha256,
                   spec={"category": category, "licence": licence, "licence_meaning": LICENCES[licence],
                         "source_note": source_note.strip()[:500], "original_filename": filename[:200],
                         "duration": info["duration"]},

@@ -1,6 +1,6 @@
 # CineForge AI Studio — Project Completion Master
 
-Living document. Updated at the end of every phase. Last update: 2026-11-21 (Phase 7.3 closed: human acceptance recorded; Phase 8 ready).
+Living document. Updated at the end of every phase. Last update: 2026-11-21 (Phase 8 hardening H-01..H-10 done, v0.14.0).
 
 ## Status
 | Phase | Status |
@@ -16,7 +16,8 @@ Living document. Updated at the end of every phase. Last update: 2026-11-21 (Pha
 | 7.1 Reference consistency (B-26) | **Done (v0.13.1)** — IP-Adapter Plus references, drift check; see PHASE_7_1_REFERENCE_CONSISTENCY.md, PHASE_7_1_TEST_REPORT.md |
 | 7.2 Workflow acceptance testing | **Done (v0.13.2)** — all 5 new workflows live end to end (16:9, 1:1, 9:16), references, GPU stability; 11 defects fixed; see PHASE_7_2_ACCEPTANCE_TESTING.md, PHASE_7_2_TEST_REPORT.md |
 | 7.3 Human production acceptance review | **Done** — all six acceptance films ACCEPTED by the operator (2026-11-21); see PHASE_7_3_HUMAN_REVIEW_REPORT.md, phase_7_3_human_review/ |
-| 8 Enterprise deployment | Not started |
+| 8 Hardening (H-01..H-10) | **Done (v0.14.0)** — logging, start scripts, Windows tests, text-fit QA, storage clean-up, streamed uploads, output caps, frontend tests, diagnostics; see PHASE_8_HARDENING.md, PHASE_8_TEST_REPORT.md. Operator: `npm install` + Windows test run |
+| 8.x Enterprise deployment (packaging, multi-user) | Not started |
 | 9 End-to-end acceptance | Not started |
 
 ## Backlog (dependency order)

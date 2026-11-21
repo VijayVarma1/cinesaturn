@@ -42,6 +42,9 @@ from app.storyboard.schemas import (
 from app.workflows.registry import StoryboardConfig, get_workflow
 from app.workflows.stages import APPROVED as STAGE_APPROVED
 from app.workflows.stages import COMPLETED, IN_REVIEW
+from app.core.logging import get_logger
+
+_log = get_logger("storyboard.service")
 
 STORYBOARD_STAGE = "storyboard"
 LOCKED_STAGES = {IN_REVIEW, STAGE_APPROVED, COMPLETED}
@@ -409,6 +412,7 @@ def _create_scene_job(db: Session, sb: Storyboard, scene: StoryboardScene) -> st
             metadata={"storyboard": {"storyboard_id": sb.id, "scene": scene.number}},
         )
     except Exception as exc:
+        _log.exception("Storyboard scene job could not be queued (%s)", type(exc).__name__)
         scene.status, scene.error = "failed", str(exc)[:500]
         db.commit()
         return None

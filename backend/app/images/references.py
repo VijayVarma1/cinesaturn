@@ -30,6 +30,7 @@ from app.models.project import utc_now
 from app.models.storyboard import VisualIdentity
 
 MAX_UPLOAD_BYTES = 20 * 1024 * 1024
+MAX_PIXELS = 40_000_000
 MAX_SIDE = 2048
 REF_PREFIX = "REF-I"
 # Framing only: the project's visual style (brief) is added so a watercolour film gets watercolour references
@@ -88,9 +89,16 @@ def current_reference(db: Session, identity: VisualIdentity) -> Asset | None:
 def _png(data: bytes, crop: list[int] | None = None) -> tuple[bytes, int, int]:
     try:
         image = Image.open(io.BytesIO(data))
+        if image.width * image.height > MAX_PIXELS:   # checked from the header, before decoding the pixels
+            raise ReferenceError(f"The image is too large ({image.width}x{image.height}); at most "
+                                 f"{MAX_PIXELS // 1_000_000} megapixels.", 413)
         image.load()
+    except Image.DecompressionBombError as exc:
+        raise ReferenceError(f"The image is too large; at most {MAX_PIXELS // 1_000_000} megapixels.", 413) from exc
     except (UnidentifiedImageError, OSError) as exc:
         raise ReferenceError("The file is not a readable image (PNG, JPEG or WebP).", 422) from exc
+    if image.width * image.height > MAX_PIXELS:   # decompression bombs: tiny files that declare huge images
+        raise ReferenceError(f"The image is too large ({image.width}x{image.height}); at most {MAX_PIXELS // 1_000_000} megapixels.", 413)
     image = image.convert("RGB")
     if crop:
         x0, y0, x1, y1 = (int(v) for v in crop)

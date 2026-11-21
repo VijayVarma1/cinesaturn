@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { DatabaseBackup, LoaderCircle, ShieldCheck } from "lucide-react";
+import { Activity, DatabaseBackup, LoaderCircle, RefreshCw, ShieldCheck, Trash2 } from "lucide-react";
 
 import { api } from "../api/client";
-import type { BackupInfo, StudioStorage } from "../types";
+import type { BackupInfo, CleanupKind, CleanupReport, Diagnostics, StudioStorage } from "../types";
 import { bytes } from "../utils/format";
 
 /** Sidebar card: real disk usage of the studio data folder and free space on its drive. */
@@ -96,6 +96,144 @@ export function BackupsPanel() {
         </ul>
       )}
       <small className="cf-muted">Restore (backend stopped): <code>python -m app.tools.restore_backup &lt;backup.zip&gt; --apply</code> — the current state is kept as a safety copy.</small>
+    </div>
+  );
+}
+
+const KIND_LABEL: Record<CleanupKind, string> = {
+  superseded_render: "Superseded final renders (never approved)",
+  comfyui_duplicate: "ComfyUI output copies already in the asset library",
+  render_work: "Leftover render work folders",
+};
+
+/** Phase 8 (H-05): storage clean-up. Moves files to a recycle folder with a manifest; nothing is deleted. */
+export function CleanupPanel() {
+  const [report, setReport] = useState<CleanupReport | null>(null);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [confirm, setConfirm] = useState("");
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function load() {
+    setBusy(true);
+    try {
+      setReport(await api.cleanupReport());
+      setSelected(new Set());
+      setConfirm("");
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : "Could not scan storage.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function toggle(id: string) {
+    setSelected((cur) => { const next = new Set(cur); if (next.has(id)) next.delete(id); else next.add(id); return next; });
+  }
+
+  async function move() {
+    setBusy(true);
+    try {
+      const r = await api.cleanupMove([...selected], confirm);
+      setMessage(`Moved ${r.moved} item(s), ${bytes(r.bytes)}, to recycle batch ${r.batch}. Manifest: ${r.manifest}`);
+      setReport(await api.cleanupReport());
+      setSelected(new Set());
+      setConfirm("");
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : "Clean-up failed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const chosenBytes = report?.candidates.filter((c) => selected.has(c.id)).reduce((n, c) => n + c.bytes, 0) ?? 0;
+  return (
+    <div className="cf-au-panel" data-testid="cleanup-panel">
+      <h2><Trash2 size={16} /> Storage clean-up</h2>
+      <p className="cf-muted">Finds files that are safe to set aside. Selected items are <strong>moved</strong> to a recycle folder with a manifest of their original paths — nothing is deleted, and approved work is never listed.</p>
+      <div className="cf-dir-controls">
+        <button className="cf-stage-btn" disabled={busy} onClick={load}>{busy ? <LoaderCircle className="cf-spinner" size={13} /> : <RefreshCw size={13} />} {report ? "Scan again" : "Scan storage"}</button>
+      </div>
+      {report && (report.candidates.length === 0 ? <p className="cf-muted">Nothing to clean up.</p> : (
+        <>
+          <small>{report.candidates.length} item(s), {bytes(report.total_bytes)} in total.</small>
+          {(Object.keys(KIND_LABEL) as CleanupKind[]).filter((k) => report.by_kind[k]).map((k) => (
+            <div key={k}>
+              <strong>{KIND_LABEL[k]}</strong> · {report.by_kind[k]!.count} · {bytes(report.by_kind[k]!.bytes)}
+              <ul className="cf-ed-issues">
+                {report.candidates.filter((c) => c.kind === k).map((c) => (
+                  <li key={c.id}>
+                    <label>
+                      <input type="checkbox" aria-label={`Select ${c.path}`} checked={selected.has(c.id)} onChange={() => toggle(c.id)} />{" "}
+                      <code>{c.path}</code> · {bytes(c.bytes)} · {c.reason}
+                    </label>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+          <div className="cf-dir-controls">
+            <input className="cf-ed-note" placeholder="Type MOVE to confirm" value={confirm} onChange={(e) => setConfirm(e.target.value)} aria-label="Confirmation" />
+            <button className="cf-stage-btn primary" disabled={busy || selected.size === 0 || confirm !== "MOVE"} onClick={move}>
+              <Trash2 size={13} /> Move {selected.size} item(s) ({bytes(chosenBytes)}) to recycle
+            </button>
+          </div>
+          <small className="cf-muted">Recycle folder: <code>{report.recycle_dir}</code></small>
+        </>
+      ))}
+      {report && report.recycle_batches.length > 0 && (
+        <small className="cf-muted">Recycle batches: {report.recycle_batches.map((b) => `${b.name} (${b.items ?? "?"} items)`).join(", ")}. To restore, move items back using the paths in each manifest.json.</small>
+      )}
+      {message && <small>{message}</small>}
+    </div>
+  );
+}
+
+/** Phase 8 (H-10): one read-only view of engines, GPU, disk and recent failures. */
+export function DiagnosticsPanel() {
+  const [d, setD] = useState<Diagnostics | null>(null);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function load() {
+    setBusy(true);
+    try {
+      setD(await api.diagnostics());
+      setError("");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Diagnostics unavailable.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  useEffect(() => {
+    let cancelled = false;
+    api.diagnostics()
+      .then((v) => { if (!cancelled) setD(v); })
+      .catch((err) => { if (!cancelled) setError(err instanceof Error ? err.message : "Diagnostics unavailable."); });
+    return () => { cancelled = true; };
+  }, []);
+
+  return (
+    <div className="cf-au-panel" data-testid="diagnostics-panel">
+      <h2><Activity size={16} /> Diagnostics</h2>
+      <div className="cf-dir-controls">
+        <button className="cf-stage-btn" disabled={busy} onClick={load}>{busy ? <LoaderCircle className="cf-spinner" size={13} /> : <RefreshCw size={13} />} Check again</button>
+        {d && <span className={d.status === "ok" ? "cf-muted" : "cf-stage-error"}>{d.status === "ok" ? "All systems normal" : "Needs attention"} · v{d.version}</span>}
+      </div>
+      {error && <small className="cf-stage-error">{error}</small>}
+      {d && (
+        <>
+          {d.problems.length > 0 && <ul className="cf-ed-issues">{d.problems.map((p) => <li key={p}>{p}</li>)}</ul>}
+          <ul className="cf-ed-issues">
+            {d.engines.map((e) => <li key={e.name}>{e.name} ({e.kind}{e.required === false ? ", optional" : ""}) · {e.status}{e.version ? ` · ${e.version}` : ""}</li>)}
+            <li>GPU: {d.gpu.name ?? "not detected"} · coordinator {d.gpu.state}{d.gpu.total_mib ? ` · ${d.gpu.used_mib} / ${d.gpu.total_mib} MiB` : ""}</li>
+            <li>Disk: {d.disk.free_gb} GB free of {d.disk.total_gb} GB · studio data {d.disk.studio_gb} GB</li>
+            <li>Last 24 h: {d.recent.failed_ai_jobs_24h} failed AI job(s), {d.recent.failed_renders_24h} failed render(s) · {d.recent.log_errors} error line(s) in the log</li>
+          </ul>
+          <small className="cf-muted">Log file: <code>{d.recent.log_file}</code></small>
+        </>
+      )}
     </div>
   );
 }

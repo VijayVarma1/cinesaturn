@@ -667,6 +667,21 @@ export type StudioStorage = {
   projects: { id: number; title: string; images: number; audio: number; renders: number; total: number }[];
 };
 
+export type CleanupKind = "superseded_render" | "comfyui_duplicate" | "render_work";
+export type CleanupCandidate = { id: string; kind: CleanupKind; path: string; bytes: number; project_id: number | null; reason: string };
+export type CleanupReport = {
+  candidates: CleanupCandidate[]; by_kind: Partial<Record<CleanupKind, { count: number; bytes: number }>>; total_bytes: number;
+  comfyui_output: string; recycle_dir: string; recycle_batches: { name: string; items: number | null; bytes: number | null }[];
+};
+export type CleanupResult = { batch: string; moved: number; bytes: number; skipped: string[]; manifest: string };
+export type Diagnostics = {
+  version: string; checked_at: string; status: "ok" | "attention"; problems: string[];
+  engines: { name: string; kind: string; status: string; version: string | null; required?: boolean }[];
+  gpu: { state: string; detail: string; name: string | null; used_mib: number | null; total_mib: number | null };
+  disk: { free_gb: number; total_gb: number; studio_gb: number; low: boolean };
+  recent: { failed_jobs_24h: number; failed_ai_jobs_24h: number; failed_renders_24h: number; log_errors: number; log_file: string };
+};
+
 export type BackupInfo = { name: string; bytes: number; created_at?: string; app_version?: string; schema_revision?: string; files?: number; note?: string; error?: string };
 
 export type LfiEvidence = {

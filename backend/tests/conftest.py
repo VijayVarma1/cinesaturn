@@ -86,3 +86,23 @@ def make_project(client):
         return response.json()
 
     return _make
+
+
+def pytest_sessionfinish(session, exitstatus):
+    """Remove the temporary test folder (Phase 8: each run used to leave up to ~900 MB behind).
+    Set CINEFORGE_KEEP_TEST_DATA=1 to keep it for debugging."""
+    import logging
+    import shutil
+
+    if os.environ.get("CINEFORGE_KEEP_TEST_DATA"):
+        print(f"\nTest data kept in {_TMP}")
+        return
+    for handler in list(logging.getLogger("cineforge").handlers):   # Windows cannot delete an open log file
+        handler.close()
+        logging.getLogger("cineforge").removeHandler(handler)
+    try:
+        from app.core.database import engine
+        engine.dispose()
+    except Exception:  # noqa: BLE001 - cleanup must not change the test result
+        pass
+    shutil.rmtree(_TMP, ignore_errors=True)

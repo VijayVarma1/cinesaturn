@@ -60,6 +60,33 @@ def export(project_id: int, media: bool = True, db: Session = Depends(get_db)):
     return FileResponse(path, media_type="application/zip", filename=path.name)
 
 
+class CleanupRequest(BaseModel):
+    ids: list[str] = Field(min_length=1, max_length=2000)
+    confirm: str = ""
+
+
+@router.get("/api/system/cleanup")
+def cleanup_report(db: Session = Depends(get_db)):
+    from app.production import cleanup
+    return cleanup.report(db)
+
+
+@router.post("/api/system/cleanup")
+def cleanup_move(body: CleanupRequest, db: Session = Depends(get_db)):
+    from app.production import cleanup
+    try:
+        return cleanup.move_to_recycle(db, body.ids, body.confirm)
+    except cleanup.CleanupError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
+
+
+@router.get("/api/system/diagnostics")
+def diagnostics(db: Session = Depends(get_db)):
+    from app.production import diagnostics as diag
+
+    return diag.report(db)
+
+
 @router.get("/api/system/storage")
 def storage(db: Session = Depends(get_db)):
     return service.studio_storage(db)

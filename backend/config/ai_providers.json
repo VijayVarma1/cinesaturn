@@ -84,7 +84,8 @@
       "context_length": 128000,
       "default_options": {
         "temperature": 0.2,
-        "num_ctx": 4096
+        "num_ctx": 4096,
+        "num_predict": 4096
       },
       "keep_alive": "5m",
       "notes": "Measured 5.4 GB VRAM, 100% GPU at 4K context."

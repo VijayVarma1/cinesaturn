@@ -13,6 +13,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.config import DATA_DIR
+from app.core.logging import logged_jobs
 from app.core.database import SessionLocal
 from app.editing import ffmpeg
 from app.editing.timeline import FORMATS, TimelineError, _timeline, validate
@@ -93,6 +94,7 @@ def _sha256(path: Path) -> str:
     return h.hexdigest()
 
 
+@logged_jobs("preview render", "render")
 def run_render(job_id: str, session_factory=SessionLocal) -> None:
     with RENDER_LOCK:
         with session_factory() as db:

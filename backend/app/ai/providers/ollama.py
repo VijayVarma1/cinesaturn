@@ -16,6 +16,7 @@ from app.ai.base import (
 )
 
 _THINK_BLOCK = re.compile(r"<think>.*?</think>", re.DOTALL)
+DEFAULT_NUM_PREDICT = 4096
 
 
 def parse_json_output(text: str):
@@ -111,8 +112,11 @@ class OllamaProvider(BaseProvider):
             ],
             "stream": False,
         }
-        if options:
-            payload["options"] = options
+        options = dict(options or {})
+        # Phase 8 (H-08): a generation is never unbounded. Without num_predict Ollama can loop until the
+        # context is full (seen in Phase 7.2); fall back to the context size, or a safe default.
+        options.setdefault("num_predict", int(options.get("num_ctx") or DEFAULT_NUM_PREDICT))
+        payload["options"] = options
         if json_schema:
             payload["format"] = bounded_schema(json_schema)
         if think is not None:

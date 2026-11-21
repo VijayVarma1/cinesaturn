@@ -94,9 +94,19 @@ def generate_speech(project_id: int, body: SpeechRequest, background: Background
 @router.post("/api/projects/{project_id}/audio/import", status_code=201)
 async def import_audio(project_id: int, file: UploadFile = File(...), category: str = Form(...),
                        licence: str = Form(...), source_note: str = Form(default=""), db: Session = Depends(get_db)):
+    from app.core.uploads import UploadTooLarge, save_upload
+
     project = _project(db, project_id, writable=True)
-    data = await file.read(service.MAX_IMPORT_BYTES + 1)
-    asset = _call(service.import_audio, db, project, file.filename or "audio", data, category, licence, source_note)
+    name = file.filename or "audio"
+    _call(service.validate_import, db, project, name, category, licence, source_note)   # before any bytes are stored
+    out = service.staging_path(project, name)
+    try:
+        _, sha = await save_upload(file, out, service.MAX_IMPORT_BYTES)
+    except UploadTooLarge as exc:
+        raise HTTPException(status_code=413, detail=f"Maximum audio import size is 200 MB. {exc}") from exc
+    finally:
+        await file.close()
+    asset = _call(service.import_audio_file, db, project, name, out, sha, category, licence, source_note)
     return service.serialize_audio(asset)
 
 

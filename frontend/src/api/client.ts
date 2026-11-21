@@ -18,6 +18,9 @@ import type {
   EditingState,
   AudioState,
   BackupInfo,
+  CleanupReport,
+  CleanupResult,
+  Diagnostics,
   LfiEvidence,
   LfiNarrativeContent,
   LfiState,
@@ -353,6 +356,10 @@ export const api = {
     request<Project>(`/api/projects/${projectId}/duplicate`, { method: "POST", body: JSON.stringify({ title }) }),
   storage: () => request<StudioStorage>("/api/system/storage"),
   backups: () => request<BackupInfo[]>("/api/system/backups"),
+  diagnostics: () => request<Diagnostics>("/api/system/diagnostics"),
+  cleanupReport: () => request<CleanupReport>("/api/system/cleanup"),
+  cleanupMove: (ids: string[], confirm: string) =>
+    request<CleanupResult>("/api/system/cleanup", { method: "POST", body: JSON.stringify({ ids, confirm }) }),
   createBackup: (note: string) => request<{ started: boolean }>("/api/system/backups", { method: "POST", body: JSON.stringify({ note }) }),
   verifyBackup: (name: string) =>
     request<{ ok: boolean; files_checked: number; hash_mismatches: string[]; database_integrity: string; projects: number }>(

@@ -19,9 +19,13 @@ from sqlalchemy.orm import Session
 from app.ai.base import Capability, ChatMessage, ProviderError, TEXT_CAPABILITIES
 from app.ai.registry import AIRegistryError, get_config, get_provider, resolve_task
 from app.core.database import SessionLocal
+from app.core.logging import logged_jobs
 from app.models import GenerationJob
 from app.models.ai_job import JOB_FAILED, JOB_QUEUED, JOB_RUNNING, JOB_SUCCEEDED
 from app.models.project import utc_now
+from app.core.logging import get_logger
+
+_log = get_logger("ai.jobs")
 
 GPU_LOCK = threading.Lock()
 MAX_PROMPT_CHARS = 40_000
@@ -84,6 +88,7 @@ def create_text_job(
     return job
 
 
+@logged_jobs("ai job", "generation")
 def run_job(job_id: str, session_factory=SessionLocal) -> None:
     """Execute a queued job. Safe to call from a background thread."""
     with session_factory() as db:
@@ -154,6 +159,7 @@ def _execute(db: Session, job: GenerationJob) -> None:
                 continue
             break
         except Exception as exc:  # unexpected - record, never crash the worker
+            _log.exception("Unexpected error in AI job %s (%s)", job.id, type(exc).__name__)
             last_error = ProviderError(f"Unexpected error: {exc}", code="internal_error")
             break
         else:

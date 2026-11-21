@@ -43,6 +43,9 @@ from app.screenplay.schemas import SceneContent, check_scene, scene_json_schema,
 from app.workflows.registry import get_workflow
 from app.workflows.stages import APPROVED as STAGE_APPROVED
 from app.workflows.stages import COMPLETED, IN_REVIEW
+from app.core.logging import get_logger
+
+_log = get_logger("screenplay.service")
 
 SCREENPLAY_STAGE = "screenplay"
 LOCKED = {IN_REVIEW, STAGE_APPROVED, COMPLETED}
@@ -333,6 +336,7 @@ def _create_scene_job(db: Session, screenplay: Screenplay, scene: ScreenplayScen
             metadata={"screenplay": {"screenplay_id": screenplay.id, "scene": scene.number}},
         )
     except Exception as exc:  # configuration problem: record on the scene, keep going
+        _log.exception("Scene job could not be queued (%s)", type(exc).__name__)
         scene.status = SCENE_FAILED
         scene.error = str(exc)[:500]
         db.commit()

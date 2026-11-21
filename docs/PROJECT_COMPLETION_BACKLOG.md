@@ -31,7 +31,7 @@ Updated 2026-11-21 (after Phase 3). Done items stay listed for traceability.
 | B-31 | Storyboard validation: flag shot descriptions that are transitions/effects ('screen fades to black'), not pictures | open |
 | B-32 | Voice choice from identity presentation (voice gender/age metadata) | open |
 | B-33 | Drift check calibration for stylised art and small subjects (or a stronger local vision model) | open |
-| B-34 | QA check for text legibility/overflow on cards and labels | open |
+| B-34 | ✅ QA check for text legibility/overflow on cards and labels (Phase 8 H-04, "text fits the frame") | done |
 | B-17 | Piper voices installation (user/IT); Kokoro provider via GPU coordinator | open |
 | B-18 | Local subtitle translation via Ollama | open |
 | B-19 | Drag-and-drop waveform lanes for the mix | open (Phase 8 UX) |

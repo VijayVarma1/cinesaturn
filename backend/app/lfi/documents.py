@@ -13,6 +13,9 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import Project, ProjectDocument
+from app.core.logging import get_logger
+
+_log = get_logger("lfi.documents")
 
 MIN_PAGE_CHARS = 25   # a page with less text than this is treated as needing OCR, never as "extracted"
 LFI_ROLES = ("incident_investigation_report", "source_document", "reference")
@@ -77,12 +80,14 @@ def read_pages(doc: ProjectDocument) -> dict:
             reader = PdfReader(str(path))
             pages = [{"page_number": i, "text": (p.extract_text() or "").strip()} for i, p in enumerate(reader.pages, 1)]
         except Exception as exc:  # pypdf raises many types for damaged files
+            _log.warning("PDF could not be read (%s)", type(exc).__name__)
             return {"pages": [], "page_basis": "pdf", "ocr_pages": [], "status": "error", "errors": [str(exc)[:300]]}
         basis = "pdf"
     else:
         try:
             pages, basis = _docx_pages(path)
         except Exception as exc:
+            _log.warning("DOCX could not be read (%s)", type(exc).__name__)
             return {"pages": [], "page_basis": "docx", "ocr_pages": [], "status": "error", "errors": [str(exc)[:300]]}
     ocr = [p["page_number"] for p in pages if len(re.sub(r"\s+", "", p["text"])) < MIN_PAGE_CHARS]
     if pages and len(ocr) == len(pages):

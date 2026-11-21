@@ -21,6 +21,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.config import BACKEND_DIR, DATA_DIR
+from app.core.logging import logged_jobs
 from app.editing import ffmpeg
 from app.editing.ffmpeg import XFADE, _clip_filter
 from app.editing.render import RENDER_ROOT, _processes, _sha256
@@ -171,13 +172,53 @@ def text_size(w: int, h: int, divisor: int, minimum: int) -> int:
     return max(minimum, min(w, h) // divisor)
 
 
-def wrap_text(text: str, size: int, width: int, fill: float = 0.86) -> str:
-    """Wrap to the frame: about 0.56 x font size per character for the UI sans fonts used.
-    (Phase 7.2 live: an unwrapped outro ran off both edges of a 1080x1920 film.)"""
-    import textwrap
+CARD_FILL, LABEL_FILL = 0.86, 0.6
 
-    per_line = max(8, int(width * fill / (0.56 * size)))
-    return "\n".join(textwrap.wrap(" ".join(text.split()), per_line)) or text
+
+def text_width(line: str, size: int, font: str | None) -> float:
+    """Pixel width of a line in the font FFmpeg draws with (FreeType via Pillow); a 0.56 x size estimate if no font."""
+    if font:
+        try:
+            from PIL import ImageFont
+
+            return float(ImageFont.truetype(font, size).getlength(line))
+        except OSError:
+            pass
+    return len(line) * 0.56 * size
+
+
+def wrap_text(text: str, size: int, width: int, fill: float = CARD_FILL, font: str | None = None) -> str:
+    """Greedy wrap so that every line, measured in the real font, fits `fill` of the frame width.
+    (Phase 7.2 live: an unwrapped outro ran off both edges of a 1080x1920 film. Phase 8: measured, not estimated.)"""
+    limit = width * fill
+    lines: list[str] = []
+    for word in " ".join(text.split()).split(" "):
+        trial = f"{lines[-1]} {word}" if lines else word
+        if lines and text_width(trial, size, font) <= limit:
+            lines[-1] = trial
+        else:
+            lines.append(word)
+    return "\n".join(lines) or text
+
+
+def text_layout(s: dict, tl_content: dict, w: int, h: int, font: str | None) -> list[dict]:
+    """Every card and label line as it will be drawn, with its measured width against the allowed width (B-34)."""
+    items = []
+    for key in ("intro", "outro"):
+        if s.get(f"{key}_text"):
+            size = text_size(w, h, 14, 24)
+            items.append((f"{key} card", wrap_text(s[f"{key}_text"], size, w, CARD_FILL, font), size, w * CARD_FILL))
+    for label in sorted({c.get("disclosure_label") for c in tl_content.get("clips", []) if c.get("disclosure_label")}):
+        size = text_size(w, h, 32, 16)
+        items.append(("disclosure label", wrap_text(label, size, w, LABEL_FILL, font), size, w * LABEL_FILL))
+    out = []
+    for kind, wrapped, size, limit in items:
+        for line in wrapped.split("\n"):
+            width = text_width(line, size, font)
+            bad_chars = [hex(ord(c)) for c in line if ord(c) < 32 or 0x7f <= ord(c) < 0xa0]
+            out.append({"kind": kind, "line": line, "size": size, "width": round(width), "limit": round(limit),
+                        "fits": width <= limit + 1, "bad_chars": bad_chars})
+    return out
 
 
 def line_files(work: Path, stem: str, text: str) -> list[str]:
@@ -240,7 +281,7 @@ def build_final(tool: dict, tl_content: dict, sources: list[tuple[str, int, int]
     for n, seg in enumerate(x for x in timing if x["label"]):
         size = text_size(w, h, 32, 16)
         step = int(size * 1.6)
-        for i, name in enumerate(line_files(work, f"label{n}", wrap_text(seg["label"], size, w, fill=0.6))):
+        for i, name in enumerate(line_files(work, f"label{n}", wrap_text(seg["label"], size, w, LABEL_FILL, font_path()))):
             fades.append(f"drawtext=fontfile=font.ttf:textfile={name}:fontcolor=white:fontsize={size}:"
                          f"box=1:boxcolor=black@0.55:boxborderw={size // 3}:x=w-text_w-{size}:y={size + i * step}:"
                          f"enable='between(t,{seg['start']:.3f},{seg['end']:.3f})'")
@@ -253,7 +294,7 @@ def build_final(tool: dict, tl_content: dict, sources: list[tuple[str, int, int]
         if not text:
             continue
         seconds = s[f"{key}_seconds"]
-        files = line_files(work, key, wrap_text(text, text_size(w, h, 14, 24), w))
+        files = line_files(work, key, wrap_text(text, text_size(w, h, 14, 24), w, CARD_FILL, font_path()))
         args += ["-f", "lavfi", "-i", f"color=c=black:s={w}x{h}:r={fps}:d={seconds}"]
         parts.append(_card_filter(next_input, files, seconds, w, h, fps))
         if place == 0:
@@ -295,6 +336,7 @@ def build_final(tool: dict, tl_content: dict, sources: list[tuple[str, int, int]
     return args, round(length, 3), timing
 
 
+@logged_jobs("final render", "render")
 def run_final(job_id: str, session_factory=None) -> None:
     from app.core.database import SessionLocal
     from app.editing.render import RENDER_LOCK, _cancelled
@@ -427,6 +469,12 @@ def production_qa(tool: dict, path: Path, s: dict, expected: float, timing: list
     check("dimensions", (video.get("width"), video.get("height")) == (s["width"], s["height"]),
           f"{video.get('width')}x{video.get('height')} (expected {s['width']}x{s['height']}).")
     check("frame rate", abs(fps - s["fps"]) < 0.01, f"{fps:.3f} fps (expected {s['fps']}).")
+    layout = text_layout(s, tl_content, s["width"], s["height"], font_path())
+    if layout:   # B-34: cards and labels measured in the drawing font against the frame
+        over = [f"{x['kind']} line '{x['line'][:40]}' is {x['width']}px, allowed {x['limit']}px" for x in layout if not x["fits"]]
+        odd = [f"{x['kind']} line '{x['line'][:40]}' has control characters {x['bad_chars']}" for x in layout if x["bad_chars"]]
+        check("text fits the frame", not over and not odd, "; ".join(over + odd) or
+              f"{len(layout)} card/label line(s) measured; all fit the {s['width']}px frame.")
     check("duration", abs(duration - expected) <= max(0.1, 1.5 / s["fps"]),
           f"{duration:.3f}s (timeline + cards {expected:.3f}s).")
     check("audio present", bool(audio), "An AAC audio track is present." if audio else "No audio track.")

@@ -1,6 +1,10 @@
+import re
+import time
+import uuid
 from contextlib import asynccontextmanager
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
@@ -25,6 +29,7 @@ from app.api.projects import router as projects_router
 from app.api.workflows import router as workflows_router
 from app.core.config import CORS_ORIGINS, DATABASE_URL  # noqa: F401  (re-export)
 from app.core.database import Base, SessionLocal, engine, get_db  # noqa: F401  (re-export)
+from app.core.logging import configure_logging, get_logger, request_id
 from app.core.migrations import current_revision, run_migrations
 from app.core.version import APP_NAME, APP_VERSION
 from app.models import Project, ProjectStage  # noqa: F401  (re-export)
@@ -36,6 +41,8 @@ from app.workflows.registry import get_workflow, list_workflows
 # APPLICATION LIFECYCLE
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
+    configure_logging()
+    log.info("starting %s %s", APP_NAME, APP_VERSION)
     # Replaces Base.metadata.create_all(): schema changes are versioned,
     # and the database is backed up before any upgrade.
     run_migrations(engine)
@@ -51,8 +58,14 @@ async def lifespan(_app: FastAPI):
             from app.ai.gpu import reconcile
             reconcile(db)
         except Exception:  # pragma: no cover - reported in Settings, never blocks startup
-            pass
+            log.warning("GPU reconcile at startup failed", exc_info=True)
+    log.info("ready (schema %s)", current_revision(engine))
     yield
+    log.info("stopping")
+
+
+log = get_logger("app")
+_REQUEST_ID = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
 
 
 # APPLICATION
@@ -78,12 +91,42 @@ app.include_router(audio_router)
 app.include_router(production_router)
 app.include_router(lfi_router)
 
+@app.middleware("http")
+async def request_logging(request: Request, call_next):
+    """Request id + one log line per request: method, path (never the query string), status, duration."""
+    incoming = request.headers.get("x-request-id", "")
+    rid = incoming if _REQUEST_ID.match(incoming) else uuid.uuid4().hex[:12]
+    token = request_id.set(rid)
+    started = time.perf_counter()
+    try:
+        response = await call_next(request)
+    except Exception:
+        log.exception("unhandled error %s %s", request.method, request.url.path)
+        response = JSONResponse(status_code=500, content={"detail": "Internal error. See the backend log.",
+                                                          "request_id": rid})
+    finally:
+        request_id.reset(token)
+    ms = int((time.perf_counter() - started) * 1000)
+    line = ("%s %s -> %s (%d ms)", request.method, request.url.path, response.status_code, ms)
+    token = request_id.set(rid)
+    if response.status_code >= 500:
+        log.error(*line)
+    elif request.method == "GET" and response.status_code < 400:
+        log.debug(*line)          # the UI polls; keep the file readable
+    else:
+        log.info(*line)
+    request_id.reset(token)
+    response.headers["X-Request-ID"] = rid
+    return response
+
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=CORS_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["X-Request-ID"],
 )
 
 

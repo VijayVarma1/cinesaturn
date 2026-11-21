@@ -3,6 +3,9 @@ from pathlib import Path
 
 from docx import Document
 from pypdf import PdfReader
+from app.core.logging import get_logger
+
+_log = get_logger("services.document_ingestion")
 
 
 MAX_FILE_SIZE = 50 * 1024 * 1024  # 50 MB
@@ -85,6 +88,7 @@ def extract_pdf(path: Path) -> dict:
     except DocumentIngestionError:
         raise
     except Exception as exc:
+        _log.warning("PDF extraction failed (%s)", type(exc).__name__)
         raise DocumentIngestionError(
             f"Could not read PDF: {exc}"
         ) from exc
@@ -148,6 +152,7 @@ def extract_docx(path: Path) -> dict:
     except DocumentIngestionError:
         raise
     except Exception as exc:
+        _log.warning("DOCX extraction failed (%s)", type(exc).__name__)
         raise DocumentIngestionError(
             f"Could not read DOCX: {exc}"
         ) from exc

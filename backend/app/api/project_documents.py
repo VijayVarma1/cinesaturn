@@ -18,6 +18,9 @@ from app.api.incident_documents import CHUNK_SIZE, UPLOAD_DIR, validate_file_sig
 from app.core.database import get_db
 from app.models import Project, ProjectDocument
 from app.services.document_ingestion import MAX_FILE_SIZE, DocumentIngestionError, ingest_document
+from app.core.logging import get_logger
+
+_log = get_logger("api.project_documents")
 
 router = APIRouter(prefix="/api/projects/{project_id}/documents", tags=["Project Documents"])
 
@@ -118,6 +121,7 @@ async def upload_document(
         from app.lfi.documents import register
 
         register(db, doc)
-    except Exception:  # noqa: BLE001 - recorded later by the LFI register on demand
+    except Exception as exc:  # noqa: BLE001 - recorded later by the LFI register on demand
+        _log.warning("Document analysis deferred (%s)", type(exc).__name__)
         db.rollback()
     return _serialize(doc)
