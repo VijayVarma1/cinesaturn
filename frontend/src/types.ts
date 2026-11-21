@@ -613,3 +613,23 @@ export type AudioState = {
   models: { model_id: string; provider: string; notes: string; supports: { rate?: boolean; pitch?: boolean; volume?: boolean }; health: { status: string; detail?: string } }[];
   mix: { latest: MixView | null; history: { id: number; version: number; status: string; source: string; note: string; created_at: string }[]; approved_id: number | null; tracks: string[] };
 };
+
+export type ProductionOverview = {
+  project: Project;
+  stages: { key: string; status: string; requires_approval: boolean; ready: boolean; conditions: { name: string; description: string; satisfied: boolean; reason: string | null }[] }[];
+  asset_counts: Record<string, Record<string, number>>;
+  pending_approvals: { item: string; where: string }[];
+  jobs: Record<string, number>;
+  renders: { id: string; kind: string; status: string; created_at: string; profile: string | null; approved_at: string | null; qa_passed: boolean | null }[];
+  storage: { images: number; audio: number; renders: number; total: number };
+  warnings: string[];
+  activity: { at: string; event: string; detail: string }[];
+};
+
+export type StudioStorage = {
+  data_dir: string; data_bytes: number; data_files: number; backup_dir: string; backup_bytes: number;
+  drive_total: number; drive_free: number; drive_used_percent: number; low_space: boolean;
+  projects: { id: number; title: string; images: number; audio: number; renders: number; total: number }[];
+};
+
+export type BackupInfo = { name: string; bytes: number; created_at?: string; app_version?: string; schema_revision?: string; files?: number; note?: string; error?: string };

@@ -22,3 +22,6 @@ frontend/dist/
 # IDE
 .idea/workspace.xml
 .idea/shelf/
+
+# Restore staging (should never be committed)
+backend/restore_staging_*/

@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 
 import { api } from "../api/client";
+import { BackupsPanel } from "../components/StudioPanels";
 import type { AIModel, AIProvider, AIRuntime, AITask, GenerationJob, GpuOwnership } from "../types";
 
 type Snapshot = {
@@ -266,6 +267,7 @@ export default function Settings() {
               </button>
             </div>
             <GpuOwner onChange={refresh} />
+            <BackupsPanel />
             {snapshot.runtime.gpu_exclusive && (
               <small className="cf-muted-note">
                 Exclusive GPU mode: one AI job runs at a time, because text models and image models cannot share 12 GB.

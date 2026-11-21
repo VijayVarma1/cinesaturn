@@ -870,3 +870,16 @@
 @media (max-width: 900px) {
   .cf-plan-columns { grid-template-columns: 1fr; }
 }
+
+/* ===== Production overview ===== */
+.cf-prod-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; }
+.cf-prod-wide { grid-column: 1 / -1; }
+.cf-prod-stages { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px; }
+.cf-prod-stage { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px; border: 1px solid #262230; border-radius: 8px; font-size: 12px; text-transform: capitalize; }
+.cf-prod-stage.approved, .cf-prod-stage.completed { border-color: #2c4a63; color: #9fd0a8; }
+.cf-prod-stage small { flex-basis: 100%; color: #817b8c; text-transform: none; }
+.cf-prod-activity { margin: 0; padding: 0; list-style: none; max-height: 360px; overflow-y: auto; font-size: 12px; }
+.cf-prod-activity li { display: flex; gap: 10px; padding: 4px 0; border-bottom: 1px solid #1b1824; }
+.cf-prod-activity time { min-width: 150px; color: #756e83; }
+.cf-prod-activity strong { min-width: 190px; text-transform: capitalize; }
+.cf-prod-activity span { color: #a6a0b2; }

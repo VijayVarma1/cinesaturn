@@ -17,6 +17,7 @@ import {
   Sparkles,
   MoreHorizontal,
   Video,
+  Gauge,
   AudioLines,
   X,
   LoaderCircle,
@@ -44,10 +45,12 @@ import ImageStudio from "./pages/ImageStudio";
 import AssetLibrary from "./pages/AssetLibrary";
 import EditingStudio from "./pages/EditingStudio";
 import AudioStudio from "./pages/AudioStudio";
+import Production from "./pages/Production";
+import { StorageCard } from "./components/StudioPanels";
 import WorkflowLibrary from "./pages/WorkflowLibrary";
 import type { Project, WorkflowSummary } from "./types";
 
-type Page = "dashboard" | "projects" | "workflows" | "ai-director" | "screenplay" | "storyboard" | "images" | "audio" | "editing" | "assets" | "settings";
+type Page = "dashboard" | "projects" | "workflows" | "ai-director" | "screenplay" | "storyboard" | "images" | "audio" | "editing" | "assets" | "production" | "settings";
 
 const PAGE_TITLES: Record<Page, string> = {
   dashboard: "Dashboard",
@@ -58,6 +61,7 @@ const PAGE_TITLES: Record<Page, string> = {
   storyboard: "Storyboard Studio",
   images: "Image Studio",
   audio: "Audio Studio",
+  production: "Production",
   editing: "Editing Studio",
   assets: "Asset Library",
   settings: "Settings",
@@ -335,20 +339,22 @@ function App() {
             >
               <FolderOpen size={18} /> Asset Library
             </a>
+
+            <a
+                className={`nav-item ${activePage === "production" ? "active" : ""}`}
+                href="#"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setActivePage("production");
+                }}
+            >
+              <Gauge size={18} /> Production
+            </a>
           </nav>
 
 
           <div className="sidebar-bottom">
-            <div className="storage-card">
-              <div className="storage-title">
-                <span>Studio storage</span>
-                <span>0%</span>
-              </div>
-              <div className="storage-bar">
-                <div />
-              </div>
-              <small>Local storage will be configured later.</small>
-            </div>
+            <StorageCard />
 
             <a
                 className={`nav-item ${activePage === "settings" ? "active" : ""}`}
@@ -425,6 +431,9 @@ function App() {
                   projectsError={error}
                   onOpenProject={setSelectedProject}
               />
+          ) : activePage === "production" ? (
+              <Production projects={projects} projectsLoading={loading} projectsError={error}
+                  onProjectsChanged={loadProjects} onOpenProject={setSelectedProject} />
           ) : activePage === "audio" ? (
               <AudioStudio projects={projects} projectsLoading={loading} projectsError={error} />
           ) : activePage === "editing" ? (
@@ -630,7 +639,7 @@ function App() {
             )}
 
             <footer className="footer">
-              <span>CineForge AI Studio · Version 0.9.0</span>
+              <span>CineForge AI Studio · Version 0.11.0</span>
               <span>Craft your vision.</span>
             </footer>
           </section>

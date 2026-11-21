@@ -17,6 +17,9 @@ import type {
   AssetLibraryPage,
   EditingState,
   AudioState,
+  BackupInfo,
+  ProductionOverview,
+  StudioStorage,
   AudioTake,
   MixContent,
   MixView,
@@ -313,6 +316,17 @@ export const api = {
     request<MixView>(`/api/projects/${projectId}/audio/mix/${mixId}/subtitles`, { method: "POST", body: JSON.stringify({ text }) }),
   previewWithAudio: (projectId: number, mixId: number) =>
     request<RenderJobView>(`/api/projects/${projectId}/audio/mix/${mixId}/preview`, { method: "POST" }),
+  overview: (projectId: number) => request<ProductionOverview>(`/api/projects/${projectId}/overview`),
+  syncStages: (projectId: number) =>
+    request<{ changes: { stage: string; result: string }[] }>(`/api/projects/${projectId}/stages/sync`, { method: "POST" }),
+  duplicateProject: (projectId: number, title: string) =>
+    request<Project>(`/api/projects/${projectId}/duplicate`, { method: "POST", body: JSON.stringify({ title }) }),
+  storage: () => request<StudioStorage>("/api/system/storage"),
+  backups: () => request<BackupInfo[]>("/api/system/backups"),
+  createBackup: (note: string) => request<{ started: boolean }>("/api/system/backups", { method: "POST", body: JSON.stringify({ note }) }),
+  verifyBackup: (name: string) =>
+    request<{ ok: boolean; files_checked: number; hash_mismatches: string[]; database_integrity: string; projects: number }>(
+      `/api/system/backups/${encodeURIComponent(name)}/verify`, { method: "POST" }),
   gpuState: () => request<GpuOwnership & { live: Record<string, unknown> }>("/api/ai/gpu"),
   gpuRelease: () => request<GpuOwnership>("/api/ai/gpu/release", { method: "POST" }),
   gpuRecover: () => request<GpuOwnership>("/api/ai/gpu/recover", { method: "POST" }),

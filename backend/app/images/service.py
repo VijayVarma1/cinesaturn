@@ -247,7 +247,10 @@ def library(db: Session, *, project_id: int | None = None, status: str | None = 
     if kind:
         query = query.where(Asset.kind == kind)
     if search.strip():
-        query = query.where(Asset.shot_id.ilike(f"%{search.strip()}%"))
+        from sqlalchemy import String, cast, or_
+
+        term = f"%{search.strip()}%"
+        query = query.where(or_(Asset.shot_id.ilike(term), cast(Asset.spec, String).ilike(term)))
     counts = {"candidate": 0, "approved": 0, "rejected": 0}
     filtered = query.subquery()
     for st, in db.execute(select(filtered.c.status)).all():

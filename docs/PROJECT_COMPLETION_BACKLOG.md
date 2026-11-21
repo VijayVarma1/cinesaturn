@@ -6,7 +6,7 @@ Updated 2026-11-21 (after Phase 3). Done items stay listed for traceability.
 | ID | Item | Status |
 |---|---|---|
 | B-01 | FFmpeg backend, discovery, health | ✅ Phase 2 |
-| B-02 | Stage records lag artifact approvals → human-triggered "bring stages up to date" | open (Phase 5) |
+| B-02 | Stage sync (human-triggered) | ✅ Phase 5 |
 | B-03..B-06 | Timelines, validation, Editing Studio, preview renders | ✅ Phase 2 |
 | B-07 | Audio engine | ✅ Phase 3 |
 | B-08 | Final renderer | ✅ Phase 4 |
@@ -16,7 +16,8 @@ Updated 2026-11-21 (after Phase 3). Done items stay listed for traceability.
 | B-10 | Workflow expansion + Product Explainer end-to-end | Phase 7 |
 | B-11 | LFI evidence chain on structured_findings v0.2.0 | Phase 6 |
 | B-12 | Packaging (Tauri / portable), clean-machine test | Phase 9 |
-| B-14 | Sidebar "Studio storage" placeholder → real usage + free space | Phase 5 |
+| B-14 | Real storage card | ✅ Phase 5 |
+| B-22 | Single-project restore from an export package | open |
 | B-15 | `video_generation` stage has no engine → implement or make optional per workflow | Phase 7 |
 | B-16 | Native 9:16 / 1:1 image generation per format | Phase 7 |
 | B-17 | Piper voices installation (user/IT); Kokoro provider via GPU coordinator | open |
@@ -34,3 +35,4 @@ Updated 2026-11-21 (after Phase 3). Done items stay listed for traceability.
 | H-6 | Mix approval after listening | Completes the audio stage |
 | H-7 | Timeline approval (project 4, v2 draft) | Completes the editing stage |
 | H-8 | Final film approval after watching | Completes final export |
+| H-9 | Click 'Bring stages up to date' for project 4 (stages 3–6 are ready) | Marks those stages done |
