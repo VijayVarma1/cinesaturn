@@ -11,6 +11,12 @@ COMPLETE_BRIEFS = {
         "duration": "10 minutes",
     },
     "industrial_safety_lfi": {
+        "incident_title": "Synthetic test incident",
+        "organisation_site": "Test site",
+        "incident_date": "14/03/2025",
+        "incident_category": "Process safety",
+        "actual_consequences": "No injury; minor equipment damage.",
+        "anonymisation": "Role titles only - no names",
         "audience": "Front-line operators",
         "learning_objective": "Recognise and stop work when isolation cannot be verified.",
         "duration": "5 minutes",

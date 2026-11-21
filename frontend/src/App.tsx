@@ -18,6 +18,7 @@ import {
   MoreHorizontal,
   Video,
   Gauge,
+  FileSearch,
   AudioLines,
   X,
   LoaderCircle,
@@ -46,11 +47,13 @@ import AssetLibrary from "./pages/AssetLibrary";
 import EditingStudio from "./pages/EditingStudio";
 import AudioStudio from "./pages/AudioStudio";
 import Production from "./pages/Production";
+import LfiWorkspace from "./pages/LfiWorkspace";
+import "./styles/lfi.css";
 import { StorageCard } from "./components/StudioPanels";
 import WorkflowLibrary from "./pages/WorkflowLibrary";
 import type { Project, WorkflowSummary } from "./types";
 
-type Page = "dashboard" | "projects" | "workflows" | "ai-director" | "screenplay" | "storyboard" | "images" | "audio" | "editing" | "assets" | "production" | "settings";
+type Page = "dashboard" | "projects" | "workflows" | "ai-director" | "screenplay" | "storyboard" | "images" | "audio" | "editing" | "assets" | "production" | "lfi" | "settings";
 
 const PAGE_TITLES: Record<Page, string> = {
   dashboard: "Dashboard",
@@ -62,6 +65,7 @@ const PAGE_TITLES: Record<Page, string> = {
   images: "Image Studio",
   audio: "Audio Studio",
   production: "Production",
+  lfi: "LFI workspace",
   editing: "Editing Studio",
   assets: "Asset Library",
   settings: "Settings",
@@ -350,6 +354,19 @@ function App() {
             >
               <Gauge size={18} /> Production
             </a>
+
+            {projects.some((p) => p.workflow_id === "industrial_safety_lfi") && (
+              <a
+                  className={`nav-item ${activePage === "lfi" ? "active" : ""}`}
+                  href="#"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setActivePage("lfi");
+                  }}
+              >
+                <FileSearch size={18} /> LFI workspace
+              </a>
+            )}
           </nav>
 
 
@@ -431,6 +448,8 @@ function App() {
                   projectsError={error}
                   onOpenProject={setSelectedProject}
               />
+          ) : activePage === "lfi" ? (
+              <LfiWorkspace projects={projects} projectsLoading={loading} projectsError={error} />
           ) : activePage === "production" ? (
               <Production projects={projects} projectsLoading={loading} projectsError={error}
                   onProjectsChanged={loadProjects} onOpenProject={setSelectedProject} />
@@ -639,7 +658,7 @@ function App() {
             )}
 
             <footer className="footer">
-              <span>CineForge AI Studio · Version 0.11.0</span>
+              <span>CineForge AI Studio · Version 0.12.0</span>
               <span>Craft your vision.</span>
             </footer>
           </section>

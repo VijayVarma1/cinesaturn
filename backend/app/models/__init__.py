@@ -9,5 +9,6 @@ from app.models.storyboard import Storyboard, StoryboardScene, VisualIdentity
 from app.models.gpu_asset import Asset, GpuState
 from app.models.editing import RenderJob, Timeline
 from app.models.audio import AudioMix, VoiceProfile
+from app.models.lfi import Discrepancy, EvidenceItem, LfiOutput
 
-__all__ = ["Project", "ProjectStage", "ProjectBrief", "ProjectDocument", "GenerationJob", "DirectorOutput", "Screenplay", "ScreenplayScene", "Storyboard", "StoryboardScene", "VisualIdentity", "Asset", "GpuState", "Timeline", "RenderJob", "AudioMix", "VoiceProfile"]
+__all__ = ["Project", "ProjectStage", "ProjectBrief", "ProjectDocument", "GenerationJob", "DirectorOutput", "Screenplay", "ScreenplayScene", "Storyboard", "StoryboardScene", "VisualIdentity", "Asset", "GpuState", "Timeline", "RenderJob", "AudioMix", "VoiceProfile", "EvidenceItem", "Discrepancy", "LfiOutput"]

@@ -67,6 +67,7 @@ class DirectorConfig(BaseModel):
     guidance: str = ""
     constraints: list[str] = Field(default_factory=list, max_length=12)
     disabled_reason: str = ""
+    plan_source: str = ""  # named hook (app.workflows.hooks) that supplies the approved plan instead of the Director
 
 
 PROVENANCE_TYPES = {"creative", "evidence_reference", "verified_reconstruction", "illustrative"}
@@ -93,6 +94,9 @@ class StoryboardConfig(BaseModel):
         "Invent fictional people only; never base a character on a real, identifiable person.",
         "Keep each prompt fragment concrete and visual: age, build, face, hair, wardrobe, colours.",
     ])
+    generated_image_label: str = ""          # label for ANY generated image whose provenance has no label
+    forbidden_terms: list[str] = Field(default_factory=list)   # shot text that must never be depicted
+    reconstruction_requires: str = ""        # hook: is 'verified_reconstruction' allowed yet?
     negative_prompt: str = (
         "low quality, blurry, deformed hands, extra limbs, distorted face, text, watermark, logo, signature, "
         "jpeg artifacts, oversaturated"

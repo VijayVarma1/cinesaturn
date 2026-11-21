@@ -138,7 +138,26 @@ def _timeline_approved(db: Session, project: Project) -> str | None:
     return _images_approved(db, project) or timeline_approved_reason(db, project)
 
 
+def _lfi(name: str) -> ConditionCheck:
+    def check(db: Session, project: Project) -> str | None:
+        from app.lfi.service import condition
+
+        return condition(name)(db, project)
+    return check
+
+
+_LFI_CONDITIONS = {  # implemented by the Industrial Safety LFI domain module (app.lfi)
+    "lfi_documents_ingested": "Investigation document(s) uploaded with extractable text",
+    "lfi_evidence_extracted": "Evidence has been extracted into the evidence register",
+    "lfi_discrepancies_resolved": "Discrepancy analysis run and every discrepancy resolved or dismissed",
+    "lfi_evidence_reviewed": "Every evidence item is verified or rejected by a reviewer",
+    "lfi_intelligence_approved": "A current incident intelligence record is approved",
+    "lfi_narrative_approved": "A learning narrative on the current record is approved (production plan derived)",
+    "lfi_screenplay_consistent": "The approved screenplay states no figures absent from the approved record",
+}
+
 CONDITIONS: dict[str, tuple[str, ConditionCheck]] = {
+    **{name: (text, _lfi(name)) for name, text in _LFI_CONDITIONS.items()},
     "final_render_qa_passed": ("The latest final render passed production QA (no critical problems)", _final_qa),
     "final_film_approved": ("A final film has been watched and approved by a person", _film_approved),
     "audio_approved": ("An audio mix built from approved audio has been rendered, checked and approved", _audio_approved),

@@ -18,6 +18,9 @@ import type {
   EditingState,
   AudioState,
   BackupInfo,
+  LfiEvidence,
+  LfiNarrativeContent,
+  LfiState,
   ProductionOverview,
   StudioStorage,
   AudioTake,
@@ -327,6 +330,33 @@ export const api = {
   verifyBackup: (name: string) =>
     request<{ ok: boolean; files_checked: number; hash_mismatches: string[]; database_integrity: string; projects: number }>(
       `/api/system/backups/${encodeURIComponent(name)}/verify`, { method: "POST" }),
+  lfiState: (projectId: number) => request<LfiState>(`/api/projects/${projectId}/lfi`),
+  lfiPage: (projectId: number, documentId: string, page: number) =>
+    request<{ text: string; filename: string; page_count: number; ocr_required: boolean; page_basis: string }>(
+      `/api/projects/${projectId}/lfi/documents/${documentId}/pages/${page}`),
+  lfiExtract: (projectId: number) => request<unknown>(`/api/projects/${projectId}/lfi/extract`, { method: "POST" }),
+  lfiAnalyse: (projectId: number) => request<unknown>(`/api/projects/${projectId}/lfi/discrepancies/analyse`, { method: "POST" }),
+  lfiResolve: (projectId: number, id: number, status: string, note: string) =>
+    request<unknown>(`/api/projects/${projectId}/lfi/discrepancies/${id}`, { method: "POST", body: JSON.stringify({ status, note }) }),
+  lfiReview: (projectId: number, evidenceId: string, body: { action: string; comment?: string; statement?: string; evidence_type?: string }) =>
+    request<LfiEvidence>(`/api/projects/${projectId}/lfi/evidence/${evidenceId}`, { method: "POST", body: JSON.stringify(body) }),
+  lfiBulk: (projectId: number, ids: string[], action: string, comment = "") =>
+    request<unknown>(`/api/projects/${projectId}/lfi/evidence/bulk`, { method: "POST", body: JSON.stringify({ evidence_ids: ids, action, comment }) }),
+  lfiAddEvidence: (projectId: number, body: Record<string, unknown>) =>
+    request<LfiEvidence>(`/api/projects/${projectId}/lfi/evidence`, { method: "POST", body: JSON.stringify(body) }),
+  lfiBuildRecord: (projectId: number) => request<unknown>(`/api/projects/${projectId}/lfi/record/build`, { method: "POST" }),
+  lfiEditRecord: (projectId: number, id: number, body: { reviewer_summary: string; reviewer_notes: string }) =>
+    request<unknown>(`/api/projects/${projectId}/lfi/record/${id}`, { method: "PUT", body: JSON.stringify(body) }),
+  lfiApproveRecord: (projectId: number, id: number, acknowledge: boolean, note: string) =>
+    request<unknown>(`/api/projects/${projectId}/lfi/record/${id}/approve`, { method: "POST", body: JSON.stringify({ acknowledge_warnings: acknowledge, note }) }),
+  lfiDraftNarrative: (projectId: number) => request<unknown>(`/api/projects/${projectId}/lfi/narrative/draft`, { method: "POST" }),
+  lfiAiNarrative: (projectId: number) => request<unknown>(`/api/projects/${projectId}/lfi/narrative/ai`, { method: "POST" }),
+  lfiEditNarrative: (projectId: number, id: number, content: LfiNarrativeContent) =>
+    request<unknown>(`/api/projects/${projectId}/lfi/narrative/${id}`, { method: "PUT", body: JSON.stringify({ content }) }),
+  lfiApproveNarrative: (projectId: number, id: number, acknowledge: boolean, note: string) =>
+    request<unknown>(`/api/projects/${projectId}/lfi/narrative/${id}/approve`, { method: "POST", body: JSON.stringify({ acknowledge_warnings: acknowledge, note }) }),
+  lfiRebuildPlan: (projectId: number) => request<unknown>(`/api/projects/${projectId}/lfi/plan/rebuild`, { method: "POST" }),
+  lfiAudit: (projectId: number) => request<{ at: string; what: string; detail: string; by: string }[]>(`/api/projects/${projectId}/lfi/audit`),
   gpuState: () => request<GpuOwnership & { live: Record<string, unknown> }>("/api/ai/gpu"),
   gpuRelease: () => request<GpuOwnership>("/api/ai/gpu/release", { method: "POST" }),
   gpuRecover: () => request<GpuOwnership>("/api/ai/gpu/recover", { method: "POST" }),

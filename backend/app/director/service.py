@@ -124,6 +124,13 @@ def selected_concept(db: Session, project: Project) -> tuple[DirectorOutput, dic
 
 
 def approved_plan(db: Session, project: Project) -> DirectorOutput | None:
+    from app.workflows.registry import get_workflow
+
+    workflow = get_workflow(project.workflow_id)
+    if workflow is not None and workflow.director.plan_source:  # e.g. LFI: plan derived from an approved narrative
+        from app.workflows.hooks import resolve
+
+        return resolve(workflow.director.plan_source)(db, project)
     selection = selected_concept(db, project)
     plan = _latest(db, project.id, OUTPUT_PLAN, APPROVED)
     if selection is None or plan is None:

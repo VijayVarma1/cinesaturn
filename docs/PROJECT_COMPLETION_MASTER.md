@@ -11,8 +11,8 @@ Living document. Updated at the end of every phase. Last update: 2026-11-21 (Pha
 | 3 Audio | **Done (v0.9.0)** — see PHASE_3_AUDIO_ENGINE.md. Live: speech generation; mixdown awaits human take approval |
 | 4 Final rendering + QA | **Done (v0.10.0)** — see PHASE_4_RENDERING_AND_QA.md. Windows final render awaits human approvals H-5..H-7 |
 | 5 Project management | **Done (v0.11.0)** — see PHASE_5_PROJECT_MANAGEMENT.md |
-| 6 Workflow expansion | Not started (3 workflows exist: ai_filmmaking, industrial_safety_lfi, product_explainer) |
-| 7 LFI completion | Not started (structured_findings.py v0.2.0 preserved) |
+| 6 Industrial Safety LFI | **Done (v0.12.0)** — see PHASE_6_INDUSTRIAL_SAFETY_LFI.md, PHASE_6_TEST_REPORT.md |
+| 7 Workflow expansion | Not started (3 workflows exist: ai_filmmaking, industrial_safety_lfi, product_explainer) |
 | 8 Enterprise deployment | Not started |
 | 9 End-to-end acceptance | Not started |
 
@@ -53,12 +53,13 @@ Living document. Updated at the end of every phase. Last update: 2026-11-21 (Pha
 
 ## Database migration history
 0001 baseline · 0002 workflows · 0003 briefs/documents/jobs · 0004 director · 0005 screenplays ·
-0006 storyboards · 0007 gpu_state + assets · 0008 timelines + render_jobs · 0009 voice_profiles + audio_mixes. Each migration runs after an automatic backup.
+0006 storyboards · 0007 gpu_state + assets · 0008 timelines + render_jobs · 0009 voice_profiles + audio_mixes · 0010 lfi_evidence + lfi_discrepancies + lfi_outputs + document fingerprints. Each migration runs after an automatic backup.
 
 ## Test record
 | Date | Backend | Frontend |
 |---|---|---|
 | 2026-11-21 Phase 1 | 128 passed | tsc clean, eslint 0 errors (1 pre-existing warning) |
+| 2026-11-21 Phase 6 | 172 passed (dev VM) | tsc clean, eslint 0 errors |
 | 2026-11-21 Phase 5 | 161 passed (dev VM); Windows: 160 passed + 1 expected skip (off-Windows SAPI check), FFmpeg 8.1 | tsc clean, eslint 0 errors; Windows `npm run build` OK |
 | 2026-11-21 Phase 4 | 154 passed | tsc clean, eslint 0 errors |
 | 2026-11-21 Phase 3 | 150 passed | tsc clean, eslint 0 errors |

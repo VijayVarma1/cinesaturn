@@ -74,7 +74,8 @@ def test_reopening_marks_later_work_for_revision(client, make_project):
     _patch(client, pid, "report_ingestion", "in_progress")
     _patch(client, pid, "report_ingestion", "completed")
     _patch(client, pid, "incident_extraction", "in_progress")
-    _patch(client, pid, "incident_extraction", "completed")
+    assert client.post(f"/api/projects/{pid}/lfi/extract").status_code == 200   # Phase 6 gate: evidence extracted
+    assert _patch(client, pid, "incident_extraction", "completed").status_code == 200
     _patch(client, pid, "discrepancy_review", "in_progress")
 
     reopened = _patch(client, pid, "report_ingestion", "in_progress").json()

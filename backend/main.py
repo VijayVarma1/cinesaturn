@@ -18,6 +18,7 @@ from app.api.images import router as images_router
 from app.api.editing import router as editing_router
 from app.api.audio import router as audio_router
 from app.api.production import router as production_router
+from app.api.lfi import router as lfi_router
 from app.api.incident_documents import router as incident_documents_router
 from app.api.project_documents import router as project_documents_router
 from app.api.projects import router as projects_router
@@ -75,6 +76,7 @@ app.include_router(images_router)
 app.include_router(editing_router)
 app.include_router(audio_router)
 app.include_router(production_router)
+app.include_router(lfi_router)
 
 app.add_middleware(
     CORSMiddleware,

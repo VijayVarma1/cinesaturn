@@ -262,7 +262,7 @@ def test_lfi_director_disabled_until_evidence_exists(client, make_project, ollam
     s = state(client, pid)
     assert s["enabled"] is False and "verified incident evidence" in s["disabled_reason"]
     response = client.post(f"/api/projects/{pid}/director/concepts", json={})
-    assert response.status_code == 409 and "Sprint 9" in response.json()["detail"]
+    assert response.status_code == 409 and "learning narrative" in response.json()["detail"]  # plan comes from the LFI narrative
     assert ollama.requests == []
 
 

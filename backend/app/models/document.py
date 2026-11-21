@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import ForeignKey, Integer, String
+from sqlalchemy import JSON, ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
@@ -27,3 +27,8 @@ class ProjectDocument(Base):
     size_bytes: Mapped[int] = mapped_column(Integer)
     message: Mapped[str] = mapped_column(String(1000), default="")
     uploaded_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utc_now)
+    # Phase 6 (additive): fingerprint, version chain and page-level extraction status
+    sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    doc_version: Mapped[int] = mapped_column(Integer, default=1)
+    superseded_by: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    extraction: Mapped[dict | None] = mapped_column(JSON, nullable=True)

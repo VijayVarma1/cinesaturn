@@ -179,6 +179,16 @@
         "piper"
       ],
       "description": "Narration and dialogue lines (Phase 3)"
+    },
+    "lfi_evidence": {
+      "model": "qwen3-14b",
+      "capability": "structured_output",
+      "description": "LFI: propose evidence from one report page (verbatim-checked, unverified)"
+    },
+    "lfi_narrative": {
+      "model": "qwen3-14b",
+      "capability": "structured_output",
+      "description": "LFI: learning narrative from the approved incident record (citations validated)"
     }
   }
 }

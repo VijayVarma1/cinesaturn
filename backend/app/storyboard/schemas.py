@@ -187,6 +187,8 @@ def check_shots(
     allowed_provenance: list[str],
     evidence_available: bool,
     previous_last_shot: Shot | None = None,
+    forbidden_terms: list[str] | None = None,
+    reconstruction_allowed: bool = True,
 ) -> dict:
     errors: list[str] = []
     warnings: list[str] = []
@@ -198,6 +200,12 @@ def check_shots(
             errors.append(f"Shot {i}: provenance '{shot.provenance}' is not allowed in this workflow.")
         if shot.provenance == "evidence_reference" and not evidence_available:
             errors.append(f"Shot {i}: marked as incident evidence, but no verified evidence records exist yet.")
+        if shot.provenance == "verified_reconstruction" and not reconstruction_allowed:
+            errors.append(f"Shot {i}: 'verified reconstruction' needs an approved, current verified findings record.")
+        shot_text = f"{shot.description} {shot.composition} {shot.lighting}".lower()
+        hits = [t for t in (forbidden_terms or []) if re.search(rf"\b{re.escape(t.lower())}", shot_text)]
+        if hits:
+            errors.append(f"Shot {i}: must not depict {', '.join(hits)} (workflow visual-safety rule).")
         unknown_chars = [c for c in shot.characters if c not in identities.get("character", set())]
         if unknown_chars:
             errors.append(f"Shot {i}: characters without a locked visual identity: {', '.join(unknown_chars)}.")
@@ -278,6 +286,7 @@ def build_image_spec(
     aspect_ratio: str,
     negative_prompt: str,
     disclosure_labels: dict[str, str],
+    generated_image_label: str = "",
 ) -> dict:
     """
     Deterministic, provider-independent image-generation specification (assembly v1.1).
@@ -329,6 +338,7 @@ def build_image_spec(
                           for n, r in ((r["name"], r) for r in refs)],
         "reference_asset_ids": sorted({a for r in refs for a in r.get("reference_asset_ids", [])}),
         "provenance": shot.provenance,
-        "disclosure_label": disclosure_labels.get(shot.provenance),
+        # every generated image gets a label when the workflow asks for one: an AI image is never real footage
+        "disclosure_label": disclosure_labels.get(shot.provenance) or (generated_image_label or None),
         "on_screen_text": shot.on_screen_text or None,
     }

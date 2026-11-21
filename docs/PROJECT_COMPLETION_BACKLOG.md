@@ -14,10 +14,13 @@ Updated 2026-11-21 (after Phase 3). Done items stay listed for traceability.
 | B-20 | First real final render on Windows FFmpeg 8.1 (after H-5..H-7) | open |
 | B-21 | Branding layer for title cards (logo) | open |
 | B-10 | Workflow expansion + Product Explainer end-to-end | Phase 7 |
-| B-11 | LFI evidence chain on structured_findings v0.2.0 | Phase 6 |
+| B-11 | LFI evidence chain on structured_findings v0.2.0 | ✅ Phase 6 |
 | B-12 | Packaging (Tauri / portable), clean-machine test | Phase 9 |
 | B-14 | Real storage card | ✅ Phase 5 |
 | B-22 | Single-project restore from an export package | open |
+| B-23 | Local OCR for scanned investigation pages (e.g. Tesseract, IT approval) | open |
+| B-24 | Multi-user reviewer identity and sign-off for LFI approvals | Phase 8/9 |
+| B-25 | Live LFI run with a real report and the local model (AI evidence + narrative) | open |
 | B-15 | `video_generation` stage has no engine → implement or make optional per workflow | Phase 7 |
 | B-16 | Native 9:16 / 1:1 image generation per format | Phase 7 |
 | B-17 | Piper voices installation (user/IT); Kokoro provider via GPU coordinator | open |
@@ -35,4 +38,5 @@ Updated 2026-11-21 (after Phase 3). Done items stay listed for traceability.
 | H-6 | Mix approval after listening | Completes the audio stage |
 | H-7 | Timeline approval (project 4, v2 draft) | Completes the editing stage |
 | H-8 | Final film approval after watching | Completes final export |
+| H-10 | Legacy LFI project 3: upload its report to start the new evidence workflow (its old stage records are kept as they are) | Optional |
 | H-9 | Click 'Bring stages up to date' for project 4 (stages 3–6 are ready) | Marks those stages done |

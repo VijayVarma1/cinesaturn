@@ -22,10 +22,11 @@ def test_rejects_wrong_type_and_fake_files(make_project, client):
     bad_ext = client.post(f"/api/projects/{pid}/documents", files={"file": ("notes.txt", b"hello", "text/plain")})
     assert bad_ext.status_code == 400
 
+    before = set(UPLOAD_DIR.glob("*.pdf"))  # other tests may have stored valid PDFs in the shared test folder
     fake_pdf = client.post(f"/api/projects/{pid}/documents", files={"file": ("x.pdf", b"not a pdf", "application/pdf")})
     assert fake_pdf.status_code == 400
     assert client.get(f"/api/projects/{pid}/documents").json() == []
-    assert not list(UPLOAD_DIR.glob("*.pdf"))  # rejected file removed
+    assert set(UPLOAD_DIR.glob("*.pdf")) == before  # rejected file removed
 
 
 def test_invalid_role_rejected(make_project, client):

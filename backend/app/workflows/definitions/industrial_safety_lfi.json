@@ -10,8 +10,84 @@
   "default_genre": "Safety Training",
   "brief_fields": [
     {
+      "key": "incident_title",
+      "label": "Incident title",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "incident_reference",
+      "label": "Incident reference / number",
+      "type": "text",
+      "required": false
+    },
+    {
+      "key": "organisation_site",
+      "label": "Organisation / site / plant",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "incident_date",
+      "label": "Incident date",
+      "type": "text",
+      "required": true,
+      "placeholder": "e.g. 14/03/2025"
+    },
+    {
+      "key": "incident_location",
+      "label": "Location within the site",
+      "type": "text",
+      "required": false
+    },
+    {
+      "key": "incident_category",
+      "label": "Incident category",
+      "type": "select",
+      "required": true,
+      "options": [
+        "Personal injury",
+        "Process safety",
+        "Equipment failure",
+        "Environmental",
+        "Fire / explosion",
+        "Property damage",
+        "Near miss",
+        "Other"
+      ]
+    },
+    {
+      "key": "actual_consequences",
+      "label": "Actual consequences",
+      "type": "textarea",
+      "required": true
+    },
+    {
+      "key": "potential_consequences",
+      "label": "Potential consequences",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "equipment_process",
+      "label": "Equipment / process involved",
+      "type": "textarea",
+      "required": false
+    },
+    {
+      "key": "anonymisation",
+      "label": "Required anonymisation",
+      "type": "select",
+      "required": true,
+      "options": [
+        "Role titles only - no names",
+        "No names and no site identifiers",
+        "No anonymisation required (approved by the owner)"
+      ]
+    },
+    {
       "key": "audience",
-      "label": "Audience",
+      "label": "Intended audience",
       "type": "select",
       "required": true,
       "options": [
@@ -26,13 +102,13 @@
     },
     {
       "key": "learning_objective",
-      "label": "Primary learning objective",
+      "label": "Learning objectives",
       "type": "textarea",
       "required": true
     },
     {
       "key": "duration",
-      "label": "Target duration",
+      "label": "Target film duration",
       "type": "select",
       "required": true,
       "options": [
@@ -61,7 +137,7 @@
     },
     {
       "key": "confidentiality",
-      "label": "Confidentiality",
+      "label": "Confidentiality classification",
       "type": "select",
       "required": true,
       "options": [
@@ -78,19 +154,30 @@
     {
       "key": "report_ingestion",
       "exit_conditions": [
-        "source_document_ingested"
+        "source_document_ingested",
+        "lfi_documents_ingested"
       ]
     },
     {
-      "key": "incident_extraction"
+      "key": "incident_extraction",
+      "exit_conditions": [
+        "lfi_evidence_extracted"
+      ]
     },
     {
       "key": "discrepancy_review",
-      "requires_approval": true
+      "requires_approval": true,
+      "exit_conditions": [
+        "lfi_discrepancies_resolved"
+      ]
     },
     {
       "key": "evidence_verification",
-      "requires_approval": true
+      "requires_approval": true,
+      "exit_conditions": [
+        "lfi_evidence_reviewed",
+        "lfi_intelligence_approved"
+      ]
     },
     {
       "key": "creative_brief",
@@ -101,7 +188,10 @@
     },
     {
       "key": "learning_narrative",
-      "requires_approval": true
+      "requires_approval": true,
+      "exit_conditions": [
+        "lfi_narrative_approved"
+      ]
     },
     {
       "key": "screenplay",
@@ -140,7 +230,11 @@
     },
     {
       "key": "factual_review",
-      "requires_approval": true
+      "requires_approval": true,
+      "exit_conditions": [
+        "lfi_intelligence_approved",
+        "lfi_screenplay_consistent"
+      ]
     },
     {
       "key": "quality_review",
@@ -159,13 +253,14 @@
   "director": {
     "enabled": false,
     "concept_stage": "learning_narrative",
-    "disabled_reason": "LFI concepts must be built from verified incident evidence. The AI Director will be enabled for this workflow once evidence verification is implemented (Sprint 9), so it cannot invent incident facts.",
+    "disabled_reason": "LFI films are not built from AI concepts, so they cannot invent incident facts. The production plan is derived from the approved learning narrative, which rests on verified incident evidence (LFI workspace).",
     "guidance": "Build a learning narrative strictly from verified incident evidence. Every factual statement must trace to an evidence record.",
     "constraints": [
       "Never invent, infer or embellish incident facts, times, people, equipment or causes.",
       "Do not reconcile discrepancies in the source report; present them as open questions.",
       "Do not name or blame individuals; focus on systems, barriers and learning."
-    ]
+    ],
+    "plan_source": "learning_narrative"
   },
   "storyboard": {
     "conventions": "Documentary reconstruction for learning, not drama. Calm, factual coverage: wide shots that show the work area and layout, medium shots of tasks, inserts and diagrams for equipment, barriers and failure points, text cards for key facts and lessons. No dramatised injuries, no suspense techniques, no blame on individuals.",
@@ -201,6 +296,25 @@
       "Represent people only as generic roles in correct PPE for the site; no names, no faces resembling real people.",
       "Describe equipment and locations accurately and plainly, without dramatic styling."
     ],
-    "negative_prompt": "low quality, blurry, deformed hands, text, watermark, logo, gore, blood, injury, dramatic action-movie lighting, news photograph, photojournalism, real incident photograph, identifiable real person"
+    "negative_prompt": "low quality, blurry, deformed hands, text, watermark, logo, gore, blood, injury, dramatic action-movie lighting, news photograph, photojournalism, real incident photograph, identifiable real person",
+    "generated_image_label": "ILLUSTRATIVE ONLY — NOT INCIDENT FOOTAGE",
+    "forbidden_terms": [
+      "blood",
+      "bleeding",
+      "wound",
+      "injured person",
+      "injury",
+      "corpse",
+      "dead body",
+      "body bag",
+      "fatality",
+      "deceased",
+      "burn victim",
+      "severed",
+      "gore",
+      "casualty",
+      "victim"
+    ],
+    "reconstruction_requires": "lfi_verified_findings"
   }
 }

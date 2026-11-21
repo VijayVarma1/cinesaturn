@@ -114,4 +114,10 @@ async def upload_document(
     db.add(doc)
     db.commit()
     db.refresh(doc)
+    try:  # fingerprint, page-level status (OCR detection) and version chain; never fails the upload
+        from app.lfi.documents import register
+
+        register(db, doc)
+    except Exception:  # noqa: BLE001 - recorded later by the LFI register on demand
+        db.rollback()
     return _serialize(doc)

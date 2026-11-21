@@ -473,6 +473,11 @@ def _visual_style(db: Session, project: Project) -> tuple[str, str]:
 
 def _scene_views(db: Session, project: Project, sb: Storyboard) -> list[dict]:
     config = config_for(project)
+    reconstruction_allowed = True
+    if config.reconstruction_requires:
+        from app.workflows.hooks import resolve
+
+        reconstruction_allowed = bool(resolve(config.reconstruction_requires)(db, project))
     id_map = _identity_map(db, project.id)
     kinds = {k: {n for n, v in id_map.items() if v["kind"] == k} for k in ("character", "location", "prop")}
     style, aspect = _visual_style(db, project)
@@ -486,6 +491,7 @@ def _scene_views(db: Session, project: Project, sb: Storyboard) -> list[dict]:
             shots, target_seconds=_scene_seconds(scene.source_scene), speaking_characters=speakers,
             identities=kinds, allowed_shot_types=config.shot_types, allowed_provenance=config.provenance,
             evidence_available=False, previous_last_shot=previous_last,
+            forbidden_terms=config.forbidden_terms, reconstruction_allowed=reconstruction_allowed,
         ) if shots else {"errors": [], "warnings": [], "total_seconds": 0})
         views.append({
             "number": scene.number,
@@ -502,7 +508,8 @@ def _scene_views(db: Session, project: Project, sb: Storyboard) -> list[dict]:
                  "image_spec": build_image_spec(
                      shot=s, shot_id=f"P{project.id}-SB{sb.version}-S{scene.number:02d}-{i:02d}",
                      identities=id_map, style=style, aspect_ratio=aspect,
-                     negative_prompt=negative, disclosure_labels=config.disclosure_labels)}
+                     negative_prompt=negative, disclosure_labels=config.disclosure_labels,
+                     generated_image_label=config.generated_image_label)}
                 for i, s in enumerate(shots, start=1)
             ],
         })

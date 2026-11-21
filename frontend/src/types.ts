@@ -633,3 +633,38 @@ export type StudioStorage = {
 };
 
 export type BackupInfo = { name: string; bytes: number; created_at?: string; app_version?: string; schema_revision?: string; files?: number; note?: string; error?: string };
+
+export type LfiEvidence = {
+  evidence_id: string; document_id: string | null; filename: string; page: number | null; locator: string; excerpt: string;
+  statement: string; evidence_type: string; category: string; origin: "report" | "ai" | "reviewer";
+  status: "UNVERIFIED" | "VERIFIED" | "REJECTED"; confidence: number | null; reviewer_comment: string;
+  attributes: Record<string, unknown>; superseded: boolean; history: { at: string; action: string; by?: string; note?: string }[];
+};
+
+export type LfiCard = { evidence_id: string; statement: string; excerpt: string; page: number | null; document_id: string; filename: string; evidence_type: string; origin: string; basis: string };
+
+export type LfiNarrativeContent = {
+  title: string;
+  disclosure?: string;
+  sections: { id?: string; heading: string; purpose?: string; statements: { text: string; kind: string; evidence_ids: string[] }[] }[];
+  learning_points?: { text: string; evidence_ids: string[] }[];
+};
+
+export type LfiState = {
+  project_id: number;
+  documents: { document_id: string; filename: string; role: string; format: string; sha256: string | null; version: number; superseded_by: string | null;
+    status: string; page_count: number | null; page_basis: string | null; ocr_pages: number[]; errors: string[] }[];
+  evidence: LfiEvidence[];
+  counts: { UNVERIFIED: number; VERIFIED: number; REJECTED: number };
+  discrepancies: { open: number; blocking_open: number; items: { id: number; kind: string; severity: string; description: string; evidence_ids: string[];
+    status: string; resolution: string; still_detected: boolean }[] };
+  record: null | { id: number; version: number; status: string; current: boolean; approval: Record<string, unknown>;
+    content: { sections: Record<string, LfiCard[]>; unknowns: string[]; reviewer_summary: string; reviewer_notes: string; counts: Record<string, number> };
+    checks: { errors: string[]; warnings: string[] } };
+  narrative: null | { id: number; version: number; status: string; source: string; based_on_version: number | null; content: LfiNarrativeContent;
+    checks: { errors: string[]; warnings: string[] } };
+  plan: null | { id: number; version: number; scenes: number; narrative_version: number };
+  consistency: { checked: boolean; unsupported: { scene: number; value: string; text: string }[] };
+  evidence_types: string[];
+  categories: string[];
+};
