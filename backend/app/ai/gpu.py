@@ -4,18 +4,22 @@ GPU coordinator: one owner at a time, decided by live evidence.
 States: idle -> text | image -> releasing -> idle; recovery_required on any doubt.
 
 Rules
-- The persisted state is only a hint. Every acquire() first reconciles it
-  against live readings: Ollama's loaded models, ComfyUI's queue and the
-  memory ComfyUI's process holds (torch_vram_total), plus nvidia-smi.
-- A release counts as done only when the engine itself reports it holds
-  nothing (Ollama: no loaded models; ComfyUI: empty queue and torch memory
-  below a small threshold). An unload/free API response is never enough.
-- Before an image job, ComfyUI's reported free VRAM must cover the
-  checkpoint's requirement. Free memory is measured, never assumed from a
-  fixed baseline (other applications use VRAM too).
+- The persisted state is only a hint. Every acquire() reconciles it against live
+  readings: Ollama's loaded models, ComfyUI's queue and device free VRAM, nvidia-smi.
+- An unload/free API response is never proof of release.
+  * Ollama: released when /api/ps lists no loaded models.
+  * ComfyUI: released when the device's measured free VRAM returns to the level
+    recorded just before ComfyUI took the GPU ("baseline"), or - when no baseline
+    exists (ComfyUI used outside CineForge) - when free VRAM has settled after /free
+    and the queue is empty.
+- ComfyUI's torch_vram_total is NOT a reliable ownership signal: with the
+  cudaMallocAsync allocator (ComfyUI's default on this machine) it reports ~32 MiB
+  while a 7 GB checkpoint is loaded (found in Sprint 5 live verification). Ownership
+  is therefore also recorded: a stored baseline means ComfyUI is assumed to hold
+  memory until a measured release clears it. This survives restarts.
+- Before an image job, measured free VRAM must cover the checkpoint + margin.
 - Timeouts, both engines holding memory, or not enough free VRAM ->
-  recovery_required with the readings. Nothing acquires the GPU until a
-  recover() call proves it is clean.
+  recovery_required with the readings. Nothing acquires the GPU until recover().
 """
 
 import time
@@ -30,10 +34,14 @@ from app.models.gpu_asset import GPU_IDLE, GPU_IMAGE, GPU_RECOVERY, GPU_RELEASIN
 from app.models.project import utc_now
 
 MIB = 1024 * 1024
-COMFY_HELD_THRESHOLD = 512 * MIB      # ComfyUI process holding less than this = released
+COMFY_HELD_THRESHOLD = 512 * MIB      # torch counter above this = holding (default allocator only)
 VRAM_MARGIN = 1024 * MIB              # working margin above the model's own requirement
+RETURN_TOLERANCE = 1024 * MIB         # free VRAM within this of the baseline = memory returned
+SETTLE_DELTA = 128 * MIB              # consecutive readings closer than this = settled
 RELEASE_TIMEOUT_S = 45.0
 POLL_S = 1.5
+BASELINE = "comfy_baseline_free"
+_KEEP = object()
 
 
 class GpuUnavailable(Exception):
@@ -74,13 +82,26 @@ def readings() -> dict:
     }
 
 
-def _comfy_holds(r: dict) -> bool:
+def device_free(r: dict) -> int | None:
+    """Measured free VRAM on the card (bytes): ComfyUI's CUDA reading, else nvidia-smi."""
     c = r["comfy"]
-    return bool(c.get("online") and (c.get("queue_running", 0) > 0 or c.get("torch_vram_total", 0) > COMFY_HELD_THRESHOLD))
+    if c.get("online") and c.get("vram_total"):
+        return int(c.get("vram_free", 0))
+    n = r.get("nvidia")
+    if n and n.get("memory_total_mib") is not None and n.get("memory_used_mib") is not None:
+        return int((n["memory_total_mib"] - n["memory_used_mib"]) * MIB)
+    return None
 
 
-def owner_from(r: dict) -> str:
-    text, image = bool(r["ollama_loaded"]), _comfy_holds(r)
+def _comfy_holds(r: dict, recorded: bool = False) -> bool:
+    c = r["comfy"]
+    if not c.get("online"):
+        return False  # process gone -> its memory is gone
+    return bool(recorded or c.get("queue_running", 0) > 0 or c.get("torch_vram_total", 0) > COMFY_HELD_THRESHOLD)
+
+
+def owner_from(r: dict, recorded: bool = False) -> str:
+    text, image = bool(r["ollama_loaded"]), _comfy_holds(r, recorded)
     if text and image:
         return GPU_RECOVERY
     return GPU_TEXT if text else GPU_IMAGE if image else GPU_IDLE
@@ -97,9 +118,19 @@ def _row(db: Session) -> GpuState:
     return row
 
 
-def _set(db: Session, state: str, detail: str, evidence: dict) -> GpuState:
+def _baseline(row: GpuState) -> int | None:
+    value = (row.evidence or {}).get(BASELINE)
+    return int(value) if value is not None else None
+
+
+def _set(db: Session, state: str, detail: str, evidence: dict, baseline=_KEEP) -> GpuState:
+    """Persist state. The ComfyUI baseline survives only while ComfyUI may hold memory."""
     row = _row(db)
-    row.state, row.detail, row.evidence = state, detail[:2000], evidence
+    keep = _baseline(row) if baseline is _KEEP else baseline
+    if state in (GPU_IDLE, GPU_TEXT) and baseline is _KEEP:
+        keep = None
+    row.state, row.detail = state, detail[:2000]
+    row.evidence = {**evidence, BASELINE: keep} if keep is not None else dict(evidence)
     db.commit()
     return row
 
@@ -110,16 +141,18 @@ def current(db: Session) -> dict:
 
 
 def reconcile(db: Session) -> GpuState:
-    """Startup / on-demand: derive ownership from live readings. Never trusts the stored value alone."""
+    """Startup / on-demand: derive ownership from live readings plus the recorded ComfyUI baseline."""
     row = _row(db)
     r = readings()
-    live = owner_from(r)
-    if row.state == GPU_RECOVERY and live != GPU_IDLE:
-        return _set(db, GPU_RECOVERY, row.detail or "Recovery still required.", r)
+    recorded = _baseline(row) is not None
+    if recorded and not r["comfy"].get("online"):
+        recorded = False  # ComfyUI exited: its memory went with it
+        row = _set(db, row.state, row.detail, r, baseline=None)
+    live = owner_from(r, recorded)
+    if row.state == GPU_RECOVERY:
+        return _set(db, GPU_RECOVERY, row.detail or "Recovery required; confirm with Recover.", r)
     if live == GPU_RECOVERY:
         return _set(db, GPU_RECOVERY, "Ollama and ComfyUI both hold GPU memory.", r)
-    if row.state == GPU_RECOVERY and live == GPU_IDLE:
-        return _set(db, GPU_RECOVERY, row.detail or "Recovery required; confirm with Recover.", r)
     return _set(db, live, f"Reconciled from live readings: {live}.", r)
 
 
@@ -150,16 +183,46 @@ def _release_text(db: Session, sleep=time.sleep, timeout=RELEASE_TIMEOUT_S) -> d
     return r
 
 
-def _release_image(db: Session, sleep=time.sleep, timeout=RELEASE_TIMEOUT_S) -> dict:
-    _set(db, GPU_RELEASING, "Asking ComfyUI to unload models and free memory.", readings())
+def _release_image(db: Session, sleep=time.sleep, timeout=RELEASE_TIMEOUT_S, *, settle_only=False) -> dict:
+    """
+    Send ComfyUI /free, then prove the memory came back by measurement.
+    settle_only (explicit Recover): accept a settled reading even below the baseline,
+    because other applications may legitimately have taken memory meanwhile.
+    """
+    row = _row(db)
+    baseline = None if settle_only else _baseline(row)
+    before = readings()
+    if not before["comfy"].get("online"):
+        _set(db, GPU_RELEASING, "ComfyUI is not running; nothing to release.", before, baseline=None)
+        return before
+    _set(db, GPU_RELEASING, "Asking ComfyUI to unload models and free memory.", before)
     for pid in _comfy_ids():
         get_provider(pid).free()
-    ok, r = _wait_until(lambda x: not _comfy_holds(x), timeout, sleep)
+
+    previous: list[int | None] = [None]
+
+    def released(x: dict) -> bool:
+        c = x["comfy"]
+        if not c.get("online"):
+            return True
+        if c.get("queue_running", 0) > 0 or c.get("torch_vram_total", 0) > COMFY_HELD_THRESHOLD:
+            return False
+        free = int(c.get("vram_free", 0))
+        if baseline is not None:
+            return free >= baseline - RETURN_TOLERANCE
+        settled = previous[0] is not None and abs(free - previous[0]) < SETTLE_DELTA
+        previous[0] = free
+        return settled
+
+    ok, r = _wait_until(released, timeout, sleep)
+    free_before, free_after = device_free(before) or 0, device_free(r) or 0
     if not ok:
-        held = r["comfy"].get("torch_vram_total", 0) / MIB
-        _set(db, GPU_RECOVERY, f"ComfyUI still holds {held:.0f} MiB after {timeout:.0f}s "
-                               f"(queue running: {r['comfy'].get('queue_running', 0)}).", r)
+        expected = f", expected at least {(baseline - RETURN_TOLERANCE) / MIB:.0f} MiB (free before it loaded)" if baseline else ""
+        _set(db, GPU_RECOVERY, f"ComfyUI did not release GPU memory within {timeout:.0f}s: "
+                               f"{free_after / MIB:.0f} MiB free{expected}.", r)
         raise GpuUnavailable("ComfyUI did not release the GPU.", GPU_RECOVERY)
+    _set(db, GPU_RELEASING, f"ComfyUI released {(free_after - free_before) / MIB:.0f} MiB "
+                            f"({free_after / MIB:.0f} MiB free, measured).", r, baseline=None)
     return r
 
 
@@ -175,45 +238,57 @@ def acquire(db: Session, engine: str, *, required_bytes: int = 0, sleep=time.sle
         raise GpuUnavailable(f"GPU needs recovery before use: {row.detail}", GPU_RECOVERY)
 
     r = readings()
-    live = owner_from(r)
+    recorded = _baseline(row) is not None
+    live = owner_from(r, recorded)
     if live == GPU_RECOVERY:
         _set(db, GPU_RECOVERY, "Ollama and ComfyUI both hold GPU memory.", r)
         raise GpuUnavailable("Both engines hold GPU memory; recovery required.", GPU_RECOVERY)
 
-    if live not in (GPU_IDLE, target):
-        r = _release_text(db, sleep, timeout) if live == GPU_TEXT else _release_image(db, sleep, timeout)
+    if target == GPU_TEXT:
+        # ComfyUI may hold memory without saying so (cudaMallocAsync, or a workflow run from
+        # its own UI). Whenever Ollama is not already the owner, free ComfyUI and measure.
+        if r["comfy"].get("online") and not r["ollama_loaded"]:
+            r = _release_image(db, sleep, timeout)
+        _set(db, GPU_TEXT, "Ollama owns the GPU.", r)
+        return r
 
-    if target == GPU_IMAGE and required_bytes:
-        comfy = r["comfy"]
-        if not comfy.get("online"):
-            _set(db, GPU_IDLE, "ComfyUI is offline.", r)
-            raise GpuUnavailable("ComfyUI is not running. Start it and try again.", GPU_IDLE)
-        free = comfy.get("vram_free", 0)  # ComfyUI's figure already includes its reusable torch cache
-        need = required_bytes + VRAM_MARGIN
-        if live != GPU_IMAGE and free < need:
-            _set(db, GPU_RECOVERY, f"Not enough free VRAM for the image model: {free / MIB:.0f} MiB free, "
-                                   f"{need / MIB:.0f} MiB needed. Close other GPU applications, then Recover.", r)
-            raise GpuUnavailable("Not enough free VRAM for image generation.", GPU_RECOVERY)
-
-    _set(db, target, f"{'Ollama' if target == GPU_TEXT else 'ComfyUI'} owns the GPU.", r)
+    if live == GPU_TEXT:
+        r = _release_text(db, sleep, timeout)
+    comfy = r["comfy"]
+    if required_bytes and not comfy.get("online"):
+        _set(db, GPU_IDLE, "ComfyUI is offline.", r)
+        raise GpuUnavailable("ComfyUI is not running. Start it and try again.", GPU_IDLE)
+    if live == GPU_IMAGE:
+        _set(db, GPU_IMAGE, "ComfyUI owns the GPU.", r)
+        return r
+    free = device_free(r) or 0
+    need = required_bytes + VRAM_MARGIN
+    if required_bytes and free < need:
+        _set(db, GPU_RECOVERY, f"Not enough free VRAM for the image model: {free / MIB:.0f} MiB free, "
+                               f"{need / MIB:.0f} MiB needed. Close other GPU applications, then Recover.", r)
+        raise GpuUnavailable("Not enough free VRAM for image generation.", GPU_RECOVERY)
+    # Record free VRAM before ComfyUI loads anything: the release must give it back.
+    _set(db, GPU_IMAGE, f"ComfyUI owns the GPU ({free / MIB:.0f} MiB free before loading).", r,
+         baseline=free if comfy.get("online") else None)
     return r
 
 
-def release(db: Session, sleep=time.sleep, timeout: float = RELEASE_TIMEOUT_S) -> dict:
-    """Release whichever engine holds the GPU and confirm it."""
+def release(db: Session, sleep=time.sleep, timeout: float = RELEASE_TIMEOUT_S, *, settle_only=False) -> dict:
+    """Release whichever engine holds the GPU and confirm each by measurement."""
     r = readings()
-    live = owner_from(r)
-    if live in (GPU_TEXT, GPU_RECOVERY) and r["ollama_loaded"]:
+    if r["ollama_loaded"]:
         r = _release_text(db, sleep, timeout)
-    if _comfy_holds(r):
-        r = _release_image(db, sleep, timeout)
-    _set(db, GPU_IDLE, "Released and confirmed: no engine holds GPU memory.", r)
+    if r["comfy"].get("online"):
+        r = _release_image(db, sleep, timeout, settle_only=settle_only)
+    detail = _row(db).detail
+    _set(db, GPU_IDLE, f"Released and confirmed. {detail}" if detail.startswith("ComfyUI released") else
+         "Released and confirmed: no engine holds GPU memory.", r, baseline=None)
     return r
 
 
 def recover(db: Session, sleep=time.sleep, timeout: float = RELEASE_TIMEOUT_S) -> dict:
-    """Explicit recovery: release everything; only a confirmed clean reading returns the GPU to idle."""
+    """Explicit recovery: release everything; a settled measured reading returns the GPU to idle."""
     row = _row(db)
     row.state = GPU_RELEASING
     db.commit()
-    return release(db, sleep, timeout)
+    return release(db, sleep, timeout, settle_only=True)

@@ -33,10 +33,24 @@ States: `idle → text | image → releasing → idle`, plus `recovery_required`
 Image Studio (sidebar): ComfyUI + GPU status, generate missing / new variants for selected shots, variant review with
 approve/reject, enlarge. Settings: GPU owner panel with Recover; "Free GPU memory" now releases through the coordinator.
 
-## Tests: 121 (was 111)
+## Tests: 123 (was 111)
 Ownership from live readings; both-engines → recovery; unload response not trusted; ComfyUI free verified;
 insufficient measured VRAM; end-to-end generation with frozen spec and files; variants; review + stage gate;
 text-after-image frees ComfyUI; ComfyUI execution error isolated to one shot.
 
-## Live verification
-Pending: ComfyUI must be started. Backend live: 0.7.0, migration 0007, GPU reconciled to idle from live readings.
+## Live verification (2026-11-21, RTX 3060 12 GB, ComfyUI 0.46.0, Juggernaut XL)
+- 5 storyboard shots generated at 1536x640 (project 4, scene 1). First image 78 s (checkpoint read from disk);
+  subsequent images 23-27 s. Peak card usage ~9.2 GB.
+- **Bug found and fixed (Sprint 5.1):** this ComfyUI uses the `cudaMallocAsync` allocator, so `/system_stats`
+  `torch_vram_total` reports ~32 MiB while the 7 GB checkpoint is loaded. The coordinator trusted that figure,
+  never sent `/free`, and reported "released" while 6.8 GB was still held.
+  Fix: ComfyUI ownership is now recorded with a *baseline* (measured free VRAM just before ComfyUI loads), and a
+  release counts only when measured free VRAM returns to that baseline (+-1 GiB). Without a baseline (ComfyUI used
+  from its own UI), text jobs still send `/free` and wait for free VRAM to settle. Regression tests added.
+- Verified after the fix:
+  - image -> release: 6,626 MiB returned in 2.2 s, measured; card back to ~2.2 GB.
+  - reconcile while ComfyUI holds memory -> `image` (ownership survives restart).
+  - text (qwen3:14b loaded, 11.6 GB used) -> image: Ollama unloaded and confirmed; free VRAM back at the
+    11,192 MiB baseline before ComfyUI loaded.
+  - image -> text: ComfyUI freed before Qwen3 loaded (11.6 GB total, no overcommit).
+- Tests: 123.

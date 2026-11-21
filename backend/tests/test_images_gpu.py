@@ -29,7 +29,7 @@ def png(width=1536, height=640) -> bytes:
 class FakeComfy:
     def __init__(self):
         self.online = True
-        self.torch_vram_total = 0
+        self.torch_vram_total = 32 * 1024 * 1024  # cudaMallocAsync: stays tiny even with a model loaded
         self.vram_free = 10 * GB
         self.queue_running = 0
         self.free_works = True
@@ -50,13 +50,13 @@ class FakeComfy:
         if path == "/free":
             self.free_calls += 1
             if self.free_works:
-                self.torch_vram_total = 0
+                self.torch_vram_total = 32 * 1024 * 1024
                 self.vram_free = 10 * GB
             return httpx.Response(200)
         if path == "/prompt":
             body = json.loads(request.content)
             self.prompts.append(body["prompt"])
-            self.torch_vram_total, self.vram_free = 7 * GB, 3 * GB
+            self.vram_free = 3 * GB  # checkpoint loaded; torch counter does not move (as measured live)
             return httpx.Response(200, json={"prompt_id": f"p{len(self.prompts)}", "number": 1, "node_errors": {}})
         if path.startswith("/history/"):
             pid = path.rsplit("/", 1)[1]
@@ -152,7 +152,35 @@ def test_text_acquire_frees_comfyui_and_verifies(engines):
         ollama.loaded = []
         with pytest.raises(gpu.GpuUnavailable):
             gpu.acquire(db, "text", sleep=no_sleep, timeout=0.01)
-        assert "ComfyUI still holds" in gpu.current(db)["detail"]
+        assert "did not release GPU memory" in gpu.current(db)["detail"]
+
+
+def test_release_proven_by_measured_vram_not_torch_counter(engines):
+    """Live finding (Sprint 5): with cudaMallocAsync ComfyUI reports ~32 MiB of torch memory while a
+    7 GB checkpoint is loaded. The coordinator once trusted that, skipped /free and reported 'released'."""
+    comfy, _ = engines
+    with SessionLocal() as db:
+        gpu.acquire(db, "image", required_bytes=7 * GB, sleep=no_sleep)
+        comfy.vram_free = 3 * GB                         # model loaded, torch counter unchanged
+        assert gpu.reconcile(db).state == "image"         # recorded ownership survives reconcile/restart
+        comfy.free_works = False                          # /free answers 200 but nothing is freed
+        with pytest.raises(gpu.GpuUnavailable):
+            gpu.release(db, sleep=no_sleep, timeout=0.01)
+        state = gpu.current(db)
+        assert comfy.free_calls == 1                      # free was actually sent
+        assert state["state"] == "recovery_required" and "did not release GPU memory" in state["detail"]
+        comfy.free_works = True
+        gpu.recover(db, sleep=no_sleep)
+        state = gpu.current(db)
+        assert state["state"] == "idle" and "released 7168 MiB" in state["detail"]
+
+
+def test_comfyui_exit_clears_recorded_ownership(engines):
+    comfy, _ = engines
+    with SessionLocal() as db:
+        gpu.acquire(db, "image", required_bytes=7 * GB, sleep=no_sleep)
+        comfy.online = False                              # ComfyUI closed: its memory is gone
+        assert gpu.reconcile(db).state == "idle"
 
 
 def test_insufficient_free_vram_measured_not_assumed(engines):
@@ -233,10 +261,10 @@ def test_text_after_images_frees_comfyui(client, make_project, engines):
     comfy, ollama = engines
     pid = approved_storyboard_project(client, make_project, "Swap Back")
     client.post(f"/api/projects/{pid}/images/generate", json={"mode": "missing"})
-    assert comfy.torch_vram_total == 7 * GB
+    assert comfy.vram_free == 3 * GB
     job = client.post("/api/ai/jobs", json={"task": "diagnostic", "prompt": "hi"}).json()
     assert client.get(f"/api/ai/jobs/{job['id']}").json()["status"] == "succeeded"
-    assert comfy.free_calls >= 1 and comfy.torch_vram_total == 0
+    assert comfy.free_calls >= 1 and comfy.vram_free == 10 * GB
 
 
 def test_comfy_errors_and_gpu_failure_reported(client, make_project, engines):
