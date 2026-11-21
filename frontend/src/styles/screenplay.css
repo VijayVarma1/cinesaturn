@@ -1,0 +1,146 @@
+
+/* ===== Sprint 3: acknowledgement + Screenplay Studio ===== */
+
+.cf-plan-errors {
+  margin: 12px 0 0 !important;
+  padding: 10px 14px !important;
+  border: 1px solid #6b3131;
+  border-radius: 8px;
+  background: #2a1517;
+  color: #ffb4b4;
+  list-style: none;
+}
+
+.cf-plan-errors li { display: flex; gap: 6px; align-items: flex-start; }
+.cf-plan-errors .cf-hint { color: #d9a0a0; font-size: 12px; }
+
+.cf-ack {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 0;
+  color: #ffcf99;
+  font-size: 13px;
+}
+
+.cf-sp-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  color: #a6a0b2;
+  font-size: 13px;
+}
+
+.cf-sp-summary a.cf-stage-btn { text-decoration: none; }
+.cf-warn-count { color: #ffcf99; }
+.cf-err-count { color: #ffb4b4; }
+
+.cf-sp-scenes { display: grid; gap: 14px; }
+
+.cf-sp-scene {
+  padding: 16px 18px;
+  border: 1px solid #262230;
+  border-radius: 10px;
+  background: #0f0d15;
+}
+
+.cf-sp-scene.failed { border-color: #6b3131; }
+
+.cf-sp-scene > header {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.cf-sp-scene > header strong { margin: 0 8px; color: #fff; }
+.cf-sp-scene > header small { display: block; margin-top: 4px; color: #817b8c; font-size: 12px; }
+
+.cf-sp-scene-meta {
+  display: flex;
+  gap: 10px;
+  color: #817b8c;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* Screenplay page layout (approximates standard screenplay margins) */
+.cf-script {
+  margin-top: 12px;
+  padding: 22px 28px;
+  border-radius: 6px;
+  background: #f7f5ef;
+  color: #1c1b1f;
+  font-family: "Courier Prime", "Courier New", Courier, monospace;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.cf-script p { margin: 0 0 12px; }
+.cf-script-heading { font-weight: 700; text-transform: uppercase; }
+.cf-script-speech { margin: 0 0 12px; }
+.cf-script-character { margin: 0 !important; padding-left: 38%; text-transform: uppercase; }
+.cf-script-paren { margin: 0 !important; padding-left: 30%; }
+.cf-script-dialogue { margin: 0 !important; padding: 0 20% 0 22%; }
+.cf-script-transition { text-align: right; }
+
+.cf-sp-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.cf-sp-actions small { color: #817b8c; font-size: 12px; }
+
+.cf-revise textarea,
+.cf-scene-editor input,
+.cf-scene-editor select,
+.cf-scene-editor textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #2f2a3a;
+  border-radius: 7px;
+  background: #0b0a10;
+  color: #f4f2fa;
+  font-size: 13px;
+}
+
+.cf-revise { margin-top: 12px; }
+.cf-scene-editor { display: grid; gap: 8px; margin-top: 12px; }
+.cf-scene-editor > label { color: #a6a0b2; font-size: 12px; }
+
+.cf-element-row {
+  display: grid;
+  grid-template-columns: 120px 150px 150px 1fr 34px;
+  gap: 6px;
+  align-items: start;
+}
+
+.cf-element-row select { grid-column: 1; }
+.cf-element-row .cf-element-character { grid-column: 2; }
+.cf-element-row .cf-element-paren { grid-column: 3; }
+.cf-element-row textarea { grid-column: 4; }
+.cf-element-row .icon-button { grid-column: 5; }
+
+.cf-sp-approve {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid #262230;
+}
+
+.cf-sp-approve .cf-ack { margin: 0; }
+.cf-sp-approve .primary-button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+@media (max-width: 900px) {
+  .cf-element-row { grid-template-columns: 1fr; }
+  .cf-element-row > * { grid-column: 1 !important; }
+  .cf-script-character, .cf-script-paren, .cf-script-dialogue { padding-left: 10%; padding-right: 0; }
+}

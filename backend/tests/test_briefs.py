@@ -99,8 +99,10 @@ def test_stage_payload_reports_conditions(make_project, client):
     assert brief_stage["exit_conditions"][0]["name"] == "brief_complete"
     assert brief_stage["exit_conditions"][0]["satisfied"] is False
 
-    screenplay = next(s for s in stages if s["key"] == "screenplay")
-    assert screenplay["manual"] is True and screenplay["exit_conditions"] == []
+    storyboard = next(s for s in stages if s["key"] == "storyboard")  # engine not built yet (Sprint 4)
+    assert storyboard["manual"] is True and storyboard["exit_conditions"] == []
+    screenplay = next(s for s in stages if s["key"] == "screenplay")  # gated since Sprint 3
+    assert screenplay["manual"] is False and screenplay["exit_conditions"][0]["name"] == "screenplay_approved"
 
 
 def test_archived_project_brief_is_read_only(make_project, client):

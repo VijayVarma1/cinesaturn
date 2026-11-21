@@ -109,7 +109,10 @@
     },
     {
       "key": "screenplay",
-      "requires_approval": true
+      "requires_approval": true,
+      "exit_conditions": [
+        "screenplay_approved"
+      ]
     },
     {
       "key": "characters_locations"

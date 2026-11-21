@@ -215,6 +215,22 @@ def parse_duration_seconds(value) -> int | None:
     return int(amount * factor)
 
 
+BLOCKING_DURATION_DEVIATION = 0.5
+
+
+def plan_errors(plan: ProductionPlan, target_seconds: int | None) -> list[str]:
+    """Problems serious enough that the plan cannot be approved; regenerate instead."""
+    errors: list[str] = []
+    scene_total = sum(scene.duration_seconds for scene in plan.scenes)
+    if target_seconds and abs(scene_total - target_seconds) / target_seconds > BLOCKING_DURATION_DEVIATION:
+        errors.append(
+            f"Scene durations ({scene_total}s) are more than 50% away from the brief's target ({target_seconds}s)."
+        )
+    if not plan.characters and any(scene.characters for scene in plan.scenes):
+        errors.append("Scenes use characters but the plan defines no character profiles.")
+    return errors
+
+
 def check_plan(plan: ProductionPlan, target_seconds: int | None, valid_stage_keys: set[str]) -> list[str]:
     """Deterministic checks the model cannot be trusted to do. Returns warnings."""
     warnings: list[str] = []

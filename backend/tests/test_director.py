@@ -294,3 +294,36 @@ def test_concept_prompt_demands_real_differences():
 
     text = concepts_prompt(get_workflow("ai_filmmaking"), "T", COMPLETE_BRIEFS["ai_filmmaking"], 3)
     assert "differ from the others in at least two" in text
+
+
+def _to_plan(client, pid):
+    client.post(f"/api/projects/{pid}/director/concepts", json={})
+    cid = state(client, pid)["concepts"]["id"]
+    client.post(f"/api/projects/{pid}/director/concepts/{cid}/select", json={"concept_id": "C1"})
+    client.post(f"/api/projects/{pid}/director/plan", json={})
+    return state(client, pid)["plan"]
+
+
+def test_plan_warnings_must_be_acknowledged(client, make_project, ollama):
+    pid = approved_project(client, make_project, "Acknowledge")
+    ollama.plan_reply = plan() | {"total_duration_seconds": 999}  # one warning, no blocking error
+    plan_output = _to_plan(client, pid)
+    assert plan_output["content"]["validation"]["errors"] == []
+    assert len(plan_output["content"]["validation"]["warnings"]) == 1
+
+    refused = client.post(f"/api/projects/{pid}/director/plan/{plan_output['id']}/approve")
+    assert refused.status_code == 428 and "confirm you accept" in refused.json()["detail"]
+
+    ok = client.post(f"/api/projects/{pid}/director/plan/{plan_output['id']}/approve", json={"acknowledge_warnings": True})
+    assert ok.status_code == 200
+    approval = state(client, pid)["plan"]["content"]["approval"]
+    assert approval["warnings_acknowledged"] and approval["acknowledged_at"]
+
+
+def test_blocking_plan_errors_cannot_be_approved(client, make_project, ollama):
+    pid = approved_project(client, make_project, "Blocking")
+    ollama.plan_reply = plan(total=90)  # 90s against a 600s target: > 50% off
+    plan_output = _to_plan(client, pid)
+    assert plan_output["content"]["validation"]["errors"]
+    refused = client.post(f"/api/projects/{pid}/director/plan/{plan_output['id']}/approve", json={"acknowledge_warnings": True})
+    assert refused.status_code == 409 and "blocking problems" in refused.json()["detail"]

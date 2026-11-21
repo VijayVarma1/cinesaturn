@@ -73,7 +73,19 @@ def _production_plan_approved(db: Session, project: Project) -> str | None:
     return None
 
 
+def _screenplay_approved(db: Session, project: Project) -> str | None:
+    from app.screenplay.service import approved_screenplay
+
+    reason = _production_plan_approved(db, project)
+    if reason:
+        return reason
+    if approved_screenplay(db, project) is None:
+        return "no approved screenplay for the current production plan"
+    return None
+
+
 CONDITIONS: dict[str, tuple[str, ConditionCheck]] = {
+    "screenplay_approved": ("A screenplay written from the approved plan has been approved", _screenplay_approved),
     "concept_selected": ("A concept has been selected in the AI Director", _concept_selected),
     "production_plan_approved": ("A production plan has been approved for the selected concept", _production_plan_approved),
     "brief_complete": ("All required brief fields are filled in", _brief_complete),

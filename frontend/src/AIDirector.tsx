@@ -132,6 +132,7 @@ export default function AIDirector({ projects, projectsLoading, projectsError, o
   const [count, setCount] = useState(3);
   const [conceptDirection, setConceptDirection] = useState("");
   const [planDirection, setPlanDirection] = useState("");
+  const [ackPlanId, setAckPlanId] = useState<number | null>(null);
   const timer = useRef<number | undefined>(undefined);
 
   const load = useCallback(async (id: number) => {
@@ -393,8 +394,11 @@ export default function AIDirector({ projects, projectsLoading, projectsError, o
                       ) : (
                         <button
                           className="primary-button"
-                          disabled={!canDirect || busy}
-                          onClick={() => act(() => api.approvePlan(effectiveId!, plan.id))}
+                          disabled={
+                            !canDirect || busy || (planContent.validation.errors ?? []).length > 0 ||
+                            (planContent.validation.warnings.length > 0 && ackPlanId !== plan.id)
+                          }
+                          onClick={() => act(() => api.approvePlan(effectiveId!, plan.id, ackPlanId === plan.id))}
                         >
                           <CheckCircle2 size={16} /> Approve plan
                         </button>
@@ -411,12 +415,38 @@ export default function AIDirector({ projects, projectsLoading, projectsError, o
                         : ""}
                     </div>
 
+                    {(planContent.validation.errors ?? []).length > 0 && (
+                      <ul className="cf-plan-errors">
+                        {(planContent.validation.errors ?? []).map((e, i) => (
+                          <li key={i}><TriangleAlert size={13} /> <strong>Blocking:</strong> {e}</li>
+                        ))}
+                        <li className="cf-hint">Regenerate the plan; this one cannot be approved.</li>
+                      </ul>
+                    )}
                     {planContent.validation.warnings.length > 0 && (
                       <ul className="cf-plan-warnings">
                         {planContent.validation.warnings.map((w, i) => (
                           <li key={i}><TriangleAlert size={13} /> {w}</li>
                         ))}
                       </ul>
+                    )}
+                    {plan.status === "draft" && planIsCurrent && !(planContent.validation.errors ?? []).length &&
+                      planContent.validation.warnings.length > 0 && (
+                      <label className="cf-ack">
+                        <input
+                          type="checkbox"
+                          checked={ackPlanId === plan.id}
+                          onChange={(e) => setAckPlanId(e.target.checked ? plan.id : null)}
+                          disabled={!canDirect}
+                        />
+                        I have reviewed these {planContent.validation.warnings.length} warning(s) and accept them.
+                      </label>
+                    )}
+                    {planContent.approval?.acknowledged_at && (
+                      <p className="cf-muted-note">
+                        Approved with {planContent.approval.warnings_acknowledged.length} acknowledged warning(s) on{" "}
+                        {new Date(planContent.approval.acknowledged_at).toLocaleString()}.
+                      </p>
                     )}
 
                     <h4>Scenes</h4>

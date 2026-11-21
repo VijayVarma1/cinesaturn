@@ -24,6 +24,10 @@ class PlanRequest(BaseModel):
     direction: str = Field(default="", max_length=2000)
 
 
+class ApproveRequest(BaseModel):
+    acknowledge_warnings: bool = False
+
+
 def _project(db: Session, project_id: int) -> Project:
     project = db.get(Project, project_id)
     if not project:
@@ -74,7 +78,9 @@ def generate_plan(project_id: int, body: PlanRequest, background: BackgroundTask
 
 
 @router.post("/plan/{output_id}/approve")
-def approve_plan(project_id: int, output_id: int, db: Session = Depends(get_db)):
+def approve_plan(
+    project_id: int, output_id: int, body: ApproveRequest | None = None, db: Session = Depends(get_db)
+):
     project = _writable(db, project_id)
-    _call(service.approve_plan, db, project, output_id)
+    _call(service.approve_plan, db, project, output_id, bool(body and body.acknowledge_warnings))
     return service.director_state(db, project)

@@ -40,10 +40,17 @@
       "id": "qwen3-14b",
       "provider": "ollama",
       "model_name": "qwen3:14b",
-      "capabilities": ["text_generation", "structured_output", "reasoning"],
+      "capabilities": [
+        "text_generation",
+        "structured_output",
+        "reasoning"
+      ],
       "vram_gb": 9.4,
       "context_length": 40960,
-      "default_options": { "temperature": 0.7, "num_ctx": 4096 },
+      "default_options": {
+        "temperature": 0.7,
+        "num_ctx": 4096
+      },
       "think": false,
       "keep_alive": "5m",
       "notes": "Measured 2026-11-21: ~9.4 GB VRAM at 4K context on RTX 3060. Larger num_ctx spills to CPU."
@@ -52,10 +59,16 @@
       "id": "qwen2.5vl-7b",
       "provider": "ollama",
       "model_name": "qwen2.5vl:7b",
-      "capabilities": ["text_generation", "vision"],
+      "capabilities": [
+        "text_generation",
+        "vision"
+      ],
       "vram_gb": 5.4,
       "context_length": 128000,
-      "default_options": { "temperature": 0.2, "num_ctx": 4096 },
+      "default_options": {
+        "temperature": 0.2,
+        "num_ctx": 4096
+      },
       "keep_alive": "5m",
       "notes": "Measured 5.4 GB VRAM, 100% GPU at 4K context."
     },
@@ -63,7 +76,9 @@
       "id": "juggernaut-xl",
       "provider": "comfyui",
       "model_name": "juggernautXL_ragnarok.safetensors",
-      "capabilities": ["image_generation"],
+      "capabilities": [
+        "image_generation"
+      ],
       "vram_gb": 8.0,
       "notes": "SDXL checkpoint in ai-engine/models/checkpoints."
     }
@@ -72,7 +87,9 @@
     "diagnostic": {
       "model": "qwen3-14b",
       "capability": "text_generation",
-      "options": { "num_predict": 300 },
+      "options": {
+        "num_predict": 300
+      },
       "description": "Connectivity and speed check"
     },
     "creative_concept": {
@@ -87,8 +104,8 @@
     },
     "screenplay": {
       "model": "qwen3-14b",
-      "capability": "text_generation",
-      "description": "Screenplay engine (Sprint 3)"
+      "capability": "structured_output",
+      "description": "Screenplay engine: one scene per request"
     },
     "image_understanding": {
       "model": "qwen2.5vl-7b",

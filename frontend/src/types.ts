@@ -225,7 +225,8 @@ export type PlanContent = {
   audio: { narration_style: string; music_direction: string };
   risks: string[];
   concept: { id: string; title: string; logline: string };
-  validation: { warnings: string[]; scene_total_seconds: number; target_seconds: number | null };
+  validation: { errors?: string[]; warnings: string[]; scene_total_seconds: number; target_seconds: number | null };
+  approval?: { warnings_acknowledged: string[]; acknowledged_at: string | null };
 };
 
 export type DirectorOutput<T> = {
@@ -269,4 +270,58 @@ export type DirectorState = {
     created_at: string;
     model_id: string | null;
   }[];
+};
+
+export type ScreenplayElement = {
+  type: "action" | "dialogue" | "narration" | "transition";
+  character: string | null;
+  parenthetical: string | null;
+  text: string;
+};
+
+export type SceneContent = { heading: string; elements: ScreenplayElement[] };
+
+export type ScreenplaySceneView = {
+  number: number;
+  title: string;
+  purpose: string;
+  planned_seconds: number;
+  status: "pending" | "generating" | "ready" | "failed";
+  content: SceneContent | null;
+  error: string | null;
+  revision: number;
+  edited_by: "ai" | "user" | null;
+  history_count: number;
+  checks: { errors: string[]; warnings: string[]; estimated_seconds: number | null };
+};
+
+export type ScreenplayView = {
+  id: number;
+  version: number;
+  status: "draft" | "approved" | "superseded";
+  generation_status: "generating" | "complete" | "incomplete";
+  title: string;
+  plan_output_id: number;
+  brief_version: number;
+  current: boolean;
+  created_at: string;
+  approved_at: string | null;
+  approval: { warnings_acknowledged: string[]; acknowledged_at: string | null } | null;
+  estimated_seconds: number;
+  planned_seconds: number;
+  error_count: number;
+  warning_count: number;
+  scenes: ScreenplaySceneView[];
+};
+
+export type ScreenplayState = {
+  project_id: number;
+  workflow_name: string;
+  has_screenplay_stage: boolean;
+  plan: { id: number; title: string; scene_count: number } | null;
+  stage_status: string | null;
+  locked: boolean;
+  screenplay: ScreenplayView | null;
+  approved_id: number | null;
+  history: { id: number; version: number; status: string; created_at: string; approved_at: string | null }[];
 };

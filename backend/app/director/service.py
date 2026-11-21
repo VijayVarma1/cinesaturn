@@ -23,6 +23,7 @@ from app.director.schemas import (
     ConceptSet,
     ProductionPlan,
     check_plan,
+    plan_errors,
     concept_json_schema,
     parse_duration_seconds,
     plan_json_schema,
@@ -256,7 +257,9 @@ def start_plan(db: Session, project: Project, direction: str = "") -> Generation
     )
 
 
-def approve_plan(db: Session, project: Project, output_id: int) -> DirectorOutput:
+def approve_plan(
+    db: Session, project: Project, output_id: int, acknowledge_warnings: bool = False
+) -> DirectorOutput:
     workflow = _workflow(project)
     _require_enabled(workflow)
     _require_brief(db, project)
@@ -274,6 +277,17 @@ def approve_plan(db: Session, project: Project, output_id: int) -> DirectorOutpu
     if plan.status == SUPERSEDED:
         raise DirectorError("This plan has been superseded.")
 
+    validation = plan.content.get("validation", {})
+    errors = validation.get("errors", [])
+    warnings = validation.get("warnings", [])
+    if errors:
+        raise DirectorError("This plan has blocking problems and cannot be approved: " + " ".join(errors))
+    if warnings and not acknowledge_warnings:
+        raise DirectorError(
+            f"This plan has {len(warnings)} warning(s). Review them and confirm you accept them to approve.",
+            428,
+        )
+
     for other in db.scalars(
         select(DirectorOutput).where(
             DirectorOutput.project_id == project.id,
@@ -285,6 +299,14 @@ def approve_plan(db: Session, project: Project, output_id: int) -> DirectorOutpu
         other.status = SUPERSEDED
     plan.status = APPROVED
     plan.approved_at = utc_now()
+    # Record exactly which warnings a person accepted (new dict so the JSON change is persisted).
+    plan.content = {
+        **plan.content,
+        "approval": {
+            "warnings_acknowledged": list(warnings),
+            "acknowledged_at": plan.approved_at.isoformat() if warnings else None,
+        },
+    }
     project.updated_at = utc_now()
     db.commit()
     db.refresh(plan)
@@ -365,10 +387,12 @@ def _plan_content(data, target_seconds: int | None, workflow: WorkflowDefinition
     plan = ProductionPlan.model_validate(data)
     valid_keys = {ref.key for ref in workflow.stages}
     warnings = check_plan(plan, target_seconds, valid_keys)
+    errors = plan_errors(plan, target_seconds)
     content = plan.model_dump()
     content["stage_plan"] = [stage for stage in content["stage_plan"] if stage["stage_key"] in valid_keys]
     content["concept"] = {"id": concept["id"], "title": concept["title"], "logline": concept["logline"]}
     content["validation"] = {
+        "errors": errors,
         "warnings": warnings,
         "scene_total_seconds": sum(scene.duration_seconds for scene in plan.scenes),
         "target_seconds": target_seconds,

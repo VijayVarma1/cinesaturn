@@ -6,10 +6,12 @@ from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from app.ai.jobs import recover_interrupted_jobs
+from app.screenplay.service import recover_interrupted as recover_interrupted_screenplays
 from app.ai.registry import get_config as get_ai_config
 from app.api.ai import router as ai_router
 from app.api.briefs import router as briefs_router
 from app.api.director import router as director_router
+from app.api.screenplay import router as screenplay_router
 from app.api.incident_documents import router as incident_documents_router
 from app.api.project_documents import router as project_documents_router
 from app.api.projects import router as projects_router
@@ -34,6 +36,7 @@ async def lifespan(_app: FastAPI):
     get_ai_config()  # fail fast on an invalid AI provider configuration
     with SessionLocal() as db:
         recover_interrupted_jobs(db)
+        recover_interrupted_screenplays(db)
     yield
 
 
@@ -52,6 +55,7 @@ app.include_router(briefs_router)
 app.include_router(project_documents_router)
 app.include_router(ai_router)
 app.include_router(director_router)
+app.include_router(screenplay_router)
 
 app.add_middleware(
     CORSMiddleware,

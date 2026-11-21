@@ -7,6 +7,8 @@ import type {
   BriefValue,
   BriefVersion,
   DirectorState,
+  SceneContent,
+  ScreenplayState,
   GenerationJob,
   Project,
   ProjectDocument,
@@ -162,6 +164,34 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ direction }),
     }),
-  approvePlan: (projectId: number, outputId: number) =>
-    request<DirectorState>(`/api/projects/${projectId}/director/plan/${outputId}/approve`, { method: "POST" }),
+  approvePlan: (projectId: number, outputId: number, acknowledgeWarnings = false) =>
+    request<DirectorState>(`/api/projects/${projectId}/director/plan/${outputId}/approve`, {
+      method: "POST",
+      body: JSON.stringify({ acknowledge_warnings: acknowledgeWarnings }),
+    }),
+
+  screenplayState: (projectId: number) => request<ScreenplayState>(`/api/projects/${projectId}/screenplay`),
+  generateScreenplay: (projectId: number) =>
+    request<ScreenplayState>(`/api/projects/${projectId}/screenplay/generate`, { method: "POST" }),
+  reviseScene: (projectId: number, screenplayId: number, number: number, notes: string) =>
+    request<ScreenplayState>(`/api/projects/${projectId}/screenplay/${screenplayId}/scenes/${number}/revise`, {
+      method: "POST",
+      body: JSON.stringify({ notes }),
+    }),
+  editScene: (projectId: number, screenplayId: number, number: number, content: SceneContent) =>
+    request<ScreenplayState>(`/api/projects/${projectId}/screenplay/${screenplayId}/scenes/${number}`, {
+      method: "PUT",
+      body: JSON.stringify(content),
+    }),
+  regenerateFailed: (projectId: number, screenplayId: number) =>
+    request<ScreenplayState>(`/api/projects/${projectId}/screenplay/${screenplayId}/regenerate-failed`, {
+      method: "POST",
+    }),
+  approveScreenplay: (projectId: number, screenplayId: number, acknowledgeWarnings: boolean) =>
+    request<ScreenplayState>(`/api/projects/${projectId}/screenplay/${screenplayId}/approve`, {
+      method: "POST",
+      body: JSON.stringify({ acknowledge_warnings: acknowledgeWarnings }),
+    }),
+  screenplayExportUrl: (projectId: number, screenplayId: number) =>
+    `${API_URL}/api/projects/${projectId}/screenplay/${screenplayId}/export.fountain`,
 };

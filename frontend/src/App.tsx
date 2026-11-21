@@ -22,25 +22,29 @@ import {
   LoaderCircle,
   RefreshCw,
   Layers,
+  FileText,
 } from "lucide-react";
 
 import "./App.css";
 import "./styles/production.css";
+import "./styles/screenplay.css";
 import AIDirector from "./AIDirector";
 import { api } from "./api/client";
 import ProjectTabs from "./components/ProjectTabs";
 import MyProjects from "./pages/MyProjects";
+import ScreenplayStudio from "./pages/ScreenplayStudio";
 import SettingsPage from "./pages/Settings";
 import WorkflowLibrary from "./pages/WorkflowLibrary";
 import type { Project, WorkflowSummary } from "./types";
 
-type Page = "dashboard" | "projects" | "workflows" | "ai-director" | "settings";
+type Page = "dashboard" | "projects" | "workflows" | "ai-director" | "screenplay" | "settings";
 
 const PAGE_TITLES: Record<Page, string> = {
   dashboard: "Dashboard",
   projects: "My Projects",
   workflows: "Workflow Library",
   "ai-director": "AI Director",
+  screenplay: "Screenplay Studio",
   settings: "Settings",
 };
 
@@ -251,6 +255,17 @@ function App() {
               <span className="new-tag">AI</span>
             </a>
 
+            <a
+                className={`nav-item ${activePage === "screenplay" ? "active" : ""}`}
+                href="#"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setActivePage("screenplay");
+                }}
+            >
+              <FileText size={18} /> Screenplay Studio
+            </a>
+
             <a className="nav-item" href="#" onClick={(e) => e.preventDefault()}>
               <Images size={18} /> Storyboards
             </a>
@@ -326,6 +341,13 @@ function App() {
                   loading={workflowsLoading}
                   error={workflowsError}
                   onStartProject={(id) => openCreateModal(id)}
+              />
+          ) : activePage === "screenplay" ? (
+              <ScreenplayStudio
+                  projects={projects}
+                  projectsLoading={loading}
+                  projectsError={error}
+                  onOpenProject={setSelectedProject}
               />
           ) : activePage === "settings" ? (
               <SettingsPage />
@@ -526,7 +548,7 @@ function App() {
             )}
 
             <footer className="footer">
-              <span>CineForge AI Studio · Version 0.4.0</span>
+              <span>CineForge AI Studio · Version 0.5.0</span>
               <span>Craft your vision.</span>
             </footer>
           </section>
