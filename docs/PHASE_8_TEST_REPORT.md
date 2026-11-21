@@ -65,8 +65,74 @@ The 12 tests executed individually: StagePipeline approval gates 6, Storage clea
 **Supported Node.js for the frontend:** `^22.13.0 || ^24.0.0 || >=26.0.0`. Minimum: 22.13.0. Node 23 and 25 are
 excluded by Vitest 5.1.1's own engine range.
 
+## Final Windows results (operator, 2026-11-22, PowerShell 5.1)
+| Check | Result |
+|---|---|
+| `run-tests.ps1` (full backend suite, FFmpeg 8.1, Windows fonts/SAPI) | all passed, 1 skipped |
+| `run-tests.ps1 -RenderOnly` | all passed |
+| Frontend `npm ci` / build / test / lint (Node 22.13.1) | ok / built / 12 passed / 0 errors |
+| `check-health.ps1` | backend 0.14.0 online, database connected, schema 0011_spec_assembly, 8 workflows; Ollama, Windows SAPI, FFmpeg 8.1 online; GPU idle; 3 failed jobs in 24 h; 0 error lines in the log |
+
+### "The system cannot find the path specified." (twice per test run)
+- **Source:** not the repository. `run-tests.ps1` runs only `Get-Command ffmpeg` (no subprocess) and
+  `conda run -n cineforge ... python -m pytest`, and pytest captures subprocess output during tests, so the messages come
+  from conda's Windows activation, which is plain `cmd.exe`. The `cineforge` activation hook (`openssl_activate.bat`)
+  and `condabin\conda_hook.bat` / `conda.bat` / `_conda_activate.bat` were read: none refers to a missing path.
+- **Cause (confirmed on Windows 2026-11-22):** the per-user cmd.exe **AutoRun** value
+  `HKCU\Software\Microsoft\Command Processor\AutoRun = C:\ProgramData\Anaconda3\condabin\conda_hook.bat` points to an
+  earlier Anaconda installation that is no longer there (CineForge uses `C:\Users\studio-user\miniconda3`). There is no
+  machine-wide (HKLM) AutoRun. Proof: `cmd /c echo with-autorun` prints the message; `cmd /d /c echo without-autorun`
+  (AutoRun disabled) does not. conda runs its
+  activation in one cmd started with `/d` (AutoRun off), but activation spawns two more cmd shells through
+  `FOR /F ('chcp')` and `FOR /F ('powershell ... NewGuid')`; each of these runs AutoRun, giving exactly **two** messages.
+  npm starts cmd with `/d`, which is why the frontend commands print nothing.
+- **Effect:** none on CineForge. The suite passes and the message is printed before the commands run.
+- **Operator action 2026-11-22:** registry backed up to `%USERPROFILE%\cmd-autorun-backup.reg`, then
+  `conda init cmd.exe` was run. conda **appended** the Miniconda hook but kept the stale entry first
+  (`C:\ProgramData\Anaconda3\condabin\conda_hook.bat & if exist "...\miniconda3\condabin\conda_hook.bat" ...`), so
+  the message still appears. Remaining optional step: set the value to the Miniconda part only, e.g.
+  `Set-ItemProperty 'HKCU:\Software\Microsoft\Command Processor' -Name AutoRun -Value 'if exist "C:\Users\studio-user\miniconda3\condabin\conda_hook.bat" "C:\Users\studio-user\miniconda3\condabin\conda_hook.bat"'`.
+- **Status:** cause verified. It is a machine setting outside the repository, so no repository change is needed, and
+  none was made to conda or the registry. Optional operator fix (back up first with
+  `reg export "HKCU\Software\Microsoft\Command Processor" "%USERPROFILE%\cmd-autorun-backup.reg"`): either run
+  `conda init cmd.exe` from the Miniconda prompt, which points AutoRun at `C:\Users\studio-user\miniconda3\condabin\conda_hook.bat`,
+  or, if conda is never used from plain cmd.exe, remove the value with
+  `reg delete "HKCU\Software\Microsoft\Command Processor" /v AutoRun`.
+
+### The three failed jobs (read from a copy of the database; jobs not modified)
+| Job | Created (UTC / IST) | Kind | Project | Error |
+|---|---|---|---|---|
+| `0b6ab826-4b18-4962-a05f-189aed0fc1f5` | 2026-11-21 05:38 / 11:08 | preview render | 4 "Live check – AI Director" | FFmpeg `xfade` timebase mismatch (1/1000000 vs 1/24) |
+| `acc2c35a-9739-41ff-8f43-26c96c87ba2b` | 2026-11-21 15:56 / 21:26 | AI job `storyboard` (qwen3-14b) | 9 [ACCEPTANCE] Documentaries | `provider_timeout`: Ollama did not respond within 600 s |
+| `61dfcb09-82b6-410d-8ff5-ff2a6656fcb7` | 2026-11-21 16:08 / 21:38 | AI job `storyboard` (qwen3-14b) | 9 [ACCEPTANCE] Documentaries | `invalid_output`: model ran out of room (context/output limit) |
+All three are historical. Both causes were found and fixed during Phase 7.2 (timeline fade timebase; runaway generation
+fixed with bounded schemas and `num_predict`), and project 9's storyboard later succeeded. They leave the 24-hour count
+on their own, by about 11:08 IST and 22:08 IST on 2026-11-22. They are kept as records and were not retried or changed.
+
+### ComfyUI and Piper offline
+- **Piper:** optional. No Piper voices are installed; Windows SAPI is the speech engine. Diagnostics marks it
+  `required: false` and never raises a problem for it.
+- **ComfyUI:** required for image generation, so diagnostics lists "comfyui is offline" as a problem when it is not
+  running. This is expected when `start-comfyui.ps1` has not been started; nothing else depends on it.
+- **Script change (verified on Windows 2026-11-22 00:50 IST):** `check-health.ps1` now prints `(optional)` next to
+  optional engines and prints the diagnostics `problems` list (or "nothing needs attention"). Previously it showed
+  neither, so an offline optional engine looked like a fault. Display only; no backend or application change.
+  Windows output: ollama online 0.40.16; comfyui offline; windows_sapi online (optional); piper offline (optional);
+  ffmpeg online 8.1; GPU idle 1260/12288 MiB; 2491.5 GB free; 3 failed jobs in 24 h; 0 log errors;
+  `Attention: comfyui is offline`, `Attention: 3 failed job(s) in the last 24 hours`. Both are expected (ComfyUI not
+  started; the three historical jobs above).
+
+### Outstanding limitations
+1. Path messages: cause confirmed (stale cmd AutoRun to a removed Anaconda). Harmless; fixing it is an optional
+   machine setting outside the repository (see above).
+2. `check-health.ps1` display change: verified on Windows. ComfyUI offline at the time (not started) — expected.
+3. One backend test is skipped on Windows, by design: `test_audio.py::test_windows_speech_unavailable_off_windows`
+   checks that SAPI reports itself offline on non-Windows systems and skips itself on Windows (the real SAPI engine is
+   checked live instead). `-RenderOnly`, which includes the H.265 test that skips without libx265, reported no skip.
+4. One pre-existing ESLint warning in `AIDirector.tsx` (not introduced by Phase 8).
+
 ## Still to run by the operator on Windows
-1. In `frontend\`: `npm ci`, then `npm test` (or `.\scripts\windows\run-tests.ps1 -Frontend`).
-2. `.\scripts\windows\run-tests.ps1` (full backend suite with FFmpeg 8.1) and `-RenderOnly`.
-3. Restart the backend with `start-backend.ps1` (no `--reload`) and run `check-health.ps1`.
-4. Look at Settings → Diagnostics and Storage clean-up; decide whether to move any items.
+1. Done 2026-11-22: frontend, backend, render tests and health check (see "Final Windows results").
+2. Done 2026-11-22: path-message cause confirmed (HKCU AutoRun to `C:\ProgramData\Anaconda3`; none in HKLM).
+3. Done 2026-11-22: `check-health.ps1` display verified.
+4. Optional, machine setting: finish the AutoRun clean-up (see the path-message section).
