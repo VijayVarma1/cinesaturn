@@ -236,6 +236,20 @@ def test_lfi_conventions_and_provenance_rules():
     assert "real incident photograph" in spec["negative_prompt"] or "photojournalism" in spec["negative_prompt"]
 
 
+def test_transitions_use_fixed_vocabulary():
+    from app.storyboard.schemas import TRANSITIONS, normalise_transition, shot_json_schema
+
+    cases = {"fade in from previous scene's end": "fade_in", "smooth cut": "cut", "cut_to": "cut",
+             "CUT TO:": "cut", "Fade to black.": "fade_to_black", "dissolve": "dissolve", "none": "none",
+             "": "cut", "Match cut on the beam": "match_cut", "a very long poetic description of a transition": "cut"}
+    for raw, expected in cases.items():
+        assert normalise_transition(raw) == expected, raw
+    long = Shot.model_validate({**shots_reply()["shots"][0], "transition": "fade in slowly from the previous scene's final image"})
+    assert long.transition == "fade_in"
+    schema = shot_json_schema(["wide"], ["creative"], [], [], [])
+    assert schema["properties"]["shots"]["items"]["properties"]["transition"]["enum"] == TRANSITIONS
+
+
 def test_shot_checks():
     ids = {"character": {"Mara"}, "location": {"Lighthouse"}, "prop": set()}
     shots = [Shot.model_validate(s) for s in shots_reply()["shots"]]

@@ -22,7 +22,21 @@ SHOT_TYPES = [
 ]
 ANGLES = ["eye_level", "high", "low", "overhead", "dutch", "ground_level"]
 MOVEMENTS = ["static", "pan", "tilt", "push_in", "dolly_in", "dolly_out", "tracking", "handheld", "crane", "zoom"]
+TRANSITIONS = ["cut", "match_cut", "smash_cut", "dissolve", "fade_in", "fade_out", "fade_to_black", "wipe", "none"]
 MAX_SHOTS = 12
+
+
+def normalise_transition(value: str | None) -> str:
+    """Map free-text transitions ('fade in from black', 'smooth cut', 'CUT TO:') onto the fixed vocabulary."""
+    v = (value or "").strip().lower().replace("-", " ").replace("_", " ")
+    if not v or v in ("none", "no transition", "continuous"):
+        return "none" if v else "cut"
+    for needle, result in (("match", "match_cut"), ("smash", "smash_cut"), ("dissolve", "dissolve"),
+                           ("wipe", "wipe"), ("black", "fade_to_black"), ("fade out", "fade_out"),
+                           ("fade", "fade_in")):
+        if needle in v:
+            return result
+    return "cut"
 IMAGE_SPEC_VERSION = "1.0"
 
 ASPECT_SIZES = {  # SDXL-friendly sizes, ~1 megapixel
@@ -78,12 +92,17 @@ class Shot(BaseModel):
     composition: str = Field(default="", max_length=300)
     description: str = Field(min_length=3, max_length=600)  # action only - no appearance
     duration_seconds: float = Field(gt=0, le=120)
-    transition: str = Field(default="cut", max_length=40)
+    transition: str = "cut"
     characters: list[str] = Field(default_factory=list, max_length=8)
     location: str = Field(default="", max_length=80)
     props: list[str] = Field(default_factory=list, max_length=8)
     provenance: str = "creative"
     on_screen_text: str = Field(default="", max_length=200)
+
+    @field_validator("transition", mode="before")
+    @classmethod
+    def _transition(cls, v) -> str:
+        return normalise_transition(v if isinstance(v, str) else None)
 
     @field_validator("shot_type")
     @classmethod
@@ -131,7 +150,7 @@ def shot_json_schema(shot_types: list[str], provenance: list[str], characters: l
             "composition": {"type": "string"},
             "description": {"type": "string"},
             "duration_seconds": {"type": "number"},
-            "transition": {"type": "string"},
+            "transition": {"type": "string", "enum": TRANSITIONS},
             "characters": {"type": "array", "items": enum_or_str(characters)},
             "location": enum_or_str(locations + [""]),
             "props": {"type": "array", "items": enum_or_str(props)},

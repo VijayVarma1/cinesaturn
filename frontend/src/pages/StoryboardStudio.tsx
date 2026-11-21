@@ -292,6 +292,15 @@ export default function StoryboardStudio({ projects, projectsLoading, projectsEr
                           {(scene.status === "pending" || scene.status === "generating") &&
                             <div className="cf-dir-job"><LoaderCircle className="cf-spinner" size={16} /> {scene.status === "pending" ? "Waiting…" : "Planning shots…"}</div>}
                           {scene.error && <div className={scene.status === "failed" ? "cf-stage-error" : "cf-dir-notice small warn"}>{scene.error}</div>}
+                          {scene.status === "failed" && sb.status === "draft" && sb.current && !working && !state.locked && (
+                            <div className="cf-sp-actions">
+                              <button className="cf-stage-btn primary" disabled={busy}
+                                onClick={() => act(() => api.regenerateStoryboardFailed(effectiveId!, sb.id))}>
+                                <RefreshCw size={13} /> Retry this scene
+                              </button>
+                              <small>Only failed scenes are re-planned; the other scenes are kept.</small>
+                            </div>
+                          )}
                           {scene.checks.errors.length > 0 && <ul className="cf-plan-errors">{scene.checks.errors.map((e, i) => <li key={i}><TriangleAlert size={13} /> {e}</li>)}</ul>}
                           {scene.checks.warnings.length > 0 && <ul className="cf-plan-warnings">{scene.checks.warnings.map((w, i) => <li key={i}><TriangleAlert size={13} /> {w}</li>)}</ul>}
                           <div className="cf-shot-grid">
