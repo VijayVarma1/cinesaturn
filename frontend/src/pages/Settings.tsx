@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 
 import { api } from "../api/client";
-import type { AIModel, AIProvider, AIRuntime, AITask, GenerationJob } from "../types";
+import type { AIModel, AIProvider, AIRuntime, AITask, GenerationJob, GpuOwnership } from "../types";
 
 type Snapshot = {
   providers: AIProvider[];
@@ -35,6 +35,49 @@ async function fetchSnapshot(): Promise<Snapshot> {
     api.aiRuntime(),
   ]);
   return { providers, models, tasks, runtime };
+}
+
+function GpuOwner({ onChange }: { onChange: () => void }) {
+  const [state, setState] = useState<GpuOwnership | null>(null);
+  const [message, setMessage] = useState("");
+  const [working, setWorking] = useState(false);
+
+  useEffect(() => {
+    api.gpuState().then(setState).catch(() => setState(null));
+  }, []);
+
+  async function recover() {
+    setWorking(true);
+    setMessage("");
+    try {
+      const next = await api.gpuRecover();
+      setState(next);
+      setMessage("Recovered: no engine holds GPU memory.");
+      onChange();
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : "Recovery failed.");
+      api.gpuState().then(setState).catch(() => undefined);
+    } finally {
+      setWorking(false);
+    }
+  }
+
+  if (!state) return null;
+  return (
+    <div className="cf-gpu-state">
+      <strong>Owner:</strong>
+      <span className={`cf-brief-pill ${state.state === "recovery_required" ? "pending" : state.state === "idle" ? "complete" : ""}`}>
+        {state.state.replace("_", " ")}
+      </span>
+      <small>{state.detail}</small>
+      {state.state === "recovery_required" && (
+        <button className="cf-stage-btn primary" onClick={recover} disabled={working}>
+          {working ? <LoaderCircle className="cf-spinner" size={13} /> : <RefreshCw size={13} />} Recover GPU
+        </button>
+      )}
+      {message && <small>{message}</small>}
+    </div>
+  );
 }
 
 export default function Settings() {
@@ -80,12 +123,9 @@ export default function Settings() {
     setUnloading(true);
     setNotice("");
     try {
-      const result = await api.aiUnload(providerId);
-      setNotice(
-        result.unloaded.length
-          ? `Unloaded ${result.unloaded.join(", ")}. GPU memory is released within a few seconds.`
-          : "No models were loaded.",
-      );
+      void providerId;
+      const result = await api.gpuRelease();
+      setNotice(`GPU released and confirmed: ${result.detail}`);
       await refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unload failed.");
@@ -219,12 +259,13 @@ export default function Settings() {
               <button
                 className="cf-stage-btn"
                 onClick={() => unload("ollama")}
-                disabled={unloading || snapshot.runtime.loaded_models.length === 0}
+                disabled={unloading}
               >
                 {unloading ? <LoaderCircle className="cf-spinner" size={13} /> : <HardDrive size={13} />}
                 Free GPU memory
               </button>
             </div>
+            <GpuOwner onChange={refresh} />
             {snapshot.runtime.gpu_exclusive && (
               <small className="cf-muted-note">
                 Exclusive GPU mode: one AI job runs at a time, because text models and image models cannot share 12 GB.

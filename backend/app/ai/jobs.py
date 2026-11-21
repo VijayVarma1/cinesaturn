@@ -111,8 +111,18 @@ def _execute(db: Session, job: GenerationJob) -> None:
         _fail(db, job, "configuration_error", str(exc))
         return
 
+    from app.ai import gpu
+
+    providers = {p.id: p for p in get_config().providers}
     last_error: ProviderError | None = None
     for model in candidates:
+        # Local text models share the GPU with image generation: make the text engine the verified owner first.
+        if get_config().gpu_exclusive and providers[model.provider].kind in ("ollama", "openai_compatible"):
+            try:
+                gpu.acquire(db, "text")
+            except gpu.GpuUnavailable as exc:
+                last_error = ProviderError(exc.message, code="gpu_unavailable")
+                break
         options = {**model.default_options, **task_config.options, **(request.get("options") or {})}
         think = task_config.think if task_config.think is not None else model.think
         job.provider_id, job.model_id = model.provider, model.id

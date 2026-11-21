@@ -29,6 +29,7 @@ import "./App.css";
 import "./styles/production.css";
 import "./styles/screenplay.css";
 import "./styles/storyboard.css";
+import "./styles/images.css";
 import AIDirector from "./AIDirector";
 import { api } from "./api/client";
 import ProjectTabs from "./components/ProjectTabs";
@@ -36,10 +37,11 @@ import MyProjects from "./pages/MyProjects";
 import ScreenplayStudio from "./pages/ScreenplayStudio";
 import SettingsPage from "./pages/Settings";
 import StoryboardStudio from "./pages/StoryboardStudio";
+import ImageStudio from "./pages/ImageStudio";
 import WorkflowLibrary from "./pages/WorkflowLibrary";
 import type { Project, WorkflowSummary } from "./types";
 
-type Page = "dashboard" | "projects" | "workflows" | "ai-director" | "screenplay" | "storyboard" | "settings";
+type Page = "dashboard" | "projects" | "workflows" | "ai-director" | "screenplay" | "storyboard" | "images" | "settings";
 
 const PAGE_TITLES: Record<Page, string> = {
   dashboard: "Dashboard",
@@ -48,6 +50,7 @@ const PAGE_TITLES: Record<Page, string> = {
   "ai-director": "AI Director",
   screenplay: "Screenplay Studio",
   storyboard: "Storyboard Studio",
+  images: "Image Studio",
   settings: "Settings",
 };
 
@@ -280,6 +283,17 @@ function App() {
               <Images size={18} /> Storyboards
             </a>
 
+            <a
+                className={`nav-item ${activePage === "images" ? "active" : ""}`}
+                href="#"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setActivePage("images");
+                }}
+            >
+              <Video size={18} /> Image Studio
+            </a>
+
             <a className="nav-item" href="#" onClick={(e) => e.preventDefault()}>
               <FolderOpen size={18} /> Asset Library
             </a>
@@ -361,6 +375,13 @@ function App() {
               />
           ) : activePage === "storyboard" ? (
               <StoryboardStudio
+                  projects={projects}
+                  projectsLoading={loading}
+                  projectsError={error}
+                  onOpenProject={setSelectedProject}
+              />
+          ) : activePage === "images" ? (
+              <ImageStudio
                   projects={projects}
                   projectsLoading={loading}
                   projectsError={error}
@@ -565,7 +586,7 @@ function App() {
             )}
 
             <footer className="footer">
-              <span>CineForge AI Studio · Version 0.6.0</span>
+              <span>CineForge AI Studio · Version 0.7.0</span>
               <span>Craft your vision.</span>
             </footer>
           </section>

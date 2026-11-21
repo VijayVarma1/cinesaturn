@@ -411,3 +411,53 @@ export type StoryboardState = {
     scenes: StoryboardSceneView[];
   } | null;
 };
+
+export type GpuOwnership = {
+  state: "idle" | "text" | "image" | "releasing" | "recovery_required";
+  detail: string;
+  evidence: Record<string, unknown>;
+  updated_at: string;
+};
+
+export type ImageAsset = {
+  id: number;
+  shot_id: string;
+  variant: number;
+  status: "candidate" | "approved" | "rejected";
+  width: number | null;
+  height: number | null;
+  seed: number;
+  spec_version: string;
+  prompt: string;
+  disclosure_label: string | null;
+  generation: Record<string, unknown>;
+  review_note: string;
+  created_at: string;
+  reviewed_at: string | null;
+};
+
+export type ImageShot = {
+  shot_id: string;
+  scene: number;
+  shot: { shot_type: string; camera_angle: string; movement: string; lens: string; duration_seconds: number; transition: string; description: string };
+  prompt: string;
+  disclosure_label: string | null;
+  width: number;
+  height: number;
+  assets: ImageAsset[];
+  approved_asset_id: number | null;
+  job: { id: string; status: string; error: string | null } | null;
+};
+
+export type ImageState = {
+  project_id: number;
+  comfyui: { status: string; version?: string | null; detail?: string };
+  gpu: GpuOwnership;
+  stage_status: string | null;
+  locked: boolean;
+  storyboard: { id: number; version: number } | null;
+  shots: ImageShot[];
+  active_jobs?: number;
+  approved_count?: number;
+  image_count?: number;
+};

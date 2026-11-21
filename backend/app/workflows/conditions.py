@@ -107,7 +107,15 @@ def _storyboard_approved(db: Session, project: Project) -> str | None:
     return None
 
 
+def _images_approved(db: Session, project: Project) -> str | None:
+    from app.images.service import all_shots_approved
+
+    reason = _storyboard_approved(db, project)
+    return reason or all_shots_approved(db, project)
+
+
 CONDITIONS: dict[str, tuple[str, ConditionCheck]] = {
+    "images_approved": ("Every shot of the approved storyboard has an approved image", _images_approved),
     "identities_locked": ("Every character and location has a locked visual identity", _identities_locked),
     "storyboard_approved": ("A storyboard for the approved screenplay has been approved", _storyboard_approved),
     "screenplay_approved": ("A screenplay written from the approved plan has been approved", _screenplay_approved),

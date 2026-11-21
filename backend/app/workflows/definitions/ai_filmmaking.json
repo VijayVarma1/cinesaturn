@@ -128,7 +128,10 @@
       ]
     },
     {
-      "key": "image_generation"
+      "key": "image_generation",
+      "exit_conditions": [
+        "images_approved"
+      ]
     },
     {
       "key": "video_generation"

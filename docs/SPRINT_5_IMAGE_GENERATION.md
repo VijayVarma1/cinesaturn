@@ -1,0 +1,42 @@
+# Sprint 5 — Image Generation Engine & GPU coordination (v0.7.0)
+
+## GPU coordinator (`app/ai/gpu.py`, table `gpu_state`)
+States: `idle → text | image → releasing → idle`, plus `recovery_required`.
+- **Stored state is a hint only.** On startup and on every acquire, ownership is derived from live readings:
+  Ollama `/api/ps` (loaded models), ComfyUI `/queue` + `/system_stats` `torch_vram_total` (memory held by its
+  process), and nvidia-smi.
+- **An unload/free response is not proof.** ComfyUI's `POST /free` only sets a flag; Ollama's unload returns at once.
+  A release is confirmed only when the engine itself reports holding nothing (Ollama: no loaded models; ComfyUI:
+  empty queue and < 512 MiB held), polled for up to 45 s.
+- **Free VRAM is measured, never assumed.** Before an image job, ComfyUI's reported free VRAM must cover the
+  checkpoint (7 GB) + 1 GB margin; other apps' usage is accounted for automatically.
+- `recovery_required` on: release timeout, both engines holding memory, insufficient VRAM. Nothing acquires the GPU
+  until Settings → **Recover GPU** confirms a clean reading.
+- Text jobs now acquire the GPU for Ollama through the coordinator (frees ComfyUI first if it holds memory).
+
+## Image engine (`app/images/service.py`)
+- Input: approved, current storyboard → provider-independent image specs (v1.1). ComfyUI is the first executor.
+- ComfyUI graph = the manually verified workflow (checkpoint, 2× CLIP encode, empty latent, KSampler, VAE decode,
+  save). Settings: 30 steps, CFG 4.5, dpmpp_2m / karras (in `config/ai_providers.json`; tune after live review).
+- Each image = generation job + **Asset** with the **frozen spec** and generation settings (checkpoint, sampler,
+  seed, ComfyUI prompt id, duration). Later changes to prompt assembly never alter an existing image's record.
+- Files: `backend/data/assets/project_<id>/storyboard_<id>/<shot_id>_vNN.png` (G: drive), SHA-256 recorded.
+- Variants: deterministic seeds derived from the shot seed; up to 5 per shot.
+- Review: approve (one per shot) / reject / reset. Stage gate `images_approved`: every shot needs an approved image.
+
+## API
+`GET /api/projects/{id}/images` · `POST …/images/generate {mode: missing|selected, shot_ids}` ·
+`POST /api/assets/{id}/approve|reject|reset` · `GET /api/assets/{id}/file` ·
+`GET /api/ai/gpu` · `POST /api/ai/gpu/reconcile|release|recover`
+
+## Frontend
+Image Studio (sidebar): ComfyUI + GPU status, generate missing / new variants for selected shots, variant review with
+approve/reject, enlarge. Settings: GPU owner panel with Recover; "Free GPU memory" now releases through the coordinator.
+
+## Tests: 121 (was 111)
+Ownership from live readings; both-engines → recovery; unload response not trusted; ComfyUI free verified;
+insufficient measured VRAM; end-to-end generation with frozen spec and files; variants; review + stage gate;
+text-after-image frees ComfyUI; ComfyUI execution error isolated to one shot.
+
+## Live verification
+Pending: ComfyUI must be started. Backend live: 0.7.0, migration 0007, GPU reconciled to idle from live readings.

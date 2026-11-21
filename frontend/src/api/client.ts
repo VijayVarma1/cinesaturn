@@ -10,6 +10,9 @@ import type {
   SceneContent,
   ScreenplayState,
   StoryboardState,
+  GpuOwnership,
+  ImageAsset,
+  ImageState,
   GenerationJob,
   Project,
   ProjectDocument,
@@ -227,6 +230,17 @@ export const api = {
     }),
   storyboardSpecsUrl: (projectId: number, storyboardId: number) =>
     `${API_URL}/api/projects/${projectId}/storyboard/${storyboardId}/image-specs.json`,
+  imageState: (projectId: number) => request<ImageState>(`/api/projects/${projectId}/images`),
+  generateImages: (projectId: number, mode: "missing" | "selected", shotIds?: string[]) =>
+    request<{ queued: number; job_ids: string[] }>(`/api/projects/${projectId}/images/generate`, {
+      method: "POST",
+      body: JSON.stringify({ mode, shot_ids: shotIds ?? null }),
+    }),
+  reviewAsset: (assetId: number, decision: "approve" | "reject" | "reset", note = "") =>
+    request<ImageAsset>(`/api/assets/${assetId}/${decision}`, { method: "POST", body: JSON.stringify({ note }) }),
+  gpuState: () => request<GpuOwnership & { live: Record<string, unknown> }>("/api/ai/gpu"),
+  gpuRelease: () => request<GpuOwnership>("/api/ai/gpu/release", { method: "POST" }),
+  gpuRecover: () => request<GpuOwnership>("/api/ai/gpu/recover", { method: "POST" }),
   storyboardCsvUrl: (projectId: number, storyboardId: number) =>
     `${API_URL}/api/projects/${projectId}/storyboard/${storyboardId}/shot-list.csv`,
 };

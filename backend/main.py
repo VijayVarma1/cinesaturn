@@ -14,6 +14,7 @@ from app.api.briefs import router as briefs_router
 from app.api.director import router as director_router
 from app.api.screenplay import router as screenplay_router
 from app.api.storyboard import router as storyboard_router
+from app.api.images import router as images_router
 from app.api.incident_documents import router as incident_documents_router
 from app.api.project_documents import router as project_documents_router
 from app.api.projects import router as projects_router
@@ -40,6 +41,11 @@ async def lifespan(_app: FastAPI):
         recover_interrupted_jobs(db)
         recover_interrupted_screenplays(db)
         recover_interrupted_storyboards(db)
+        try:  # never trust the stored GPU owner after a restart
+            from app.ai.gpu import reconcile
+            reconcile(db)
+        except Exception:  # pragma: no cover - reported in Settings, never blocks startup
+            pass
     yield
 
 
@@ -60,6 +66,7 @@ app.include_router(ai_router)
 app.include_router(director_router)
 app.include_router(screenplay_router)
 app.include_router(storyboard_router)
+app.include_router(images_router)
 
 app.add_middleware(
     CORSMiddleware,

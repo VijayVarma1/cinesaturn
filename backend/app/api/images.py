@@ -1,0 +1,106 @@
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
+from fastapi.responses import FileResponse
+from pydantic import BaseModel, Field
+from sqlalchemy.orm import Session
+
+from app.ai import gpu
+from app.core.database import get_db
+from app.images import service
+from app.images.service import ImageError
+from app.models import Project
+
+router = APIRouter(tags=["Images & GPU"])
+
+
+class GenerateRequest(BaseModel):
+    mode: str = Field(default="missing", pattern="^(missing|selected)$")
+    shot_ids: list[str] | None = Field(default=None, max_length=100)
+
+
+class ReviewRequest(BaseModel):
+    note: str = Field(default="", max_length=1000)
+
+
+def _project(db: Session, project_id: int, writable: bool = False) -> Project:
+    project = db.get(Project, project_id)
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+    if writable and project.archived_at is not None:
+        raise HTTPException(status_code=409, detail="Archived projects are read-only")
+    return project
+
+
+def _call(fn, *args):
+    try:
+        return fn(*args)
+    except ImageError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
+    except gpu.GpuUnavailable as exc:
+        raise HTTPException(status_code=409, detail=exc.message) from exc
+
+
+@router.get("/api/projects/{project_id}/images")
+def get_state(project_id: int, db: Session = Depends(get_db)):
+    return service.state(db, _project(db, project_id))
+
+
+@router.post("/api/projects/{project_id}/images/generate", status_code=202)
+def generate(project_id: int, body: GenerateRequest, background: BackgroundTasks, db: Session = Depends(get_db)):
+    project = _project(db, project_id, True)
+    job_ids = _call(service.start_images, db, project, body.shot_ids, body.mode)
+    background.add_task(service.run_image_batch, job_ids)
+    return {"queued": len(job_ids), "job_ids": job_ids}
+
+
+@router.post("/api/assets/{asset_id}/{decision}")
+def review(asset_id: int, decision: str, body: ReviewRequest | None = None, db: Session = Depends(get_db)):
+    if decision not in ("approve", "reject", "reset"):
+        raise HTTPException(status_code=404, detail="Not found")
+    asset = _call(service.review, db, asset_id, decision, body.note if body else "")
+    return service.serialize_asset(asset)
+
+
+@router.get("/api/assets/{asset_id}/file")
+def asset_file(asset_id: int, db: Session = Depends(get_db)):
+    return FileResponse(_call(service.asset_file, db, asset_id), media_type="image/png")
+
+
+# ---- GPU coordinator
+@router.get("/api/ai/gpu")
+def gpu_state(db: Session = Depends(get_db)):
+    return {**gpu.current(db), "live": gpu.readings()}
+
+
+@router.post("/api/ai/gpu/reconcile")
+def gpu_reconcile(db: Session = Depends(get_db)):
+    from app.ai.jobs import GPU_LOCK
+
+    with GPU_LOCK:
+        gpu.reconcile(db)
+    return gpu.current(db)
+
+
+@router.post("/api/ai/gpu/release")
+def gpu_release(db: Session = Depends(get_db)):
+    from app.ai.jobs import GPU_LOCK
+
+    if not GPU_LOCK.acquire(timeout=1):
+        raise HTTPException(status_code=409, detail="A GPU job is running. Wait for it to finish.")
+    try:
+        _call(gpu.release, db)
+    finally:
+        GPU_LOCK.release()
+    return gpu.current(db)
+
+
+@router.post("/api/ai/gpu/recover")
+def gpu_recover(db: Session = Depends(get_db)):
+    from app.ai.jobs import GPU_LOCK
+
+    if not GPU_LOCK.acquire(timeout=1):
+        raise HTTPException(status_code=409, detail="A GPU job is running. Wait for it to finish.")
+    try:
+        _call(gpu.recover, db)
+    finally:
+        GPU_LOCK.release()
+    return gpu.current(db)

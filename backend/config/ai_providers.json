@@ -79,8 +79,14 @@
       "capabilities": [
         "image_generation"
       ],
-      "vram_gb": 8.0,
-      "notes": "SDXL checkpoint in ai-engine/models/checkpoints."
+      "vram_gb": 7.0,
+      "notes": "SDXL checkpoint (ai-engine/models/checkpoints). Settings follow the checkpoint's recommended range; tune after live review.",
+      "default_options": {
+        "steps": 30,
+        "cfg": 4.5,
+        "sampler": "dpmpp_2m",
+        "scheduler": "karras"
+      }
     }
   ],
   "tasks": {

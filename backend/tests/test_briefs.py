@@ -99,7 +99,7 @@ def test_stage_payload_reports_conditions(make_project, client):
     assert brief_stage["exit_conditions"][0]["name"] == "brief_complete"
     assert brief_stage["exit_conditions"][0]["satisfied"] is False
 
-    images = next(s for s in stages if s["key"] == "image_generation")  # engine not built yet (Sprint 5)
+    images = next(s for s in stages if s["key"] == "video_generation")  # engine not built yet (Sprint 6)
     assert images["manual"] is True and images["exit_conditions"] == []
     screenplay = next(s for s in stages if s["key"] == "screenplay")  # gated since Sprint 3
     assert screenplay["manual"] is False and screenplay["exit_conditions"][0]["name"] == "screenplay_approved"

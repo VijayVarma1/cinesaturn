@@ -242,6 +242,8 @@ def test_plan_warnings_are_computed_not_trusted(client, make_project, ollama):
 
 def test_truncated_output_reports_context_limit(client, make_project):
     def truncated(request):
+        if request.url.path != "/api/chat":
+            return httpx.Response(200, json={"models": []})
         body = json.loads(request.content)
         return httpx.Response(200, json={"model": body["model"], "message": {"content": '{"concepts": ['}, "done_reason": "length"})
 

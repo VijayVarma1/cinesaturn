@@ -1,0 +1,19 @@
+
+/* ===== Sprint 5: Image Studio + GPU ===== */
+.cf-img-status { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; color: #a6a0b2; font-size: 13px; }
+.cf-img-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); align-items: start; gap: 14px; }
+.cf-img-shot { display: flex; flex-direction: column; gap: 8px; padding: 14px; border: 1px solid #262230; border-radius: 10px; background: #0f0d15; }
+.cf-img-shot.approved { border-color: #2c4a63; }
+.cf-img-shot header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.cf-img-shot header label { display: flex; align-items: center; gap: 8px; text-transform: capitalize; }
+.cf-img-shot header small { color: #756e83; font-size: 11px; }
+.cf-img-shot p { margin: 0; font-size: 12px; line-height: 1.45; }
+.cf-variants { display: grid; gap: 8px; }
+.cf-variant { margin: 0; border: 1px solid #262230; border-radius: 8px; overflow: hidden; background: #121019; }
+.cf-variant.approved { border-color: #78b7ff; }
+.cf-variant.rejected { opacity: 0.45; }
+.cf-variant img { display: block; width: 100%; height: auto; cursor: zoom-in; }
+.cf-variant figcaption { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; color: #817b8c; font-size: 11px; }
+.cf-variant-actions { display: flex; gap: 6px; padding: 0 8px 8px; }
+.cf-enlarged { max-width: 92vw; max-height: 88vh; border-radius: 8px; box-shadow: 0 20px 80px rgba(0, 0, 0, 0.6); }
+.cf-gpu-state { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; }

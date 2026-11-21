@@ -52,6 +52,17 @@ def client():
         yield test_client
 
 
+@pytest.fixture(autouse=True)
+def reset_gpu_state(client):
+    """Each test starts with an idle GPU record (tests share one database)."""
+    from app.ai import gpu
+    from app.core.database import SessionLocal
+
+    with SessionLocal() as db:
+        gpu._set(db, gpu.GPU_IDLE, "test reset", {})
+    yield
+
+
 @pytest.fixture
 def legacy_db(tmp_path) -> Path:
     """A database file identical in shape and content to v0.2."""
