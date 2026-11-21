@@ -32,7 +32,7 @@ Full suite: **150 passed** (dev VM, FFmpeg 4.4). Frontend: tsc clean, eslint 0 e
 | Piper | correctly reported "not installed" | live |
 | Generate all 25 lines | 25/25 succeeded, 110 s of speech in ~12 s (CPU), exact text, 48 kHz | live |
 | Take level (VM ffmpeg on the real file) | −19.9 LUFS, peak −0.29 dBFS, natural pauses ~0.9 s → silence threshold raised to 1.5 s | live data |
-| Mixdown / QA / mux with FFmpeg 8.1 | **not live-tested**: rendering requires approved takes, which only the user can give | unit + integration (FFmpeg 4.4) |
+| Mixdown / QA / mux with FFmpeg 8.1 | integration tests passed on the Windows workstation (user's test run, 2026-11-21); not yet run on project 4's real takes, which need human approval | integration (FFmpeg 4.4 + 8.1) |
 | Audio Studio UI | type-checked and linted; **user visual check outstanding** | manual pending |
 
 ## Human decisions (not taken)

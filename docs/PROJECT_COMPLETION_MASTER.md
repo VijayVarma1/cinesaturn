@@ -59,7 +59,7 @@ Living document. Updated at the end of every phase. Last update: 2026-11-21 (Pha
 | Date | Backend | Frontend |
 |---|---|---|
 | 2026-11-21 Phase 1 | 128 passed | tsc clean, eslint 0 errors (1 pre-existing warning) |
-| 2026-11-21 Phase 5 | 161 passed | tsc clean, eslint 0 errors |
+| 2026-11-21 Phase 5 | 161 passed (dev VM); Windows: 160 passed + 1 expected skip (off-Windows SAPI check), FFmpeg 8.1 | tsc clean, eslint 0 errors; Windows `npm run build` OK |
 | 2026-11-21 Phase 4 | 154 passed | tsc clean, eslint 0 errors |
 | 2026-11-21 Phase 3 | 150 passed | tsc clean, eslint 0 errors |
 | 2026-11-21 Phase 2 | 140 passed (incl. real FFmpeg renders in dev VM, FFmpeg 4.4) | tsc clean, eslint 0 errors |

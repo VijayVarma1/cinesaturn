@@ -27,7 +27,8 @@ unintended black segment and silent audio. Full suite: **154 passed**. Frontend:
 |---|---|---|
 | v0.10.0 running; `/api/render/profiles` | 4 profiles; title/label font found: `C:/Windows/Fonts/segoeui.ttf` | live |
 | Final render gate on project 4 | correctly refused: timeline v2 not approved | live |
-| A real final render with FFmpeg 8.1 | **not yet possible** — needs the human approvals H-5..H-7 (takes, mix, timeline) | integration-tested with FFmpeg 4.4 only |
+| Final render pipeline with FFmpeg 8.1 (title cards, soft + burned subtitles, H.264 + H.265, QA) | integration tests passed on the Windows workstation (user's test run, 2026-11-21) | integration (FFmpeg 4.4 + 8.1) |
+| A final render of project 4's real film | needs the human approvals H-5..H-7 (takes, mix, timeline) | not yet run |
 | 4K render time | not measured | not tested |
 
 ## Defects found and fixed during the phase
