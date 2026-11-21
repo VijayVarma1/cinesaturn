@@ -9,7 +9,7 @@ Living document. Updated at the end of every phase. Last update: 2026-11-21 (Pha
 | 1 Close image generation | **Done** — see SPRINT_5_CLOSURE_REPORT.md; human decisions H-1..H-4 open |
 | 2 Editing & assembly engine | **Backend done + live-verified; Editing Studio UI built** (B-03..B-06). Pending: user UI check |
 | 3 Audio | **Done (v0.9.0)** — see PHASE_3_AUDIO_ENGINE.md. Live: speech generation; mixdown awaits human take approval |
-| 4 Final rendering | Not started |
+| 4 Final rendering + QA | **Done (v0.10.0)** — see PHASE_4_RENDERING_AND_QA.md. Windows final render awaits human approvals H-5..H-7 |
 | 5 Automated QA | Not started |
 | 6 Workflow expansion | Not started (3 workflows exist: ai_filmmaking, industrial_safety_lfi, product_explainer) |
 | 7 LFI completion | Not started (structured_findings.py v0.2.0 preserved) |
@@ -59,6 +59,7 @@ Living document. Updated at the end of every phase. Last update: 2026-11-21 (Pha
 | Date | Backend | Frontend |
 |---|---|---|
 | 2026-11-21 Phase 1 | 128 passed | tsc clean, eslint 0 errors (1 pre-existing warning) |
+| 2026-11-21 Phase 4 | 154 passed | tsc clean, eslint 0 errors |
 | 2026-11-21 Phase 3 | 150 passed | tsc clean, eslint 0 errors |
 | 2026-11-21 Phase 2 | 140 passed (incl. real FFmpeg renders in dev VM, FFmpeg 4.4) | tsc clean, eslint 0 errors |
 

@@ -150,10 +150,16 @@
     },
     {
       "key": "quality_review",
-      "requires_approval": true
+      "requires_approval": true,
+      "exit_conditions": [
+        "final_render_qa_passed"
+      ]
     },
     {
-      "key": "final_export"
+      "key": "final_export",
+      "exit_conditions": [
+        "final_film_approved"
+      ]
     }
   ],
   "director": {

@@ -31,3 +31,5 @@
 .cf-ed-history summary { cursor: pointer; color: #a6a0b2; }
 .cf-ed-history ul { margin: 8px 0 0; padding-left: 18px; font-size: 12px; color: #a6a0b2; line-height: 1.8; }
 @media (max-width: 1100px) { .cf-ed-clip { grid-template-columns: 140px 1fr; } .cf-ed-thumb { width: 140px; } }
+.cf-final-job { display: flex; flex-direction: column; gap: 6px; padding: 10px; border: 1px solid #262230; border-radius: 8px; }
+.cf-ed-settings input:not([type]) { width: 180px; }

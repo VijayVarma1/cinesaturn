@@ -9,8 +9,10 @@ Updated 2026-11-21 (after Phase 3). Done items stay listed for traceability.
 | B-02 | Stage records lag artifact approvals → human-triggered "bring stages up to date" | open (Phase 5) |
 | B-03..B-06 | Timelines, validation, Editing Studio, preview renders | ✅ Phase 2 |
 | B-07 | Audio engine | ✅ Phase 3 |
-| B-08 | Final renderer (H.264/H.265, 1080p/4K/9:16/1:1, burned/soft subtitles, title cards, queue, retry) | Phase 4 |
-| B-09 | Production QA report (video+audio+subtitles) | Phase 4 |
+| B-08 | Final renderer | ✅ Phase 4 |
+| B-09 | Production QA report | ✅ Phase 4 |
+| B-20 | First real final render on Windows FFmpeg 8.1 (after H-5..H-7) | open |
+| B-21 | Branding layer for title cards (logo) | open |
 | B-10 | Workflow expansion + Product Explainer end-to-end | Phase 7 |
 | B-11 | LFI evidence chain on structured_findings v0.2.0 | Phase 6 |
 | B-12 | Packaging (Tauri / portable), clean-machine test | Phase 9 |
@@ -31,3 +33,4 @@ Updated 2026-11-21 (after Phase 3). Done items stay listed for traceability.
 | H-5 | Voices per speaker + approval of the 25 speech takes (project 4) | Needed before the mix can render live |
 | H-6 | Mix approval after listening | Completes the audio stage |
 | H-7 | Timeline approval (project 4, v2 draft) | Completes the editing stage |
+| H-8 | Final film approval after watching | Completes final export |

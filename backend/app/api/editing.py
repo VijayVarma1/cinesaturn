@@ -111,3 +111,64 @@ def renderer_health(refresh: bool = False):
     if refresh:
         ffmpeg.discover.cache_clear()
     return ffmpeg.discover()
+
+
+class FinalRequest(BaseModel):
+    profile: str = Field(default="1080p", pattern="^(1080p|2160p|vertical_1080|square_1080)$")
+    codec: str = Field(default="h264", pattern="^(h264|h265)$")
+    subtitles: str = Field(default="soft", pattern="^(none|soft|burned)$")
+    intro_text: str = Field(default="", max_length=200)
+    outro_text: str = Field(default="", max_length=200)
+    intro_seconds: float = Field(default=4.0, ge=1, le=15)
+    outro_seconds: float = Field(default=4.0, ge=1, le=15)
+
+
+@router.post("/api/projects/{project_id}/timeline/{timeline_id}/final", status_code=202)
+def start_final(project_id: int, timeline_id: int, body: FinalRequest, background: BackgroundTasks,
+                db: Session = Depends(get_db)):
+    from app.editing import final
+
+    project = _project(db, project_id, writable=True)
+    job = _call(final.start_final, db, project, timeline_id, body.model_dump())
+    background.add_task(final.run_final, job.id)
+    return render.serialize(job)
+
+
+@router.post("/api/projects/{project_id}/renders/{job_id}/retry", status_code=202)
+def retry_final(project_id: int, job_id: str, background: BackgroundTasks, db: Session = Depends(get_db)):
+    from app.editing import final
+
+    project = _project(db, project_id, writable=True)
+    job = _call(final.retry, db, project, job_id)
+    background.add_task(final.run_final, job.id)
+    return render.serialize(job)
+
+
+@router.post("/api/projects/{project_id}/renders/{job_id}/approve")
+def approve_film(project_id: int, job_id: str, body: Approve, db: Session = Depends(get_db)):
+    from app.editing import final
+
+    project = _project(db, project_id, writable=True)
+    return render.serialize(_call(final.approve_film, db, project, job_id, body.acknowledge_warnings))
+
+
+@router.get("/api/renders/{job_id}/qa.md")
+def qa_report(job_id: str, db: Session = Depends(get_db)):
+    from fastapi.responses import PlainTextResponse
+
+    from app.editing import final
+    from app.models.editing import RenderJob
+
+    job = db.get(RenderJob, job_id)
+    if job is None or job.kind != "final" or not job.output.get("qa"):
+        raise HTTPException(status_code=404, detail="No QA report for this render.")
+    return PlainTextResponse(final.qa_report_markdown(job), media_type="text/markdown",
+                             headers={"Content-Disposition": f'attachment; filename="qa_{job_id[:8]}.md"'})
+
+
+@router.get("/api/render/profiles")
+def render_profiles():
+    from app.editing import final
+
+    return {"profiles": {k: {"format": f, "width": w, "height": h} for k, (f, w, h) in final.PROFILES.items()},
+            "codecs": list(final.CODECS), "font": final.font_path()}

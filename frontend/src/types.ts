@@ -535,7 +535,11 @@ export type RenderJobView = {
   status: "queued" | "running" | "succeeded" | "failed" | "cancelled";
   progress: number;
   settings: Record<string, unknown>;
-  output: { duration?: number; size?: number; expected_duration?: number; sha256?: string };
+  output: {
+    duration?: number; size?: number; expected_duration?: number; sha256?: string; video?: { codec_name?: string };
+    qa?: { passed: boolean; critical: string[]; warnings: string[]; recommendations: string[]; checks: { check: string; passed: boolean; detail: string; at: number[] | null }[] };
+  };
+  approved_at: string | null;
   error: string | null;
   has_file: boolean;
   created_at: string;

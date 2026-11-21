@@ -114,6 +114,18 @@ def _images_approved(db: Session, project: Project) -> str | None:
     return reason or all_shots_approved(db, project)
 
 
+def _final_qa(db: Session, project: Project) -> str | None:
+    from app.editing.final import qa_passed_reason
+
+    return qa_passed_reason(db, project)
+
+
+def _film_approved(db: Session, project: Project) -> str | None:
+    from app.editing.final import film_approved_reason
+
+    return film_approved_reason(db, project)
+
+
 def _audio_approved(db: Session, project: Project) -> str | None:
     from app.audio.mix import audio_approved_reason
 
@@ -127,6 +139,8 @@ def _timeline_approved(db: Session, project: Project) -> str | None:
 
 
 CONDITIONS: dict[str, tuple[str, ConditionCheck]] = {
+    "final_render_qa_passed": ("The latest final render passed production QA (no critical problems)", _final_qa),
+    "final_film_approved": ("A final film has been watched and approved by a person", _film_approved),
     "audio_approved": ("An audio mix built from approved audio has been rendered, checked and approved", _audio_approved),
     "timeline_approved": ("An edit timeline using only approved images has been approved", _timeline_approved),
     "images_approved": ("Every shot of the approved storyboard has an approved image", _images_approved),

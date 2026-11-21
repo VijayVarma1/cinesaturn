@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, Check, Clapperboard, Film, LoaderCircle, Play, RefreshCw, Save, ShieldAlert, Trash2, X } from "lucide-react";
 
 import { api, API_URL } from "../api/client";
+import FinalRenderPanel from "../components/FinalRenderPanel";
 import type { EditingState, Project, TimelineClip, TimelineContent, TimelineView } from "../types";
 
 type Props = {
@@ -284,7 +285,7 @@ export default function EditingStudio({ projects, projectsLoading, projectsError
                         <Play size={14} /> Render preview (640 px)
                       </button>
                     </div>
-                    {state.renders.slice(0, 5).map((r) => (
+                    {state.renders.filter((r) => r.kind !== "final").slice(0, 5).map((r) => (
                       <div key={r.id} className="cf-ed-job">
                         <span>v{state.history.find((h) => h.id === r.timeline_id)?.version ?? "?"} · {r.scene ? `scene ${r.scene}` : "film"}</span>
                         <span className={`cf-brief-pill ${r.status === "succeeded" ? "approved" : r.status === "failed" ? "pending" : ""}`}>{r.status}</span>
@@ -302,6 +303,8 @@ export default function EditingStudio({ projects, projectsLoading, projectsError
                       <video key={lastRender.id} className="cf-ed-player" controls src={`${API_URL}/api/renders/${lastRender.id}/file`} />
                     )}
                   </div>
+
+                  <FinalRenderPanel projectId={effectiveId!} state={state} working={working} act={act} />
 
                   <details className="cf-ed-history">
                     <summary>Version history ({state.history.length})</summary>

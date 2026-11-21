@@ -44,7 +44,7 @@ def output_size(fmt: str, kind: str) -> tuple[int, int]:
 def start_render(db: Session, project: Project, timeline_id: int, kind: str = "preview",
                  scene: int | None = None) -> RenderJob:
     if kind != "preview":
-        raise TimelineError("Final renders arrive with the rendering engine (Phase 4).", 422)
+        raise TimelineError("Final renders use POST /api/projects/{id}/timeline/{timeline_id}/final.", 422)
     tl = _timeline(db, project, timeline_id)
     check = validate(db, project, tl)
     if check["errors"]:
@@ -176,7 +176,8 @@ def _render(db: Session, job: RenderJob) -> None:
 
 def serialize(job: RenderJob) -> dict:
     return {"id": job.id, "timeline_id": job.timeline_id, "kind": job.kind, "scene": job.scene,
-            "status": job.status, "progress": job.progress, "settings": job.settings, "output": job.output,
+            "status": job.status, "progress": job.progress, "settings": job.settings,
+            "output": {k: v for k, v in job.output.items() if k != "timing"}, "approved_at": job.output.get("approved_at"),
             "error": job.error, "has_file": bool(job.relative_path), "created_at": job.created_at,
             "started_at": job.started_at, "finished_at": job.finished_at}
 

@@ -274,6 +274,12 @@ export const api = {
     request<RenderJobView>(`/api/projects/${projectId}/timeline/${timelineId}/render`, {
       method: "POST", body: JSON.stringify({ kind: "preview", scene }),
     }),
+  renderFinal: (projectId: number, timelineId: number, settings: Record<string, unknown>) =>
+    request<RenderJobView>(`/api/projects/${projectId}/timeline/${timelineId}/final`, { method: "POST", body: JSON.stringify(settings) }),
+  retryRender: (projectId: number, jobId: string) =>
+    request<RenderJobView>(`/api/projects/${projectId}/renders/${jobId}/retry`, { method: "POST" }),
+  approveFilm: (projectId: number, jobId: string, acknowledge: boolean) =>
+    request<RenderJobView>(`/api/projects/${projectId}/renders/${jobId}/approve`, { method: "POST", body: JSON.stringify({ acknowledge_warnings: acknowledge }) }),
   cancelRender: (projectId: number, jobId: string) =>
     request<RenderJobView>(`/api/projects/${projectId}/renders/${jobId}/cancel`, { method: "POST" }),
   audioState: (projectId: number) => request<AudioState>(`/api/projects/${projectId}/audio`),
