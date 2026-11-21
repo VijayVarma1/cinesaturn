@@ -190,13 +190,16 @@ def _asset(db: Session, asset_id: int) -> Asset:
 def review(db: Session, asset_id: int, decision: str, note: str = "") -> Asset:
     asset = _asset(db, asset_id)
     project = db.get(Project, asset.project_id)
-    stage = _stage(db, project.id, "image_generation")
+    stage_key = "audio_production" if asset.kind == "audio" else "image_generation"
+    stage = _stage(db, project.id, stage_key)
     if stage is not None and stage.status in ("in_review", "approved", "completed"):
-        raise ImageError("The Image generation stage is in review or approved. Reopen it to change approvals.")
+        raise ImageError(f"The {stage_key.replace('_', ' ')} stage is in review or approved. Reopen it to change approvals.")
     if decision == "approve":
-        for other in db.scalars(select(Asset).where(Asset.storyboard_id == asset.storyboard_id,
-                                                    Asset.shot_id == asset.shot_id, Asset.status == "approved",
-                                                    Asset.id != asset.id)):
+        # one approved take per shot/line; imported audio (no shot_id) can have many approved files
+        others = [] if asset.shot_id is None else db.scalars(select(Asset).where(
+            Asset.project_id == asset.project_id, Asset.kind == asset.kind, Asset.storyboard_id == asset.storyboard_id,
+            Asset.shot_id == asset.shot_id, Asset.status == "approved", Asset.id != asset.id))
+        for other in others:
             other.status = "candidate"
         asset.status = "approved"
     elif decision == "reject":

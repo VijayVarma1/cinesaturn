@@ -8,5 +8,6 @@ from app.models.screenplay import Screenplay, ScreenplayScene
 from app.models.storyboard import Storyboard, StoryboardScene, VisualIdentity
 from app.models.gpu_asset import Asset, GpuState
 from app.models.editing import RenderJob, Timeline
+from app.models.audio import AudioMix, VoiceProfile
 
-__all__ = ["Project", "ProjectStage", "ProjectBrief", "ProjectDocument", "GenerationJob", "DirectorOutput", "Screenplay", "ScreenplayScene", "Storyboard", "StoryboardScene", "VisualIdentity", "Asset", "GpuState", "Timeline", "RenderJob"]
+__all__ = ["Project", "ProjectStage", "ProjectBrief", "ProjectDocument", "GenerationJob", "DirectorOutput", "Screenplay", "ScreenplayScene", "Storyboard", "StoryboardScene", "VisualIdentity", "Asset", "GpuState", "Timeline", "RenderJob", "AudioMix", "VoiceProfile"]

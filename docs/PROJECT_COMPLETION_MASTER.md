@@ -8,7 +8,7 @@ Living document. Updated at the end of every phase. Last update: 2026-11-21 (Pha
 | 0 Audit | Done 2026-11-21 |
 | 1 Close image generation | **Done** — see SPRINT_5_CLOSURE_REPORT.md; human decisions H-1..H-4 open |
 | 2 Editing & assembly engine | **Backend done + live-verified; Editing Studio UI built** (B-03..B-06). Pending: user UI check |
-| 3 Audio | Not started |
+| 3 Audio | **Done (v0.9.0)** — see PHASE_3_AUDIO_ENGINE.md. Live: speech generation; mixdown awaits human take approval |
 | 4 Final rendering | Not started |
 | 5 Automated QA | Not started |
 | 6 Workflow expansion | Not started (3 workflows exist: ai_filmmaking, industrial_safety_lfi, product_explainer) |
@@ -53,12 +53,13 @@ Living document. Updated at the end of every phase. Last update: 2026-11-21 (Pha
 
 ## Database migration history
 0001 baseline · 0002 workflows · 0003 briefs/documents/jobs · 0004 director · 0005 screenplays ·
-0006 storyboards · 0007 gpu_state + assets · 0008 timelines + render_jobs. Each migration runs after an automatic backup.
+0006 storyboards · 0007 gpu_state + assets · 0008 timelines + render_jobs · 0009 voice_profiles + audio_mixes. Each migration runs after an automatic backup.
 
 ## Test record
 | Date | Backend | Frontend |
 |---|---|---|
 | 2026-11-21 Phase 1 | 128 passed | tsc clean, eslint 0 errors (1 pre-existing warning) |
+| 2026-11-21 Phase 3 | 150 passed | tsc clean, eslint 0 errors |
 | 2026-11-21 Phase 2 | 140 passed (incl. real FFmpeg renders in dev VM, FFmpeg 4.4) | tsc clean, eslint 0 errors |
 
 ## Known defects / limitations
@@ -85,3 +86,6 @@ Living document. Updated at the end of every phase. Last update: 2026-11-21 (Pha
 ## Next task
 Phase 2 close-out after the user's UI check, then Phase 3 (audio): tracks model, local TTS provider interface,
 SRT import/export, FFmpeg mixing, silence/clipping detection.
+
+## Phase sequence note
+From 2026-11-21 the phase numbering follows the second directive: 3 Audio · 4 Final rendering + QA · 5 Project management · 6 LFI · 7 Workflow expansion · 8 Hardening · 9 Windows deployment. Backlog and human gates: PROJECT_COMPLETION_BACKLOG.md. Audit: CINEFORGE_CONTINUATION_AUDIT.md.

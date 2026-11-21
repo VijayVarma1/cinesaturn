@@ -1,0 +1,33 @@
+# CineForge — completion backlog
+
+Updated 2026-11-21 (after Phase 3). Done items stay listed for traceability.
+
+## Engineering backlog
+| ID | Item | Status |
+|---|---|---|
+| B-01 | FFmpeg backend, discovery, health | ✅ Phase 2 |
+| B-02 | Stage records lag artifact approvals → human-triggered "bring stages up to date" | open (Phase 5) |
+| B-03..B-06 | Timelines, validation, Editing Studio, preview renders | ✅ Phase 2 |
+| B-07 | Audio engine | ✅ Phase 3 |
+| B-08 | Final renderer (H.264/H.265, 1080p/4K/9:16/1:1, burned/soft subtitles, title cards, queue, retry) | Phase 4 |
+| B-09 | Production QA report (video+audio+subtitles) | Phase 4 |
+| B-10 | Workflow expansion + Product Explainer end-to-end | Phase 7 |
+| B-11 | LFI evidence chain on structured_findings v0.2.0 | Phase 6 |
+| B-12 | Packaging (Tauri / portable), clean-machine test | Phase 9 |
+| B-14 | Sidebar "Studio storage" placeholder → real usage + free space | Phase 5 |
+| B-15 | `video_generation` stage has no engine → implement or make optional per workflow | Phase 7 |
+| B-16 | Native 9:16 / 1:1 image generation per format | Phase 7 |
+| B-17 | Piper voices installation (user/IT); Kokoro provider via GPU coordinator | open |
+| B-18 | Local subtitle translation via Ollama | open |
+| B-19 | Drag-and-drop waveform lanes for the mix | open (Phase 8 UX) |
+
+## Human approval gates (never taken by the assistant)
+| ID | Decision | Consequence |
+|---|---|---|
+| H-1 | Add "man" to the locked Lighthouse Keeper identity | Storyboard becomes stale → re-approve; regenerate S06-06, S07-07 |
+| H-2 | Candidate S06-06 v4 | Recommendation: reject (woman; exterior lighthouse inside) |
+| H-3 | Two-figure shots S03-05, S07-01 | Check against screenplay |
+| H-4 | Lighthouse Exterior beam | Open since Sprint 4 |
+| H-5 | Voices per speaker + approval of the 25 speech takes (project 4) | Needed before the mix can render live |
+| H-6 | Mix approval after listening | Completes the audio stage |
+| H-7 | Timeline approval (project 4, v2 draft) | Completes the editing stage |

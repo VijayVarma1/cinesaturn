@@ -112,7 +112,8 @@ export default function AssetLibrary({ projects, onOpenImages }: Props) {
             <div className="cf-asset-grid">
               {page.items.map((a) => (
                 <button key={a.id} className={`cf-asset-card ${a.status}`} onClick={() => setOpenId(a.id)}>
-                  <img src={`${API_URL}/api/assets/${a.id}/file`} alt={`${a.shot_id} v${a.variant}`} loading="lazy" />
+                  {a.kind === "audio" ? <span className="cf-asset-audio">♪ {String((a as unknown as { spec?: Record<string, unknown> }).spec?.category ?? "audio")}</span>
+                    : <img src={`${API_URL}/api/assets/${a.id}/file`} alt={`${a.shot_id} v${a.variant}`} loading="lazy" />}
                   <span className="cf-asset-meta">
                     <strong>{a.shot_id} · v{a.variant}</strong>
                     <span className={`cf-brief-pill ${a.status === "approved" ? "approved" : a.status === "rejected" ? "pending" : ""}`}>{a.status}</span>
@@ -174,9 +175,11 @@ function AssetPanel({ id, onClose }: { id: number; onClose: () => void }) {
         {error && <div className="cf-alert" role="alert"><span>{error}</span></div>}
         {!detail ? <LoaderCircle className="cf-spinner" size={22} /> : (
           <>
-            <a href={`${API_URL}/api/assets/${id}/file`} target="_blank" rel="noreferrer">
-              <img className="cf-asset-preview" src={`${API_URL}/api/assets/${id}/file`} alt={`${detail.shot_id} v${detail.variant}`} />
-            </a>
+            {detail.kind === "audio" ? <audio controls src={`${API_URL}/api/assets/${id}/file`} /> : (
+              <a href={`${API_URL}/api/assets/${id}/file`} target="_blank" rel="noreferrer">
+                <img className="cf-asset-preview" src={`${API_URL}/api/assets/${id}/file`} alt={`${detail.shot_id} v${detail.variant}`} />
+              </a>
+            )}
             <div className="cf-asset-status">
               <span className={`cf-brief-pill ${detail.status === "approved" ? "approved" : detail.status === "rejected" ? "pending" : ""}`}>{detail.status}</span>
               {detail.disclosure_label && <span className="cf-disclosure"><ShieldAlert size={12} /> {detail.disclosure_label}</span>}

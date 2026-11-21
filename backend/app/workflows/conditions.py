@@ -114,6 +114,12 @@ def _images_approved(db: Session, project: Project) -> str | None:
     return reason or all_shots_approved(db, project)
 
 
+def _audio_approved(db: Session, project: Project) -> str | None:
+    from app.audio.mix import audio_approved_reason
+
+    return audio_approved_reason(db, project)
+
+
 def _timeline_approved(db: Session, project: Project) -> str | None:
     from app.editing.timeline import timeline_approved_reason
 
@@ -121,6 +127,7 @@ def _timeline_approved(db: Session, project: Project) -> str | None:
 
 
 CONDITIONS: dict[str, tuple[str, ConditionCheck]] = {
+    "audio_approved": ("An audio mix built from approved audio has been rendered, checked and approved", _audio_approved),
     "timeline_approved": ("An edit timeline using only approved images has been approved", _timeline_approved),
     "images_approved": ("Every shot of the approved storyboard has an approved image", _images_approved),
     "identities_locked": ("Every character and location has a locked visual identity", _identities_locked),

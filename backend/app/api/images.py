@@ -75,7 +75,11 @@ def review(asset_id: int, decision: str, body: ReviewRequest | None = None, db: 
 
 @router.get("/api/assets/{asset_id}/file")
 def asset_file(asset_id: int, db: Session = Depends(get_db)):
-    return FileResponse(_call(service.asset_file, db, asset_id), media_type="image/png")
+    import mimetypes
+
+    path = _call(service.asset_file, db, asset_id)
+    media = mimetypes.guess_type(path.name)[0] or "application/octet-stream"  # images and audio share this route
+    return FileResponse(path, media_type=media)
 
 
 # ---- GPU coordinator

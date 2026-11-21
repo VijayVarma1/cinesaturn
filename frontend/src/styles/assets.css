@@ -30,3 +30,4 @@
 .cf-asset-verify span { display: inline-flex; align-items: center; gap: 5px; }
 .cf-ok { color: #7fd1a0; }
 .cf-asset-prompt { margin: 0; padding: 10px; border-radius: 8px; background: #121019; color: #cfcad8; font-size: 12px; line-height: 1.5; }
+.cf-asset-audio { display: flex; align-items: center; justify-content: center; aspect-ratio: 12 / 5; background: #121019; color: #a6a0b2; font-size: 18px; text-transform: capitalize; }

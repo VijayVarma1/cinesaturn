@@ -127,7 +127,10 @@
       "key": "video_generation"
     },
     {
-      "key": "audio_production"
+      "key": "audio_production",
+      "exit_conditions": [
+        "audio_approved"
+      ]
     },
     {
       "key": "editing",

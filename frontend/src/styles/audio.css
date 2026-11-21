@@ -1,0 +1,30 @@
+
+/* ===== Audio Studio ===== */
+.cf-au-panel { display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1px solid #262230; border-radius: 10px; background: #0f0d15; }
+.cf-au-panel h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 15px; }
+.cf-au-panel h2 small { color: #817b8c; font-weight: 400; }
+.cf-au-voice { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; padding: 8px; border: 1px solid #262230; border-radius: 8px; }
+.cf-au-voice.locked { border-color: #2c4a63; }
+.cf-au-voice strong { min-width: 150px; }
+.cf-au-voice label { display: flex; flex-direction: column; gap: 3px; color: #817b8c; font-size: 11px; }
+.cf-au-voice input[type="number"] { width: 64px; }
+.cf-au-scene h3 { margin: 10px 0 4px; color: #a6a0b2; font-size: 13px; }
+.cf-au-line { display: grid; grid-template-columns: minmax(240px, 1fr) minmax(320px, 1.2fr); gap: 12px; padding: 8px; border: 1px solid #262230; border-radius: 8px; margin-bottom: 6px; }
+.cf-au-line.approved { border-color: #2c4a63; }
+.cf-au-text p { margin: 4px 0 0; color: #cfcad8; font-size: 13px; line-height: 1.45; }
+.cf-au-takes { display: flex; flex-direction: column; gap: 6px; }
+.cf-au-take { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 11px; color: #817b8c; }
+.cf-au-take.rejected { opacity: 0.5; }
+.cf-au-take audio { height: 30px; max-width: 260px; }
+.cf-au-tracks { display: flex; flex-direction: column; gap: 6px; }
+.cf-au-track { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; font-size: 12px; color: #a6a0b2; }
+.cf-au-track strong { width: 80px; text-transform: capitalize; color: #e9e6f0; }
+.cf-au-track input[type="number"] { width: 56px; }
+.cf-au-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.cf-au-table th { text-align: left; color: #817b8c; font-weight: 500; padding: 4px; border-bottom: 1px solid #262230; }
+.cf-au-table td { padding: 3px 4px; border-bottom: 1px solid #1b1824; color: #cfcad8; }
+.cf-au-table input[type="number"] { width: 64px; }
+.cf-au-table textarea { width: 100%; min-width: 260px; background: #121019; color: #e9e6f0; border: 1px solid #262230; border-radius: 6px; }
+.cf-au-table .icon-button { padding: 3px; border: 1px solid #262230; border-radius: 6px; background: #121019; color: #a6a0b2; cursor: pointer; margin-right: 3px; }
+.cf-au-qa { margin: 0; padding-left: 18px; font-size: 12px; line-height: 1.7; }
+@media (max-width: 1100px) { .cf-au-line { grid-template-columns: 1fr; } }

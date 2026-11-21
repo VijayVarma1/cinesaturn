@@ -200,3 +200,50 @@ def recover_interrupted(db: Session) -> None:
     for job in db.scalars(select(RenderJob).where(RenderJob.status.in_(ACTIVE))):
         job.status, job.error, job.finished_at = "failed", "Interrupted by a backend restart. Render again.", utc_now()
     db.commit()
+
+
+def mux_preview(db: Session, project: Project, mix, srt_text: str) -> RenderJob:
+    """Combine the latest film preview of the mix's timeline with the rendered mix and soft subtitles."""
+    if not mix.render.get("relative_path"):
+        raise TimelineError("Render the audio mix first.")
+    video = db.scalars(select(RenderJob).where(RenderJob.project_id == project.id,
+                                               RenderJob.timeline_id == mix.timeline_id, RenderJob.kind == "preview",
+                                               RenderJob.scene.is_(None), RenderJob.status == "succeeded")
+                       .order_by(RenderJob.finished_at.desc())).first()
+    if video is None:
+        raise TimelineError("Render a whole-film preview of this timeline in Editing Studio first.")
+    tool = ffmpeg.discover()
+    if not tool["available"]:
+        raise TimelineError(tool["detail"])
+    folder = RENDER_ROOT / f"project_{project.id}"
+    job = RenderJob(id=str(uuid.uuid4()), project_id=project.id, timeline_id=mix.timeline_id, kind="preview_av",
+                    scene=None, status="running", started_at=utc_now(), output={},
+                    settings={**video.settings, "audio_mix_id": mix.id, "audio_mix_version": mix.version,
+                              "subtitles": "mov_text (soft)"})
+    db.add(job)
+    db.commit()
+    out = folder / f"timeline_av_mix_v{mix.version:03d}_{job.id[:8]}.mp4"
+    srt = out.with_suffix(".srt")
+    srt.write_text(srt_text, encoding="utf-8")
+    try:
+        args = [tool["path"], "-hide_banner", "-y", "-nostdin", "-loglevel", "error",
+                "-i", str(DATA_DIR / video.relative_path), "-i", str(DATA_DIR / mix.render["relative_path"]),
+                "-i", str(srt), "-map", "0:v", "-map", "1:a", "-map", "2:s", "-c:v", "copy", "-c:a", "aac",
+                "-b:a", "192k", "-c:s", "mov_text", "-metadata:s:s:0", "language=eng", "-shortest",
+                "-movflags", "+faststart", str(out)]
+        result = subprocess.run(args, capture_output=True, text=True, timeout=1800)
+        if result.returncode != 0:
+            raise TimelineError(f"Mux failed: {result.stderr.strip()[-600:]}")
+        info = ffmpeg.probe(tool["ffprobe"], out)
+        job.relative_path = out.relative_to(DATA_DIR).as_posix()
+        job.output = {**info, "sha256": _sha256(out), "expected_duration": video.output.get("expected_duration")}
+        job.status, job.progress, job.finished_at = "succeeded", 1.0, utc_now()
+    except TimelineError as exc:
+        job.status, job.error, job.finished_at = "failed", exc.message, utc_now()
+        db.commit()
+        raise
+    finally:
+        srt.unlink(missing_ok=True)
+    db.commit()
+    db.refresh(job)
+    return job

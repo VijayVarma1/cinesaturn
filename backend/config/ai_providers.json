@@ -33,6 +33,22 @@
       "enabled": true,
       "timeout_seconds": 900,
       "description": "Local ComfyUI image engine (generation arrives in Sprint 5)"
+    },
+    {
+      "id": "windows_sapi",
+      "kind": "windows_sapi",
+      "base_url": "process://localhost",
+      "enabled": true,
+      "timeout_seconds": 120,
+      "description": "Windows built-in speech (System.Speech). CPU, offline, no install."
+    },
+    {
+      "id": "piper",
+      "kind": "piper",
+      "base_url": "process://localhost",
+      "enabled": true,
+      "timeout_seconds": 300,
+      "description": "Piper neural TTS (MIT). CPU, offline. Needs piper.exe + voices; see docs/PHASE_3_AUDIO_ENGINE.md."
     }
   ],
   "models": [
@@ -87,6 +103,24 @@
         "sampler": "dpmpp_2m",
         "scheduler": "karras"
       }
+    },
+    {
+      "id": "sapi",
+      "provider": "windows_sapi",
+      "model_name": "system",
+      "capabilities": [
+        "speech_synthesis"
+      ],
+      "notes": "Installed Windows voices. Always available on Windows; robotic quality."
+    },
+    {
+      "id": "piper",
+      "provider": "piper",
+      "model_name": "onnx",
+      "capabilities": [
+        "speech_synthesis"
+      ],
+      "notes": "Natural neural voices (*.onnx) from the configured voices folder."
     }
   ],
   "tasks": {
@@ -137,6 +171,14 @@
       "model": "qwen3-14b",
       "capability": "structured_output",
       "description": "Storyboard: shot list, one scene per request"
+    },
+    "speech": {
+      "model": "sapi",
+      "capability": "speech_synthesis",
+      "fallbacks": [
+        "piper"
+      ],
+      "description": "Narration and dialogue lines (Phase 3)"
     }
   }
 }

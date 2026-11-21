@@ -16,6 +16,7 @@ from app.api.screenplay import router as screenplay_router
 from app.api.storyboard import router as storyboard_router
 from app.api.images import router as images_router
 from app.api.editing import router as editing_router
+from app.api.audio import router as audio_router
 from app.api.incident_documents import router as incident_documents_router
 from app.api.project_documents import router as project_documents_router
 from app.api.projects import router as projects_router
@@ -71,6 +72,7 @@ app.include_router(screenplay_router)
 app.include_router(storyboard_router)
 app.include_router(images_router)
 app.include_router(editing_router)
+app.include_router(audio_router)
 
 app.add_middleware(
     CORSMiddleware,

@@ -207,3 +207,17 @@ def probe(ffprobe: str, path: Path) -> dict:
     return {"duration": float(data.get("format", {}).get("duration", 0) or 0),
             "size": int(data.get("format", {}).get("size", 0) or 0),
             "video": video}
+
+
+def probe_audio(ffprobe: str, path: Path) -> dict:
+    out = subprocess.run([ffprobe, "-v", "error", "-show_entries",
+                          "format=duration:stream=codec_type,codec_name,sample_rate,channels", "-of", "json", str(path)],
+                         capture_output=True, text=True, timeout=60)
+    if out.returncode != 0:
+        raise FFmpegError(out.stderr.strip()[-300:] or "ffprobe failed")
+    data = json.loads(out.stdout)
+    audio = next((s for s in data.get("streams", []) if s.get("codec_type") == "audio"), None)
+    if audio is None:
+        raise FFmpegError("no audio stream")
+    return {"duration": round(float(data.get("format", {}).get("duration", 0) or 0), 3), "codec": audio.get("codec_name"),
+            "sample_rate": int(audio.get("sample_rate") or 0), "channels": audio.get("channels")}

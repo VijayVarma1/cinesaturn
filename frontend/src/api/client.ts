@@ -16,6 +16,11 @@ import type {
   AssetDetail,
   AssetLibraryPage,
   EditingState,
+  AudioState,
+  AudioTake,
+  MixContent,
+  MixView,
+  VoiceProfileView,
   RenderJobView,
   TimelineContent,
   TimelineView,
@@ -271,6 +276,37 @@ export const api = {
     }),
   cancelRender: (projectId: number, jobId: string) =>
     request<RenderJobView>(`/api/projects/${projectId}/renders/${jobId}/cancel`, { method: "POST" }),
+  audioState: (projectId: number) => request<AudioState>(`/api/projects/${projectId}/audio`),
+  speechVoices: (modelId: string) => request<{ id: string; gender?: string; culture?: string }[]>(`/api/audio/models/${modelId}/voices`),
+  initVoices: (projectId: number) => request<VoiceProfileView[]>(`/api/projects/${projectId}/audio/voices/init`, { method: "POST" }),
+  updateVoice: (projectId: number, profileId: number, data: Partial<VoiceProfileView> & { unlock?: boolean }) =>
+    request<VoiceProfileView>(`/api/projects/${projectId}/audio/voices/${profileId}`, { method: "PUT", body: JSON.stringify(data) }),
+  generateSpeech: (projectId: number, mode: "missing" | "selected", lineKeys?: string[]) =>
+    request<{ queued: number }>(`/api/projects/${projectId}/audio/speech`, { method: "POST", body: JSON.stringify({ mode, line_keys: lineKeys ?? null }) }),
+  importAudio: async (projectId: number, file: File, category: string, licence: string, sourceNote: string) => {
+    const form = new FormData();
+    form.append("file", file);
+    form.append("category", category);
+    form.append("licence", licence);
+    form.append("source_note", sourceNote);
+    const response = await fetch(`${API_URL}/api/projects/${projectId}/audio/import`, { method: "POST", body: form });
+    if (!response.ok) {
+      const body = await response.json().catch(() => ({}));
+      throw new Error(typeof body.detail === "string" ? body.detail : "Import failed.");
+    }
+    return (await response.json()) as AudioTake;
+  },
+  generateMix: (projectId: number) => request<MixView>(`/api/projects/${projectId}/audio/mix/generate`, { method: "POST" }),
+  saveMix: (projectId: number, mixId: number, content: MixContent, note: string) =>
+    request<MixView>(`/api/projects/${projectId}/audio/mix/${mixId}`, { method: "PUT", body: JSON.stringify({ content, note }) }),
+  refreshMixSpeech: (projectId: number, mixId: number) => request<MixView>(`/api/projects/${projectId}/audio/mix/${mixId}/refresh-speech`, { method: "POST" }),
+  renderMix: (projectId: number, mixId: number) => request<MixView>(`/api/projects/${projectId}/audio/mix/${mixId}/render`, { method: "POST" }),
+  approveMix: (projectId: number, mixId: number, acknowledge: boolean) =>
+    request<MixView>(`/api/projects/${projectId}/audio/mix/${mixId}/approve`, { method: "POST", body: JSON.stringify({ acknowledge_warnings: acknowledge }) }),
+  importSubtitles: (projectId: number, mixId: number, text: string) =>
+    request<MixView>(`/api/projects/${projectId}/audio/mix/${mixId}/subtitles`, { method: "POST", body: JSON.stringify({ text }) }),
+  previewWithAudio: (projectId: number, mixId: number) =>
+    request<RenderJobView>(`/api/projects/${projectId}/audio/mix/${mixId}/preview`, { method: "POST" }),
   gpuState: () => request<GpuOwnership & { live: Record<string, unknown> }>("/api/ai/gpu"),
   gpuRelease: () => request<GpuOwnership>("/api/ai/gpu/release", { method: "POST" }),
   gpuRecover: () => request<GpuOwnership>("/api/ai/gpu/recover", { method: "POST" }),

@@ -122,7 +122,10 @@ def test_scene_order_and_omission_warnings(client, make_project, engines):  # no
     assert "Scene order changed" in warnings and "not in the timeline" in warnings
 
 
-def test_editing_stage_gate(client, make_project, engines):  # noqa: F811
+def test_editing_stage_gate(client, make_project, engines, monkeypatch):  # noqa: F811
+    # The audio stage (before editing) has its own gate, covered in test_audio.py; satisfied here explicitly.
+    import app.audio.mix as audio_mix
+    monkeypatch.setattr(audio_mix, "audio_approved_reason", lambda db, project: None)
     pid, _ = project_with_images(client, make_project, "Gate")
     for key, steps in (("story_development", ("in_progress", "in_review", "approved")),
                        ("screenplay", ("in_progress", "in_review", "approved")),

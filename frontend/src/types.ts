@@ -556,3 +556,56 @@ export type EditingState = {
   renders: RenderJobView[];
   renderer: { available: boolean; detail: string; version?: string; path?: string | null };
 };
+
+export type AudioTake = {
+  id: number;
+  line_key: string | null;
+  variant: number;
+  status: "candidate" | "approved" | "rejected";
+  spec: Record<string, unknown>;
+  generation: Record<string, unknown>;
+  review_note: string;
+  created_at: string;
+  duration: number | null;
+};
+
+export type VoiceProfileView = { id: number; speaker: string; model_id: string; voice: string; speed: number; pitch: number; volume: number; locked: boolean };
+
+export type MixClip = {
+  id: string; track: string; asset_id: number | null; asset_sha256: string | null; start: number; trim_in: number;
+  duration: number; gain_db: number; fade_in: number; fade_out: number; loop: boolean;
+  line_key: string | null; scene: number | null; text: string | null;
+};
+
+export type MixContent = {
+  tracks: Record<string, { volume_db: number; mute: boolean; solo: boolean }>;
+  ducking_enabled: boolean;
+  ducking_db: number;
+  clips: MixClip[];
+  subtitles: { id: string; start: number; end: number; text: string; speaker: string | null; line_key: string | null }[];
+};
+
+export type MixView = {
+  id: number; version: number; status: string; timeline_id: number; timeline_version: number | null; source: string; note: string;
+  content: MixContent; created_at: string; render_current: boolean;
+  render: { relative_path?: string; sha256?: string; qa?: { checks: { check: string; passed: boolean; detail: string }[]; errors: string[]; warnings: string[]; peak_db: number; lufs: number | null } };
+  validation: { errors: string[]; warnings: string[]; duration: number };
+};
+
+export type AudioState = {
+  project_id: number;
+  screenplay_id: number | null;
+  unavailable_reason: string | null;
+  stage_status: string | null;
+  locked: boolean;
+  lines: { key: string; scene: number; kind: string; speaker: string; parenthetical: string | null; text: string; takes: AudioTake[]; approved_asset_id: number | null; job: { status: string; error: string | null } | null }[];
+  approved_lines: number;
+  speakers: string[];
+  profiles: VoiceProfileView[];
+  imported: AudioTake[];
+  active_jobs: number;
+  categories: string[];
+  licences: Record<string, string>;
+  models: { model_id: string; provider: string; notes: string; supports: { rate?: boolean; pitch?: boolean; volume?: boolean }; health: { status: string; detail?: string } }[];
+  mix: { latest: MixView | null; history: { id: number; version: number; status: string; source: string; note: string; created_at: string }[]; approved_id: number | null; tracks: string[] };
+};
