@@ -1,0 +1,114 @@
+"""Phase 7.2: the workflow acceptance runner, run against the real API with fake engines."""
+
+import json
+from pathlib import Path
+
+import pytest
+
+from app.editing import ffmpeg, final
+from tests.test_audio import speech  # noqa: F401  (fixture)
+from tests.test_director import plan
+from tests.test_images_gpu import engines  # noqa: F401  (fixture)
+from tests.test_storyboard import shots_reply
+from tools.acceptance.runner import AcceptanceError, Runner, to_markdown
+
+SCENARIOS = Path(__file__).resolve().parents[1] / "tools" / "acceptance" / "scenarios"
+pytestmark = pytest.mark.skipif(not ffmpeg.discover()["available"], reason="FFmpeg not installed")
+
+
+@pytest.fixture(autouse=True)
+def small_profiles(monkeypatch):
+    for name, (aspect, w, h) in {"1080p": ("16:9", 320, 180), "vertical_1080": ("9:16", 180, 320),
+                                 "square_1080": ("1:1", 240, 240)}.items():
+        monkeypatch.setitem(final.PROFILES, name, (aspect, w, h))
+
+
+def scenario(name):
+    return json.loads((SCENARIOS / f"{name}.json").read_text(encoding="utf-8"))
+
+
+def no_sleep(_):
+    return None
+
+
+@pytest.mark.parametrize("name", sorted(p.stem for p in SCENARIOS.glob("*.json")))
+def test_every_scenario_brief_is_complete_for_its_workflow(name):
+    from app.workflows.registry import get_workflow
+    s = scenario(name)
+    wf = get_workflow(s["workflow_id"])
+    assert s["title"].startswith("[ACCEPTANCE]") and wf and wf.status == "active"
+    required = {f.key for f in wf.brief_fields if f.required}
+    assert required <= set(s["brief"]), required - set(s["brief"])
+    for f in wf.brief_fields:
+        if f.options and f.key in s["brief"]:
+            assert s["brief"][f.key] in f.options, (f.key, s["brief"][f.key])
+
+
+def test_runner_refuses_non_acceptance_titles(client):
+    with pytest.raises(AcceptanceError):
+        Runner(client, {"title": "My real film", "workflow_id": "ai_filmmaking"})
+
+
+def test_runner_stops_at_first_gate_without_operator_flag(client, engines):  # noqa: F811
+    report = Runner(client, scenario("marketing_promotional"), sleep=no_sleep, log=lambda *_: None).run()
+    assert report["result"] == "waiting_for_human"
+    assert report["steps"][-1]["step"] == "brief" and report["steps"][-1]["status"] == "waiting_for_human"
+    stages = client.get(f"/api/projects/{report['project_id']}/stages").json()["stages"]
+    assert next(s for s in stages if s["key"] == "creative_brief")["status"] == "not_started"
+
+
+def short_scene(n, speaker="Mara"):
+    return {"heading": "INT. KITCHEN - DAY", "elements": [
+        {"type": "action", "text": f"Scene {n}. Steam rises from a cup."},
+        {"type": "narration", "text": "Fresh tea, every month."}]}
+
+
+def test_marketing_vertical_end_to_end(client, engines, speech, monkeypatch):  # noqa: F811
+    import tests.test_storyboard as sb
+    monkeypatch.setattr(sb, "good_scene", short_scene)
+    comfy, ollama = engines
+    comfy.native_size = True
+    ollama.plan_reply = plan(total=15)
+    ollama.shots = lambda prompt: shots_reply(total=5)
+    report = Runner(client, scenario("marketing_promotional"), operator_approves=True, sleep=no_sleep,
+                    log=lambda *_: None).run()
+    failed = [c for c in report["checks"] if not c["passed"]]
+    assert report["result"] == "passed", (report["steps"][-1], failed)
+    final_step = next(s for s in report["steps"] if s["step"] == "final")["details"]
+    assert final_step["profile"] == "vertical_1080" and final_step["subtitles"] == "burned"
+    assert {c["check"] for c in report["checks"]} >= {"images at native frame size", "native framing (no crop)",
+                                                      "final render QA passed", "project complete"}
+    assert all(g["state"] for g in report["gpu"])
+    assert "| final | passed |" in to_markdown(report)
+
+
+def test_creative_with_character_and_location_references(client, engines, speech, monkeypatch):  # noqa: F811
+    import tests.test_storyboard as sb
+    monkeypatch.setattr(sb, "good_scene", short_scene)
+    comfy, ollama = engines
+    comfy.native_size, comfy.ipadapter = True, True
+    ollama.plan_reply = plan(total=60)
+    ollama.shots = lambda prompt: shots_reply(total=20)
+    s = scenario("creative_storytelling")
+    report = Runner(client, s, operator_approves=True, sleep=no_sleep, log=lambda *_: None).run()
+    refs = next(st for st in report["steps"] if st["step"] == "references")["details"]["references"]
+    assert {r["kind"] for r in refs} == {"character", "location"}
+    assert any(n["class_type"] == "IPAdapterAdvanced" for g in comfy.prompts for n in g.values())
+    assert report["result"] in ("passed", "checks_failed"), report["steps"][-1]
+
+
+def test_marketing_disclaimer_becomes_the_outro(client, engines, speech, monkeypatch):  # noqa: F811
+    import tests.test_storyboard as sb
+    monkeypatch.setattr(sb, "good_scene", short_scene)
+    comfy, ollama = engines
+    comfy.native_size = True
+    ollama.plan_reply = plan(total=15)
+    ollama.shots = lambda prompt: shots_reply(total=5)
+    report = Runner(client, scenario("marketing_promotional"), operator_approves=True, sleep=no_sleep,
+                    log=lambda *_: None).run()
+    pid = report["project_id"]
+    final_job = next(r for r in client.get(f"/api/projects/{pid}/timeline").json()["renders"] if r["kind"] == "final")
+    assert final_job["settings"]["outro_text"] == "Fictional product used for acceptance testing."
+    tid = report["timeline_id"]
+    r = client.post(f"/api/projects/{pid}/timeline/{tid}/final", json={"outro_text": "Thanks for watching"})
+    assert r.status_code == 422 and "mandatory disclaimer" in r.json()["detail"]

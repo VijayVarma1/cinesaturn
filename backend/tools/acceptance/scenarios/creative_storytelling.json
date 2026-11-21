@@ -1,0 +1,18 @@
+{
+  "workflow_id": "creative_storytelling",
+  "title": "[ACCEPTANCE] Creative Storytelling – the paper boat (character + location references)",
+  "genre": "Story",
+  "brief": {
+    "story_idea": "A small paper boat folded by a girl drifts down a rain-filled street gutter and, with the help of a friendly frog, reaches the big river.",
+    "form": "Fable",
+    "audience": "All ages",
+    "themes": ["Courage", "Friendship"],
+    "visual_style": "Storybook watercolour",
+    "duration": "1 minute",
+    "aspect_ratio": "16:9",
+    "language": "English"
+  },
+  "plan_direction": "Use exactly 3 scenes.",
+  "references": [{"kind": "character", "pick": 0}, {"kind": "location", "pick": 0}],
+  "expect": {"aspect": "16:9", "size": [1344, 768], "profile": "1080p", "subtitles": false}
+}

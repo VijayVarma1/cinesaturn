@@ -200,3 +200,17 @@ def test_duplicate_identity_refs_apply_once(client, make_project, engines):  # n
     with SessionLocal() as db:
         refs = resolve_for_spec(db, spec, {"reference": {"weights": {"character": 0.5}}})
     assert len(refs) == 1
+
+
+def test_reference_framing_follows_style_and_kind():
+    from types import SimpleNamespace as I
+
+    from app.images.references import reference_framing
+    frog = I(kind="character", prompt_fragment="FROG: an animal, a small green frog")
+    girl = I(kind="character", prompt_fragment="GIRL: a girl of ten in a yellow raincoat")
+    lamp = I(kind="prop", prompt_fragment="LAMP: a desk lamp")
+    p, w, h = reference_framing(frog, "Storybook watercolour")
+    assert p.startswith("Storybook watercolour style") and "person" not in p and (w, h) == (1024, 1024)
+    p, w, h = reference_framing(girl, "Storybook watercolour")
+    assert "one person alone" in p and (w, h) == (832, 1216)
+    assert reference_framing(lamp, "")[0].startswith("product photograph")

@@ -114,7 +114,7 @@ class OllamaProvider(BaseProvider):
         if options:
             payload["options"] = options
         if json_schema:
-            payload["format"] = json_schema
+            payload["format"] = bounded_schema(json_schema)
         if think is not None:
             payload["think"] = think
         if keep_alive is not None:
@@ -153,3 +153,21 @@ def _error_text(response: httpx.Response) -> str:
         return response.json().get("error") or response.text
     except ValueError:
         return response.text[:300]
+
+
+DEFAULT_MAX_ITEMS = 60
+
+
+def bounded_schema(schema):
+    """Copy of a JSON schema in which every array has maxItems.
+
+    Constrained decoding follows the schema; an unbounded array lets a looping model append items until a
+    timeout (Phase 7.2 live: one storyboard scene ran 600 s). Explicit limits are kept."""
+    if isinstance(schema, list):
+        return [bounded_schema(s) for s in schema]
+    if not isinstance(schema, dict):
+        return schema
+    out = {k: bounded_schema(v) for k, v in schema.items()}
+    if out.get("type") == "array" and "maxItems" not in out:
+        out["maxItems"] = max(DEFAULT_MAX_ITEMS, int(out.get("minItems", 0)))
+    return out

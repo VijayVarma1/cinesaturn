@@ -1,0 +1,19 @@
+{
+  "workflow_id": "corporate_films",
+  "title": "[ACCEPTANCE] Corporate Films – culture film (fictional company)",
+  "genre": "Corporate",
+  "brief": {
+    "organisation": "Northwind Ceramics (fictional company)",
+    "purpose": "Culture and values",
+    "key_messages": ["We make every piece by hand, together", "Safety and care come before speed", "Every voice on the workshop floor matters"],
+    "audience": "New and existing employees",
+    "tone": "Inspiring",
+    "duration": "60 seconds",
+    "brand_guidelines": "Warm earth tones, natural light, no logos.",
+    "sign_off": "Northwind Ceramics. Made together.",
+    "aspect_ratio": "16:9",
+    "language": "English"
+  },
+  "plan_direction": "Use exactly 3 scenes.",
+  "expect": {"aspect": "16:9", "size": [1344, 768], "profile": "1080p", "subtitles": true}
+}

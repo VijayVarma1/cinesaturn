@@ -32,6 +32,7 @@ from app.storyboard.schemas import (
     IdentitySet,
     Shot,
     ShotList,
+    SPEC_ASSEMBLY,
     build_image_spec,
     check_shots,
     identity_json_schema,
@@ -52,7 +53,7 @@ MAX_HISTORY = 10
 # assembly trimmed away). Only explicit nouns count, and only within the text that reaches the prompt.
 _PRESENTATION = re.compile(
     r"\b(man|men|woman|women|male|female|boy|girl|gentleman|lady|non-binary|nonbinary|androgynous|"
-    r"child|infant|baby|teenager|robot|android|creature|animal)\b", re.IGNORECASE)
+    r"child|infant|baby|teenager|robot|android|creature|animal|object|toy|vehicle)\b", re.IGNORECASE)
 
 
 def identity_warnings(identity: VisualIdentity) -> list[str]:
@@ -144,6 +145,10 @@ def start_identities(db: Session, project: Project) -> GenerationJob:
           "people. A location's describes permanent physical features only - no lighting, weather, time of day "
           "or state of lights (shots set those). Start each prompt_fragment with the name in capitals, "
           "e.g. 'MARA: ...'.\n"
+          # Phase 7.2 live runs: proposals omitted this in 3 of 3 projects, so every image model guessed.
+          "A character's prompt_fragment must say right after the name whether this is a man, woman, boy, girl "
+          "(or an animal, creature, robot or object), e.g. 'MARA: a woman in her 40s, ...'. Take it from the screenplay; "
+          "if the screenplay does not say, choose one and keep it.\n"
           "Include recurring props that appear in more than one scene (e.g. a logbook, a lantern), if any.\n"
         + (f"Already locked (do not change, but you may omit them): {', '.join(sorted(locked))}\n" if locked else "")
         + "Rules:\n" + "\n".join(f"- {r}" for r in config.identity_rules)
@@ -154,6 +159,23 @@ def start_identities(db: Session, project: Project) -> GenerationJob:
         prompt=prompt, json_schema=identity_json_schema([n for _, n in required]), project_id=project.id,
         metadata={"storyboard": {"kind": "identities"}},
     )
+
+
+def _name_key(name: str) -> str:
+    key = re.sub(r"\(.*?\)", " ", name.lower())
+    key = re.sub(r"[^a-z0-9 ]+", " ", key)
+    return " ".join(w for w in key.split() if w not in ("the", "a", "an"))
+
+
+def canonical_names(proposals: list, required: list[tuple[str, str]]) -> None:
+    """Rename proposals that differ from a required screenplay name only by article, punctuation or case
+    (Phase 7.2 live: 'The Woman' was proposed for the screenplay's 'Woman', so the storyboard stayed blocked)."""
+    wanted = {(kind, _name_key(name)): name for kind, name in required}
+    for p in proposals:
+        exact = (p.kind, p.name) in set(required)
+        match = wanted.get((p.kind, _name_key(p.name)))
+        if not exact and match:
+            p.name = match
 
 
 def run_identity_job(job_id: str, session_factory=SessionLocal) -> None:
@@ -169,6 +191,9 @@ def run_identity_job(job_id: str, session_factory=SessionLocal) -> None:
             job.error_message = f"Identity proposals did not match the required format: {exc.errors()[0]['msg']}"
             db.commit()
             return
+        project = db.get(Project, job.project_id)
+        if project is not None:
+            canonical_names(proposals, required_identities(db, project))
         existing = {(i.kind, i.name): i for i in identities(db, job.project_id)}
         for p in proposals:
             current = existing.get((p.kind, p.name))
@@ -282,6 +307,7 @@ def start_storyboard(db: Session, project: Project) -> Storyboard:
         project_id=project.id, version=version, status="draft", generation_status="generating",
         screenplay_id=screenplay.id,
         identity_versions={str(i.id): i.version for i in identities(db, project.id) if i.locked},
+        spec_assembly=SPEC_ASSEMBLY,
     )
     for scene in screenplay.scenes:
         content = SceneContent.model_validate(scene.content).model_dump() if scene.content else None
@@ -514,7 +540,8 @@ def _scene_views(db: Session, project: Project, sb: Storyboard) -> list[dict]:
                      identities=id_map, style=style, aspect_ratio=aspect,
                      negative_prompt=negative, disclosure_labels=config.disclosure_labels,
                      generated_image_label=config.generated_image_label,
-                     composition_guidance=config.composition_guidance.get(aspect, ""))}
+                     composition_guidance=config.composition_guidance.get(aspect, ""),
+                     assembly=sb.spec_assembly or "1.1")}
                 for i, s in enumerate(shots, start=1)
             ],
         })

@@ -14,6 +14,7 @@ generation is exactly as before.
 
 import hashlib
 import io
+import re
 import uuid
 from pathlib import Path
 
@@ -31,14 +32,27 @@ from app.models.storyboard import VisualIdentity
 MAX_UPLOAD_BYTES = 20 * 1024 * 1024
 MAX_SIDE = 2048
 REF_PREFIX = "REF-I"
+# Framing only: the project's visual style (brief) is added so a watercolour film gets watercolour references
+# (Phase 7.2 live: photographic references for a "Storybook watercolour" fable).
 REFERENCE_PROMPTS = {
-    "prop": ("product photograph, the object alone, centred, entire object visible, plain light grey studio "
-             "background, soft even lighting, sharp focus", 1024, 1024),
-    "character": ("character reference photograph, one person alone, full figure standing, neutral pose, facing the "
-                  "camera, plain light grey studio background, soft even lighting", 832, 1216),
-    "location": ("establishing photograph of the empty place, no people, even natural lighting, wide view",
-                 1344, 768),
+    "prop": ("the object alone, centred, entire object visible, plain light grey background, soft even lighting, "
+             "sharp focus", 1024, 1024),
+    "character": ("one person alone, full figure standing, neutral pose, facing the viewer, plain light grey "
+                  "background, soft even lighting", 832, 1216),
+    "creature": ("the character alone in its natural pose, entire body visible, centred, plain light grey background, "
+                 "soft even lighting", 1024, 1024),
+    "location": ("the empty place, no people, even natural lighting, wide view", 1344, 768),
 }
+_NON_HUMAN = re.compile(r"\b(animal|creature|object|toy|vehicle|robot|android)\b", re.IGNORECASE)
+
+
+def reference_framing(identity: VisualIdentity, style: str) -> tuple[str, int, int]:
+    kind = identity.kind
+    if kind == "character" and _NON_HUMAN.search(identity.prompt_fragment or ""):
+        kind = "creature"          # a frog or a paper boat must not be posed like a person
+    framing, width, height = REFERENCE_PROMPTS.get(kind, REFERENCE_PROMPTS["prop"])
+    lead = f"{style} style reference image" if style else ("product photograph" if kind == "prop" else "reference photograph")
+    return f"{lead}, {framing}", width, height
 
 
 class ReferenceError(Exception):
@@ -179,7 +193,10 @@ def start_reference_generation(db: Session, project: Project, identity_id: int, 
     except AIRegistryError as exc:
         raise ReferenceError(str(exc)) from exc
     model = models[0]
-    framing, width, height = REFERENCE_PROMPTS.get(identity.kind, REFERENCE_PROMPTS["prop"])
+    from app.storyboard.service import _visual_style
+
+    style, _ = _visual_style(db, project)
+    framing, width, height = reference_framing(identity, style)
     workflow = get_workflow(project.workflow_id)
     negative = workflow.storyboard.negative_prompt if workflow and workflow.storyboard else ""
     if identity.kind != "character":

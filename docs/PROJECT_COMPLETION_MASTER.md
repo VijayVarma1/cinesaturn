@@ -1,6 +1,6 @@
 # CineForge AI Studio — Project Completion Master
 
-Living document. Updated at the end of every phase. Last update: 2026-11-21 (Phase 7.1 closed, v0.13.1).
+Living document. Updated at the end of every phase. Last update: 2026-11-21 (Phase 7.2 closed, v0.13.2).
 
 ## Status
 | Phase | Status |
@@ -14,6 +14,7 @@ Living document. Updated at the end of every phase. Last update: 2026-11-21 (Pha
 | 6 Industrial Safety LFI | **Done (v0.12.0)** — see PHASE_6_INDUSTRIAL_SAFETY_LFI.md, PHASE_6_TEST_REPORT.md |
 | 7 Workflow expansion | **Done (v0.13.0)** — 8 active workflows; Product Explainer live end to end (9:16). See PHASE_7_WORKFLOW_EXPANSION.md, PHASE_7_TEST_REPORT.md |
 | 7.1 Reference consistency (B-26) | **Done (v0.13.1)** — IP-Adapter Plus references, drift check; see PHASE_7_1_REFERENCE_CONSISTENCY.md, PHASE_7_1_TEST_REPORT.md |
+| 7.2 Workflow acceptance testing | **Done (v0.13.2)** — all 5 new workflows live end to end (16:9, 1:1, 9:16), references, GPU stability; 11 defects fixed; see PHASE_7_2_ACCEPTANCE_TESTING.md, PHASE_7_2_TEST_REPORT.md |
 | 8 Enterprise deployment | Not started |
 | 9 End-to-end acceptance | Not started |
 
@@ -54,12 +55,13 @@ Living document. Updated at the end of every phase. Last update: 2026-11-21 (Pha
 
 ## Database migration history
 0001 baseline · 0002 workflows · 0003 briefs/documents/jobs · 0004 director · 0005 screenplays ·
-0006 storyboards · 0007 gpu_state + assets · 0008 timelines + render_jobs · 0009 voice_profiles + audio_mixes · 0010 lfi_evidence + lfi_discrepancies + lfi_outputs + document fingerprints. Phase 7 needed no migration (new status and configuration only). Each migration runs after an automatic backup.
+0006 storyboards · 0007 gpu_state + assets · 0008 timelines + render_jobs · 0009 voice_profiles + audio_mixes · 0010 lfi_evidence + lfi_discrepancies + lfi_outputs + document fingerprints. Phase 7 needed no migration (new status and configuration only). 0011 storyboards.spec_assembly (Phase 7.2: pins prompt assembly per storyboard). Each migration runs after an automatic backup.
 
 ## Test record
 | Date | Backend | Frontend |
 |---|---|---|
 | 2026-11-21 Phase 1 | 128 passed | tsc clean, eslint 0 errors (1 pre-existing warning) |
+| 2026-11-21 Phase 7.2 | 213 passed (dev VM) + 5 live acceptance films on Windows | unchanged (tsc clean) |
 | 2026-11-21 Phase 7.1 | 195 passed (dev VM) + live A/B on Windows (1:1) | tsc clean, eslint 0 errors |
 | 2026-11-21 Phase 7 | 184 passed (dev VM) + live Product Explainer end to end on Windows | tsc clean, eslint 0 errors |
 | 2026-11-21 Phase 6 | 172 passed (dev VM) | tsc clean, eslint 0 errors |

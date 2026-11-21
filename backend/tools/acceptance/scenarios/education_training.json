@@ -1,0 +1,18 @@
+{
+  "workflow_id": "education_training",
+  "title": "[ACCEPTANCE] Education & Training – manual handling (square)",
+  "genre": "Training",
+  "brief": {
+    "topic": "Lifting boxes safely",
+    "learning_objectives": ["Check the load before lifting", "Lift with the legs, keeping the back straight", "Ask for help with heavy or awkward loads"],
+    "audience": "New starters",
+    "prior_knowledge": "None.",
+    "source_material": "Before lifting, look at the box: check its weight, size and grip, and clear the route. Stand close to the load with feet apart. Bend the knees, keep the back straight and hold the load close to the body. Lift smoothly using the legs; do not twist. If the load is heavy, awkward or blocks your view, ask a colleague or use a trolley.",
+    "knowledge_checks": "Recap questions at the end",
+    "duration": "2 minutes",
+    "aspect_ratio": "1:1",
+    "language": "English"
+  },
+  "plan_direction": "Use exactly 3 scenes: checking the load, the safe lift, asking for help. End with the recap questions.",
+  "expect": {"aspect": "1:1", "size": [1024, 1024], "profile": "square_1080", "subtitles": true}
+}

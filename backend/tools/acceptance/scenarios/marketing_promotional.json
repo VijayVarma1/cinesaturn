@@ -1,0 +1,21 @@
+{
+  "workflow_id": "marketing_promotional",
+  "title": "[ACCEPTANCE] Marketing & Promotional – tea launch (vertical)",
+  "genre": "Marketing",
+  "brief": {
+    "product_or_offer": "Brightleaf Tea subscription (fictional product)",
+    "campaign_goal": "Launch",
+    "key_message": "Fresh loose-leaf tea delivered every month",
+    "approved_claims": ["Delivered monthly", "Cancel any time"],
+    "call_to_action": "Start your first box at example.com",
+    "mandatory_disclaimers": "Fictional product used for acceptance testing.",
+    "channels": ["Short-form social video"],
+    "audience": "Adults who enjoy tea",
+    "brand_identity": "Fresh greens and warm cream, calm and simple, no logos.",
+    "duration": "15 seconds",
+    "aspect_ratio": "9:16",
+    "language": "English"
+  },
+  "plan_direction": "Use exactly 2 scenes.",
+  "expect": {"aspect": "9:16", "size": [768, 1344], "profile": "vertical_1080", "subtitles": true}
+}

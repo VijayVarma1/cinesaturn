@@ -1,0 +1,17 @@
+{
+  "workflow_id": "documentaries",
+  "title": "[ACCEPTANCE] Documentaries – the Saltmere sea wall (fictional town)",
+  "genre": "Documentary",
+  "brief": {
+    "subject": "How the fictional coastal town of Saltmere rebuilt its sea wall after a winter storm",
+    "research_sources": ["Fictional town council notes (acceptance-test material)", "Fictional interview notes with the harbour master"],
+    "angle": "A community that repaired its own defences: planning, volunteers and the first spring tide.",
+    "audience": "General audience",
+    "duration": "3 minutes",
+    "tone": "Reflective",
+    "aspect_ratio": "16:9",
+    "language": "English"
+  },
+  "plan_direction": "Use exactly 3 scenes: the storm damage, the rebuilding, the first spring tide.",
+  "expect": {"aspect": "16:9", "size": [1344, 768], "profile": "1080p", "subtitles": true, "disclosure": "ILLUSTRATIVE"}
+}

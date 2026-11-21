@@ -224,7 +224,7 @@
     ],
     "default_profile": "vertical_1080",
     "default_codec": "h264",
-    "default_subtitles": "burned"
+    "default_subtitles": "burned", "disclaimer_field": "mandatory_disclaimers"
   },
   "validation": {
     "min_film_seconds": 5,

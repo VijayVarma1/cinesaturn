@@ -1,0 +1,386 @@
+"""
+CineForge workflow acceptance runner (Phase 7.2).
+
+Drives one scenario (scenarios/*.json) through the whole shared pipeline over the HTTP API:
+brief -> concepts -> plan -> screenplay -> identities [-> references] -> storyboard -> images -> text cards
+-> speech -> timeline -> mix -> final render -> stage sync, recording timings, GPU readings and checks.
+
+Safety
+- It only creates and touches its OWN project, whose title must start with "[ACCEPTANCE]".
+- It gives approvals only with --operator-approves (the person running it is the acceptance-test
+  operator and takes responsibility). Without it, it stops at the first approval gate.
+- Approvals of images and speech are recorded "without visual/aural inspection"; the report lists every
+  asset so a person can review them.
+
+Usage (Windows, conda env "cineforge", backend running):
+    python -m tools.acceptance.runner tools/acceptance/scenarios/corporate_films.json --operator-approves
+"""
+
+import argparse
+import json
+import time
+from pathlib import Path
+
+import httpx
+
+PREFIX = "[ACCEPTANCE]"
+NOTE = "Acceptance-test operator (automated runner): approved without visual or aural inspection."
+
+
+class AcceptanceError(Exception):
+    pass
+
+
+class GateReached(Exception):
+    pass
+
+
+class Runner:
+    def __init__(self, client, scenario: dict, operator_approves: bool = False, poll: float = 3.0,
+                 sleep=time.sleep, log=print, max_wait: float = 1800):
+        if not scenario.get("title", "").startswith(PREFIX):
+            raise AcceptanceError(f"Scenario titles must start with '{PREFIX}' so test projects are never confused with real ones.")
+        self.c, self.s, self.approve_ok = client, scenario, operator_approves
+        self.poll, self.sleep, self.log, self.max_wait = poll, sleep, log, max_wait
+        self.pid: int | None = None
+        self.report = {"scenario": scenario["title"], "workflow_id": scenario["workflow_id"], "steps": [],
+                       "checks": [], "gpu": [], "warnings_acknowledged": [], "result": "running"}
+
+    # ------------------------------------------------------------ http
+    def _req(self, method, path, body=None, ok=(200, 201, 202)):
+        r = self.c.request(method, path, json=body) if body is not None else self.c.request(method, path)
+        if r.status_code not in ok:
+            raise AcceptanceError(f"{method} {path} -> {r.status_code}: {r.text[:300]}")
+        return r.json() if r.content else None
+
+    def get(self, path):
+        return self._req("GET", path)
+
+    def post(self, path, body=None, ok=(200, 201, 202)):
+        return self._req("POST", path, {} if body is None else body, ok)
+
+    def p(self, suffix=""):
+        return f"/api/projects/{self.pid}{suffix}"
+
+    def wait(self, what, done, interval=None):
+        start = time.monotonic()
+        while True:
+            value = done()
+            if value:
+                return value
+            if time.monotonic() - start > self.max_wait:
+                raise AcceptanceError(f"Timed out waiting for {what}.")
+            self.sleep(interval or self.poll)
+
+    def job(self, job_id):
+        data = self.wait(f"job {job_id}", lambda: (j := self.get(f"/api/ai/jobs/{job_id}"))["status"]
+                         in ("succeeded", "failed", "cancelled") and j)
+        if data["status"] != "succeeded":
+            raise AcceptanceError(f"Job {job_id} {data['status']}: {data.get('error_message')}")
+        return data
+
+    def approve(self, what, fn):
+        if not self.approve_ok:
+            raise GateReached(f"Human approval needed: {what}. Re-run with --operator-approves to act as the "
+                              "acceptance-test operator, or approve in the app.")
+        return fn()
+
+    def check(self, name, passed, detail=""):
+        self.report["checks"].append({"check": name, "passed": bool(passed), "detail": detail})
+        self.log(f"  [{'PASS' if passed else 'FAIL'}] {name} {detail}")
+
+    def gpu(self, after):
+        g = self.get("/api/ai/gpu")
+        live = g.get("live") or {}
+        self.report["gpu"].append({"after": after, "state": g.get("state"),
+                                   "nvidia_used_mib": (live.get("nvidia") or {}).get("memory_used_mib"),
+                                   "ollama_loaded": live.get("ollama_loaded")})
+
+    def step(self, name, fn):
+        self.log(f"- {name}")
+        t = time.monotonic()
+        entry = {"step": name, "status": "running"}
+        self.report["steps"].append(entry)
+        try:
+            entry["details"] = fn() or {}
+            entry["status"] = "passed"
+        except GateReached as exc:
+            entry.update(status="waiting_for_human", details={"reason": str(exc)})
+            raise
+        except Exception as exc:
+            entry.update(status="failed", details={"error": str(exc)})
+            raise
+        finally:
+            entry["seconds"] = round(time.monotonic() - t, 1)
+            try:
+                self.gpu(name)
+            except Exception:  # noqa: BLE001 - a GPU reading must never hide the step result
+                pass
+
+    def ack(self, path, what):
+        """Approve; a 428 means warnings to acknowledge, which the operator does and the report records."""
+        r = self.c.post(path, json={})
+        if r.status_code == 428:
+            self.report["warnings_acknowledged"].append({"what": what, "detail": r.json().get("detail")})
+            r = self.c.post(path, json={"acknowledge_warnings": True})
+        if r.status_code != 200:
+            raise AcceptanceError(f"Approving {what} failed: {r.status_code} {r.text[:300]}")
+        return r.json()
+
+    # ------------------------------------------------------------ steps
+    def create(self):
+        p = self.post("/api/projects", {"title": self.s["title"], "genre": self.s.get("genre", ""),
+                                        "description": "Acceptance test project (fictional content).",
+                                        "workflow_id": self.s["workflow_id"]})
+        self.pid = p["id"]
+        self.report["project_id"] = self.pid
+        return {"project_id": self.pid}
+
+    def brief(self):
+        b = self._req("PUT", self.p("/brief"), {"data": self.s["brief"]})
+        if not b.get("complete"):
+            raise AcceptanceError(f"Brief incomplete: {b.get('missing_required')}")
+        self.approve("creative brief", lambda: [self._req("PATCH", self.p("/stages/creative_brief"), {"status": s})
+                                               for s in ("in_progress", "in_review", "approved")])
+
+    def concepts(self):
+        j = self.job(self.post(self.p("/director/concepts"))["id"])
+        d = self.get(self.p("/director"))
+        self.approve("concept selection", lambda: self.post(self.p(f"/director/concepts/{d['concepts']['id']}/select"),
+                                                            {"concept_id": "C1"}))
+        return {"concepts": [c["title"] for c in d["concepts"]["content"]["concepts"]], "ms": j["duration_ms"]}
+
+    def plan(self):
+        j = self.job(self.post(self.p("/director/plan"), {"direction": self.s.get("plan_direction", "")})["id"])
+        plan = self.get(self.p("/director"))["plan"]
+        self.approve("production plan", lambda: self.ack(self.p(f"/director/plan/{plan['id']}/approve"), "plan"))
+        return {"scenes": len(plan["content"]["scenes"]), "seconds": plan["content"]["total_duration_seconds"],
+                "ms": j["duration_ms"]}
+
+    def screenplay(self):
+        self.post(self.p("/screenplay/generate"))
+        sp = self.wait("screenplay", lambda: (x := self.get(self.p("/screenplay"))["screenplay"])
+                       and x["generation_status"] in ("complete", "failed") and x)
+        if sp["generation_status"] != "complete":
+            raise AcceptanceError("Screenplay generation failed.")
+        self.approve("screenplay", lambda: self.ack(self.p(f"/screenplay/{sp['id']}/approve"), "screenplay"))
+        return {"scenes": len(sp["scenes"]), "warnings": sp.get("warning_count")}
+
+    def identities(self):
+        self.post(self.p("/storyboard/identities/propose"))
+        st = self.wait("identities", lambda: (x := self.get(self.p("/storyboard")))["identity_job"]
+                       and x["identity_job"]["status"] in ("succeeded", "failed") and x)
+        if st["identity_job"]["status"] != "succeeded":
+            raise AcceptanceError(f"Identity proposal failed: {st['identity_job']['error']}")
+        for i in st["identities"]:
+            edit = (self.s.get("identity_edits") or {}).get(i["name"])
+            if edit:
+                self._req("PUT", self.p(f"/storyboard/identities/{i['id']}"), {"prompt_fragment": edit, **i["attributes"]})
+        warnings = {i["name"]: i["warnings"] for i in st["identities"] if i["warnings"]}
+        self.approve("identity lock", lambda: [self.post(self.p(f"/storyboard/identities/{i['id']}/lock"))
+                                               for i in st["identities"]])
+        return {"identities": [f"{i['kind']}: {i['name']}" for i in st["identities"]], "warnings": warnings}
+
+    def references(self):
+        out = []
+        for want in self.s.get("references") or []:
+            ids = [i for i in self.get(self.p("/storyboard"))["identities"] if i["kind"] == want["kind"]]
+            if not ids:
+                raise AcceptanceError(f"No {want['kind']} identity to reference.")
+            ident = ids[0]
+            self.post(self.p(f"/storyboard/identities/{ident['id']}/reference/generate"), {"count": want.get("count", 2)})
+            self.wait("reference candidates", lambda: self.get(self.p("/storyboard"))["reference_jobs_running"] == 0)
+            cands = next(i for i in self.get(self.p("/storyboard"))["identities"] if i["id"] == ident["id"])["reference_candidates"]
+            pick = cands[want.get("pick", 0)]
+            self.approve(f"reference for {ident['name']}", lambda: self.post(
+                self.p(f"/storyboard/identities/{ident['id']}/reference"), {"asset_id": pick["asset_id"]}))
+            out.append({"identity": ident["name"], "kind": ident["kind"], "candidates": len(cands), "picked": pick["asset_id"]})
+        return {"references": out}
+
+    def storyboard(self):
+        self.post(self.p("/storyboard/generate"))
+        sb = self.wait("storyboard", lambda: (x := self.get(self.p("/storyboard"))["storyboard"])
+                       and x["generation_status"] in ("complete", "failed") and x)
+        shots = [sh for sc in sb["scenes"] for sh in sc["shots"]]
+        exp = self.s.get("expect") or {}
+        if exp.get("size"):
+            sizes = {(sh["image_spec"]["width"], sh["image_spec"]["height"]) for sh in shots}
+            self.check("storyboard frame size", sizes == {tuple(exp["size"])}, str(sizes))
+        if exp.get("disclosure"):
+            self.check("disclosure label on every shot",
+                       all(exp["disclosure"] in (sh["image_spec"].get("disclosure_label") or "") for sh in shots))
+        self.approve("storyboard", lambda: self.ack(self.p(f"/storyboard/{sb['id']}/approve"), "storyboard"))
+        return {"shots": len(shots), "text_cards": sum(sh["shot_type"] == "text_card" for sh in shots)}
+
+    def images(self):
+        r = self.c.post(self.p("/images/generate"), json={"mode": "missing"})
+        queued = r.json().get("queued", 0) if r.status_code == 202 else 0
+        if r.status_code not in (202, 409):
+            raise AcceptanceError(f"Image generation: {r.status_code} {r.text[:300]}")
+        t = time.monotonic()
+        self.wait("images", lambda: self.get(self.p("/images"))["active_jobs"] == 0, interval=max(self.poll, 5))
+        seconds = round(time.monotonic() - t, 1)
+        cards = self.c.post(self.p("/images/text-cards"), json={})
+        made = len(cards.json()["created"]) if cards.status_code == 201 else 0
+        state = self.get(self.p("/images"))
+        failed = [s["shot_id"] for s in state["shots"] if s["job"] and s["job"]["status"] == "failed" and not s["assets"]]
+        self.check("every image job succeeded", not failed, ", ".join(failed))
+        exp = self.s.get("expect") or {}
+        assets = [a for s in state["shots"] for a in s["assets"]]
+        if exp.get("size"):
+            dims = {(a["width"], a["height"]) for a in assets}
+            self.check("images at native frame size", dims == {tuple(exp["size"])}, str(dims))
+        sdxl_cards = [s["shot_id"] for s in state["shots"] if s["shot"]["shot_type"] == "text_card"
+                      for a in s["assets"] if (a["generation"] or {}).get("provider") != "text_card"]
+        self.check("text cards never painted by the image model", not sdxl_cards, ", ".join(sdxl_cards))
+
+        def approve_all():
+            for s in state["shots"]:
+                newest = max((a for a in s["assets"] if a["status"] != "rejected"), key=lambda a: a["variant"], default=None)
+                if newest and newest["status"] != "approved":
+                    self.post(f"/api/assets/{newest['id']}/approve", {"note": NOTE})
+        self.approve("images", approve_all)
+        return {"queued": queued, "seconds": seconds, "text_cards": made,
+                "per_image_s": round(seconds / queued, 1) if queued else None,
+                "assets": [a["id"] for a in assets]}
+
+    def consistency(self):
+        if not self.s.get("references"):
+            return {"skipped": "no references in this scenario"}
+        self.post(self.p("/images/consistency"))
+        self.wait("consistency", lambda: (self.get(self.p("/images")).get("consistency_running") or 0) == 0)
+        results = [{"shot": s["shot_id"], **c} for s in self.get(self.p("/images"))["shots"]
+                   for a in s["assets"] if a["status"] == "approved" for c in a.get("consistency", [])]
+        return {"results": [{k: r.get(k) for k in ("shot", "identity", "verdict", "consistency")} for r in results]}
+
+    def speech(self):
+        self.post(self.p("/audio/voices/init"))
+        a = self.get(self.p("/audio"))
+        if a.get("unavailable_reason"):
+            raise AcceptanceError(a["unavailable_reason"])
+        online = [m for m in a["models"] if (m.get("health") or {}).get("status") == "online"]
+        if not online:
+            raise AcceptanceError("No speech engine is online.")
+        model = online[0]["model_id"]
+        voices = self.get(f"/api/audio/models/{model}/voices")
+        ids = [v["id"] for v in voices] or [""]
+        assigned = {}
+        for n, prof in enumerate(a["profiles"]):     # distinct voices in turn, so speakers can be told apart
+            voice = self.s.get("voice") if n == 0 and self.s.get("voice") else ids[n % len(ids)]
+            assigned[prof["speaker"]] = voice
+            self._req("PUT", self.p(f"/audio/voices/{prof['id']}"),
+                      {"model_id": model, "voice": voice, "speed": 1, "volume": 1, "locked": True})
+        r = self.c.post(self.p("/audio/speech"), json={"mode": "missing"})
+        if r.status_code not in (202, 409):
+            raise AcceptanceError(f"Speech: {r.status_code} {r.text[:300]}")
+        self.wait("speech", lambda: self.get(self.p("/audio"))["active_jobs"] == 0)
+        lines = self.get(self.p("/audio"))["lines"]
+
+        def approve_takes():
+            for line in lines:
+                takes = [t for t in line.get("takes") or [] if t["status"] != "rejected"]
+                if takes and not any(t["status"] == "approved" for t in takes):
+                    self.post(f"/api/assets/{max(takes, key=lambda t: t['variant'])['id']}/approve", {"note": NOTE})
+        self.approve("speech takes", approve_takes)
+        return {"engine": model, "voices": assigned, "lines": len(lines)}
+
+    def timeline(self):
+        tl = self.post(self.p("/timeline/generate"), {})
+        exp = self.s.get("expect") or {}
+        self.check("timeline format from the brief", tl["content"]["format"] == exp.get("aspect", tl["content"]["format"]),
+                   tl["content"]["format"])
+        self.check("timeline has no errors", not tl["validation"]["errors"], "; ".join(tl["validation"]["errors"]))
+        self.check("native framing (no crop)", tl["content"]["framing"] == "fill", tl["content"]["framing"])
+        self.report["timeline_id"] = tl["id"]
+        self.approve("timeline", lambda: self.ack(self.p(f"/timeline/{tl['id']}/approve"), "timeline"))
+        return {"clips": len(tl["content"]["clips"]), "seconds": tl["validation"]["duration"],
+                "warnings": tl["validation"]["warnings"]}
+
+    def mix(self):
+        m = self.post(self.p("/audio/mix/generate"))
+        mix = self.post(self.p(f"/audio/mix/{m['id']}/render"))
+        qa = (mix.get("render") or {}).get("qa") or {}
+        self.check("mix QA has no errors", not qa.get("errors"), "; ".join(qa.get("errors") or []))
+        self.approve("mix", lambda: self.ack(self.p(f"/audio/mix/{m['id']}/approve"), "mix"))
+        return {"lufs": qa.get("lufs"), "peak_db": qa.get("peak_db"), "warnings": qa.get("warnings")}
+
+    def final(self):
+        job = self.post(self.p(f"/timeline/{self.report['timeline_id']}/final"), {})
+        done = self.wait("final render", lambda: (r := next((x for x in self.get(self.p("/timeline"))["renders"]
+                                                             if x["id"] == job["id"]), None))
+                         and r["status"] in ("succeeded", "failed", "cancelled") and r, interval=max(self.poll, 5))
+        if done["status"] != "succeeded":
+            raise AcceptanceError(f"Final render {done['status']}: {done.get('error')}")
+        out, exp = done["output"], self.s.get("expect") or {}
+        qa = out.get("qa") or {}
+        self.check("final render QA passed", qa.get("passed"), "; ".join(qa.get("critical") or []))
+        self.check("final profile", done["settings"]["profile"] == exp.get("profile", done["settings"]["profile"]),
+                   done["settings"]["profile"])
+        if exp.get("subtitles"):
+            self.check("subtitles in the film", done["settings"]["subtitles"] != "none", done["settings"]["subtitles"])
+        self.approve("final film", lambda: self.ack(self.p(f"/renders/{job['id']}/approve"), "final film"))
+        return {"profile": done["settings"]["profile"], "seconds": out.get("duration"), "bytes": out.get("size"),
+                "video": f"{out['video']['width']}x{out['video']['height']}", "subtitles": done["settings"]["subtitles"],
+                "qa_checks": len(qa.get("checks") or []), "qa_warnings": qa.get("warnings")}
+
+    def sync(self):
+        changes = self.post(self.p("/stages/sync"))["changes"]
+        project = self.get(self.p(""))
+        stages = {s["key"]: s["status"] for s in self.get(self.p("/stages"))["stages"]}
+        self.check("video stage skipped (optional)", stages.get("video_generation") == "skipped")
+        self.check("project complete", project["progress"] == 100, f"{project['progress']}%")
+        return {"changes": len(changes), "progress": project["progress"]}
+
+    STEPS = ["create", "brief", "concepts", "plan", "screenplay", "identities", "references", "storyboard", "images",
+             "consistency", "speech", "timeline", "mix", "final", "sync"]
+
+    def run(self) -> dict:
+        self.report["started"] = time.strftime("%Y-%m-%dT%H:%M:%S")
+        try:
+            for name in self.STEPS:
+                if name == "references" and not self.s.get("references"):
+                    continue
+                self.step(name, getattr(self, name))
+            failed = [c for c in self.report["checks"] if not c["passed"]]
+            self.report["result"] = "passed" if not failed else "checks_failed"
+        except GateReached:
+            self.report["result"] = "waiting_for_human"
+        except Exception:  # noqa: BLE001 - recorded in the step entry
+            self.report["result"] = "failed"
+        self.report["finished"] = time.strftime("%Y-%m-%dT%H:%M:%S")
+        return self.report
+
+
+def to_markdown(report: dict) -> str:
+    lines = [f"# Acceptance: {report['scenario']}", "",
+             f"Workflow `{report['workflow_id']}` · project {report.get('project_id')} · result **{report['result']}** · "
+             f"{report.get('started')} → {report.get('finished')}", "", "| Step | Status | s | Details |", "|---|---|---|---|"]
+    for s in report["steps"]:
+        lines.append(f"| {s['step']} | {s['status']} | {s.get('seconds')} | {json.dumps(s.get('details'))[:300]} |")
+    lines += ["", "| Check | Result | Detail |", "|---|---|---|"]
+    lines += [f"| {c['check']} | {'PASS' if c['passed'] else 'FAIL'} | {c['detail']} |" for c in report["checks"]]
+    lines += ["", "GPU after each step: " + ", ".join(f"{g['after']}={g['state']}/{g['nvidia_used_mib']}" for g in report["gpu"])]
+    return "\n".join(lines) + "\n"
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("scenario")
+    ap.add_argument("--base-url", default="http://127.0.0.1:8000")
+    ap.add_argument("--operator-approves", action="store_true",
+                    help="Act as the acceptance-test operator and give the approvals in this test project.")
+    ap.add_argument("--out", default="data/test_output/acceptance")
+    args = ap.parse_args()
+    scenario = json.loads(Path(args.scenario).read_text(encoding="utf-8"))
+    with httpx.Client(base_url=args.base_url, timeout=120) as client:
+        report = Runner(client, scenario, operator_approves=args.operator_approves).run()
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    stem = f"{scenario['workflow_id']}_{time.strftime('%Y%m%d-%H%M%S')}"
+    (out / f"{stem}.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+    (out / f"{stem}.md").write_text(to_markdown(report), encoding="utf-8")
+    print(f"\nResult: {report['result']} -> {out / stem}.md")
+
+
+if __name__ == "__main__":
+    main()

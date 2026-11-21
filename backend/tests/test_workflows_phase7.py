@@ -157,3 +157,98 @@ def test_card_text_and_native_render():
     assert card_text("Plain words only") == "Plain words only"
     for size in ((768, 1344), (1024, 1024), (1536, 640)):
         assert Image.open(io.BytesIO(render_card("A long sentence " * 12, *size))).size == size
+
+
+def test_identity_proposal_asks_for_presentation(client, make_project, sb_ollama):  # noqa: F811
+    from tests.test_storyboard import screenplay_approved_project
+    pid = screenplay_approved_project(client, make_project, "Presentation")
+    client.post(f"/api/projects/{pid}/storyboard/identities/propose")
+    prompt = next(r for r in sb_ollama.requests if "identities" in (r.get("format") or {}).get("properties", {}))
+    assert "man, woman, boy, girl" in prompt["messages"][-1]["content"]
+
+
+def test_generated_transitions_fit_short_shots():
+    from app.editing.timeline import build_content
+    def spec(i, d, t):
+        return {"shot_id": f"S{i}", "scene": 1, "disclosure_label": None,
+                "shot": {"duration_seconds": d, "transition": t, "movement": "static", "description": ""}}
+    content = build_content([spec(1, 4, "fade_to_black"), spec(2, 0.5, "dissolve"), spec(3, 0.5, "cut"),
+                             spec(4, 3, "cut")], {})
+    c = content["clips"]
+    assert c[0]["transition"] != "cut" and c[0]["transition_duration"] <= 0.25
+    assert c[1]["transition"] != "cut" and c[1]["transition_duration"] <= 0.25
+    for a, b in zip(c, c[1:]):
+        if a["transition"] != "cut":
+            assert a["transition_duration"] <= min(a["duration"], b["duration"]) / 2
+
+
+def test_model_schemas_are_bounded():
+    from app.ai.providers.ollama import bounded_schema
+    from app.storyboard.schemas import MAX_SHOTS, shot_json_schema
+    s = shot_json_schema(["wide"], ["creative"], ["Mara"], ["Lighthouse"], ["Lamp"])
+    shots = s["properties"]["shots"]
+    assert shots["maxItems"] == MAX_SHOTS and shots["items"]["properties"]["characters"]["maxItems"] == 8
+    assert shots["items"]["properties"]["description"]["maxLength"] == 600
+    raw = {"type": "object", "properties": {"a": {"type": "array", "items": {"type": "array", "items": {}}},
+                                            "b": {"type": "array", "maxItems": 3}, "c": {"type": "array", "minItems": 90}}}
+    b = bounded_schema(raw)
+    assert b["properties"]["a"]["maxItems"] == 60 and b["properties"]["a"]["items"]["maxItems"] == 60
+    assert b["properties"]["b"]["maxItems"] == 3 and b["properties"]["c"]["maxItems"] == 90
+    assert "maxItems" not in raw["properties"]["a"]                      # caller's schema untouched
+
+
+def test_identity_names_follow_the_screenplay():
+    from types import SimpleNamespace as P
+
+    from app.storyboard.service import canonical_names
+    props = [P(kind="character", name="The Woman"), P(kind="location", name="the Suburban Home!"),
+             P(kind="character", name="Presenter (hand)"), P(kind="prop", name="The Cup")]
+    canonical_names(props, [("character", "Woman"), ("location", "Suburban Home"), ("character", "Presenter")])
+    assert [p.name for p in props] == ["Woman", "Suburban Home", "Presenter", "The Cup"]
+
+
+def test_card_and_label_text_fit_every_frame():
+    from app.editing.final import text_size, wrap_text
+    for w, h in ((1920, 1080), (1080, 1920), (1080, 1080)):
+        size = text_size(w, h, 14, 24)
+        assert size == min(w, h) // 14
+        lines = wrap_text("Fictional product used for acceptance testing. " * 2, size, w).split("\n")
+        assert all(len(ln) * 0.56 * size <= w * 0.86 for ln in lines)
+    label = wrap_text("ILLUSTRATIVE — AI-GENERATED, NOT ARCHIVE FOOTAGE", text_size(1080, 1920, 32, 16), 1080, fill=0.6)
+    assert all(len(ln) * 0.56 * 33 <= 1080 * 0.6 for ln in label.split("\n"))
+
+
+def test_style_leads_and_named_characters_are_attached():
+    shot = Shot(shot_type="close_up", camera_angle="eye_level", description="The vibrant paper boat bobs in a puddle.",
+                duration_seconds=3, transition="cut", characters=[], location="")
+    ids = {"Paper Boat": {"id": 1, "kind": "character", "version": 1,
+                          "prompt_fragment": "PAPER BOAT: an object, a white folded paper boat"},
+           "Harbour Master": {"id": 2, "kind": "character", "version": 1, "prompt_fragment": "HARBOUR MASTER: a man"}}
+    spec = build_image_spec(shot=shot, shot_id="X", identities=ids, style="Storybook watercolour", aspect_ratio="16:9",
+                            negative_prompt="", disclosure_labels={})
+    assert spec["prompt"].startswith("Storybook watercolour style. close up shot") and spec["spec_version"] == "1.3"
+    assert "PAPER BOAT" in spec["prompt"] and "HARBOUR MASTER" not in spec["prompt"]
+    plain = build_image_spec(shot=shot, shot_id="X", identities={}, style="", aspect_ratio="16:9",
+                             negative_prompt="", disclosure_labels={})
+    assert plain["spec_version"] == IMAGE_SPEC_VERSION and plain["prompt"].startswith("close up shot")
+
+
+def test_existing_storyboards_keep_their_prompt_assembly(client, make_project, sb_ollama, monkeypatch):  # noqa: F811
+    from app.core.database import SessionLocal
+    from app.models.storyboard import Storyboard
+    from tests.test_storyboard import lock_all, screenplay_approved_project
+    monkeypatch.setitem(COMPLETE_BRIEFS, "ai_filmmaking", {**COMPLETE_BRIEFS["ai_filmmaking"], "visual_style": "Dark and atmospheric"})
+    pid = screenplay_approved_project(client, make_project, "Pinned")
+    client.post(f"/api/projects/{pid}/storyboard/identities/propose")
+    lock_all(client, pid)
+    client.post(f"/api/projects/{pid}/storyboard/generate")
+    def spec():
+        sb = client.get(f"/api/projects/{pid}/storyboard").json()["storyboard"]
+        return sb["scenes"][0]["shots"][0]["image_spec"]
+    new = spec()
+    with SessionLocal() as db:                       # as if planned before Phase 7.2
+        db.query(Storyboard).filter(Storyboard.project_id == pid).update({"spec_assembly": None})
+        db.commit()
+    old = spec()
+    assert new["spec_version"] == "1.3" and old["spec_version"] == IMAGE_SPEC_VERSION
+    assert new["prompt"] != old["prompt"]

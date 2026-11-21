@@ -179,6 +179,11 @@ def build_content(specs: list[dict], assets: dict[str, Asset], fmt: str = "16:9"
             transition=transition, motion=MOVEMENT_TO_MOTION.get(spec["shot"].get("movement", "static"), "static"),
             description=spec["shot"].get("description", "")[:600], disclosure_label=spec.get("disclosure_label"),
         ))
+    # a transition may use at most half of either shot it joins (Phase 7.2 live: 0.5 s shots next to a
+    # 0.75 s fade made a generated timeline that could never be approved)
+    for a, b in zip(clips, clips[1:]):
+        if a.transition != "cut":
+            a.transition_duration = max(0.2, min(a.transition_duration, int(min(a.duration, b.duration) * 50) / 100))
     # a film fade may use at most half of the shot it sits on (live: the last shot was 1.0 s)
     limits = ([clips[0].duration / 2] if fade_in else []) + ([clips[-1].duration / 2] if fade_out else [])
     fade = round(max(0.2, min([1.0, *limits])), 2)

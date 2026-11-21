@@ -81,6 +81,18 @@ def start_final(db: Session, project: Project, timeline_id: int, settings: dict)
     if workflow and workflow.audio.require_subtitles and subtitles == "none":
         raise TimelineError(f"{workflow.name} films must carry subtitles (accessibility). Choose soft or burned.", 422)
     settings = {**settings, "profile": profile, "codec": codec, "subtitles": subtitles}
+    field = render_defaults.disclaimer_field if render_defaults else ""
+    if field:
+        from app.director.service import approved_brief
+
+        brief = approved_brief(db, project)
+        disclaimer = " ".join(str((brief.data if brief else {}).get(field) or "").split())
+        if disclaimer:
+            outro = (settings.get("outro_text") or "").strip()
+            if not outro:
+                settings["outro_text"] = disclaimer[:200]   # the approved disclaimer, as the closing card
+            elif disclaimer[:200].lower() not in " ".join(outro.split()).lower():
+                raise TimelineError("The outro must contain the brief's mandatory disclaimer: " + disclaimer[:200], 422)
     if (profile != "auto" and profile not in PROFILES) or codec not in CODECS or subtitles not in ("none", "soft", "burned"):
         raise TimelineError("Unknown profile, codec or subtitle mode.", 422)
     tl = _timeline(db, project, timeline_id)
@@ -154,11 +166,39 @@ def retry(db: Session, project: Project, job_id: str) -> RenderJob:
 
 # ---------------------------------------------------------------- run
 
-def _card_filter(index: int, text_file: str, seconds: float, w: int, h: int, fps: int) -> str:
-    size = max(24, h // 14)
+def text_size(w: int, h: int, divisor: int, minimum: int) -> int:
+    """Font size from the SHORTER side, so vertical frames do not get oversized text."""
+    return max(minimum, min(w, h) // divisor)
+
+
+def wrap_text(text: str, size: int, width: int, fill: float = 0.86) -> str:
+    """Wrap to the frame: about 0.56 x font size per character for the UI sans fonts used.
+    (Phase 7.2 live: an unwrapped outro ran off both edges of a 1080x1920 film.)"""
+    import textwrap
+
+    per_line = max(8, int(width * fill / (0.56 * size)))
+    return "\n".join(textwrap.wrap(" ".join(text.split()), per_line)) or text
+
+
+def line_files(work: Path, stem: str, text: str) -> list[str]:
+    """One text file per wrapped line. FFmpeg 8 drawtext draws a newline as a box glyph (live, Windows),
+    so multi-line text is drawn line by line instead of relying on newline handling."""
+    names = []
+    for i, line in enumerate(text.split("\n")):
+        name = f"{stem}_{i}.txt"
+        (work / name).write_text(line, encoding="utf-8", newline="\n")
+        names.append(name)
+    return names
+
+
+def _card_filter(index: int, files: list[str], seconds: float, w: int, h: int, fps: int) -> str:
+    size = text_size(w, h, 14, 24)
+    step = int(size * 1.35)
+    top = f"(h-{step * len(files)})/2"
     fade = min(0.75, seconds / 4)
-    return (f"[{index}:v]drawtext=fontfile=font.ttf:textfile={text_file}:fontcolor=white:fontsize={size}:"
-            f"line_spacing={size // 3}:x=(w-text_w)/2:y=(h-text_h)/2,fade=t=in:st=0:d={fade},"
+    lines = ",".join(f"drawtext=fontfile=font.ttf:textfile={f}:fontcolor=white:fontsize={size}:"
+                     f"x=(w-text_w)/2:y={top}+{i * step}" for i, f in enumerate(files))
+    return (f"[{index}:v]{lines},fade=t=in:st=0:d={fade},"
             f"fade=t=out:st={seconds - fade:.3f}:d={fade},setsar=1,format=yuv420p,settb=1/{fps}[card{index}]")
 
 
@@ -198,12 +238,12 @@ def build_final(tool: dict, tl_content: dict, sources: list[tuple[str, int, int]
         fades.append(f"fade=t=out:st={length - tl_content['fade_duration']:.3f}:d={tl_content['fade_duration']}")
     # disclosure labels: burned while the labelled shot is on screen (illustrative reconstruction, etc.)
     for n, seg in enumerate(x for x in timing if x["label"]):
-        name = f"label{n}.txt"
-        (work / name).write_text(seg["label"], encoding="utf-8")
-        size = max(16, h // 32)
-        fades.append(f"drawtext=fontfile=font.ttf:textfile={name}:fontcolor=white:fontsize={size}:"
-                     f"box=1:boxcolor=black@0.55:boxborderw={size // 3}:x=w-text_w-{size}:y={size}:"
-                     f"enable='between(t,{seg['start']:.3f},{seg['end']:.3f})'")
+        size = text_size(w, h, 32, 16)
+        step = int(size * 1.6)
+        for i, name in enumerate(line_files(work, f"label{n}", wrap_text(seg["label"], size, w, fill=0.6))):
+            fades.append(f"drawtext=fontfile=font.ttf:textfile={name}:fontcolor=white:fontsize={size}:"
+                         f"box=1:boxcolor=black@0.55:boxborderw={size // 3}:x=w-text_w-{size}:y={size + i * step}:"
+                         f"enable='between(t,{seg['start']:.3f},{seg['end']:.3f})'")
     parts.append(f"[{acc}]" + (",".join(fades) + "," if fades else "") + f"format=yuv420p,settb=1/{fps}[body]")
     # title cards
     seq, intro = ["[body]"], 0.0
@@ -213,9 +253,9 @@ def build_final(tool: dict, tl_content: dict, sources: list[tuple[str, int, int]
         if not text:
             continue
         seconds = s[f"{key}_seconds"]
-        (work / f"{key}.txt").write_text(text, encoding="utf-8")
+        files = line_files(work, key, wrap_text(text, text_size(w, h, 14, 24), w))
         args += ["-f", "lavfi", "-i", f"color=c=black:s={w}x{h}:r={fps}:d={seconds}"]
-        parts.append(_card_filter(next_input, f"{key}.txt", seconds, w, h, fps))
+        parts.append(_card_filter(next_input, files, seconds, w, h, fps))
         if place == 0:
             seq.insert(0, f"[card{next_input}]")
             intro = seconds

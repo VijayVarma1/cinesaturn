@@ -38,6 +38,7 @@ def normalise_transition(value: str | None) -> str:
             return result
     return "cut"
 IMAGE_SPEC_VERSION = "1.1"
+SPEC_ASSEMBLY = "1.3"   # assembly rules for newly planned storyboards (see migration 0011)
 
 # Prompt assembly budgets (words). SDXL reads prompts in 77-token chunks and follows text beyond the
 # first one or two chunks poorly, so each part is trimmed at sentence boundaries to its budget.
@@ -152,23 +153,26 @@ def shot_json_schema(shot_types: list[str], provenance: list[str], characters: l
         "properties": {
             "shot_type": {"type": "string", "enum": shot_types},
             "camera_angle": {"type": "string", "enum": ANGLES},
-            "framing": {"type": "string"},
+            "framing": {"type": "string", "maxLength": 200},
             "movement": {"type": "string", "enum": MOVEMENTS},
-            "lens": {"type": "string"},
-            "lighting": {"type": "string"},
-            "composition": {"type": "string"},
-            "description": {"type": "string"},
+            "lens": {"type": "string", "maxLength": 60},
+            "lighting": {"type": "string", "maxLength": 300},
+            "composition": {"type": "string", "maxLength": 300},
+            "description": {"type": "string", "maxLength": 600},
             "duration_seconds": {"type": "number"},
             "transition": {"type": "string", "enum": TRANSITIONS},
-            "characters": {"type": "array", "items": enum_or_str(characters)},
+            "characters": {"type": "array", "items": enum_or_str(characters), "maxItems": 8},
             "location": enum_or_str(locations + [""]),
-            "props": {"type": "array", "items": enum_or_str(props)},
+            "props": {"type": "array", "items": enum_or_str(props), "maxItems": 8},
             "provenance": {"type": "string", "enum": provenance},
-            "on_screen_text": {"type": "string"},
+            "on_screen_text": {"type": "string", "maxLength": 200},
         },
         "required": list(Shot.model_fields.keys()),
     }
-    return {"type": "object", "properties": {"shots": {"type": "array", "items": item}}, "required": ["shots"]}
+    # Bounds the validator enforces are also given to the model: constrained decoding then cannot run away
+    # (Phase 7.2 live: an unbounded shot list ran 600 s, then past the 4096-token output cap).
+    return {"type": "object", "properties": {"shots": {"type": "array", "items": item, "minItems": 1,
+                                                       "maxItems": MAX_SHOTS}}, "required": ["shots"]}
 
 
 # --------------------------------------------------------------- validation
@@ -288,6 +292,7 @@ def build_image_spec(
     disclosure_labels: dict[str, str],
     generated_image_label: str = "",
     composition_guidance: str = "",
+    assembly: str = SPEC_ASSEMBLY,
 ) -> dict:
     """
     Deterministic, provider-independent image-generation specification (assembly v1.1).
@@ -300,6 +305,11 @@ def build_image_spec(
     width, height = ASPECT_SIZES.get(aspect_ratio, ASPECT_SIZES["16:9"])
     description, removed = visual_only(shot.description)
     characters = [identities[n] for n in shot.characters if n in identities]
+    current = assembly >= "1.3"      # storyboards planned before Phase 7.2 keep their exact prompts
+    # a locked character named in the description is in frame even if the shot list forgot it
+    # (Phase 7.2 live: "the vibrant paper boat" without the boat's identity came out orange)
+    characters += [{**i, "name": n} for n, i in identities.items() if current and i["kind"] == "character"
+                   and n not in shot.characters and re.search(rf"\b{re.escape(n.lower())}\b", shot.description.lower())]
     location = identities.get(shot.location) if shot.location else None
     props_in_frame = [n for n in shot.props if n in identities and _mentioned(n, shot.description, shot.composition)]
     omitted_props = [n for n in shot.props if n not in props_in_frame]
@@ -312,7 +322,11 @@ def build_image_spec(
         shot.framing, shot.lens and f"{shot.lens} lens",
     ]))
     native = aspect_ratio in ("9:16", "1:1") and composition_guidance
+    # spec 1.3: a project style leads the prompt. At the end of 56-127-word prompts it barely registered
+    # (Phase 7.2 live: a "Storybook watercolour" fable came out largely photographic).
+    lead_style = current and style and f"{fit(style, BUDGET['style'])} style"
     parts = [
+        lead_style,
         camera,
         native and fit(composition_guidance, 26),   # vertical/square: composed for the frame, not cropped later
         fit(description, BUDGET["description"]),
@@ -321,12 +335,13 @@ def build_image_spec(
         location and fit(location["prompt_fragment"], BUDGET["location"]),
         *[fit(r["prompt_fragment"], BUDGET["prop"]) for r in props],
         shot.composition and f"composition: {fit(shot.composition, BUDGET['composition'])}",
-        style and fit(style, BUDGET["style"]),
+        not current and style and fit(style, BUDGET["style"]),      # pre-1.3: style last (unchanged)
     ]
     prompt = ". ".join(p.strip().rstrip(".") for p in parts if p and p.strip())
     seed = int(sha1(shot_id.encode()).hexdigest()[:8], 16)
     return {
-        "spec_version": "1.2" if native else IMAGE_SPEC_VERSION,   # 1.2 = native vertical/square composition
+        # 1.3 = style-led; 1.2 = native vertical/square composition; 1.1 = base assembly
+        "spec_version": "1.3" if lead_style else ("1.2" if native else IMAGE_SPEC_VERSION),
         "shot_id": shot_id,
         "prompt": prompt,
         "prompt_words": len(prompt.split()),

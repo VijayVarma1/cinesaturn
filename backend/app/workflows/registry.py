@@ -144,6 +144,8 @@ class RenderConfig(BaseModel):
     default_profile: str = "1080p"
     default_codec: Literal["h264", "h265"] = "h264"
     default_subtitles: Literal["none", "soft", "burned"] = "soft"
+    # brief field whose approved text must appear in the film (e.g. marketing disclaimers); shown as the outro
+    disclaimer_field: str = ""
 
     @model_validator(mode="after")
     def _check(self):

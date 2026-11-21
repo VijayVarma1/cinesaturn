@@ -50,6 +50,8 @@ class Storyboard(Base):
     approval: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utc_now)
     approved_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    # image-spec assembly rules this storyboard was planned with; NULL = pre-Phase-7.2 rules (kept unchanged)
+    spec_assembly: Mapped[str | None] = mapped_column(String(8), nullable=True)
 
     scenes: Mapped[list["StoryboardScene"]] = relationship(
         back_populates="storyboard", cascade="all, delete-orphan", passive_deletes=True,
