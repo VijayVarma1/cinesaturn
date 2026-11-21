@@ -11,6 +11,8 @@ disclosure labels, negative prompt) come from the workflow's
 `storyboard` block. No image is generated in this engine.
 """
 
+import re
+
 from pydantic import ValidationError
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
@@ -26,12 +28,14 @@ from app.models.storyboard import Storyboard, StoryboardScene, VisualIdentity
 from app.screenplay.schemas import SceneContent
 from app.screenplay.service import approved_screenplay
 from app.storyboard.schemas import (
+    BUDGET,
     IdentitySet,
     Shot,
     ShotList,
     build_image_spec,
     check_shots,
     identity_json_schema,
+    fit,
     shot_json_schema,
 )
 from app.workflows.registry import StoryboardConfig, get_workflow
@@ -41,6 +45,26 @@ from app.workflows.stages import COMPLETED, IN_REVIEW
 STORYBOARD_STAGE = "storyboard"
 LOCKED_STAGES = {IN_REVIEW, STAGE_APPROVED, COMPLETED}
 MAX_HISTORY = 10
+
+# A character prompt fragment that never states how the person presents lets the image model guess,
+# and the guess differs from shot to shot (Sprint 5 live finding: the Lighthouse Keeper rendered as a
+# man in most shots and as a woman in close-ups: its only cue, "his", sat in a sentence that prompt
+# assembly trimmed away). Only explicit nouns count, and only within the text that reaches the prompt.
+_PRESENTATION = re.compile(
+    r"\b(man|men|woman|women|male|female|boy|girl|gentleman|lady|non-binary|nonbinary|androgynous|"
+    r"child|infant|baby|teenager|robot|android|creature|animal)\b", re.IGNORECASE)
+
+
+def identity_warnings(identity: VisualIdentity) -> list[str]:
+    """Deterministic checks on what an identity's image-prompt text leaves the image model to guess."""
+    if identity.kind != "character":
+        return []
+    prompt_text = fit(identity.prompt_fragment or "", BUDGET["character"])
+    if not _PRESENTATION.search(prompt_text):
+        return [f"{identity.name}: the image prompt never states whether this is a man, woman, child or other "
+                f"presentation (pronouns are not enough, and only the first {BUDGET['character']} words reach "
+                "the prompt). Image models will guess, inconsistently across shots."]
+    return []
 
 
 class StoryboardError(Exception):
@@ -517,7 +541,8 @@ def approve(db: Session, project: Project, storyboard_id: int, acknowledge: bool
         raise StoryboardError(f"Scenes without shots: {', '.join(map(str, not_ready))}.")
     views = _scene_views(db, project, sb)
     errors = [f"Scene {v['number']}: {e}" for v in views for e in v["checks"]["errors"]]
-    warnings = [f"Scene {v['number']}: {w}" for v in views for w in v["checks"]["warnings"]]
+    warnings = [f"Identity {w}" for i in identities(db, project.id) if i.locked for w in identity_warnings(i)]
+    warnings += [f"Scene {v['number']}: {w}" for v in views for w in v["checks"]["warnings"]]
     if errors:
         raise StoryboardError("Blocking problems: " + " ".join(errors[:5]))
     if warnings and not acknowledge:
@@ -548,6 +573,7 @@ def state(db: Session, project: Project) -> dict:
         "missing_or_unlocked": missing_or_unlocked(db, project),
         "identities": [{"id": i.id, "kind": i.kind, "name": i.name, "attributes": i.attributes,
                         "prompt_fragment": i.prompt_fragment, "locked": i.locked, "version": i.version,
+                        "warnings": identity_warnings(i),
                         "source": i.source} for i in identities(db, project.id)],
         "identity_job": ({"id": last_identity_job.id, "status": last_identity_job.status,
                           "error": last_identity_job.error_message} if last_identity_job else None),

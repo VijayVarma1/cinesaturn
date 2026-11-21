@@ -335,6 +335,7 @@ export type VisualIdentityView = {
   locked: boolean;
   version: number;
   source: "ai" | "user";
+  warnings?: string[];
 };
 
 export type ImageSpec = {

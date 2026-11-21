@@ -320,3 +320,36 @@ def test_asset_library_lists_details_and_verifies(client, make_project, engines)
     tampered = client.get(f"/api/assets/{asset_id}", params={"verify": True}).json()
     assert tampered["integrity"]["ok"] is False and "differs" in tampered["integrity"]["detail"]
     assert client.get("/api/assets/999999").status_code == 404
+
+
+def test_character_identity_without_presentation_is_flagged(client, make_project, engines):
+    """Live finding: 'Lighthouse Keeper' never stated a gender; SDXL rendered a woman in some close-ups."""
+    from app.models.storyboard import VisualIdentity
+    from app.storyboard.service import identity_warnings
+
+    vague = VisualIdentity(kind="character", name="Keeper", prompt_fragment="KEEPER: Middle-aged, wiry build, graying hair")
+    clear = VisualIdentity(kind="character", name="Keeper", prompt_fragment="KEEPER: Middle-aged man, wiry build")
+    place = VisualIdentity(kind="location", name="Tower", prompt_fragment="TOWER: stone walls")
+    assert identity_warnings(vague) and "man, woman" in identity_warnings(vague)[0]
+    assert identity_warnings(clear) == [] and identity_warnings(place) == []
+    pronoun_only = VisualIdentity(kind="character", name="Ana", prompt_fragment="ANA: tall, in her red coat")
+    assert identity_warnings(pronoun_only)  # pronouns are not enough for SDXL
+    live = VisualIdentity(kind="character", name="Keeper", prompt_fragment=(
+        "LIGHTHOUSE KEEPER: Middle-aged, wiry build, lined face, graying hair tied back in a loose knot, weathered skin, "
+        "tired but alert eyes. Wears a heavy wool coat with a frayed collar, thick wool socks, and sturdy boots. "
+        "Carries a leather satchel with old maps and journals. Wears a brass pendant around his man-made neck."))
+    assert identity_warnings(live)  # the only cue lies beyond the 40-word prompt budget
+
+
+def test_rejected_images_never_count_as_approved(client, make_project, engines):
+    pid = approved_storyboard_project(client, make_project, "Rejected Guard")
+    client.post(f"/api/projects/{pid}/images/generate", json={"mode": "missing"})
+    shots = client.get(f"/api/projects/{pid}/images").json()["shots"]
+    for s in shots:
+        client.post(f"/api/assets/{s['assets'][0]['id']}/reject")
+    state = client.get(f"/api/projects/{pid}/images").json()
+    assert state["approved_count"] == 0 and all(s["approved_asset_id"] is None for s in state["shots"])
+    # a missing-only run regenerates shots whose only images are rejected; rejected files are retained
+    assert client.post(f"/api/projects/{pid}/images/generate", json={"mode": "missing"}).json()["queued"] == len(shots)
+    lib = client.get("/api/assets", params={"project_id": pid}).json()
+    assert lib["counts"]["rejected"] == len(shots) and lib["total"] == 2 * len(shots)

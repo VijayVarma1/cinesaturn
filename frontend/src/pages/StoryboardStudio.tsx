@@ -66,6 +66,7 @@ function IdentityCard({ identity, busy, onSave, onLock }: {
           : <span className="cf-brief-pill pending">Unlocked</span>}
       </div>
       {identity.attributes?.appearance && <p className="cf-muted">{identity.attributes.appearance}</p>}
+      {identity.warnings?.map((w) => <div key={w} className="cf-err-count">{w}</div>)}
       {editing ? (
         <>
           <textarea rows={3} value={fragment} maxLength={600} onChange={(e) => setFragment(e.target.value)} />
