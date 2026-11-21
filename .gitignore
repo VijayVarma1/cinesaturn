@@ -29,6 +29,6 @@ backend/restore_staging_*/
 # Phase 9 build outputs (never committed)
 backend/dist/
 backend/build/
-release/
+/release/
 frontend/src-tauri/target/
 frontend/src-tauri/gen/

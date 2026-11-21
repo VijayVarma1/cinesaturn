@@ -106,11 +106,15 @@ fn start_backend(app: &AppHandle) -> Result<(Child, ChildStdin, mpsc::Receiver<S
 
 fn stop_backend(app: &AppHandle) {
     let state = app.state::<Backend>();
-    if let Some(mut stdin) = state.stdin.lock().unwrap().take() {
+    // Take each value out first, so the mutex guard is released before `state` goes out of scope.
+    let stdin = state.stdin.lock().unwrap().take();
+    let child = state.child.lock().unwrap().take();
+    if let Some(mut stdin) = stdin {
         let _ = stdin.write_all(b"shutdown\n");
         let _ = stdin.flush();
+        drop(stdin); // closing the pipe is also a stop signal for the service
     }
-    if let Some(mut child) = state.child.lock().unwrap().take() {
+    if let Some(mut child) = child {
         for _ in 0..150 {
             match child.try_wait() {
                 Ok(Some(_)) => return,

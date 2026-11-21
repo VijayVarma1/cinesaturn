@@ -21,9 +21,9 @@ try {
     # Third-party notices from what actually ships: packaging env (Python), npm production tree, Cargo crates
     $meta = Join-Path $Root 'backend\build\cargo-metadata.json'
     New-Item -ItemType Directory -Force -Path (Split-Path $meta) | Out-Null
-    cargo metadata --format-version 1 --manifest-path (Join-Path $frontend 'src-tauri\Cargo.toml') | Out-File -Encoding utf8 $meta
+    cargo metadata --format-version 1 --filter-platform x86_64-pc-windows-msvc --manifest-path (Join-Path $frontend 'src-tauri\Cargo.toml') | Out-File -Encoding utf8 $meta
     if ($LASTEXITCODE -ne 0) { throw "cargo metadata failed ($LASTEXITCODE)" }
-    & (Join-Path $BuildEnv 'python.exe') (Join-Path $Root 'scripts\release\make_notices.py') --cargo-metadata $meta
+    & (Join-Path $BuildEnv 'python.exe') -s (Join-Path $Root 'scripts\release\make_notices.py') --cargo-metadata $meta
     if ($LASTEXITCODE -ne 0) { throw "make_notices.py failed ($LASTEXITCODE)" }
     npx tauri build
     if ($LASTEXITCODE -ne 0) { throw "tauri build failed ($LASTEXITCODE)" }

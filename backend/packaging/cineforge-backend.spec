@@ -28,7 +28,10 @@ a = Analysis(
     pathex=[str(BACKEND)],
     hiddenimports=hidden,
     datas=datas,
-    excludes=["pytest", "_pytest", "tkinter", "psycopg", "psycopg_binary", "IPython", "matplotlib", "numpy.tests"],
+    # Not used by CineForge. numpy/websockets were picked up from a per-user site-packages in the first build;
+    # the build script now disables user site-packages as well.
+    excludes=["pytest", "_pytest", "tkinter", "psycopg", "psycopg_binary", "IPython", "matplotlib", "numpy",
+              "websockets"],
     noarchive=False,
 )
 pyz = PYZ(a.pure)
