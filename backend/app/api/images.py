@@ -1,4 +1,4 @@
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
@@ -42,6 +42,19 @@ def _call(fn, *args):
 @router.get("/api/projects/{project_id}/images")
 def get_state(project_id: int, db: Session = Depends(get_db)):
     return service.state(db, _project(db, project_id))
+
+
+@router.get("/api/assets")
+def list_assets(project_id: int | None = None, status: str | None = Query(default=None, pattern="^(candidate|approved|rejected)$"),
+                kind: str | None = None, search: str = Query(default="", max_length=60),
+                limit: int = Query(default=60, ge=1, le=200), offset: int = Query(default=0, ge=0),
+                db: Session = Depends(get_db)):
+    return service.library(db, project_id=project_id, status=status, kind=kind, search=search, limit=limit, offset=offset)
+
+
+@router.get("/api/assets/{asset_id}")
+def get_asset(asset_id: int, verify: bool = False, db: Session = Depends(get_db)):
+    return _call(service.asset_detail, db, asset_id, verify)
 
 
 @router.post("/api/projects/{project_id}/images/generate", status_code=202)

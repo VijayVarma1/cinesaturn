@@ -228,6 +228,55 @@ def serialize_asset(a: Asset) -> dict:
             "reviewed_at": a.reviewed_at}
 
 
+# ---------------------------------------------------------------- asset library
+
+def _library_item(a: Asset, project_title: str) -> dict:
+    return {**serialize_asset(a), "kind": a.kind, "project_id": a.project_id, "project_title": project_title,
+            "storyboard_id": a.storyboard_id, "job_id": a.job_id}
+
+
+def library(db: Session, *, project_id: int | None = None, status: str | None = None, kind: str | None = None,
+            search: str = "", limit: int = 60, offset: int = 0) -> dict:
+    """All stored assets across projects, newest first, with counts for the current filter."""
+    query = select(Asset, Project.title).join(Project, Project.id == Asset.project_id)
+    if project_id is not None:
+        query = query.where(Asset.project_id == project_id)
+    if kind:
+        query = query.where(Asset.kind == kind)
+    if search.strip():
+        query = query.where(Asset.shot_id.ilike(f"%{search.strip()}%"))
+    counts = {"candidate": 0, "approved": 0, "rejected": 0}
+    filtered = query.subquery()
+    for st, in db.execute(select(filtered.c.status)).all():
+        counts[st] = counts.get(st, 0) + 1
+    if status:
+        query = query.where(Asset.status == status)
+    total = db.scalar(select(func.count()).select_from(query.subquery())) or 0
+    rows = db.execute(query.order_by(Asset.created_at.desc(), Asset.id.desc()).limit(limit).offset(offset)).all()
+    return {"total": total, "counts": counts, "items": [_library_item(a, title) for a, title in rows]}
+
+
+def asset_detail(db: Session, asset_id: int, verify: bool = False) -> dict:
+    """Full record: frozen spec, generation settings, file location and (optionally) an integrity check."""
+    asset = _asset(db, asset_id)
+    project = db.get(Project, asset.project_id)
+    path = (DATA_DIR / asset.relative_path).resolve()
+    inside = str(path).startswith(str(DATA_DIR.resolve()))
+    exists = inside and path.exists()
+    integrity = None
+    if verify:
+        if not exists:
+            integrity = {"ok": False, "detail": "File is missing."}
+        else:
+            digest = hashlib.sha256(path.read_bytes()).hexdigest()
+            integrity = {"ok": digest == asset.sha256, "sha256": digest,
+                         "detail": "File matches the recorded SHA-256." if digest == asset.sha256
+                         else "File differs from the recorded SHA-256 (modified or replaced)."}
+    return {**_library_item(asset, project.title if project else ""), "spec": asset.spec,
+            "sha256": asset.sha256, "relative_path": asset.relative_path, "file_exists": exists,
+            "file_bytes": path.stat().st_size if exists else None, "integrity": integrity}
+
+
 def all_shots_approved(db: Session, project: Project) -> str | None:
     try:
         sb, specs = _specs(db, project)

@@ -30,6 +30,7 @@ import "./styles/production.css";
 import "./styles/screenplay.css";
 import "./styles/storyboard.css";
 import "./styles/images.css";
+import "./styles/assets.css";
 import AIDirector from "./AIDirector";
 import { api } from "./api/client";
 import ProjectTabs from "./components/ProjectTabs";
@@ -38,10 +39,11 @@ import ScreenplayStudio from "./pages/ScreenplayStudio";
 import SettingsPage from "./pages/Settings";
 import StoryboardStudio from "./pages/StoryboardStudio";
 import ImageStudio from "./pages/ImageStudio";
+import AssetLibrary from "./pages/AssetLibrary";
 import WorkflowLibrary from "./pages/WorkflowLibrary";
 import type { Project, WorkflowSummary } from "./types";
 
-type Page = "dashboard" | "projects" | "workflows" | "ai-director" | "screenplay" | "storyboard" | "images" | "settings";
+type Page = "dashboard" | "projects" | "workflows" | "ai-director" | "screenplay" | "storyboard" | "images" | "assets" | "settings";
 
 const PAGE_TITLES: Record<Page, string> = {
   dashboard: "Dashboard",
@@ -51,6 +53,7 @@ const PAGE_TITLES: Record<Page, string> = {
   screenplay: "Screenplay Studio",
   storyboard: "Storyboard Studio",
   images: "Image Studio",
+  assets: "Asset Library",
   settings: "Settings",
 };
 
@@ -294,7 +297,14 @@ function App() {
               <Video size={18} /> Image Studio
             </a>
 
-            <a className="nav-item" href="#" onClick={(e) => e.preventDefault()}>
+            <a
+                className={`nav-item ${activePage === "assets" ? "active" : ""}`}
+                href="#"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setActivePage("assets");
+                }}
+            >
               <FolderOpen size={18} /> Asset Library
             </a>
           </nav>
@@ -387,6 +397,8 @@ function App() {
                   projectsError={error}
                   onOpenProject={setSelectedProject}
               />
+          ) : activePage === "assets" ? (
+              <AssetLibrary projects={projects} onOpenImages={() => setActivePage("images")} />
           ) : activePage === "settings" ? (
               <SettingsPage />
           ) : activePage === "projects" ? (

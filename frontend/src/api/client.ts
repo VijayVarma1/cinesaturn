@@ -13,6 +13,8 @@ import type {
   GpuOwnership,
   ImageAsset,
   ImageState,
+  AssetDetail,
+  AssetLibraryPage,
   GenerationJob,
   Project,
   ProjectDocument,
@@ -238,6 +240,16 @@ export const api = {
     }),
   reviewAsset: (assetId: number, decision: "approve" | "reject" | "reset", note = "") =>
     request<ImageAsset>(`/api/assets/${assetId}/${decision}`, { method: "POST", body: JSON.stringify({ note }) }),
+  assets: (f: { projectId?: number; status?: string; search?: string; limit?: number; offset?: number }) => {
+    const q = new URLSearchParams();
+    if (f.projectId !== undefined) q.set("project_id", String(f.projectId));
+    if (f.status) q.set("status", f.status);
+    if (f.search) q.set("search", f.search);
+    q.set("limit", String(f.limit ?? 60));
+    q.set("offset", String(f.offset ?? 0));
+    return request<AssetLibraryPage>(`/api/assets?${q.toString()}`);
+  },
+  asset: (assetId: number, verify = false) => request<AssetDetail>(`/api/assets/${assetId}${verify ? "?verify=true" : ""}`),
   gpuState: () => request<GpuOwnership & { live: Record<string, unknown> }>("/api/ai/gpu"),
   gpuRelease: () => request<GpuOwnership>("/api/ai/gpu/release", { method: "POST" }),
   gpuRecover: () => request<GpuOwnership>("/api/ai/gpu/recover", { method: "POST" }),

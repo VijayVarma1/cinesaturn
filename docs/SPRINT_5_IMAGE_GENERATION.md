@@ -54,3 +54,13 @@ text-after-image frees ComfyUI; ComfyUI execution error isolated to one shot.
     11,192 MiB baseline before ComfyUI loaded.
   - image -> text: ComfyUI freed before Qwen3 loaded (11.6 GB total, no overcommit).
 - Tests: 123.
+
+## Sprint 5.2 - Asset Library
+The sidebar "Asset Library" link was a leftover inert placeholder from the original UI shell; it is now a real page.
+- `GET /api/assets?project_id&status&search&kind&limit&offset` - all assets, newest first, with per-status counts.
+- `GET /api/assets/{id}?verify=true` - frozen spec, generation settings, file location/size, and an on-demand
+  SHA-256 integrity check against the hash recorded at generation.
+- Page: filter by project / status / shot ID, thumbnails, detail panel (preview, seed, checkpoint, settings, render
+  time, review note, timestamps, path, hash, frozen prompt). Review decisions stay in Image Studio.
+- Live (project 4): 77 assets = 66 approved (one per shot, 66/66), 10 rejected, 1 unreviewed candidate;
+  all 77 files verified against their recorded SHA-256. Tests: 124.

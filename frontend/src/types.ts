@@ -461,3 +461,26 @@ export type ImageState = {
   approved_count?: number;
   image_count?: number;
 };
+
+export type LibraryAsset = ImageAsset & {
+  kind: string;
+  project_id: number;
+  project_title: string;
+  storyboard_id: number | null;
+  job_id: string | null;
+};
+
+export type AssetLibraryPage = {
+  total: number;
+  counts: { candidate: number; approved: number; rejected: number };
+  items: LibraryAsset[];
+};
+
+export type AssetDetail = LibraryAsset & {
+  spec: Record<string, unknown>;
+  sha256: string;
+  relative_path: string;
+  file_exists: boolean;
+  file_bytes: number | null;
+  integrity: { ok: boolean; sha256?: string; detail: string } | null;
+};

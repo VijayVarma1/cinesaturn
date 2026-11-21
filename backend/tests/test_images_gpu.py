@@ -293,3 +293,30 @@ def test_comfy_graph_matches_verified_workflow():
     assert {n["class_type"] for n in graph.values()} == {
         "CheckpointLoaderSimple", "CLIPTextEncode", "EmptyLatentImage", "KSampler", "VAEDecode", "SaveImage"}
     assert graph["3"]["inputs"]["seed"] == 42 and graph["3"]["inputs"]["positive"] == ["6", 0]
+
+
+def test_asset_library_lists_details_and_verifies(client, make_project, engines):
+    pid = approved_storyboard_project(client, make_project, "Library")
+    client.post(f"/api/projects/{pid}/images/generate", json={"mode": "missing"})
+    shots = client.get(f"/api/projects/{pid}/images").json()["shots"]
+    client.post(f"/api/assets/{shots[0]['assets'][0]['id']}/approve")
+    client.post(f"/api/assets/{shots[1]['assets'][0]['id']}/reject", json={"note": "Extra person"})
+
+    lib = client.get("/api/assets", params={"project_id": pid}).json()
+    assert lib["total"] == 9 and lib["counts"] == {"candidate": 7, "approved": 1, "rejected": 1}
+    assert lib["items"][0]["project_title"] == "Library"
+    rejected = client.get("/api/assets", params={"project_id": pid, "status": "rejected"}).json()
+    assert rejected["total"] == 1 and rejected["items"][0]["review_note"] == "Extra person"
+    assert rejected["counts"]["approved"] == 1  # counts describe the project/search filter, not the status tab
+    one = client.get("/api/assets", params={"project_id": pid, "search": shots[2]["shot_id"]}).json()
+    assert one["total"] == 1
+    assert client.get("/api/assets", params={"status": "bogus"}).status_code == 422
+
+    asset_id = shots[0]["assets"][0]["id"]
+    detail = client.get(f"/api/assets/{asset_id}", params={"verify": True}).json()
+    assert detail["file_exists"] and detail["integrity"]["ok"] is True
+    assert detail["spec"]["prompt"] == shots[0]["prompt"] and detail["generation"]["checkpoint"] == "juggernautXL_ragnarok.safetensors"
+    (DATA_DIR / detail["relative_path"]).write_bytes(png(8, 8))  # file replaced outside CineForge
+    tampered = client.get(f"/api/assets/{asset_id}", params={"verify": True}).json()
+    assert tampered["integrity"]["ok"] is False and "differs" in tampered["integrity"]["detail"]
+    assert client.get("/api/assets/999999").status_code == 404
