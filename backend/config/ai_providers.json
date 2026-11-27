@@ -32,7 +32,7 @@
       "base_url": "http://127.0.0.1:8188",
       "enabled": true,
       "timeout_seconds": 900,
-      "description": "Local ComfyUI image engine (generation arrives in Sprint 5)"
+      "description": "Local ComfyUI image engine (optional; NVIDIA GPU)"
     },
     {
       "id": "windows_sapi",
@@ -48,7 +48,7 @@
       "base_url": "process://localhost",
       "enabled": true,
       "timeout_seconds": 300,
-      "description": "Piper neural TTS (MIT). CPU, offline. Needs piper.exe + voices; see docs/PHASE_3_AUDIO_ENGINE.md."
+      "description": "Piper neural TTS (MIT). CPU, offline. Optional: needs piper.exe and voices"
     }
   ],
   "models": [
@@ -172,7 +172,7 @@
     "storyboard_image": {
       "model": "juggernaut-xl",
       "capability": "image_generation",
-      "description": "Storyboard frames (Sprint 5)"
+      "description": "Storyboard frames"
     },
     "visual_identity": {
       "model": "qwen3-14b",

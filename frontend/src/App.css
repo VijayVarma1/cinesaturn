@@ -40,6 +40,13 @@ button {
   padding: 28px 17px;
   display: flex;
   flex-direction: column;
+  /* stays in view while the page scrolls; scrolls on its own on short windows, so Settings is always reachable */
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  height: 100vh;
+  box-sizing: border-box;
+  overflow-y: auto;
 }
 
 .brand {

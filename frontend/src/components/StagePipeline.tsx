@@ -176,7 +176,10 @@ export default function StagePipeline({ projectId, readOnly = false, onChange }:
                 <small>{stage.description}</small>
                 {stage.exit_conditions.length > 0 && (
                   <ul className="cf-conditions">
-                    {stage.exit_conditions.map((condition) => (
+                    {stage.exit_conditions
+                      // conditions build on each other, so several can report the same unmet step: show it once
+                      .filter((c, i, all) => c.satisfied || all.findIndex((o) => !o.satisfied && o.reason === c.reason) === i)
+                      .map((condition) => (
                       <li key={condition.name} className={condition.satisfied ? "ok" : "pending"}>
                         {condition.satisfied ? <CheckCircle2 size={12} /> : <Circle size={12} />}
                         {condition.satisfied ? condition.description : condition.reason}

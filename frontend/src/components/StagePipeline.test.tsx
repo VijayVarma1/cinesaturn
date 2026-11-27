@@ -63,3 +63,15 @@ describe("StagePipeline approval gates", () => {
     expect(await screen.findByRole("button", { name: "Start" })).toBeInTheDocument();
   });
 });
+
+describe("StagePipeline conditions", () => {
+  it("shows an unmet reason only once when several conditions report it", async () => {
+    const cond = (name: string, reason: string) => ({ name, description: name, satisfied: false, reason });
+    mocked.getProjectStages.mockResolvedValue(stages([stage("story", 1, "not_started", {
+      exit_conditions: [cond("concept_selected", "the creative brief is not approved"),
+                        cond("production_plan_approved", "the creative brief is not approved")],
+    })]));
+    render(<StagePipeline projectId={1} />);
+    expect(await screen.findAllByText("the creative brief is not approved")).toHaveLength(1);
+  });
+});

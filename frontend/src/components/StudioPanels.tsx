@@ -95,7 +95,7 @@ export function BackupsPanel() {
           ))}
         </ul>
       )}
-      <small className="cf-muted">Restore (backend stopped): <code>python -m app.tools.restore_backup &lt;backup.zip&gt; --apply</code> — the current state is kept as a safety copy.</small>
+      <small className="cf-muted">To restore: close CineForge, then run <code>cineforge-backend restore &lt;backup.zip&gt; --apply</code> from the program's <code>backend</code> folder (development: <code>python -m app.tools.restore_backup &lt;backup.zip&gt; --apply</code>) — the current state is kept as a safety copy.</small>
     </div>
   );
 }

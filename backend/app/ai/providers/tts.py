@@ -129,8 +129,9 @@ class PiperProvider(SpeechProvider):
     def health(self) -> dict:
         exe, folder = self._paths()
         if not exe:
-            return {"status": "offline", "detail": "Piper is not installed. Place piper.exe and set piper_path in "
-                                                    "backend/config/audio.json (see docs/PHASE_3_AUDIO_ENGINE.md)."}
+            return {"status": "offline", "detail": "Piper is not installed (optional). To use it, place piper.exe and its "
+                                                    "voices in a folder and set piper_path in audio.json in the settings "
+                                                    "folder (Settings -> Storage locations). Windows SAPI works without it."}
         voices = self.voices()
         return {"status": "online" if voices else "offline", "voices": len(voices),
                 "detail": f"{len(voices)} voice(s) in {folder}" if voices else "No *.onnx voices found"}

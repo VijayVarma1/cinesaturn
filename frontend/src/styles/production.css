@@ -194,11 +194,16 @@
   display: block;
 }
 
-.cf-project-row small,
-.cf-muted {
+.cf-project-row small {
   color: #8e879a;
   font-size: 12px;
   text-transform: capitalize;
+}
+
+/* Muted helper text holds sentences, paths and commands: never change its case. */
+.cf-muted {
+  color: #8e879a;
+  font-size: 12px;
 }
 
 .cf-workflow-pill {
