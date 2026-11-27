@@ -7,6 +7,7 @@ at a temporary folder.
 """
 
 import os
+import shutil
 import sqlite3
 import sys
 import tempfile
@@ -18,6 +19,10 @@ _TMP = Path(tempfile.mkdtemp(prefix="cineforge_tests_"))
 os.environ["CINEFORGE_DATABASE_URL"] = f"sqlite:///{(_TMP / 'test.db').as_posix()}"
 os.environ["CINEFORGE_BACKUP_DIR"] = str(_TMP / "backups")
 os.environ["CINEFORGE_DATA_DIR"] = str(_TMP / "data")
+# Settings files live in the temporary folder too, so no test ever writes into backend/config.
+(_TMP / "config").mkdir()
+shutil.copy2(Path(__file__).resolve().parents[1] / "config" / "ai_providers.json", _TMP / "config" / "ai_providers.json")
+os.environ["CINEFORGE_CONFIG_DIR"] = str(_TMP / "config")
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BACKEND_DIR))

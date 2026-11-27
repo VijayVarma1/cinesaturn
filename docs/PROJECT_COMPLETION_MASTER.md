@@ -1,6 +1,6 @@
 # CineForge AI Studio — Project Completion Master
 
-Living document. Updated at the end of every phase. Last update: 2026-11-21 (Phase 8 hardening H-01..H-10 done, v0.14.0).
+Living document. Updated at the end of every phase. Last update: 2026-11-28 (Phase 9 in progress, v0.15.0; README and ARCHITECTURE added).
 
 ## Status
 | Phase | Status |
@@ -17,8 +17,8 @@ Living document. Updated at the end of every phase. Last update: 2026-11-21 (Pha
 | 7.2 Workflow acceptance testing | **Done (v0.13.2)** — all 5 new workflows live end to end (16:9, 1:1, 9:16), references, GPU stability; 11 defects fixed; see PHASE_7_2_ACCEPTANCE_TESTING.md, PHASE_7_2_TEST_REPORT.md |
 | 7.3 Human production acceptance review | **Done** — all six acceptance films ACCEPTED by the operator (2026-11-21); see PHASE_7_3_HUMAN_REVIEW_REPORT.md, phase_7_3_human_review/ |
 | 8 Hardening (H-01..H-10) | **Done (v0.14.0)** — logging, start scripts, Windows tests, text-fit QA, storage clean-up, streamed uploads, output caps, frontend tests, diagnostics; see PHASE_8_HARDENING.md, PHASE_8_TEST_REPORT.md. Operator: `npm install` + Windows test run |
-| 8.x Enterprise deployment (packaging, multi-user) | Not started |
-| 9 End-to-end acceptance | Not started |
+| 9 Windows desktop deployment (B-12, B-30) | **In progress (v0.15.0)**: desktop runtime, safe upgrades, Standard/GPU modes, network policy, Tauri shell; installer and portable zip built on Windows; install/upgrade/uninstall and clean-machine tests pending. See PHASE_EXECUTION_REGISTER.md, ARCHITECTURE.md |
+| 10 End-to-end production acceptance (B-13) | Not started |
 
 ## Backlog (dependency order)
 | ID | Item | Depends on |

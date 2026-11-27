@@ -8,7 +8,6 @@ operations need an optional local runtime. Read-only apart from tiny write probe
 import os
 import shutil
 import tempfile
-import uuid
 from pathlib import Path
 
 from app.ai.registry import AIRegistryError, get_config, get_provider
@@ -89,12 +88,15 @@ def operating_mode() -> dict:
             "capabilities": caps}
 
 
+PROBE_NAME = ".cineforge_write_check"
+
+
 def _writable(folder: Path) -> bool:
+    """Writable means CineForge can create and write a file there. One fixed, tiny probe file is overwritten each
+    time and never deleted, so the check leaves no clutter and needs no delete permission."""
     try:
         folder.mkdir(parents=True, exist_ok=True)
-        probe = folder / f".write_probe_{uuid.uuid4().hex}"
-        probe.write_bytes(b"ok")
-        probe.unlink()
+        (folder / PROBE_NAME).write_bytes(b"ok")
         return True
     except OSError:
         return False
