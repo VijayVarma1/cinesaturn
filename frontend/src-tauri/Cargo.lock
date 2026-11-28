@@ -492,7 +492,7 @@ dependencies = [
 
 [[package]]
 name = "cineforge-desktop"
-version = "0.15.1"
+version = "0.15.2"
 dependencies = [
  "serde_json",
  "tauri",

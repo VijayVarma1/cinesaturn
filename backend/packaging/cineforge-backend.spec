@@ -20,6 +20,7 @@ datas = [
     (str(BACKEND / "migrations" / "versions"), "migrations/versions"),
     (str(BACKEND / "app" / "workflows" / "definitions"), "app/workflows/definitions"),
     (str(BACKEND / "config" / "ai_providers.json"), "config"),
+    (str(BACKEND / "config" / "previous_defaults.json"), "config"),   # lets the launcher refresh unedited settings
 ]
 datas += collect_data_files("reportlab") + collect_data_files("docx") + collect_data_files("alembic")
 

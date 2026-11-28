@@ -96,12 +96,41 @@ def prepare(root: Path) -> dict[str, Path]:
         paths[name].mkdir(parents=True, exist_ok=True)
     if not paths["settings"].exists():
         paths["settings"].write_text(json.dumps(read_settings(root), indent=2), encoding="utf-8")
-    defaults = bundle_dir() / "config"
-    for f in defaults.glob("*.json") if defaults.exists() else []:
-        target = paths["config"] / f.name
+    refresh_defaults(bundle_dir() / "config", paths["config"])
+    return paths
+
+
+def _sha_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def refresh_defaults(defaults: Path, target_dir: Path) -> list[str]:
+    """Copy default settings files that are missing. A file that is byte-identical to a default shipped by an
+    earlier version (so the user never edited it) is updated to the new default; the old file is kept beside it.
+    An edited file is never touched. Returns the names that were updated."""
+    if not defaults.exists():
+        return []
+    try:
+        previous = json.loads((defaults / "previous_defaults.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        previous = {}
+    updated = []
+    for f in sorted(defaults.glob("*.json")):
+        if f.name == "previous_defaults.json":
+            continue
+        target = target_dir / f.name
         if not target.exists():
             shutil.copy2(f, target)
-    return paths
+            continue
+        current = target.read_bytes()
+        if current == f.read_bytes() or _sha_bytes(current) not in set(previous.get(f.name, [])):
+            continue
+        keep = target.with_name(f"{target.stem}.before-{_version()}{target.suffix}")
+        if not keep.exists():
+            keep.write_bytes(current)
+        shutil.copy2(f, target)
+        updated.append(f.name)
+    return updated
 
 
 def clean_own_temp(temp: Path, max_age_s: float = 86400) -> int:

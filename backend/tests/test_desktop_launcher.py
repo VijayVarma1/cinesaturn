@@ -116,3 +116,29 @@ def test_relocate_refuses_a_non_empty_target(tmp_path):
                         str(tmp_path / "taken")], cwd=BACKEND, env=_env(tmp_path / "root"), capture_output=True, text=True)
     assert r.returncode == 2 and "not empty" in r.stdout
     assert (tmp_path / "taken" / "x.txt").read_text() == "keep me"
+
+
+def test_unedited_settings_are_refreshed_and_edited_ones_kept(tmp_path):
+    import hashlib
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("cineforge_desktop", LAUNCHER)
+    launcher = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(launcher)
+    defaults, user = tmp_path / "defaults", tmp_path / "user"
+    defaults.mkdir()
+    user.mkdir()
+    old_default, new_default = b'{"v": "old"}\n', b'{"v": "new"}\n'
+    (defaults / "ai_providers.json").write_bytes(new_default)
+    (defaults / "render.json").write_bytes(b'{"x": 1}\n')
+    (defaults / "previous_defaults.json").write_text(json.dumps(
+        {"ai_providers.json": [hashlib.sha256(old_default).hexdigest()]}))
+    (user / "ai_providers.json").write_bytes(old_default)                 # shipped earlier, never edited
+    assert launcher.refresh_defaults(defaults, user) == ["ai_providers.json"]
+    assert (user / "ai_providers.json").read_bytes() == new_default
+    kept = list(user.glob("ai_providers.before-*.json"))
+    assert len(kept) == 1 and kept[0].read_bytes() == old_default         # old file kept
+    assert (user / "render.json").exists()                                # missing default copied
+    assert not (user / "previous_defaults.json").exists()                 # the hash list is not a setting
+    (user / "ai_providers.json").write_bytes(b'{"v": "my edit"}\n')       # the user edits it
+    assert launcher.refresh_defaults(defaults, user) == []
+    assert (user / "ai_providers.json").read_bytes() == b'{"v": "my edit"}\n'
