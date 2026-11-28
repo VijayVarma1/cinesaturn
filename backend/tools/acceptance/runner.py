@@ -54,7 +54,14 @@ class Runner:
         return r.json() if r.content else None
 
     def get(self, path):
-        return self._req("GET", path)
+        # reads are safe to repeat: one retry when the connection drops (never for POST/PUT, which change state)
+        for attempt in range(3):
+            try:
+                return self._req("GET", path)
+            except httpx.TransportError:
+                if attempt == 2:
+                    raise
+                self.sleep(1)
 
     def post(self, path, body=None, ok=(200, 201, 202)):
         return self._req("POST", path, {} if body is None else body, ok)

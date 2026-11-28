@@ -142,3 +142,24 @@ def test_unedited_settings_are_refreshed_and_edited_ones_kept(tmp_path):
     (user / "ai_providers.json").write_bytes(b'{"v": "my edit"}\n')       # the user edits it
     assert launcher.refresh_defaults(defaults, user) == []
     assert (user / "ai_providers.json").read_bytes() == b'{"v": "my edit"}\n'
+
+
+CHILD_PROBE = r'''
+import subprocess, sys
+sys.path.insert(0, sys.argv[1])
+import cineforge_desktop
+control = cineforge_desktop.detach_stdin()
+# a program started now must get the null device, not the control pipe (on Windows it would block on the pipe)
+child = subprocess.run([sys.executable, "-c", "import sys; print(repr(sys.stdin.read()))"],
+                       capture_output=True, text=True, timeout=30)
+print("child:" + child.stdout.strip())
+print("control:" + control.readline().strip())
+'''
+
+
+def test_programs_started_by_the_service_do_not_inherit_the_control_pipe():
+    out = subprocess.run([sys.executable, "-c", CHILD_PROBE, str(BACKEND)], input="shutdown\n",
+                         capture_output=True, text=True, timeout=60)
+    assert out.returncode == 0, out.stderr
+    assert "child:''" in out.stdout                 # the child read the null device
+    assert "control:shutdown" in out.stdout         # the watcher still receives the shell's command

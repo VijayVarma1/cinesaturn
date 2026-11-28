@@ -20,6 +20,18 @@ How the seven film workflows are run (operator, Windows)
 Industrial Safety LFI uses a document pipeline (report ingestion, evidence, discrepancy review) that the runner does
 not cover; it is run through the installed app's screens with a fictional incident report.
 
+## Run 1 on 0.16.1 (2026-11-28 13:39–15:38): stopped by two defects, fixed in 0.16.2
+All seven film workflows got through brief, concepts, plan, screenplay, identities and storyboard; four through
+images and speech; marketing through the mix. No run finished. Test projects #2–#8 are left as they are.
+
+| Defect | Effect | Fix (0.16.2) |
+|---|---|---|
+| FFmpeg inherited the shell's control pipe (stdin); on Windows it blocked on the pipe while the service's watcher read it | Mix loudness check hung 600 s (projects 2, 6, 8); final render hung (project 7) | Service keeps a private copy of the pipe; stdin of the process and every child is the null device; subprocess test |
+| Service keep-alive 5 s = runner poll 5 s | "Connection aborted/reset" during image generation (projects 3, 4, 5); generation itself completed | keep-alive 60 s; runner retries reads once; test |
+
+Development runs (Phase 7.2) could not show either defect: the development service has no control pipe and
+the runner had not been used with the packaged service.
+
 ## Results
 | # | Workflow | Project | Machine verification | Human acceptance |
 |---|---|---|---|---|

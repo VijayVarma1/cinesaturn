@@ -1,5 +1,12 @@
 # CineForge AI Studio — Release notes
 
+## 0.16.2 — Release candidate 3
+- Installed app: audio mixes and final films longer than a few seconds no longer hang. FFmpeg (and PowerShell,
+  Piper) inherited the desktop shell's control pipe and blocked on it; they now get the null device and only the
+  service keeps the pipe. Found in the Phase 10 end-to-end runs.
+- The local service keeps idle connections open for 60 s (was 5 s), so a client polling every 5 s is never
+  disconnected mid-request; the acceptance runner also retries a read once if the connection drops.
+
 ## 0.16.1 — Release candidate 2
 - Windows speech (SAPI) uses PowerShell at its fixed system location, so narration works on computers with a
   trimmed PATH, and a powershell.exe placed elsewhere on PATH is never used.

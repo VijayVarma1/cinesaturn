@@ -253,6 +253,23 @@ def _parent_alive(pid: int) -> bool:
         return False
 
 
+
+def detach_stdin():
+    """Keep the shell's control pipe (stdin) for the watcher only and give the process the null device as stdin,
+    so programs started later (FFmpeg, PowerShell, Piper) never inherit the pipe. On Windows, a child sharing the
+    pipe blocks on it while the watcher's read is pending (synchronous I/O on one pipe is serialised), which hung
+    FFmpeg's audio and film checks in the installed app. Returns a text stream over a private, non-inheritable
+    copy of the pipe."""
+    private = os.fdopen(os.dup(sys.stdin.fileno()), "r", encoding="utf-8", errors="replace")
+    nul = os.open(os.devnull, os.O_RDONLY)
+    os.dup2(nul, 0)
+    os.close(nul)
+    if os.name == "nt":   # subprocess reads the Win32 standard handle, not the C runtime's fd 0
+        import ctypes
+        import msvcrt
+        ctypes.windll.kernel32.SetStdHandle(-10, msvcrt.get_osfhandle(0))   # STD_INPUT_HANDLE
+    return private
+
 def emit(tag: str, payload: dict) -> None:
     print(f"{tag} {json.dumps(payload)}", flush=True)
 
@@ -296,7 +313,10 @@ def serve(args) -> int:
         emit(FAILED, {"code": "import_failed", "message": f"{type(exc).__name__}: {exc}"[:500]})
         return EXIT_FAILED
 
-    config = uvicorn.Config(backend.app, log_config=None, access_log=False, lifespan="on", timeout_graceful_shutdown=10)
+    # keep-alive well above any client's polling interval: with the default 5 s a client polling every 5 s
+    # reuses a connection the server is closing at that moment ("connection aborted")
+    config = uvicorn.Config(backend.app, log_config=None, access_log=False, lifespan="on", timeout_graceful_shutdown=10,
+                            timeout_keep_alive=60)
     server = uvicorn.Server(config)
     runtime_file = paths["runtime"] / "runtime.json"
 
@@ -309,8 +329,10 @@ def serve(args) -> int:
             runtime_file.write_text(json.dumps(info, indent=2), encoding="utf-8")
             emit(READY, info)
 
+    control = detach_stdin() if args.watch_stdin else None
+
     def watch_stdin():
-        for line in sys.stdin:                 # the shell writes "shutdown", or closes the pipe when it exits
+        for line in control:                   # the shell writes "shutdown", or closes the pipe when it exits
             if line.strip().lower() in ("shutdown", "exit", "quit"):
                 break
         server.should_exit = True

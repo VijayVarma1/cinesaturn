@@ -112,3 +112,21 @@ def test_marketing_disclaimer_becomes_the_outro(client, engines, speech, monkeyp
     tid = report["timeline_id"]
     r = client.post(f"/api/projects/{pid}/timeline/{tid}/final", json={"outro_text": "Thanks for watching"})
     assert r.status_code == 422 and "mandatory disclaimer" in r.json()["detail"]
+
+
+def test_reads_are_retried_once_when_the_connection_drops():
+    import httpx
+
+    from tools.acceptance.runner import Runner
+
+    calls = []
+
+    class Flaky:
+        def request(self, method, path, json=None):
+            calls.append(method)
+            if len(calls) == 1:
+                raise httpx.RemoteProtocolError("Server disconnected without sending a response.")
+            return httpx.Response(200, json={"ok": True})
+
+    r = Runner(Flaky(), {"title": "[ACCEPTANCE] x", "workflow_id": "w"}, sleep=lambda s: None)
+    assert r.get("/api/health") == {"ok": True} and calls == ["GET", "GET"]
