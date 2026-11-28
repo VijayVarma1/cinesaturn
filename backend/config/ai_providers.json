@@ -32,7 +32,7 @@
       "base_url": "http://127.0.0.1:8188",
       "enabled": true,
       "timeout_seconds": 900,
-      "description": "Local ComfyUI image engine (optional; NVIDIA GPU)"
+      "description": "Local ComfyUI image and video engine (optional; NVIDIA GPU)"
     },
     {
       "id": "windows_sapi",
@@ -111,8 +111,84 @@
           "embeds_scaling": "V only",
           "start_at": 0.35,
           "end_at": 1.0,
-          "weights": {"prop": 0.6, "character": 0.5, "location": 0.35},
+          "weights": {
+            "prop": 0.6,
+            "character": 0.5,
+            "location": 0.35
+          },
           "max_references": 2
+        }
+      }
+    },
+    {
+      "id": "wan22-ti2v-5b",
+      "provider": "comfyui",
+      "model_name": "wan2.2_ti2v_5B_fp16.safetensors",
+      "capabilities": [
+        "video_generation"
+      ],
+      "vram_gb": 8.0,
+      "notes": "Wan2.2 TI2V-5B (Apache-2.0), image-to-video. Measured 2026-11-28 on RTX 3060: 3 s at 1280x704 in 10.6 min using all 12 GB; the default size below is smaller.",
+      "default_options": {
+        "text_encoder": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+        "vae": "wan2.2_vae.safetensors",
+        "steps": 20,
+        "cfg": 5.0,
+        "shift": 8.0,
+        "sampler": "uni_pc",
+        "scheduler": "simple",
+        "fps": 24,
+        "max_frames": 81,
+        "sizes": {
+          "16:9": [
+            832,
+            480
+          ],
+          "9:16": [
+            480,
+            832
+          ],
+          "1:1": [
+            640,
+            640
+          ]
+        }
+      }
+    },
+    {
+      "id": "wan22-s2v-14b",
+      "provider": "comfyui",
+      "model_name": "wan2.2_s2v_14B_fp8_scaled.safetensors",
+      "capabilities": [
+        "lip_sync"
+      ],
+      "vram_gb": 8.0,
+      "notes": "Wan2.2 S2V-14B fp8 (Apache-2.0) with the lightx2v 4-step LoRA (Apache-2.0): a still plus a speech line becomes a talking clip. Measured 2026-11-28: 4.8 s at 832x480 in 6.4 min, 9.9 GB peak.",
+      "default_options": {
+        "text_encoder": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+        "vae": "wan_2.1_vae.safetensors",
+        "audio_encoder": "wav2vec2_large_english_fp16.safetensors",
+        "lora": "wan2.2_t2v_lightx2v_4steps_lora_v1.1_high_noise.safetensors",
+        "steps": 4,
+        "cfg": 1.0,
+        "shift": 8.0,
+        "sampler": "uni_pc",
+        "scheduler": "simple",
+        "fps": 16,
+        "max_frames": 121,
+        "sizes": {
+          "16:9": [
+            832,
+            480
+          ],
+          "9:16": [
+            480,
+            832
+          ],
+          "1:1": [
+            640,
+            640
+          ]
         }
       }
     },
@@ -201,6 +277,16 @@
       "model": "qwen3-14b",
       "capability": "structured_output",
       "description": "LFI: learning narrative from the approved incident record (citations validated)"
+    },
+    "shot_video": {
+      "model": "wan22-ti2v-5b",
+      "capability": "video_generation",
+      "description": "Animated video: movement clips from approved storyboard frames (Phase 11)"
+    },
+    "shot_lipsync": {
+      "model": "wan22-s2v-14b",
+      "capability": "lip_sync",
+      "description": "Animated video: lip-synced clips for dialogue shots (Phase 11)"
     }
   }
 }

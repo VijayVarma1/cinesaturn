@@ -127,14 +127,10 @@ def _render(db: Session, job: RenderJob) -> None:
         content["fade_out"] = tl.content["fade_out"] and clips[-1] is tl.content["clips"][-1]
         clips = [dict(c) for c in clips]
         clips[-1]["transition"] = "cut"
-    sources = []
-    for c in clips:  # integrity: the exact approved bytes the timeline references, nothing else
-        asset = db.get(Asset, c["asset_id"])
-        path = DATA_DIR / asset.relative_path
-        if asset.status != "approved" or not path.exists() or _sha256(path) != asset.sha256:
-            raise TimelineError(f"{c['shot_id']}: image is missing, not approved, or its file changed "
-                                "(SHA-256 mismatch). Rendering stopped.")
-        sources.append((str(path), asset.width or 1536, asset.height or 640))
+    # integrity: the exact approved bytes the timeline references (animated clip or still), nothing else
+    from app.editing.media import resolve
+
+    sources, clips = resolve(db, clips)
     tool = ffmpeg.discover()
     if not tool["available"]:
         raise TimelineError(tool["detail"])

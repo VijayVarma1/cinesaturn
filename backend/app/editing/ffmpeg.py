@@ -135,6 +135,27 @@ def _motion_exprs(motion: str, strength: float, frames: int) -> tuple[str, str, 
     return "1", "0", "0"
 
 
+MAX_STRETCH = 1.25   # a movement clip may play up to 25 % slower to fill its shot; then it holds its last frame
+
+
+def _video_timing(clip: dict, fps: int) -> list[str]:
+    """Filters that fit an animated clip to the shot's duration. A lip-sync clip is never re-timed: it holds its
+    first frame until its line starts (video_offset, from the approved mix) and its last frame after it ends."""
+    duration, seconds = clip["duration"], max(float(clip.get("video_seconds") or 0.1), 0.1)
+    offset = max(0.0, min(float(clip.get("video_offset") or 0.0), duration))
+    steps = []
+    if clip.get("video_mode") != "lipsync" and seconds < duration:
+        factor = min(duration / seconds, MAX_STRETCH)
+        if factor > 1.001:
+            steps.append(f"setpts={factor:.4f}*PTS")
+    steps.append(f"fps={fps}")
+    pad = f"tpad=stop_mode=clone:stop_duration={duration:.3f}"
+    if offset > 0.001:
+        pad += f":start_mode=clone:start_duration={offset:.3f}"
+    steps.append(pad)
+    return steps
+
+
 def _clip_filter(i: int, clip: dict, src_w: int, src_h: int, out_w: int, out_h: int, framing: str, fps: int) -> str:
     frames = max(int(round(clip["duration"] * fps)), 1)
     z, x, y = _motion_exprs(clip["motion"], clip["motion_strength"], frames)
@@ -152,8 +173,11 @@ def _clip_filter(i: int, clip: dict, src_w: int, src_h: int, out_w: int, out_h: 
     else:  # fit: keep the whole composition, letterbox/pillarbox
         scale = min(out_w / src_w, out_h / src_h)
         frame_w, frame_h = _even(src_w * scale), _even(src_h * scale)
-    steps.append(f"scale={frame_w * SUPERSAMPLE}:{frame_h * SUPERSAMPLE}:flags=lanczos")
-    steps.append(f"zoompan=z='{z}':x='{x}':y='{y}':d={frames}:s={frame_w}x{frame_h}:fps={fps}")
+    if clip.get("source") == "video":   # Phase 11: an approved animated clip plays instead of the still
+        steps = _video_timing(clip, fps) + steps + [f"scale={frame_w}:{frame_h}:flags=lanczos"]
+    else:
+        steps.append(f"scale={frame_w * SUPERSAMPLE}:{frame_h * SUPERSAMPLE}:flags=lanczos")
+        steps.append(f"zoompan=z='{z}':x='{x}':y='{y}':d={frames}:s={frame_w}x{frame_h}:fps={fps}")
     if framing != "fill":
         steps.append(f"pad={out_w}:{out_h}:(ow-iw)/2:(oh-ih)/2:black")
     steps.append(f"setsar=1,format=yuv420p,trim=duration={clip['duration']},setpts=PTS-STARTPTS,settb=1/{fps}")

@@ -18,6 +18,7 @@ class Capability(str, Enum):
     VISION = "vision"
     IMAGE_GENERATION = "image_generation"
     VIDEO_GENERATION = "video_generation"
+    LIP_SYNC = "lip_sync"
     SPEECH_SYNTHESIS = "speech_synthesis"
 
 

@@ -215,3 +215,131 @@ class ComfyUIProvider(BaseProvider):
             "filename": image["filename"],
             "duration_ms": int((time.perf_counter() - started) * 1000),
         }
+
+    # ------------------------------------------------------------ video (Phase 11)
+    # Graphs are the ones verified on the RTX 3060 in the Phase 11.1 feasibility test (Wan2.2 TI2V-5B movement,
+    # Wan2.2 S2V-14B lip sync), built from a provider-independent video spec.
+
+    VIDEO_NODES = {"movement": ["UNETLoader", "CLIPLoader", "VAELoader", "Wan22ImageToVideoLatent", "ModelSamplingSD3",
+                                "CreateVideo", "SaveVideo"],
+                   "lipsync": ["UNETLoader", "LoraLoaderModelOnly", "CLIPLoader", "VAELoader", "AudioEncoderLoader",
+                               "AudioEncoderEncode", "LoadAudio", "WanSoundImageToVideo", "ModelSamplingSD3",
+                               "CreateVideo", "SaveVideo"]}
+
+    def video_support(self, mode: str, model_file: str, settings: dict) -> str | None:
+        """None when ComfyUI can run this kind of clip, otherwise a reason a person can act on."""
+        try:
+            info = self._call("GET", "/object_info", timeout=30).json()
+        except ProviderError as exc:
+            return exc.message
+        missing_nodes = [n for n in self.VIDEO_NODES[mode] if n not in info]
+        if missing_nodes:
+            return f"ComfyUI lacks the video nodes {', '.join(missing_nodes)}. Update ComfyUI (0.46 or newer)."
+
+        def options(node, field):
+            spec = {**info[node]["input"].get("required", {}), **info[node]["input"].get("optional", {})}.get(field, [[]])
+            if spec and spec[0] == "COMBO" and isinstance(spec[1], dict):
+                return list(spec[1].get("options") or [])
+            return list(spec[0]) if spec and isinstance(spec[0], list) else []
+
+        wanted = [("UNETLoader", "unet_name", model_file), ("CLIPLoader", "clip_name", settings["text_encoder"]),
+                  ("VAELoader", "vae_name", settings["vae"])]
+        if mode == "lipsync":
+            wanted += [("AudioEncoderLoader", "audio_encoder_name", settings["audio_encoder"]),
+                       ("LoraLoaderModelOnly", "lora_name", settings["lora"])]
+        missing = [f for node, field, f in wanted if f not in options(node, field)]
+        if missing:
+            return (f"ComfyUI cannot find {', '.join(missing)}. Run scripts\\windows\\download-video-models.ps1, "
+                    "then restart ComfyUI.")
+        return None
+
+    def upload_input(self, data: bytes, name: str, mime: str) -> str:
+        """Store an image or audio file in ComfyUI's input folder (cineforge_video/); returns its loader name."""
+        result = self._call("POST", "/upload/image", timeout=60, files={"image": (name, data, mime)},
+                            data={"overwrite": "true", "type": "input", "subfolder": "cineforge_video"}).json()
+        sub = result.get("subfolder") or ""
+        return f"{sub}/{result['name']}" if sub else result["name"]
+
+    @staticmethod
+    def video_graph(spec: dict, model_file: str, settings: dict, image_name: str, filename_prefix: str,
+                    audio_name: str | None = None) -> dict:
+        s = settings
+        common = {
+            "2": {"class_type": "CLIPLoader", "inputs": {"clip_name": s["text_encoder"], "type": "wan", "device": "default"}},
+            "3": {"class_type": "VAELoader", "inputs": {"vae_name": s["vae"]}},
+            "4": {"class_type": "CLIPTextEncode", "inputs": {"clip": ["2", 0], "text": spec["prompt"]}},
+            "5": {"class_type": "CLIPTextEncode", "inputs": {"clip": ["2", 0], "text": spec.get("negative_prompt", "")}},
+            "6": {"class_type": "LoadImage", "inputs": {"image": image_name}},
+            "10": {"class_type": "VAEDecode", "inputs": {"samples": ["9", 0], "vae": ["3", 0]}},
+            "12": {"class_type": "SaveVideo", "inputs": {"video": ["11", 0], "filename_prefix": filename_prefix,
+                                                       "format": "auto", "codec": "auto"}},
+        }
+        sampler = {"seed": spec["seed"], "steps": s["steps"], "cfg": s["cfg"], "sampler_name": s["sampler"],
+                   "scheduler": s["scheduler"], "denoise": 1.0}
+        if spec["mode"] == "movement":
+            return {**common,
+                    "1": {"class_type": "UNETLoader", "inputs": {"unet_name": model_file, "weight_dtype": "default"}},
+                    "7": {"class_type": "Wan22ImageToVideoLatent", "inputs": {
+                        "vae": ["3", 0], "width": spec["width"], "height": spec["height"], "length": spec["frames"],
+                        "batch_size": 1, "start_image": ["6", 0]}},
+                    "8": {"class_type": "ModelSamplingSD3", "inputs": {"model": ["1", 0], "shift": s["shift"]}},
+                    "9": {"class_type": "KSampler", "inputs": {**sampler, "model": ["8", 0], "positive": ["4", 0],
+                                                             "negative": ["5", 0], "latent_image": ["7", 0]}},
+                    "11": {"class_type": "CreateVideo", "inputs": {"images": ["10", 0], "fps": float(spec["fps"])}}}
+        if not audio_name:
+            raise ProviderError("A lip-sync clip needs its speech line.")
+        return {**common,
+                "1": {"class_type": "UNETLoader", "inputs": {"unet_name": model_file, "weight_dtype": "default"}},
+                "13": {"class_type": "LoraLoaderModelOnly", "inputs": {"model": ["1", 0], "lora_name": s["lora"],
+                                                                     "strength_model": 1.0}},
+                "8": {"class_type": "ModelSamplingSD3", "inputs": {"model": ["13", 0], "shift": s["shift"]}},
+                "14": {"class_type": "AudioEncoderLoader", "inputs": {"audio_encoder_name": s["audio_encoder"]}},
+                "15": {"class_type": "LoadAudio", "inputs": {"audio": audio_name}},
+                "16": {"class_type": "AudioEncoderEncode", "inputs": {"audio_encoder": ["14", 0], "audio": ["15", 0]}},
+                "7": {"class_type": "WanSoundImageToVideo", "inputs": {
+                    "positive": ["4", 0], "negative": ["5", 0], "vae": ["3", 0], "width": spec["width"],
+                    "height": spec["height"], "length": spec["frames"], "batch_size": 1,
+                    "audio_encoder_output": ["16", 0], "ref_image": ["6", 0]}},
+                "9": {"class_type": "KSampler", "inputs": {**sampler, "model": ["8", 0], "positive": ["7", 0],
+                                                         "negative": ["7", 1], "latent_image": ["7", 2]}},
+                "11": {"class_type": "CreateVideo", "inputs": {"images": ["10", 0], "fps": float(spec["fps"])}}}
+
+    def generate_video(self, spec: dict, model_file: str, settings: dict, image: bytes, filename_prefix: str,
+                       audio: bytes | None = None, timeout: float | None = None, poll: float = 5.0,
+                       sleep=time.sleep) -> dict:
+        """Upload the frame (and speech), run the graph, download the clip. Returns {"video": bytes, ...}."""
+        key = spec["source_image"]["sha256"][:16]
+        image_name = self.upload_input(image, f"frame_{key}.png", "image/png")
+        audio_name = self.upload_input(audio, f"line_{spec['speech']['sha256'][:16]}.wav", "audio/wav") \
+            if spec["mode"] == "lipsync" and audio is not None else None
+        graph = self.video_graph(spec, model_file, settings, image_name, filename_prefix, audio_name)
+        started = time.perf_counter()
+        submitted = self._call("POST", "/prompt", json={"prompt": graph, "client_id": f"cineforge-{uuid.uuid4()}"},
+                               timeout=60).json()
+        if submitted.get("node_errors"):
+            raise ProviderError(f"ComfyUI rejected the video workflow: {str(submitted['node_errors'])[:400]}")
+        prompt_id = submitted["prompt_id"]
+        deadline = time.monotonic() + (timeout or max(self.timeout_seconds, 7200))
+        while True:
+            history = self._call("GET", f"/history/{prompt_id}", timeout=30).json().get(prompt_id)
+            if history:
+                status = history.get("status") or {}
+                if status.get("status_str") == "error":
+                    messages = [m for m in status.get("messages", []) if m and m[0] == "execution_error"]
+                    detail = messages[0][1].get("exception_message") if messages else "execution error"
+                    raise ProviderError(f"ComfyUI failed to generate the clip: {str(detail)[:400]}")
+                files = [f for out in (history.get("outputs") or {}).values() for items in out.values()
+                         if isinstance(items, list) for f in items
+                         if isinstance(f, dict) and str(f.get("filename", "")).lower().endswith((".mp4", ".webm", ".mov"))]
+                if files:
+                    break
+                if status.get("completed"):
+                    raise ProviderError("ComfyUI finished but saved no video file.")
+            if time.monotonic() > deadline:
+                raise ProviderTimeoutError("ComfyUI did not finish the clip in time.")
+            sleep(poll)
+        f = files[0]
+        data = self._call("GET", "/view", timeout=300, params={
+            "filename": f["filename"], "subfolder": f.get("subfolder", ""), "type": f.get("type", "output")}).content
+        return {"video": data, "prompt_id": prompt_id, "filename": f["filename"],
+                "duration_ms": int((time.perf_counter() - started) * 1000)}

@@ -218,7 +218,7 @@ def _asset(db: Session, asset_id: int) -> Asset:
 def review(db: Session, asset_id: int, decision: str, note: str = "") -> Asset:
     asset = _asset(db, asset_id)
     project = db.get(Project, asset.project_id)
-    stage_key = "audio_production" if asset.kind == "audio" else "image_generation"
+    stage_key = {"audio": "audio_production", "video": "video_generation"}.get(asset.kind, "image_generation")
     stage = _stage(db, project.id, stage_key)
     if stage is not None and stage.status in ("in_review", "approved", "completed"):
         raise ImageError(f"The {stage_key.replace('_', ' ')} stage is in review or approved. Reopen it to change approvals.")

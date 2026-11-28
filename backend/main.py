@@ -24,6 +24,7 @@ from app.api.audio import router as audio_router
 from app.api.production import router as production_router
 from app.api.system import router as system_router
 from app.api.lfi import router as lfi_router
+from app.api.video import router as video_router
 from app.api.incident_documents import router as incident_documents_router
 from app.api.project_documents import router as project_documents_router
 from app.api.projects import router as projects_router
@@ -92,6 +93,7 @@ app.include_router(audio_router)
 app.include_router(production_router)
 app.include_router(system_router)
 app.include_router(lfi_router)
+app.include_router(video_router)
 
 @app.middleware("http")
 async def request_logging(request: Request, call_next):

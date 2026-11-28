@@ -76,6 +76,7 @@ def operating_mode() -> dict:
             "Ollama is not running or not installed."),
         cap("Image generation", image_allowed, "GPU Production Mode + ComfyUI",
             "Standard Mode is selected." if configured == "standard" else "ComfyUI is not running or not installed."),
+        _video_capability(cap, image_allowed, configured),
         cap("Text cards", True, always),
         cap("Narration (speech synthesis)", speech_ok, "Windows SAPI (built into Windows) or Piper",
             "No speech engine is available."),
@@ -86,6 +87,18 @@ def operating_mode() -> dict:
     ]
     return {"configured": configured, "effective": effective, "reason": reason, "gpu": gpu, "offline": config.OFFLINE,
             "capabilities": caps}
+
+
+def _video_capability(cap, image_allowed: bool, configured: str) -> dict:
+    """Animated video (Phase 11): GPU Production Mode, ComfyUI and the Wan 2.2 models in ComfyUI."""
+    needs = "GPU Production Mode + ComfyUI + Wan 2.2 video models (download-video-models.ps1)"
+    if not image_allowed:
+        return cap("Animated video (movement, lip sync)", False, needs,
+                   "Standard Mode is selected." if configured == "standard" else "ComfyUI is not running or not installed.")
+    from app.video.service import support
+
+    reason = support("movement")
+    return cap("Animated video (movement, lip sync)", reason is None, needs, reason or "")
 
 
 PROBE_NAME = ".cineforge_write_check"

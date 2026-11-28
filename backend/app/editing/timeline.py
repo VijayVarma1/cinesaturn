@@ -56,6 +56,10 @@ class Clip(BaseModel):
     focus_y: float = Field(default=0.5, ge=0.0, le=1.0)
     description: str = Field(default="", max_length=600)
     disclosure_label: str | None = None
+    # Phase 11: an approved animated clip for this shot (server-resolved); use_video=False keeps the still
+    video_asset_id: int | None = None
+    video_sha256: str | None = None
+    use_video: bool = True
 
     @field_validator("transition")
     @classmethod
@@ -167,14 +171,23 @@ def native_framing(assets: dict[str, Asset], fmt: str) -> str:
     return DEFAULT_FRAMING[fmt]
 
 
-def build_content(specs: list[dict], assets: dict[str, Asset], fmt: str = "16:9", fps: int = 24) -> dict:
+def _approved_videos(db: Session, project_id: int, storyboard_id: int) -> dict[str, Asset]:
+    from app.video.service import approved_clips
+
+    return approved_clips(db, project_id, storyboard_id)
+
+
+def build_content(specs: list[dict], assets: dict[str, Asset], fmt: str = "16:9", fps: int = 24,
+                  videos: dict[str, Asset] | None = None) -> dict:
     transitions, fade_in, fade_out = _map_transitions(specs)
     clips = []
     for spec, transition in zip(specs, transitions):
         asset = assets.get(spec["shot_id"])
+        video = (videos or {}).get(spec["shot_id"])
         clips.append(Clip(
             shot_id=spec["shot_id"], scene=spec["scene"],
             asset_id=asset.id if asset else None, asset_sha256=asset.sha256 if asset else None,
+            video_asset_id=video.id if video else None, video_sha256=video.sha256 if video else None,
             duration=min(max(float(spec["shot"].get("duration_seconds") or 4.0), 0.5), 60.0),
             transition=transition, motion=MOVEMENT_TO_MOTION.get(spec["shot"].get("movement", "static"), "static"),
             description=spec["shot"].get("description", "")[:600], disclosure_label=spec.get("disclosure_label"),
@@ -216,6 +229,7 @@ def validate(db: Session, project: Project, tl: Timeline) -> dict:
                       f"#{sb.id}. Generate a new timeline.")
 
     current = _approved_assets(db, project.id, tl.storyboard_id)
+    current_videos = _approved_videos(db, project.id, tl.storyboard_id)
     seen: set[str] = set()
     for i, c in enumerate(clips):
         sid = c["shot_id"]
@@ -238,6 +252,20 @@ def validate(db: Session, project: Project, tl: Timeline) -> dict:
         newer = current.get(sid)
         if newer is not None and newer.id != asset.id:
             warnings.append(f"{sid}: a different image (v{newer.variant}) is now approved. Use 'Refresh media'.")
+        if c.get("video_asset_id"):
+            video = db.get(Asset, c["video_asset_id"])
+            if video is None or video.kind != "video" or video.shot_id != sid or video.project_id != project.id:
+                errors.append(f"{sid}: animated clip #{c['video_asset_id']} does not belong to this shot.")
+            elif video.status != "approved":
+                errors.append(f"{sid}: animated clip v{video.variant} is {video.status}; only approved clips can be used.")
+            elif c.get("video_sha256") and c["video_sha256"] != video.sha256:
+                errors.append(f"{sid}: animated clip record changed since the timeline was built.")
+            elif not (DATA_DIR / video.relative_path).exists():
+                errors.append(f"{sid}: animated clip file is missing from disk ({video.relative_path}).")
+        newer_video = current_videos.get(sid)
+        if newer_video is not None and newer_video.id != c.get("video_asset_id"):
+            warnings.append(f"{sid}: an animated clip (v{newer_video.variant}) is approved but not in this timeline. "
+                            "Use 'Refresh media'.")
         if i < len(clips) - 1 and c["transition"] != "cut":
             limit = min(c["duration"], clips[i + 1]["duration"]) / 2
             if c["transition_duration"] > limit:
@@ -325,7 +353,8 @@ def generate(db: Session, project: Project, fmt: str | None = None, fps: int = 2
     if fmt not in FORMATS or fps not in FPS:
         raise TimelineError("Unsupported format or frame rate.", 422)
     sb, specs = _storyboard_shots(db, project)
-    content = build_content(list(specs.values()), _approved_assets(db, project.id, sb.id), fmt, fps)
+    content = build_content(list(specs.values()), _approved_assets(db, project.id, sb.id), fmt, fps,
+                            _approved_videos(db, project.id, sb.id))
     latest = _latest(db, project.id)
     return _new_version(db, project, sb.id, content, "generated", f"Generated from storyboard v{sb.version}",
                         latest.id if latest else None)
@@ -352,6 +381,7 @@ def edit(db: Session, project: Project, timeline_id: int, content: dict, note: s
         if known is None:
             raise TimelineError(f"{c.shot_id} is not part of this timeline. Use 'Refresh media' to add shots.", 422)
         clips.append({**c.model_dump(), "asset_id": known["asset_id"], "asset_sha256": known["asset_sha256"],
+                      "video_asset_id": known.get("video_asset_id"), "video_sha256": known.get("video_sha256"),
                       "scene": known["scene"], "disclosure_label": known.get("disclosure_label"),
                       "description": known.get("description", "")})
     new_content = {**parsed.model_dump(), "clips": clips}
@@ -368,10 +398,13 @@ def refresh_media(db: Session, project: Project, timeline_id: int) -> Timeline:
     if sb.id != base.storyboard_id:
         raise TimelineError("The approved storyboard changed. Generate a new timeline instead.")
     assets = _approved_assets(db, project.id, sb.id)
+    videos = _approved_videos(db, project.id, sb.id)
     clips = []
     for c in base.content["clips"]:
-        a = assets.get(c["shot_id"])
-        clips.append({**c, "asset_id": a.id if a else None, "asset_sha256": a.sha256 if a else None})
+        a, v = assets.get(c["shot_id"]), videos.get(c["shot_id"])
+        clips.append({**c, "asset_id": a.id if a else None, "asset_sha256": a.sha256 if a else None,
+                      "video_asset_id": v.id if v else None, "video_sha256": v.sha256 if v else None,
+                      "use_video": c.get("use_video", True)})
     content = {**base.content, "clips": clips}
     if content == base.content:
         raise TimelineError("Media is already up to date.", 422)

@@ -258,7 +258,8 @@ def build_final(tool: dict, tl_content: dict, sources: list[tuple[str, int, int]
     acc, length, timing, t = "v0", clips[0]["duration"], [], 0.0
     for i in range(len(clips)):
         timing.append({"shot_id": clips[i]["shot_id"], "start": t, "end": t + clips[i]["duration"],
-                       "motion": clips[i]["motion"], "label": clips[i].get("disclosure_label")})
+                       "motion": "video" if clips[i].get("source") == "video" else clips[i]["motion"],
+                       "label": clips[i].get("disclosure_label")})
         if i + 1 < len(clips):
             t += clips[i]["duration"] - (clips[i]["transition_duration"] if clips[i]["transition"] != "cut" else 0)
     for i in range(1, len(clips)):
@@ -371,13 +372,16 @@ def _final(db: Session, job: RenderJob, work: Path) -> None:
     tl = db.get(Timeline, job.timeline_id)
     mix = db.get(AudioMix, job.settings["audio_mix_id"])
     work.mkdir(parents=True, exist_ok=True)
-    sources = []
-    for c in tl.content["clips"]:
-        a = db.get(Asset, c["asset_id"])
-        path = DATA_DIR / a.relative_path
-        if a.status != "approved" or not path.exists() or _sha256(path) != a.sha256:
-            raise TimelineError(f"{c['shot_id']}: image missing, not approved, or changed. Rendering stopped.")
-        sources.append((str(path), a.width or 1536, a.height or 640))
+    # media: each shot's approved animated clip or still (Phase 11); lip-sync clips start with their line in the mix
+    from app.editing.media import resolve
+
+    clip_starts, t = [], 0.0
+    for i, c in enumerate(tl.content["clips"]):
+        clip_starts.append(t)
+        t += c["duration"] - (c["transition_duration"] if c["transition"] != "cut" and i + 1 < len(tl.content["clips"]) else 0)
+    line_starts = {c["asset_id"]: c["start"] for c in mix.content["clips"]
+                   if c["track"] in ("narration", "dialogue") and c.get("asset_id") and not c.get("muted")}
+    sources, resolved = resolve(db, tl.content["clips"], line_starts, clip_starts)
     wav = DATA_DIR / mix.render["relative_path"]
     if _sha256(wav) != mix.render["sha256"]:
         raise TimelineError("The approved mix audio changed (SHA-256 mismatch). Rendering stopped.")
@@ -386,7 +390,7 @@ def _final(db: Session, job: RenderJob, work: Path) -> None:
         shutil.copyfile(font, work / "font.ttf")
     tool = ffmpeg.discover()
     srt = mixes.subtitles(mix, "srt") if mix.content.get("subtitles") and job.settings["subtitles"] != "none" else None
-    args, expected, timing = build_final(tool, tl.content, sources, job, work, wav, srt)
+    args, expected, timing = build_final(tool, {**tl.content, "clips": resolved}, sources, job, work, wav, srt)
     graph = work / "graph.txt"
     args = ffmpeg.externalize_graph(args, graph, tool.get("version"))
     if "-filter_complex" not in args:  # externalized: refer to it relative to cwd
@@ -521,7 +525,8 @@ def production_qa(tool: dict, path: Path, s: dict, expected: float, timing: list
         elif start is not None:
             freezes.append((start, float(value)))
             start = None
-    static = [(seg["start"] - 0.1, seg["end"] + 0.1) for seg in timing if seg["motion"] == "static"]
+    # animated clips (Phase 11) hold their first frame until a line starts and their last frame to the shot's end
+    static = [(seg["start"] - 0.1, seg["end"] + 0.1) for seg in timing if seg["motion"] in ("static", "video")]
     if s.get("intro_text"):
         static.append((0, s["intro_seconds"] + 0.1))
     if s.get("outro_text"):
