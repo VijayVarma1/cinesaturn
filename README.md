@@ -9,7 +9,7 @@ work at each gate. Nothing is uploaded, there is no telemetry, and no cloud acco
 It is a **general-purpose** studio. Industrial Safety LFI (learning from incidents) is one specialised workflow among
 eight, not the purpose of the product.
 
-**Version 0.16.0** (release candidate 1): Phases 0–8 are complete; Phase 9 (Windows desktop deployment) is in its final checks.
+**Version 0.16.1** (release candidate 2): Phases 0–9 are complete (Windows desktop deployment closed on the development workstation; the clean-machine test is still to be done). Phase 10, end-to-end production acceptance, is in progress.
 See [Project status](#project-status).
 
 ---

@@ -1,6 +1,6 @@
 # CineForge AI Studio — Project Completion Master
 
-Living document. Updated at the end of every phase. Last update: 2026-11-28 (Phase 9 in progress, v0.15.0; README and ARCHITECTURE added).
+Living document. Updated at the end of every phase. Last update: 2026-11-28 (Phase 9 CLOSED on the workstation with v0.16.1; clean machine NOT VERIFIED; Phase 10 in progress).
 
 ## Status
 | Phase | Status |

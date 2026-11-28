@@ -65,7 +65,18 @@ Ollama 0.40.16. This is the development workstation, **not** a clean machine (se
 | Finding: FFmpeg | Expected: not found without PATH; clear message to set it in Settings (as on a clean machine) |
 | Finding: Windows SAPI unavailable | **Defect:** PowerShell was looked up on PATH. Fixed in 0.16.1: fixed system location first (also prevents a PATH-planted powershell.exe from being used) + test |
 
-## Still to test
-- 0.16.1: PATH-stripped `check` shows narration available
+## RC2 (0.16.1) build and checks (operator, 2026-11-28)
+| Check | Result |
+|---|---|
+| Build | ✅ DLL check 93/93; smoke test healthy (schema 0011, 8 workflows, exit 0); installer 30.15 MiB |
+| SHA-256 | setup `dbe8d8f1dcd2ebeb5c89eca76c1ab9ab17cbc88ca2d28ad7c53aac73ecab6457`; portable `bb2129e1c21bccc262e88dd809e12cfb94b1655ffbffc2a744b5a105283a2adb` |
+| Upgrade 0.16.0 → 0.16.1 over the top | ✅ installed program reports `"version": "0.16.1"` |
+| PATH = `System32;Windows` only | ✅ Narration (speech synthesis) `"available": true` via Windows SAPI — RC1 defect closed |
+
+## Phase 9 result
+Phase 9 is **CLOSED** on the workstation with 0.16.1.
+
+Not verified:
 - Clean Windows 11 machine (standard user, no development tools): BLOCKED, as no admin rights are available for
-  Windows Sandbox and no second computer has been arranged
+  Windows Sandbox and no second computer has been arranged. Procedure: docs/release/CLEAN_MACHINE_ACCEPTANCE.md
+- `relocate` and `restore --apply` run on Windows (both covered by automated tests; restore dry run passed on Windows)
