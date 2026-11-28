@@ -4,7 +4,7 @@ Goal: real motion in CineForge films (moving water, walking characters, lip-sync
 behind the existing optional **Video Generation** stage. Still-image films stay the fallback (Standard Mode, or
 any shot without an approved clip).
 
-## 11.1 Feasibility test (in progress; models downloaded 2026-11-28, 7 files, Apache-2.0)
+## 11.1 Feasibility test — machine result 2026-11-28: FEASIBLE (owner decision 11.2 pending)
 | Item | Choice | Licence | Notes |
 |---|---|---|---|
 | Movement (image-to-video) | Wan2.2 TI2V-5B (`wan2.2_ti2v_5B_fp16`, ~10 GB) | Apache-2.0 | ComfyUI native; documented to fit 8 GB VRAM with offloading; 720p/24 fps native |
@@ -22,6 +22,17 @@ Steps (operator, Windows):
    ~5 s lip-sync clip of the keeper saying "Every night, love. Every night." (inputs copied from project #9 into
    ComfyUI's input folder). Report in `backend\data\test_output\video_feasibility\`, clips in
    `ai-engine\ComfyUI\output\cineforge_feasibility\`.
+
+Results (RTX 3060 12 GB, 64 GB RAM, ComfyUI 0.46.0; report `feasibility_20261128-223133.json`):
+
+| Clip | Input | Output | Time | GPU peak | Observed |
+|---|---|---|---|---|---|
+| Movement (TI2V-5B, 20 steps) | storm frame from #9 | 3.0 s, 1280×704, 24 fps | 10.6 min | 12,058 MiB (at the limit) | wave rolls in and bursts into spray; lighthouse and house stable and faithful to the frame; slight push-in |
+| Lip sync (S2V-14B fp8 + 4-step LoRA) | keeper close-up + "Every night, love. Every night." | 4.8 s, 832×480, 16 fps, with audio | 6.4 min | 9,902 MiB | mouth opens and closes with the line, brows and head move; identity kept |
+
+Implications for 11.3+: movement at 1280×704 uses the whole 12 GB, so production should default to a smaller size
+(e.g. 832×480, upscaled at render) or fewer frames; at the measured rate a 1-minute film of ~20 shots is roughly
+1.5–3.5 h of video generation (overnight batches). Lip sync is the cheaper of the two thanks to the 4-step LoRA.
 
 Decision 11.2 (owner): go / no-go after watching both clips, with the measured minutes and GPU memory.
 
