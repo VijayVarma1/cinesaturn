@@ -105,18 +105,18 @@ def concept_json_schema(count: int) -> dict:
                 "items": {
                     "type": "object",
                     "properties": {
-                        "title": _STR,
-                        "logline": _STR,
-                        "synopsis": _STR,
-                        "tone": _STR,
-                        "visual_style": _STR,
+                        "title": {"type": "string", "maxLength": 120},
+                        "logline": {"type": "string", "maxLength": 400},
+                        "synopsis": {"type": "string", "maxLength": 1500},
+                        "tone": {"type": "string", "maxLength": 200},
+                        "visual_style": {"type": "string", "maxLength": 300},
                         "structure": _STR_LIST,
                         "key_scenes": _STR_LIST,
                         "brief_alignment": {
                             "type": "array",
                             "items": {
                                 "type": "object",
-                                "properties": {"brief_field": _STR, "how_addressed": _STR},
+                                "properties": {"brief_field": {"type": "string", "maxLength": 80}, "how_addressed": {"type": "string", "maxLength": 400}},
                                 "required": ["brief_field", "how_addressed"],
                             },
                         },
@@ -134,11 +134,13 @@ def concept_json_schema(count: int) -> dict:
 
 
 def plan_json_schema(stage_keys: list[str]) -> dict:
+    # the validator's bounds are given to the model too, so constrained decoding cannot exceed them
+    # (Phase 11 rework live run: a character role of 121+ characters failed a whole production plan)
     return {
         "type": "object",
         "properties": {
-            "title": _STR,
-            "summary": _STR,
+            "title": {"type": "string", "maxLength": 120},
+            "summary": {"type": "string", "maxLength": 1500},
             "total_duration_seconds": {"type": "integer"},
             "scenes": {
                 "type": "array",
@@ -146,13 +148,13 @@ def plan_json_schema(stage_keys: list[str]) -> dict:
                     "type": "object",
                     "properties": {
                         "number": {"type": "integer"},
-                        "title": _STR,
-                        "purpose": _STR,
+                        "title": {"type": "string", "maxLength": 120},
+                        "purpose": {"type": "string", "maxLength": 400},
                         "duration_seconds": {"type": "integer"},
-                        "setting": _STR,
-                        "characters": _STR_LIST,
-                        "visual_notes": _STR,
-                        "audio_notes": _STR,
+                        "setting": {"type": "string", "maxLength": 300},
+                        "characters": {"type": "array", "items": {"type": "string", "maxLength": 80}, "maxItems": 12},
+                        "visual_notes": {"type": "string", "maxLength": 600},
+                        "audio_notes": {"type": "string", "maxLength": 400},
                     },
                     "required": ["number", "title", "purpose", "duration_seconds", "setting", "characters", "visual_notes", "audio_notes"],
                 },
@@ -161,7 +163,7 @@ def plan_json_schema(stage_keys: list[str]) -> dict:
                 "type": "array",
                 "items": {
                     "type": "object",
-                    "properties": {"name": _STR, "role": _STR, "description": _STR},
+                    "properties": {"name": {"type": "string", "maxLength": 80}, "role": {"type": "string", "maxLength": 120}, "description": {"type": "string", "maxLength": 500}},
                     "required": ["name", "role", "description"],
                 },
             },
@@ -169,7 +171,7 @@ def plan_json_schema(stage_keys: list[str]) -> dict:
                 "type": "array",
                 "items": {
                     "type": "object",
-                    "properties": {"name": _STR, "description": _STR},
+                    "properties": {"name": {"type": "string", "maxLength": 80}, "description": {"type": "string", "maxLength": 500}},
                     "required": ["name", "description"],
                 },
             },
@@ -179,18 +181,18 @@ def plan_json_schema(stage_keys: list[str]) -> dict:
                     "type": "object",
                     "properties": {
                         "stage_key": {"type": "string", "enum": stage_keys},
-                        "objective": _STR,
-                        "deliverables": _STR_LIST,
+                        "objective": {"type": "string", "maxLength": 400},
+                        "deliverables": {"type": "array", "items": _STR, "maxItems": 8},
                     },
                     "required": ["stage_key", "objective", "deliverables"],
                 },
             },
             "audio": {
                 "type": "object",
-                "properties": {"narration_style": _STR, "music_direction": _STR},
+                "properties": {"narration_style": {"type": "string", "maxLength": 400}, "music_direction": {"type": "string", "maxLength": 400}},
                 "required": ["narration_style", "music_direction"],
             },
-            "risks": _STR_LIST,
+            "risks": {"type": "array", "items": _STR, "maxItems": 8},
         },
         "required": ["title", "summary", "total_duration_seconds", "scenes", "characters", "locations", "stage_plan", "audio", "risks"],
     }

@@ -329,3 +329,12 @@ def test_blocking_plan_errors_cannot_be_approved(client, make_project, ollama):
     assert plan_output["content"]["validation"]["errors"]
     refused = client.post(f"/api/projects/{pid}/director/plan/{plan_output['id']}/approve", json={"acknowledge_warnings": True})
     assert refused.status_code == 409 and "blocking problems" in refused.json()["detail"]
+
+
+def test_plan_schema_carries_the_validator_bounds():
+    """Phase 11 rework live run: a 121-character role failed a plan; the model must be told the limits."""
+    from app.director.schemas import ProductionPlan, plan_json_schema
+    props = plan_json_schema(["screenplay"])["properties"]
+    assert props["characters"]["items"]["properties"]["role"]["maxLength"] == \
+        ProductionPlan.model_fields["characters"].annotation.__args__[0].model_fields["role"].metadata[0].max_length
+    assert props["title"]["maxLength"] == 120 and props["scenes"]["items"]["properties"]["purpose"]["maxLength"] == 400

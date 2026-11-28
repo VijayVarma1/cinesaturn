@@ -83,16 +83,16 @@ def scene_json_schema() -> dict:
     return {
         "type": "object",
         "properties": {
-            "heading": {"type": "string"},
+            "heading": {"type": "string", "maxLength": 200},
             "elements": {
                 "type": "array",
                 "items": {
                     "type": "object",
                     "properties": {
                         "type": {"type": "string", "enum": ["action", "dialogue", "narration", "transition"]},
-                        "character": {"type": "string"},
-                        "parenthetical": {"type": "string"},
-                        "text": {"type": "string"},
+                        "character": {"type": "string", "maxLength": 80},
+                        "parenthetical": {"type": "string", "maxLength": 120},
+                        "text": {"type": "string", "maxLength": 2000},
                     },
                     # Every field is required so the model never omits a speaker;
                     # it writes "" where a field does not apply.

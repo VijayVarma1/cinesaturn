@@ -1,0 +1,17 @@
+{
+  "workflow_id": "ai_filmmaking",
+  "title": "[ACCEPTANCE] Phase 11 stage 1 – one character, many shots",
+  "genre": "Drama",
+  "brief": {
+    "concept": "At dawn an old fisherwoman mends her net alone on a wooden pier, pauses to look out at the calm sea, then smiles and goes back to work.",
+    "genre": "Drama",
+    "audience": "Adults",
+    "duration": "1 minute",
+    "language": "English",
+    "visual_style": "Cinematic realism",
+    "aspect_ratio": "16:9"
+  },
+  "plan_direction": "Exactly one character, the old fisherwoman; nobody else appears. Use exactly 1 scene of 5 to 6 shots that show her from different distances and angles (wide, medium, close-up, over the shoulder, profile). No dialogue.",
+  "stop_after": "images",
+  "expect": {"aspect": "16:9", "size": [1344, 768], "profile": "1080p", "subtitles": false}
+}
