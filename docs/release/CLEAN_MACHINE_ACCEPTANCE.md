@@ -13,9 +13,14 @@ PASS / FAIL / NOT RUN, with the date and the machine. Do not mark a step PASS un
 | GPU | Note model, or "none" | |
 | Network | Note whether the test ran offline | |
 
-**Windows Sandbox option** (on the build PC): enable *Windows Sandbox* once (Windows Features; needs an
-administrator), start it, copy the installer and `SHA256SUMS.txt` in, and run the steps. The sandbox has no GPU, so
-it tests Standard Mode. It is a fresh Windows with no development tools, and it is discarded on close.
+**Where to run it.** Use a separate computer on which you are a standard user and which has no development tools,
+such as a colleague's or corporate laptop. Windows Sandbox would also do, but enabling it needs administrator
+rights, which are not available for this project (2026-11-28).
+
+**Partial check on the build PC (does not replace this test):** in a new PowerShell window run
+`$env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"` and then
+`& "$env:LOCALAPPDATA\CineForge AI Studio\backend\cineforge-backend.exe" check`. This shows that the packaged
+service runs with no Python, conda or Node on PATH.
 
 ## Steps
 | # | Step | Expected |

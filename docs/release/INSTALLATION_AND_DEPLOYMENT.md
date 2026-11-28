@@ -31,7 +31,9 @@ No Python, Node.js, conda, Git or development tools are needed on the user's com
 
 ### 3.1 Per-user installer (recommended)
 1. Check the installer's SHA-256 against `SHA256SUMS.txt` (`Get-FileHash .\CineForge-AI-Studio_<version>_x64-setup.exe`).
-2. Run `CineForge-AI-Studio_<version>_x64-setup.exe` as the user. There is no UAC prompt.
+2. Run `CineForge-AI-Studio_<version>_x64-setup.exe` as the user. There is no UAC prompt. The installer is not
+   code-signed, so on a computer that downloaded it Windows SmartScreen may say "Windows protected your PC": choose
+   *More info → Run anyway* once the hash matches.
 3. Start **CineForge AI Studio** from the Start menu.
 
 **Upgrade.** Run the new installer over the installed version. Projects and settings are kept. A settings file you

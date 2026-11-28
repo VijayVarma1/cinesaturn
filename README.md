@@ -245,5 +245,6 @@ ai-engine/                  ComfyUI, custom nodes and models (git-ignored; large
 - **Third-party components:** see [docs/release/THIRD_PARTY_NOTICES.md](docs/release/THIRD_PARTY_NOTICES.md).
 - **Not bundled:** FFmpeg (GPL builds), ComfyUI and ComfyUI_IPAdapter_plus (GPL-3.0), Ollama, and all AI model weights.
   Each is installed separately under its own licence.
-- **CineForge itself:** the repository does not specify a licence yet. Choose one before distributing the application
-  outside your organisation.
+- **CineForge itself:** proprietary, all rights reserved. No open-source licence is granted (owner decision,
+  2026-11-28). The owner distributes it for use inside and outside the organisation. Third-party notices are
+  included with every copy, as their licences require.

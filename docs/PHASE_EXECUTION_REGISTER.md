@@ -26,14 +26,14 @@ met and verified), **IN PROGRESS**, **NOT VERIFIED** (implemented, verification 
 | Standard / GPU modes | GPU coordinator | Mode detection (auto/standard/gpu, VRAM ≥ 8000 MiB), capability matrix, graceful fallback, Standard Mode refuses image generation with a clear message | Works without a GPU; GPU features gated | tests; live: RTX 3060 → GPU mode | IN PROGRESS |
 | FFmpeg | discovered on PATH / render.json | Not bundled (operator decision 2026-11-22); Settings → Renderer validates and saves the path | Clear message when missing | tests | IN PROGRESS |
 | Installer / portable | none | NSIS per-user (`installMode: currentUser`, WebView2 `skip`), portable zip with `portable.flag`, SHA256SUMS | No admin rights; no dev tools needed | Installed and tested on the workstation 2026-11-28 (launch, single instance, clean shutdown, backup, uninstall keeps data, reinstall) — PHASE_9_TEST_REPORT.md; in-place upgrade and portable verified 2026-11-28; clean machine pending | IN PROGRESS |
-| Licensing (B-30) | IP-Adapter GPL-3.0 noted | ComfyUI + IPAdapter_plus not bundled (optional external runtime); generated THIRD_PARTY_NOTICES (Python, npm, Rust) | Nothing redistributed without review | notices generated | IN PROGRESS |
+| Licensing (B-30) | IP-Adapter GPL-3.0 noted | ComfyUI + IPAdapter_plus not bundled (optional external runtime); generated THIRD_PARTY_NOTICES (Python, npm, Rust); owner decision 2026-11-28: CineForge proprietary, no open-source licence, used inside and outside the organisation; not code-signed | Nothing redistributed without review | LICENSING_REVIEW.md | DONE |
 | Documentation | phase docs | `docs/release/`: installation and deployment (incl. runtime dependencies, GPU, storage, CLI), user guide, backup/restore/upgrade/rollback, security and privacy (incl. offline, outbound connections), troubleshooting, release notes + known limitations, clean-machine procedure, licensing review, third-party notices; README, ARCHITECTURE; bundled into the installer as `docs\` | Guides per section 10 of the directive | written 2026-11-28 | DONE (review by operator pending) |
 
 ## Phase 10 — End-to-end production acceptance (B-13)
 | Item | Acceptance criteria | Status |
 |---|---|---|
 | Packaged app, eight workflows | Dedicated `[ACCEPTANCE]` projects; machine verification and human acceptance recorded separately | Not started (after Phase 9 build) |
-| Clean Windows 11 Enterprise | Standard user, no Python/Conda/Node/Git/WebStorm | Not started; environment availability to be confirmed |
+| Clean Windows 11 Enterprise | Standard user, no Python/Conda/Node/Git/WebStorm | BLOCKED: no administrator rights for Windows Sandbox (owner, 2026-11-28); needs a separate standard-user computer; procedure in docs/release/CLEAN_MACHINE_ACCEPTANCE.md |
 
 ## Proposed backlog (not assigned to a phase; not implemented speculatively)
 B-02 stage sync prompt · B-18/B-19 audio UX (waveform lanes) · B-22 single-project restore · B-24 multi-user reviewer

@@ -4,7 +4,7 @@ Not legal advice. This records what is and is not redistributed in the CineForge
 
 | Component | Licence | Redistributed in the installer? | Decision |
 |---|---|---|---|
-| CineForge source | **Not yet chosen** | — | The owner must choose a licence before distributing outside the organisation |
+| CineForge itself | Proprietary, all rights reserved | — | Owner decision 2026-11-28: no open-source licence; used inside and outside the organisation |
 | Python packages in the service | MIT / BSD / Apache-2.0 / PSF / MPL-2.0 (certifi) / MIT-CMU (Pillow) | Yes | Permissive; notices in THIRD_PARTY_NOTICES.md |
 | psycopg / psycopg-binary | LGPL-3.0 | **No** (excluded from the bundle; the app never imports it) | — |
 | PyInstaller bootloader | GPL-2.0+ with the bootloader exception | Yes (bootloader only) | The exception allows any licence for the built program |
@@ -17,5 +17,9 @@ Not legal advice. This records what is and is not redistributed in the CineForge
 | Model weights (Qwen, Juggernaut XL, IP-Adapter, CLIP-ViT-H) | Their own model licences | **No** | Users or IT obtain them under their terms |
 | Microsoft WebView2 | Microsoft | No (part of Windows 11) | — |
 
-Before any external release, review the model licences for the intended use (commercial and organisational), and
-confirm the FFmpeg build licence with IT.
+Because CineForge is also used **outside** the organisation:
+- Every copy includes `docs\THIRD_PARTY_NOTICES.md` (required by the MIT, BSD, Apache-2.0, MPL-2.0 and OFL licences).
+- Nothing GPL is redistributed (FFmpeg, ComfyUI and the IPAdapter node stay external), so CineForge's own code can
+  stay proprietary.
+- Users must obtain FFmpeg, Ollama, ComfyUI and model weights themselves, under those licences. Model licences
+  (Qwen, Juggernaut XL, IP-Adapter, CLIP) can restrict commercial use, so each user is responsible for their own use.

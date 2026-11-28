@@ -31,8 +31,12 @@ Install, launch, Settings, project creation, backup and verify, single instance,
 data, reinstall, in-place upgrade, and the portable copy. See `docs/PHASE_9_TEST_REPORT.md`.
 
 ## Known limitations
-- **Not code-signed.** SmartScreen and application control may warn or block until the files are signed or allowed.
-- **Clean-machine test pending:** so far tested only on the development workstation.
+- **Not code-signed** (no signing certificate). On computers that download the installer, Windows SmartScreen shows
+  "Windows protected your PC": choose *More info → Run anyway* after checking the SHA-256. Corporate application
+  control may block it until IT allows it by hash.
+- **Clean-machine test pending:** so far tested only on the development workstation. Windows Sandbox needs
+  administrator rights to enable, which are not available, so the test waits for a separate computer with a
+  standard user account.
 - **FFmpeg, Ollama, ComfyUI and models are not bundled** and must be installed separately (FFmpeg is required for
   rendering).
 - **Image generation** needs an NVIDIA GPU (about 8 GB of VRAM or more) and ComfyUI. **Video generation** is not
@@ -43,4 +47,4 @@ data, reinstall, in-place upgrade, and the portable copy. See `docs/PHASE_9_TEST
 - **Restore** is a command-line step (`cineforge-backend restore`). There is no button in the app yet.
 - **Studio backup file names** use UTC time; the list in Settings shows local time.
 - **Windows 10** is untested.
-- **CineForge's own licence** has not been chosen yet.
+- **CineForge is proprietary** (no open-source licence). Third-party notices are included.
