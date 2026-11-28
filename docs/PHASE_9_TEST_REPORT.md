@@ -39,8 +39,27 @@ Ollama 0.40.16. This is the development workstation, **not** a clean machine (se
 | Dry run | ✅ "every file matches its SHA-256", nothing changed |
 | Apply | ✅ project #1 restored; previous state kept as `*_before_restore_*` |
 
-## Still to test on Windows
-- In-place upgrade 0.15.1 → 0.15.2 (installer over an installed version, without uninstalling)
-- Packaged `cineforge-backend restore` on Windows
-- Portable zip
-- Clean Windows 11 machine (standard user, no development tools) — not available yet
+## In-place upgrade (operator installed 0.15.2 over 0.15.1, 2026-11-28)
+| Check | Result |
+|---|---|
+| Upgrade without uninstalling | ✅ 0.15.2 started 11:31:54 on the same storage root, port 38100, schema 0011 |
+| Data kept | ✅ project #1 and the studio backup |
+| Unedited settings refreshed | ✅ `ai_providers.json` updated (new descriptions); old file kept as `ai_providers.before-0.15.2.json` |
+| Clean shutdown | ✅ "stopping" logged, runtime file removed |
+
+## Portable zip (operator unzipped to G:\CineForge-portable-test and started it, 2026-11-28)
+| Check | Result |
+|---|---|
+| Data beside the program | ✅ `CineForgeData\` created next to the program (database, data, backups, config, temp, runtime); root passed by the shell |
+| Independent of the installed copy | ✅ fresh database (0 projects); installed app's data and log untouched |
+| First start on G: | ✅ ready in 9.5 s (new database + migrations) |
+| Clean shutdown | ✅ "stopping" logged, runtime file removed |
+
+## Packaged restore on Windows
+- The operator ran `cineforge-backend.exe restore <backup.zip>` (dry run) and `paths` with the installed program. A
+  dry run leaves no trace and the console output was not shared, so this is **not verified** here. The same code
+  path passed with the real backup file in the dev VM (above).
+
+## Still to test
+- Packaged restore on Windows: confirm the console output ("Verified: every file matches its SHA-256")
+- Clean Windows 11 machine (standard user, no development tools): not available yet
