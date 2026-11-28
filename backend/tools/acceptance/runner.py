@@ -419,6 +419,9 @@ class Runner:
 
     def mix(self):
         m = self.post(self.p("/audio/mix/generate"))
+        if (self.s.get("video") or {}).get("lipsync"):
+            off = [w for w in (m.get("validation") or {}).get("warnings") or [] if "lip-sync" in w]
+            self.check("lip-synced line in step with its shot", not off, "; ".join(off))
         mix = self.post(self.p(f"/audio/mix/{m['id']}/render"))
         qa = (mix.get("render") or {}).get("qa") or {}
         self.check("mix QA has no errors", not qa.get("errors"), "; ".join(qa.get("errors") or []))
