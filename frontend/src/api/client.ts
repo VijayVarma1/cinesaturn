@@ -13,6 +13,7 @@ import type {
   GpuOwnership,
   ImageAsset,
   ImageState,
+  VideoState,
   AssetDetail,
   AssetLibraryPage,
   EditingState,
@@ -291,6 +292,17 @@ export const api = {
     request<{ created: ImageAsset[] }>(`/api/projects/${projectId}/images/text-cards`, {
       method: "POST",
       body: JSON.stringify({ shot_ids: shotIds ?? null }),
+    }),
+  videoState: (projectId: number) => request<VideoState>(`/api/projects/${projectId}/video`),
+  generateClips: (projectId: number, mode: "missing" | "selected", shotIds?: string[], prompts?: Record<string, string>) =>
+    request<{ queued: number; job_ids: string[] }>(`/api/projects/${projectId}/video/generate`, {
+      method: "POST",
+      body: JSON.stringify({ mode, shot_ids: shotIds ?? null, prompts: prompts ?? null }),
+    }),
+  lipSync: (projectId: number, shotId: string, speechAssetId: number, prompt = "") =>
+    request<{ queued: number; job_ids: string[] }>(`/api/projects/${projectId}/video/lipsync`, {
+      method: "POST",
+      body: JSON.stringify({ shot_id: shotId, speech_asset_id: speechAssetId, prompt }),
     }),
   reviewAsset: (assetId: number, decision: "approve" | "reject" | "reset", note = "") =>
     request<ImageAsset>(`/api/assets/${assetId}/${decision}`, { method: "POST", body: JSON.stringify({ note }) }),

@@ -17,3 +17,11 @@
 .cf-variant-actions { display: flex; gap: 6px; padding: 0 8px 8px; }
 .cf-enlarged { max-width: 92vw; max-height: 88vh; border-radius: 8px; box-shadow: 0 20px 80px rgba(0, 0, 0, 0.6); }
 .cf-gpu-state { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; }
+
+/* Phase 11: Video Studio */
+.cf-video-frame { width: 100%; border-radius: 8px; display: block; margin: 6px 0; }
+.cf-variant video { width: 100%; border-radius: 6px; background: #000; display: block; }
+.cf-video-prompt { display: flex; flex-direction: column; gap: 4px; font-size: 12px; margin: 6px 0; }
+.cf-video-prompt textarea { width: 100%; box-sizing: border-box; resize: vertical; font: inherit; font-size: 12px; }
+.cf-video-lipsync { display: flex; gap: 6px; align-items: center; margin: 4px 0 8px; }
+.cf-video-lipsync select { flex: 1; min-width: 0; font-size: 12px; }

@@ -1,5 +1,16 @@
 # CineForge AI Studio — Release notes
 
+## 0.17.0 — Animated video (Phase 11)
+- New **Video Studio**: turns approved storyboard frames into short moving clips with the local Wan2.2 TI2V-5B
+  model (motion description written from the shot's camera move, editable), and makes lip-sync clips for dialogue
+  shots from an approved narration take with Wan2.2 S2V-14B. Clips go through the same approve/reject review.
+  Requires GPU mode, ComfyUI and the video models (`scripts/windows/download-video-models.ps1`, about 33 GB on G:).
+- Timeline and render: an approved clip replaces the still frame for its shot (stretched up to 1.25× or held on
+  its last frame to fill the shot); lip-sync clips start in step with their line in the approved mix. Every other
+  shot keeps the still frame with camera motion. The Editing Studio shows an *Animated clip* switch per shot.
+- Video generation runs alone on the GPU (never with the text engine) and is refused in Standard Mode.
+- Environment check lists "Animated video (movement, lip sync)".
+
 ## 0.16.4 — Release candidate 5
 - Industrial Safety LFI: the production plan derived from the learning narrative now casts the anonymous
   "Operator" when the story shows what people did (the evidence category was looked up on a field that does not

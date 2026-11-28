@@ -533,6 +533,9 @@ export type TimelineClip = {
   focus_y: number;
   description: string;
   disclosure_label: string | null;
+  video_asset_id?: number | null;   // Phase 11: approved animated clip for this shot
+  video_sha256?: string | null;
+  use_video?: boolean;
 };
 
 export type TimelineContent = {
@@ -738,4 +741,66 @@ export type LfiState = {
   consistency: { checked: boolean; unsupported: { scene: number; value: string; text: string }[] };
   evidence_types: string[];
   categories: string[];
+};
+
+// ---- Phase 11: animated video
+export type VideoClip = {
+  id: number;
+  shot_id: string;
+  variant: number;
+  status: "candidate" | "approved" | "rejected";
+  mode: "movement" | "lipsync";
+  width: number | null;
+  height: number | null;
+  seconds: number | null;
+  fps: number | null;
+  frames: number | null;
+  shortened: boolean | null;
+  prompt: string | null;
+  source_image_id: number | null;
+  speech: { asset_id: number; speaker: string | null; text: string | null; duration: number | null } | null;
+  minutes: number;
+  review_note: string;
+  created_at: string;
+  reviewed_at: string | null;
+};
+
+export type VideoShot = {
+  shot_id: string;
+  scene: number;
+  shot_type: string;
+  description: string | null;
+  characters: string[];
+  duration: number | null;
+  motion_prompt: string;
+  image_asset_id: number | null;
+  clips: VideoClip[];
+  approved_clip_id: number | null;
+  job: { id: string; status: string; mode: string | null; error: string | null } | null;
+};
+
+export type SpeechLine = {
+  asset_id: number;
+  speaker: string | null;
+  text: string | null;
+  scene: number | null;
+  duration: number | null;
+  category: string | null;
+};
+
+export type VideoState = {
+  project_id: number;
+  comfyui: { status: string; version?: string | null; detail?: string };
+  gpu: GpuOwnership;
+  standard_mode: boolean;
+  unavailable: { movement: string | null; lipsync: string | null };
+  stage_status: string | null;
+  locked: boolean;
+  storyboard: { id: number; version: number } | null;
+  shots: VideoShot[];
+  lines: SpeechLine[];
+  message?: string;
+  active_jobs?: number;
+  approved_count?: number;
+  clip_count?: number;
 };

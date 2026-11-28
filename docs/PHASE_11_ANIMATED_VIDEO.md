@@ -4,7 +4,7 @@ Goal: real motion in CineForge films (moving water, walking characters, lip-sync
 behind the existing optional **Video Generation** stage. Still-image films stay the fallback (Standard Mode, or
 any shot without an approved clip).
 
-## 11.1 Feasibility test — machine result 2026-11-28: FEASIBLE (owner decision 11.2 pending)
+## 11.1 Feasibility test — machine result 2026-11-28: FEASIBLE (owner decision 11.2: GO, 2026-11-28)
 | Item | Choice | Licence | Notes |
 |---|---|---|---|
 | Movement (image-to-video) | Wan2.2 TI2V-5B (`wan2.2_ti2v_5B_fp16`, ~10 GB) | Apache-2.0 | ComfyUI native; documented to fit 8 GB VRAM with offloading; 720p/24 fps native |
@@ -36,7 +36,19 @@ Implications for 11.3+: movement at 1280×704 uses the whole 12 GB, so productio
 
 Decision 11.2 (owner): go / no-go after watching both clips, with the measured minutes and GPU memory.
 
-## 11.3–11.7 (after a "go")
+## 11.3–11.6 — implemented in 0.17.0 (machine-tested)
+| Item | Status | Evidence |
+|---|---|---|
+| 11.3 Video engine connection (ComfyUI Wan2.2 TI2V-5B graph, frame as first image, motion prompt from camera move, clip assets, review) | CLOSED (automated) | `app/video/service.py`, `app/ai/providers/comfyui.py`; `tests/test_video.py` |
+| 11.4 Lip sync (Wan2.2 S2V-14B + wav2vec2 + 4-step LoRA from an approved narration take) | CLOSED (automated) | `start_lipsync`; `tests/test_video.py` |
+| 11.5 Timeline use with still fallback, per-clip switch, render timing, lip-sync offset in the mix, freeze QA | CLOSED (automated) | `editing/timeline.py`, `editing/ffmpeg.py`, `editing/media.py` |
+| 11.5 GPU coordinator (video alone), Standard Mode refusal | CLOSED (automated) | `run_video_batch` under the GPU lock |
+| 11.6 Video Studio screen, Editing Studio *Animated clip* switch | CLOSED (automated) | `frontend/src/pages/VideoStudio.tsx` + tests |
+| 11.7 One animated film in the installed app | see below | |
+
+Defaults: 832×480 (16:9), 480×832 (9:16), 640×640 (1:1); movement 24 fps / 20 steps; lip sync 16 fps / 4 steps.
+
+## Original plan 11.3–11.7
 Video engine connection (storyboard frame as first frame, AI-written motion description, clip assets and a Video
 Studio screen) · lip sync for dialogue shots · per-clip approval and timeline use with still fallback · GPU
 coordinator (video runs alone), Standard Mode, cancellation · acceptance of one animated film in the installed app.

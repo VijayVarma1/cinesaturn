@@ -33,3 +33,4 @@
 @media (max-width: 1100px) { .cf-ed-clip { grid-template-columns: 140px 1fr; } .cf-ed-thumb { width: 140px; } }
 .cf-final-job { display: flex; flex-direction: column; gap: 6px; padding: 10px; border: 1px solid #262230; border-radius: 8px; }
 .cf-ed-settings input:not([type]) { width: 180px; }
+.cf-ed-video { display: flex; gap: 4px; align-items: center; font-size: 12px; margin-top: 4px; }

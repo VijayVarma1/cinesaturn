@@ -212,6 +212,12 @@ export default function EditingStudio({ projects, projectsLoading, projectsError
                           <strong>S{c.scene} · {c.shot_id.replace(/^P\d+-SB\d+-/, "")}</strong>
                           <small>{c.description}</small>
                           {c.disclosure_label && <span className="cf-disclosure"><ShieldAlert size={11} /> {c.disclosure_label}</span>}
+                          {c.video_asset_id ? (
+                            <label className="cf-ed-video" title="An approved animated clip exists for this shot (Video Studio). Untick to keep the still frame with camera motion.">
+                              <input type="checkbox" checked={c.use_video !== false} disabled={!editable}
+                                onChange={(e) => updateClip(i, { use_video: e.target.checked })} /> Animated clip
+                            </label>
+                          ) : null}
                         </div>
                         <div className="cf-ed-fields">
                           <label>Duration

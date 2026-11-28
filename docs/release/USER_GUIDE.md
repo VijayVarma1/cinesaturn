@@ -28,7 +28,7 @@ badge where your sign-off is required.
 | Characters & locations | *Storyboards* | Review each visual identity, optionally give it a reference image, lock it. |
 | Storyboard | *Storyboards* | Generate shots (camera, lens, movement, duration), edit, approve. |
 | Image generation | *Image Studio* | Generate frames (GPU mode), compare variants, approve one per shot. Text cards are drawn automatically. *Check consistency* compares frames with references; it is advice only. |
-| Video generation | — | Optional; skipped until a local video engine is available. |
+| Video generation | *Video Studio* | Optional (GPU mode with the Wan2.2 video models in ComfyUI). Animate approved frames with an editable motion description, or make a lip-sync clip from an approved narration take; approve one clip per shot. Shots without an approved clip stay still frames with camera motion; untick *Animated clip* in the Editing Studio to keep the still. |
 | Audio production | *Audio Studio* | Generate narration takes and approve one per line; import music and sound with their licence; mix. |
 | Editing | *Editing Studio* | Generate the timeline from approved assets, adjust it, preview scenes or the whole film. |
 | Quality review | *Editing Studio → Final render* | Render (H.264/H.265, subtitles, intro/outro cards). Read the QA report, watch the film, approve or reject. |
