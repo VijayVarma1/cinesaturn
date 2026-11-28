@@ -1,5 +1,10 @@
 # CineForge AI Studio — Release notes
 
+## 0.18.1
+- The length limits the app checks (character roles, titles, descriptions...) are now given to the text model when it
+  writes concepts, production plans, identities and screenplays, so its answer cannot exceed them. Found in the
+  Phase 11 stage-1 run (project #23): one over-long character role failed the whole production plan.
+
 ## 0.18.0 — Characters, voices and dialogue (Phase 11 rework after the owner's review of project #22)
 Fixes the causes, not the symptoms, of a film where the keeper changed face and gender between shots, spoke with a
 man's voice, and two thirds of the picture stood still. Films planned before this version are unchanged.
