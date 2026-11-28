@@ -6,7 +6,7 @@
     CineForge-AI-Studio_<version>_x64-setup.exe   per-user installer, no administrator rights
     CineForge-AI-Studio_<version>_x64-portable.zip  unzip anywhere; data is kept beside the program
     SHA256SUMS.txt
-  FFmpeg, Ollama, ComfyUI and models are NOT bundled (see docs\release\RUNTIME_DEPENDENCIES.md).
+  FFmpeg, Ollama, ComfyUI and models are NOT bundled (see docs\release\INSTALLATION_AND_DEPLOYMENT.md).
 #>
 . (Join-Path $PSScriptRoot '_build-common.ps1')
 Assert-Command cargo 'Run setup-build-tools.ps1 first.'
@@ -43,7 +43,7 @@ $app = Join-Path $stage 'CineForge AI Studio'
 New-Item -ItemType Directory -Force -Path $app | Out-Null
 Copy-Item (Join-Path $target 'cineforge-desktop.exe') (Join-Path $app 'CineForge AI Studio.exe')
 Copy-Item -Recurse (Join-Path $Root 'backend\dist\cineforge-backend') (Join-Path $app 'backend')
-Copy-Item (Join-Path $Root 'docs\release\THIRD_PARTY_NOTICES.md') $app
+Copy-Item -Recurse (Join-Path $Root 'docs\release') (Join-Path $app 'docs')
 Set-Content -Path (Join-Path $app 'portable.flag') -Value 'Portable mode: data is stored in CineForgeData next to this file.' -Encoding ascii
 $zipName = "CineForge-AI-Studio_${Version}_x64-portable.zip"
 $zip = Join-Path $out $zipName

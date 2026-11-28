@@ -1,2 +1,2 @@
 APP_NAME = "CineForge AI Studio"
-APP_VERSION = "0.15.2"
+APP_VERSION = "0.16.0"

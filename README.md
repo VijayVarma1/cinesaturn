@@ -9,7 +9,7 @@ work at each gate. Nothing is uploaded, there is no telemetry, and no cloud acco
 It is a **general-purpose** studio. Industrial Safety LFI (learning from incidents) is one specialised workflow among
 eight, not the purpose of the product.
 
-**Version 0.15.0**: Phases 0–8 are complete; Phase 9 (Windows desktop deployment) is in progress.
+**Version 0.16.0** (release candidate 1): Phases 0–8 are complete; Phase 9 (Windows desktop deployment) is in its final checks.
 See [Project status](#project-status).
 
 ---
@@ -92,7 +92,7 @@ Full details are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | 0–7 | Done: foundation, briefs, AI Director, screenplay, storyboard, images, audio, editing, final rendering and QA, project management, Industrial Safety LFI, workflow expansion to eight workflows |
 | 7.1–7.3 | Done: reference consistency, workflow acceptance testing, and human review. Six acceptance films were accepted by the operator on 2026-11-21. |
 | 8 Hardening | Done (v0.14.0): logging, start scripts, Windows tests, text-fit QA, storage clean-up, streamed uploads, output limits, frontend tests, diagnostics |
-| 9 Windows desktop deployment | **In progress (v0.15.0).** Done: desktop runtime, safe upgrades, Standard/GPU modes, network policy, Tauri shell, per-user installer and portable zip (built on Windows; packaged service smoke-tested). Still to record: the install, upgrade, backup/restore and uninstall tests on Windows, and the clean-machine test. |
+| 9 Windows desktop deployment | **Final checks (v0.16.0 RC1).** Verified on the workstation: install, launch, backup, single instance, clean shutdown, uninstall keeps data, reinstall, in-place upgrade, portable. Pending: clean Windows 11 machine, packaged restore console check, licence and code-signing decisions. |
 | 10 End-to-end production acceptance | Not started |
 
 The phase-by-phase register, with acceptance criteria and evidence, is in
@@ -228,7 +228,16 @@ ai-engine/                  ComfyUI, custom nodes and models (git-ignored; large
 | [docs/PROJECT_COMPLETION_MASTER.md](docs/PROJECT_COMPLETION_MASTER.md) | Phase history, backlog, architecture decisions, test record |
 | [docs/PROJECT_COMPLETION_BACKLOG.md](docs/PROJECT_COMPLETION_BACKLOG.md) | Backlog and human decisions |
 | [docs/PHASE_8_HARDENING.md](docs/PHASE_8_HARDENING.md), [docs/PHASE_8_TEST_REPORT.md](docs/PHASE_8_TEST_REPORT.md) | Hardening and its Windows results |
+| [docs/release/INSTALLATION_AND_DEPLOYMENT.md](docs/release/INSTALLATION_AND_DEPLOYMENT.md) | Install, upgrade, uninstall, portable, IT deployment, storage, GPU modes, command line |
+| [docs/release/USER_GUIDE.md](docs/release/USER_GUIDE.md) | Working through a project, stage by stage |
+| [docs/release/BACKUP_RESTORE_UPGRADE.md](docs/release/BACKUP_RESTORE_UPGRADE.md) | Automatic protection, studio backups, restore, rollback |
+| [docs/release/SECURITY_AND_PRIVACY.md](docs/release/SECURITY_AND_PRIVACY.md) | Every network connection, offline mode, local-service protection, logs |
+| [docs/release/TROUBLESHOOTING.md](docs/release/TROUBLESHOOTING.md) | Symptoms, causes and fixes |
+| [docs/release/RELEASE_NOTES.md](docs/release/RELEASE_NOTES.md) | Release notes and known limitations |
+| [docs/release/CLEAN_MACHINE_ACCEPTANCE.md](docs/release/CLEAN_MACHINE_ACCEPTANCE.md) | Clean Windows 11 test procedure |
+| [docs/release/LICENSING_REVIEW.md](docs/release/LICENSING_REVIEW.md) | What is and is not redistributed, and why |
 | [docs/release/THIRD_PARTY_NOTICES.md](docs/release/THIRD_PARTY_NOTICES.md) | Licences of the bundled components |
+| [docs/PHASE_9_TEST_REPORT.md](docs/PHASE_9_TEST_REPORT.md) | Windows build and installed-app test results |
 | `docs/PHASE_*`, `docs/SPRINT_*`, `docs/phase_7_3_human_review/` | Earlier phase, sprint and review records |
 
 ## Licensing

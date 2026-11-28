@@ -1,0 +1,46 @@
+# CineForge AI Studio — Release notes
+
+## 0.16.0 — Release candidate 1 (Windows desktop)
+
+First installable Windows desktop release of CineForge AI Studio, a local-first AI filmmaking and video production
+studio with eight workflows over shared engines.
+
+### Highlights
+- **Desktop app:** a per-user installer (no administrator rights) and a portable zip. No Python, Node.js or
+  development tools needed.
+- **Local service:** starts with the window and stops when it closes. Loopback only, one copy per data folder, safe
+  shutdown.
+- **Safe upgrades:** the database is backed up and verified before every schema change, with automatic rollback and
+  recovery from interrupted upgrades. Unedited settings are refreshed; edited ones are kept.
+- **Storage:** one data folder, relocatable to any drive with verified copying (the old folder is kept). The storage
+  report warns about the system drive and low space.
+- **Standard and GPU Production modes:** automatic detection, with a feature list that says what needs which runtime.
+- **Privacy:** no telemetry, no update checks, bundled fonts, an offline mode, a list of every connection, and a strict
+  content security policy.
+- **Settings:** new Operating mode, Storage locations, Network and privacy, and Renderer (FFmpeg) panels.
+
+### Changes since the 0.14 development builds
+- 0.15.0: desktop runtime, Tauri shell, packaging, notices
+- 0.15.1: fixes from the first installed-app test: helper text case, desktop restore command, developer wording,
+  sticky sidebar, duplicate pipeline conditions
+- 0.15.2: unedited default settings are refreshed on upgrade
+- 0.16.0: release documents bundled with the app
+
+### Verified on Windows 11 (development workstation)
+Install, launch, Settings, project creation, backup and verify, single instance, clean shutdown, uninstall keeps
+data, reinstall, in-place upgrade, and the portable copy. See `docs/PHASE_9_TEST_REPORT.md`.
+
+## Known limitations
+- **Not code-signed.** SmartScreen and application control may warn or block until the files are signed or allowed.
+- **Clean-machine test pending:** so far tested only on the development workstation.
+- **FFmpeg, Ollama, ComfyUI and models are not bundled** and must be installed separately (FFmpeg is required for
+  rendering).
+- **Image generation** needs an NVIDIA GPU (about 8 GB of VRAM or more) and ComfyUI. **Video generation** is not
+  available yet; the stage is skipped.
+- **Single user per data folder.** There is no multi-user review or sign-off yet (LFI sign-off by named reviewers is
+  in the backlog).
+- **Loopback access:** other programs of the same user on the same computer can reach the local service port.
+- **Restore** is a command-line step (`cineforge-backend restore`). There is no button in the app yet.
+- **Studio backup file names** use UTC time; the list in Settings shows local time.
+- **Windows 10** is untested.
+- **CineForge's own licence** has not been chosen yet.

@@ -27,7 +27,7 @@ met and verified), **IN PROGRESS**, **NOT VERIFIED** (implemented, verification 
 | FFmpeg | discovered on PATH / render.json | Not bundled (operator decision 2026-11-22); Settings → Renderer validates and saves the path | Clear message when missing | tests | IN PROGRESS |
 | Installer / portable | none | NSIS per-user (`installMode: currentUser`, WebView2 `skip`), portable zip with `portable.flag`, SHA256SUMS | No admin rights; no dev tools needed | Installed and tested on the workstation 2026-11-28 (launch, single instance, clean shutdown, backup, uninstall keeps data, reinstall) — PHASE_9_TEST_REPORT.md; in-place upgrade and portable verified 2026-11-28; clean machine pending | IN PROGRESS |
 | Licensing (B-30) | IP-Adapter GPL-3.0 noted | ComfyUI + IPAdapter_plus not bundled (optional external runtime); generated THIRD_PARTY_NOTICES (Python, npm, Rust) | Nothing redistributed without review | notices generated | IN PROGRESS |
-| Documentation | phase docs | Release document set in `docs/release/` | Guides per section 10 of the directive | — | IN PROGRESS |
+| Documentation | phase docs | `docs/release/`: installation and deployment (incl. runtime dependencies, GPU, storage, CLI), user guide, backup/restore/upgrade/rollback, security and privacy (incl. offline, outbound connections), troubleshooting, release notes + known limitations, clean-machine procedure, licensing review, third-party notices; README, ARCHITECTURE; bundled into the installer as `docs\` | Guides per section 10 of the directive | written 2026-11-28 | DONE (review by operator pending) |
 
 ## Phase 10 — End-to-end production acceptance (B-13)
 | Item | Acceptance criteria | Status |
@@ -48,4 +48,6 @@ identity for LFI · B-29 whole-frame conditioning · B-31/B-32/B-33 quality feat
 | 2026-11-22 | cb463d1 | First Windows build: build-script fixes (isolated DLL resolution, DLL check), installer 31.6 MB + portable zip 40.5 MB |
 | 2026-11-28 | e4cbce0 | README and ARCHITECTURE; storage writability probe no longer needs delete rights; tests isolate the settings folder |
 | 2026-11-28 | d05b548 | v0.15.1: five user-facing fixes from the installed-app test |
-| 2026-11-28 | (this commit) | v0.15.2: refresh unedited settings on upgrade; Phase 9 test report |
+| 2026-11-28 | 176d0c6 | v0.15.2: refresh unedited settings on upgrade; Phase 9 test report |
+| 2026-11-28 | ae4a486 | Test report: in-place upgrade and portable verified |
+| 2026-11-28 | (this commit) | v0.16.0 RC1: release document set, bundled into the installer |
