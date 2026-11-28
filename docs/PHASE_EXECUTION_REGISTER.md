@@ -50,4 +50,6 @@ identity for LFI · B-29 whole-frame conditioning · B-31/B-32/B-33 quality feat
 | 2026-11-28 | d05b548 | v0.15.1: five user-facing fixes from the installed-app test |
 | 2026-11-28 | 176d0c6 | v0.15.2: refresh unedited settings on upgrade; Phase 9 test report |
 | 2026-11-28 | ae4a486 | Test report: in-place upgrade and portable verified |
-| 2026-11-28 | (this commit) | v0.16.0 RC1: release document set, bundled into the installer |
+| 2026-11-28 | d64c310 | v0.16.0 RC1: release document set, bundled into the installer |
+| 2026-11-28 | 4f7681a | Owner decisions recorded (proprietary, external use, no admin rights) |
+| 2026-11-28 | (this commit) | v0.16.1 RC2: SAPI uses the fixed system PowerShell; RC1 results |

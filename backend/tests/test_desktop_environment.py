@@ -104,3 +104,20 @@ def test_ffmpeg_path_is_validated_saved_and_merged(client, tmp_path, monkeypatch
         assert _json.loads(cfg.read_text()) == {"other_setting": 1}
     finally:
         ffmpeg.discover.cache_clear()
+
+
+def test_sapi_uses_the_fixed_system_powershell_not_path(tmp_path, monkeypatch):
+    from app.ai.providers import tts
+    fixed = tmp_path / "System32" / "WindowsPowerShell" / "v1.0" / "powershell.exe"
+    fixed.parent.mkdir(parents=True)
+    fixed.write_text("")
+    impostor = tmp_path / "onpath"
+    impostor.mkdir()
+    (impostor / "powershell.exe").write_text("")
+    monkeypatch.setenv("SystemRoot", str(tmp_path))
+    monkeypatch.setenv("PATH", str(impostor))
+    assert tts.powershell_exe() == str(fixed)                   # fixed location wins over PATH
+    fixed.unlink()
+    monkeypatch.setenv("SystemRoot", str(tmp_path / "nowhere"))
+    monkeypatch.setenv("PATH", "")
+    assert tts.powershell_exe() is None                          # nothing found: SAPI reports itself unavailable

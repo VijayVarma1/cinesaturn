@@ -55,11 +55,17 @@ Ollama 0.40.16. This is the development workstation, **not** a clean machine (se
 | First start on G: | ✅ ready in 9.5 s (new database + migrations) |
 | Clean shutdown | ✅ "stopping" logged, runtime file removed |
 
-## Packaged restore on Windows
-- The operator ran `cineforge-backend.exe restore <backup.zip>` (dry run) and `paths` with the installed program. A
-  dry run leaves no trace and the console output was not shared, so this is **not verified** here. The same code
-  path passed with the real backup file in the dev VM (above).
+## RC1 (0.16.0) build and checks (operator, 2026-11-28)
+| Check | Result |
+|---|---|
+| Build | ✅ DLL check 93/93; smoke test healthy; installer 30.15 MiB; notices: 33 Python, 6 npm, 246 Rust (Windows graph) |
+| Upgrade 0.15.2 → 0.16.0 over the top | ✅ installed program reports 0.16.0 on the same storage root |
+| Packaged restore (dry run) on Windows | ✅ "Verified: every file matches its SHA-256. Dry run: nothing changed." |
+| Packaged service with PATH = `System32;Windows` only (no Python/conda/Node) | ✅ runs; mode, storage, network report correctly; Ollama reachable |
+| Finding: FFmpeg | Expected: not found without PATH; clear message to set it in Settings (as on a clean machine) |
+| Finding: Windows SAPI unavailable | **Defect:** PowerShell was looked up on PATH. Fixed in 0.16.1: fixed system location first (also prevents a PATH-planted powershell.exe from being used) + test |
 
 ## Still to test
-- Packaged restore on Windows: confirm the console output ("Verified: every file matches its SHA-256")
-- Clean Windows 11 machine (standard user, no development tools): not available yet
+- 0.16.1: PATH-stripped `check` shows narration available
+- Clean Windows 11 machine (standard user, no development tools): BLOCKED, as no admin rights are available for
+  Windows Sandbox and no second computer has been arranged

@@ -68,11 +68,22 @@ $s.Dispose()
 """
 
 
+def powershell_exe() -> str | None:
+    """Windows PowerShell at its fixed system location first: it works when PATH is trimmed (locked-down
+    computers) and cannot be shadowed by another powershell.exe earlier on PATH. PATH is only a fallback."""
+    root = os.environ.get("SystemRoot") or os.environ.get("windir")
+    if root:
+        fixed = Path(root) / "System32" / "WindowsPowerShell" / "v1.0" / "powershell.exe"
+        if fixed.is_file():
+            return str(fixed)
+    return shutil.which("powershell.exe") or shutil.which("powershell")
+
+
 class WindowsSapiProvider(SpeechProvider):
     supports = {"rate": True, "pitch": False, "volume": True}
 
     def _powershell(self, script: str, env: dict | None = None, timeout: float = 120) -> str:
-        exe = shutil.which("powershell.exe") or shutil.which("powershell")
+        exe = powershell_exe()
         if os.name != "nt" or not exe:
             raise ProviderUnavailableError("Windows speech (SAPI) is only available on Windows.", code="unavailable")
         try:

@@ -1,5 +1,9 @@
 # CineForge AI Studio — Release notes
 
+## 0.16.1 — Release candidate 2
+- Windows speech (SAPI) uses PowerShell at its fixed system location, so narration works on computers with a
+  trimmed PATH, and a powershell.exe placed elsewhere on PATH is never used.
+
 ## 0.16.0 — Release candidate 1 (Windows desktop)
 
 First installable Windows desktop release of CineForge AI Studio, a local-first AI filmmaking and video production
