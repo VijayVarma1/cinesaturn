@@ -216,8 +216,51 @@ class Runner:
         if exp.get("disclosure"):
             self.check("disclosure label on every shot",
                        all(exp["disclosure"] in (sh["image_spec"].get("disclosure_label") or "") for sh in shots))
-        self.approve("storyboard", lambda: self.ack(self.p(f"/storyboard/{sb['id']}/approve"), "storyboard"))
-        return {"shots": len(shots), "text_cards": sum(sh["shot_type"] == "text_card" for sh in shots)}
+        fixes = self.approve("storyboard", lambda: self.approve_storyboard(sb["id"]))
+        sb = self.get(self.p("/storyboard"))["storyboard"]
+        shots = [sh for sc in sb["scenes"] for sh in sc["shots"]]
+        return {"shots": len(shots), "text_cards": sum(sh["shot_type"] == "text_card" for sh in shots),
+                "reviewer_fixes": fixes}
+
+    def approve_storyboard(self, sb_id, rounds: int = 2) -> list[str]:
+        """Approve; when the app blocks it, act as a reviewer would in the Storyboard screen: lock an anonymous look
+        for a role character the storyboard introduced, and send a scene with a blocking shot back for revision
+        with the rule it broke. Every action is returned for the report."""
+        import re
+        fixes = []
+        for attempt in range(rounds + 1):
+            path = self.p(f"/storyboard/{sb_id}/approve")
+            r = self.c.post(path, json={})
+            if r.status_code == 428:
+                self.report["warnings_acknowledged"].append({"what": "storyboard", "detail": r.json().get("detail")})
+                r = self.c.post(path, json={"acknowledge_warnings": True})
+            if r.status_code == 200:
+                return fixes
+            detail = str((r.json() if r.content else {}).get("detail", r.text))
+            if r.status_code != 409 or attempt == rounds:
+                raise AcceptanceError(f"Approving storyboard failed: {r.status_code} {detail[:600]}")
+            names = sorted({n.strip() for m in re.findall(r"without a locked visual identity: ([^.]+)", detail)
+                            for n in m.split(",") if n.strip()})
+            for name in names:
+                st = self.post(self.p("/storyboard/identities"), {"kind": "character", "name": name[:80], "prompt_fragment": (
+                    f"{name.upper()}: anonymous adult worker in standard site PPE (hard hat, safety glasses, hi-vis), "
+                    "face not identifiable, generic role holder")[:600]})
+                ident = next(i for i in st["identities"] if i["name"] == name[:80])
+                self.post(self.p(f"/storyboard/identities/{ident['id']}/lock"))
+                fixes.append(f"locked an anonymous look for '{name}'")
+            other = re.sub(r"Scene \d+: Shot \d+: characters without a locked visual identity: [^.]+\.?", "", detail)
+            scenes = sorted({int(n) for n in re.findall(r"Scene (\d+): Shot \d+:", other)})
+            for n in scenes:
+                notes = "; ".join(x.strip() for x in re.findall(rf"Scene {n}: (Shot \d+: [^.]+)", other))
+                self.post(self.p(f"/storyboard/{sb_id}/scenes/{n}/revise"),
+                          {"notes": f"Revise to remove these blocking problems: {notes}"[:2000]})
+                fixes.append(f"scene {n} sent back for revision: {notes}"[:300])
+            if scenes:
+                self.wait("storyboard revision", lambda: (x := self.get(self.p("/storyboard"))["storyboard"])
+                          and x["generation_status"] in ("complete", "failed") and x)
+            if not names and not scenes:
+                raise AcceptanceError(f"Approving storyboard failed: {detail[:600]}")
+        return fixes
 
     def images(self):
         r = self.c.post(self.p("/images/generate"), json={"mode": "missing"})

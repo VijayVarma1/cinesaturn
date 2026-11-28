@@ -142,11 +142,14 @@ def test_industrial_safety_lfi_end_to_end_from_a_report(client, engines, speech,
         reply["identities"].append({"kind": "location", "name": "Work area", "appearance": "Packing hall",
                                     "details": "", "palette": "grey", "distinguishing_features": "",
                                     "prompt_fragment": "WORK AREA: bright factory packing hall, conveyor line"})
+        reply["identities"].append({"kind": "character", "name": "Operator", "appearance": "Adult worker in PPE",
+                                    "details": "", "palette": "hi-vis yellow", "distinguishing_features": "",
+                                    "prompt_fragment": "OPERATOR: anonymous adult man in hard hat and hi-vis vest"})
         return reply
     monkeypatch.setattr(sb, "identity_reply", lfi_identities)
     comfy, ollama = engines
     comfy.native_size = True
-    ollama.shots = lambda prompt: shots_reply(total=20, provenance="illustrative", location="Work area")
+    ollama.shots = lambda prompt: shots_reply(total=20, provenance="illustrative", location="Work area", characters=["Operator"])
     s = scenario("industrial_safety_lfi")
     s["_dir"] = str(SCENARIOS)
     report = Runner(client, s, operator_approves=True, sleep=no_sleep, log=lambda *_: None).run()
@@ -159,3 +162,38 @@ def test_industrial_safety_lfi_end_to_end_from_a_report(client, engines, speech,
     # screenplay stage must accept the narrative-derived plan, so the project reaches 100%
     assert steps["extract"]["details"]["discrepancies"] == 0
     assert steps["sync"]["details"]["progress"] == 100
+
+
+def test_blocked_storyboard_is_fixed_as_a_reviewer_would():
+    import httpx
+
+    calls = []
+    detail = ("Blocking problems: Scene 1: Shot 4: must not depict injury (workflow visual-safety rule). "
+              "Scene 2: Shot 1: characters without a locked visual identity: Operator. "
+              "Scene 2: Shot 9: characters without a locked visual identity: Operator.")
+
+    class App:
+        approvals = 0
+
+        def request(self, method, path, json=None):
+            calls.append((method, path, json))
+            if path.endswith("/approve"):
+                App.approvals += 1
+                return httpx.Response(409, json={"detail": detail}) if App.approvals == 1 else httpx.Response(200, json={})
+            if path.endswith("/storyboard/identities"):
+                return httpx.Response(201, json={"identities": [{"id": 7, "name": json["name"]}]})
+            if path.endswith("/storyboard"):
+                return httpx.Response(200, json={"storyboard": {"generation_status": "complete"}})
+            return httpx.Response(200, json={})
+
+        post = lambda self, path, json=None: self.request("POST", path, json)  # noqa: E731
+
+    r = Runner(App(), {"title": "[ACCEPTANCE] x", "workflow_id": "w"}, operator_approves=True, sleep=lambda s: None,
+               log=lambda *_: None)
+    r.pid = 1
+    fixes = r.approve_storyboard(3)
+    assert fixes[0] == "locked an anonymous look for 'Operator'"
+    assert any(p.endswith("/identities/7/lock") for _, p, _ in calls)
+    revise = [(p, b) for _, p, b in calls if p.endswith("/scenes/1/revise")]
+    assert revise and "must not depict injury" in revise[0][1]["notes"]
+    assert not any(p.endswith("/scenes/2/revise") for _, p, _ in calls)     # scene 2 only lacked an identity

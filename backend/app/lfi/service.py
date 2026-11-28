@@ -486,6 +486,8 @@ def derive_plan(db: Session, project: Project) -> DirectorOutput | None:
         return None
     rec = db.get(LfiOutput, nar.based_on_id)
     known = _record_ids(rec)
+    # a card's category is the record section it sits in (cards carry no "category" field)
+    section_of = {c["evidence_id"]: name for name, cards in rec.content["sections"].items() for c in cards}
     site = next((c["attributes"].get("value") for c in rec.content["sections"]["identity"]
                  if any(k in str(c["attributes"].get("field", "")).lower() for k in ("site", "location", "plant"))), None)
     total = _duration_seconds(brief)
@@ -495,7 +497,7 @@ def derive_plan(db: Session, project: Project) -> DirectorOutput | None:
     for n, (s, w) in enumerate(zip(sections, weights), 1):
         facts = [st for st in s["statements"] if st["kind"] != "illustrative"]
         ids = sorted({i for st in s["statements"] for i in st.get("evidence_ids", [])})
-        people = any(known.get(i, {}).get("category") in ("chronology", "observation", "interview") for i in ids)
+        people = any(section_of.get(i) in ("chronology", "observation", "interview") for i in ids)
         scenes.append({
             "number": n, "title": s["heading"][:120],
             "purpose": (f"{s.get('purpose', '')}: " + " ".join(st["text"] for st in facts))[:400],

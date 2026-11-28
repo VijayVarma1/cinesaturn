@@ -80,6 +80,35 @@ def test_storage_and_studio_backup_roundtrip(client, make_project, engines):  # 
     assert client.post("/api/system/backups/../../etc/verify").status_code in (404, 405)
 
 
+def test_a_backup_being_written_is_not_listed(client, make_project, engines):  # noqa: F811
+    """Phase 10 finding: a backup still being written was listed and its verification answered 'not found'."""
+    import zipfile as zf
+
+    from app.production import service
+
+    seen = {}
+    real_zipfile = zf.ZipFile
+
+    class Watching(real_zipfile):
+        def writestr(self, name, data, *a, **k):
+            if name == "manifest.json":    # the last entry: the backup is still being written now
+                seen["listed"] = [b["name"] for b in service.list_backups()]
+                seen["files"] = sorted(p.name for p in service.STUDIO_BACKUPS.iterdir())
+            return super().writestr(name, data, *a, **k)
+
+    project_with_images(client, make_project, "Partial")
+    before = {b["name"] for b in service.list_backups()}
+    service.zipfile.ZipFile = Watching
+    try:
+        out = service.create_backup("partial check")
+    finally:
+        service.zipfile.ZipFile = real_zipfile
+    assert out.name not in seen["listed"] and set(seen["listed"]) == before
+    assert any(n.startswith(".writing_") for n in seen["files"])
+    assert out.name in {b["name"] for b in service.list_backups()}
+    assert not any(p.name.startswith(".writing_") for p in service.STUDIO_BACKUPS.iterdir())
+
+
 def test_restore_tool_verifies_and_refuses_tampering(client, make_project, engines, tmp_path):  # noqa: F811
     from app.production.service import STUDIO_BACKUPS
     from app.tools.restore_backup import main

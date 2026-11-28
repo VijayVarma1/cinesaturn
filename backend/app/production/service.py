@@ -6,6 +6,7 @@ backups (consistent SQLite snapshot + media, verified by SHA-256).
 
 import hashlib
 import json
+import os
 import shutil
 import sqlite3
 import threading
@@ -308,7 +309,10 @@ def create_backup(note: str = "") -> Path:
         src.close()
         dst.close()
         files = []
-        with zipfile.ZipFile(out, "w", zipfile.ZIP_STORED, allowZip64=True) as z:
+        # written under a temporary name and renamed when complete, so a backup in progress is never listed
+        # (or verified) as if it were finished
+        partial = STUDIO_BACKUPS / f".writing_{out.name}"
+        with zipfile.ZipFile(partial, "w", zipfile.ZIP_STORED, allowZip64=True) as z:
             z.write(snapshot, "cineforge.db")
             files.append({"path": "cineforge.db", "sha256": _sha256(snapshot), "bytes": snapshot.stat().st_size})
             for f in sorted(DATA_DIR.rglob("*")):
@@ -320,6 +324,7 @@ def create_backup(note: str = "") -> Path:
                 "format": "cineforge.studio_backup", "format_version": 1, "app_version": APP_VERSION,
                 "schema_revision": revision, "created_at": utc_now().isoformat(), "note": note[:500],
                 "files": files}, indent=1))
+        os.replace(partial, out)
         snapshot.unlink(missing_ok=True)
         return out
     finally:

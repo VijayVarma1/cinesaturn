@@ -269,7 +269,9 @@ def test_lfi_end_to_end_gates_record_narrative_plan_and_invalidation(client, mak
         plan = approved_plan(db, db.get(Project, pid))
         assert plan is not None and plan.content["lfi"]["narrative_id"] == good["id"]
         assert all(sc.get("lfi_evidence_ids") for sc in plan.content["scenes"])
-        assert plan.content["characters"] == [] or plan.content["characters"][0]["name"] == "Operator"
+        # the "What happened" section cites chronology evidence, so the plan casts the anonymous role holder
+        assert [c["name"] for c in plan.content["characters"]] == ["Operator"]
+        assert any(sc["characters"] == ["Operator"] for sc in plan.content["scenes"])
 
     # invalidation: a new version of the report makes the approved record, narrative and plan stale
     upload(client, pid, "report_a.pdf", pdf_bytes(REPORT_A[:3] + ["Addendum page with corrected text for review."]), PDF)

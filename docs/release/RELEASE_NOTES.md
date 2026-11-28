@@ -1,5 +1,14 @@
 # CineForge AI Studio — Release notes
 
+## 0.16.4 — Release candidate 5
+- Industrial Safety LFI: the production plan derived from the learning narrative now casts the anonymous
+  "Operator" when the story shows what people did (the evidence category was looked up on a field that does not
+  exist, so the plan never had a character and storyboards showing a worker were blocked).
+- Studio backups are written under a temporary name and appear in the list only when complete; verifying a
+  backup that was still being written answered "Backup not found".
+- Acceptance runner: when the app blocks a storyboard, it acts as a reviewer would (locks an anonymous look for a
+  role character, sends a scene with a blocking shot back for revision) and records each action.
+
 ## 0.16.3 — Release candidate 4
 - Industrial Safety LFI: an incident record built from a consistent report (the discrepancy analysis finds
   nothing) can now be approved. The check looked for saved discrepancies instead of whether the analysis ran.

@@ -39,15 +39,15 @@ $before = @(Invoke-RestMethod "$base/api/system/backups")
 $names = @($before | ForEach-Object { $_.name })
 Invoke-RestMethod -Method Post "$base/api/system/backups" -ContentType 'application/json' -Body '{"note":"[ACCEPTANCE] Phase 10 installed-app check"}' | Out-Null
 $new = $null
-for ($i = 0; $i -lt 120 -and -not $new; $i++) {
+for ($i = 0; $i -lt 300 -and -not $new; $i++) {
     Start-Sleep -Seconds 2
-    $new = @(Invoke-RestMethod "$base/api/system/backups") | Where-Object { $names -notcontains $_.name } | Select-Object -First 1
+    $new = @(Invoke-RestMethod "$base/api/system/backups") | Where-Object { $names -notcontains $_.name -and -not $_.error } | Select-Object -First 1   # complete backups only
 }
 if ($new) {
     $v = Invoke-RestMethod -Method Post "$base/api/system/backups/$($new.name)/verify"
     $results.backup = @{ name = $new.name; verify = $v }
     Show ($v.ok -or $v.verified -or $v.status -eq 'ok') ("backup {0} verified: {1}" -f $new.name, ($v | ConvertTo-Json -Compress -Depth 4))
-} else { $results.backup = 'no new backup appeared within 4 minutes'; Show $false $results.backup }
+} else { $results.backup = 'no completed new backup within 10 minutes'; Show $false $results.backup }
 
 # 2. export package --------------------------------------------------------------------------------------------
 $zip = Join-Path $Out ("export_project{0}.zip" -f $ExportProject)
