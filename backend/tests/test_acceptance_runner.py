@@ -130,3 +130,32 @@ def test_reads_are_retried_once_when_the_connection_drops():
 
     r = Runner(Flaky(), {"title": "[ACCEPTANCE] x", "workflow_id": "w"}, sleep=lambda s: None)
     assert r.get("/api/health") == {"ok": True} and calls == ["GET", "GET"]
+
+
+def test_industrial_safety_lfi_end_to_end_from_a_report(client, engines, speech, monkeypatch):  # noqa: F811
+    import tests.test_storyboard as sb
+    monkeypatch.setattr(sb, "good_scene", short_scene)
+    real_identities = sb.identity_reply
+
+    def lfi_identities():   # the real model proposes from the derived plan, which places the story in a "Work area"
+        reply = real_identities()
+        reply["identities"].append({"kind": "location", "name": "Work area", "appearance": "Packing hall",
+                                    "details": "", "palette": "grey", "distinguishing_features": "",
+                                    "prompt_fragment": "WORK AREA: bright factory packing hall, conveyor line"})
+        return reply
+    monkeypatch.setattr(sb, "identity_reply", lfi_identities)
+    comfy, ollama = engines
+    comfy.native_size = True
+    ollama.shots = lambda prompt: shots_reply(total=20, provenance="illustrative", location="Work area")
+    s = scenario("industrial_safety_lfi")
+    s["_dir"] = str(SCENARIOS)
+    report = Runner(client, s, operator_approves=True, sleep=no_sleep, log=lambda *_: None).run()
+    steps = {st["step"]: st for st in report["steps"]}
+    failed = [c for c in report["checks"] if not c["passed"]]
+    assert report["result"] == "passed", (report["steps"][-1], failed)
+    assert steps["extract"]["details"]["evidence"] > 5
+    assert steps["narrative"]["details"]["plan_scenes"]
+    # regressions found in Phase 10: a consistent report (no discrepancies) must still be approvable, and the
+    # screenplay stage must accept the narrative-derived plan, so the project reaches 100%
+    assert steps["extract"]["details"]["discrepancies"] == 0
+    assert steps["sync"]["details"]["progress"] == 100

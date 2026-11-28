@@ -1,0 +1,54 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [4 0 R 6 0 R 8 0 R] /Count 3 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>
+endobj
+5 0 obj
+<< /Length 725 >>
+stream
+BT /F1 10 Tf 40 800 Td 13 TL (INCIDENT INVESTIGATION REPORT \(FICTIONAL - ACCEPTANCE TEST\)) Tj T* (Incident Title: Compressed air hose whip in packing hall) Tj T* (Incident Reference: INC-2026-117) Tj T* (Incident Date: 09/10/2026) Tj T* (Site: Riverside Packaging Works \(fictional\)) Tj T* (Equipment: Compressed air hose HC-12 on packing line 3) Tj T* (Executive Summary) Tj T* (On 09/10/2026 a compressed air hose on packing line 3 came off its coupling at 6 bar and whipped.) Tj T* (Nobody was injured. An operator was standing two metres away.) Tj T* (Actual Consequences: Damaged guard panel, line stopped for 40 minutes, no injury.) Tj T* (Potential Consequences: Serious head or eye injury to an operator.) Tj T* ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 7 0 R >>
+endobj
+7 0 obj
+<< /Length 623 >>
+stream
+BT /F1 10 Tf 40 800 Td 13 TL (Sequence of Events) Tj T* (09/10/2026 10:05 Maintenance technician reconnected hose HC-12 after replacing a regulator.) Tj T* (09/10/2026 10:30 Packing line 3 restarted at normal air pressure of 6 bar.) Tj T* (09/10/2026 10:42 Hose HC-12 separated from its coupling and whipped against the guard panel.) Tj T* (09/10/2026 10:44 Operator pressed the emergency stop and isolated the air supply.) Tj T* (Findings) Tj T* (The coupling on hose HC-12 had no safety clip or whip restraint fitted.) Tj T* (The hose was reconnected using a push-fit coupling rated for 4 bar on a 6 bar supply.) Tj T* ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 9 0 R >>
+endobj
+9 0 obj
+<< /Length 882 >>
+stream
+BT /F1 10 Tf 40 800 Td 13 TL (Root Causes) Tj T* (1. The maintenance procedure did not require checking the coupling pressure rating against the supply pressure.) Tj T* (Contributing Factors) Tj T* (1. Whip restraints were not specified for hoses on packing line 3.) Tj T* (2. Couplings of different pressure ratings were stored together in the maintenance workshop.) Tj T* (Recommendations) Tj T* (1. Add a coupling pressure rating check to the maintenance procedure for compressed air hoses.) Tj T* (2. Fit whip restraints to all compressed air hoses above 4 bar on packing line 3.) Tj T* (3. Separate and label couplings by pressure rating in the maintenance workshop.) Tj T* (Lessons Learned) Tj T* (1. Always check that a coupling is rated for the supply pressure before reconnecting a hose.) Tj T* (2. Fit a whip restraint wherever a hose could whip if it separates.) Tj T* ET
+endstream
+endobj
+xref
+0 10
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000127 00000 n 
+0000000197 00000 n 
+0000000323 00000 n 
+0000001099 00000 n 
+0000001225 00000 n 
+0000001899 00000 n 
+0000002025 00000 n 
+trailer
+<< /Size 10 /Root 1 0 R >>
+startxref
+2958
+%%EOF

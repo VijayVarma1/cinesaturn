@@ -257,7 +257,7 @@ def record_checks(db: Session, project: Project, rec: LfiOutput) -> dict:
                                                              Discrepancy.status == "open", Discrepancy.still_detected))]
     if open_d:
         errors.append(f"{len(open_d)} discrepancy(ies) are open. Resolve or dismiss each one with a note.")
-    if db.scalars(select(Discrepancy).where(Discrepancy.project_id == project.id)).first() is None:
+    if not discrepancies.analysis_run(db, project):
         errors.append("Run the discrepancy analysis before approval.")
     warnings += [f"Unknown: {u}" for u in rec.content.get("unknowns", [])]
     if rec.content["counts"].get("ai_proposed_verified"):
@@ -602,7 +602,7 @@ def condition(name: str):
         if name == "lfi_evidence_extracted":
             return None if any(not e.superseded for e in evidence(db, project)) else "no evidence extracted"
         if name == "lfi_discrepancies_resolved":
-            if db.scalars(select(Discrepancy).where(Discrepancy.project_id == project.id)).first() is None:
+            if not discrepancies.analysis_run(db, project):
                 return "discrepancy analysis has not been run"
             n = db.scalar(select(func.count()).select_from(Discrepancy).where(
                 Discrepancy.project_id == project.id, Discrepancy.status == "open", Discrepancy.still_detected))

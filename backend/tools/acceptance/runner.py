@@ -338,13 +338,98 @@ class Runner:
         self.check("project complete", project["progress"] == 100, f"{project['progress']}%")
         return {"changes": len(changes), "progress": project["progress"]}
 
+    # ------------------------------------------------------------ Industrial Safety LFI (evidence chain first)
+    def lfi(self, suffix=""):
+        return self.p("/lfi" + suffix)
+
+    def documents(self):
+        out = []
+        for rel in self.s["documents"]:
+            path = (Path(self.s.get("_dir", ".")) / rel).resolve()
+            mime = "application/pdf" if path.suffix.lower() == ".pdf" else \
+                "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            r = self.c.post(self.p("/documents"), files={"file": (path.name, path.read_bytes(), mime)},
+                            data={"role": "incident_investigation_report"})
+            if r.status_code != 201:
+                raise AcceptanceError(f"Upload {path.name}: {r.status_code} {r.text[:300]}")
+            out.append(path.name)
+        docs = self.get(self.lfi())["documents"]
+        self.check("report text extractable (no OCR needed)", docs and all(d.get("status") == "extracted" and not d.get("ocr_pages") for d in docs), ", ".join(f"{d['filename']}: {d.get('status')}" for d in docs))
+        return {"documents": out}
+
+    def extract(self):
+        r = self.post(self.lfi("/extract"))
+        state = self.get(self.lfi())
+        live = [e for e in state["evidence"] if not e["superseded"]]
+        self.check("evidence extracted", len(live) > 0, str(len(live)))
+        self.check("every evidence item located on a page with an excerpt",
+                   all(e.get("page") and e.get("excerpt") for e in live))
+        return {"evidence": len(live), "by_category": {c: sum(e["category"] == c for e in live)
+                                                       for c in sorted({e["category"] for e in live})},
+                "discrepancies": len((r.get("discrepancies") or {}).get("items") or [])}
+
+    def review(self):
+        state = self.get(self.lfi())
+        ids = [e["evidence_id"] for e in state["evidence"] if not e["superseded"]]
+
+        def verify_and_resolve():
+            self.post(self.lfi("/evidence/bulk"), {"evidence_ids": ids, "action": "verify",
+                                                   "comment": NOTE})
+            resolved = []
+            for d in self.post(self.lfi("/discrepancies/analyse"))["items"]:
+                if d["status"] == "open" and d["still_detected"]:
+                    self.post(self.lfi(f"/discrepancies/{d['id']}"), {"status": "resolved", "note": NOTE})
+                    resolved.append(d.get("kind") or d.get("type") or d["id"])
+            return resolved
+        resolved = self.approve("evidence review and discrepancies", verify_and_resolve)
+        return {"verified": len(ids), "discrepancies_resolved": resolved}
+
+    def record(self):
+        rec = self.post(self.lfi("/record/build"))
+        self.check("record has no errors", not rec["checks"]["errors"], "; ".join(rec["checks"]["errors"]))
+        self.check("record contains only verified evidence", rec["content"]["counts"].get("unverified", 0) == 0)
+        self.approve("incident intelligence record", lambda: self.ack(self.lfi(f"/record/{rec['id']}/approve"), "record"))
+        return {"counts": rec["content"]["counts"], "warnings": rec["checks"]["warnings"]}
+
+    def narrative(self):
+        nar = self.post(self.lfi("/narrative/draft"))
+        self.check("narrative has no errors", not nar["checks"]["errors"], "; ".join(nar["checks"]["errors"]))
+        facts = [st for sec in nar["content"]["sections"] for st in sec["statements"] if st["kind"] == "fact"]
+        self.check("every narrative fact cites evidence", facts and all(st["evidence_ids"] for st in facts))
+        state = self.approve("learning narrative", lambda: self.ack(self.lfi(f"/narrative/{nar['id']}/approve"), "narrative"))
+        self.check("production plan derived from the narrative", bool(state.get("plan")))
+        return {"sections": len(nar["content"]["sections"]), "facts": len(facts),
+                "plan_scenes": (state.get("plan") or {}).get("scenes")}
+
+    def lfi_identities(self):
+        try:
+            return self.identities()
+        except AcceptanceError as exc:   # the LFI workflow has no cast stage; identities are optional there
+            if "identities/propose" not in str(exc):
+                raise
+            return {"skipped": str(exc)[:200]}
+
+    def lfi_brief(self):
+        # the evidence stages come first in this workflow: bring them up to date so the brief stage can open
+        changes = self.post(self.p("/stages/sync"))["changes"]
+        stages = {x["key"]: x["status"] for x in self.get(self.p("/stages"))["stages"]}
+        self.check("evidence stages complete before the brief",
+                   all(stages.get(k) in ("completed", "approved") for k in
+                       ("report_ingestion", "incident_extraction", "discrepancy_review", "evidence_verification")),
+                   str({k: stages.get(k) for k in ("report_ingestion", "incident_extraction", "discrepancy_review",
+                                                   "evidence_verification")}))
+        self.brief()
+        return {"stage_changes": len(changes)}
+
     STEPS = ["create", "brief", "concepts", "plan", "screenplay", "identities", "references", "storyboard", "images",
              "consistency", "speech", "timeline", "mix", "final", "sync"]
+    LFI_STEPS = ["create", "documents", "extract", "review", "record", "lfi_brief", "narrative", "screenplay",
+                 "lfi_identities", "storyboard", "images", "speech", "timeline", "mix", "final", "sync"]
 
     def run(self) -> dict:
         self.report["started"] = time.strftime("%Y-%m-%dT%H:%M:%S")
         try:
-            for name in self.STEPS:
+            for name in (self.LFI_STEPS if self.s.get("documents") else self.STEPS):
                 if name == "references" and not self.s.get("references"):
                     continue
                 self.step(name, getattr(self, name))
@@ -379,6 +464,7 @@ def main():
     ap.add_argument("--out", default="data/test_output/acceptance")
     args = ap.parse_args()
     scenario = json.loads(Path(args.scenario).read_text(encoding="utf-8"))
+    scenario["_dir"] = str(Path(args.scenario).resolve().parent)   # documents are relative to the scenario file
     with httpx.Client(base_url=args.base_url, timeout=120) as client:
         report = Runner(client, scenario, operator_approves=args.operator_approves).run()
     out = Path(args.out)

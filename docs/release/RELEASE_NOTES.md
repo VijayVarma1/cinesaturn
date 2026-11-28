@@ -1,5 +1,13 @@
 # CineForge AI Studio — Release notes
 
+## 0.16.3 — Release candidate 4
+- Industrial Safety LFI: an incident record built from a consistent report (the discrepancy analysis finds
+  nothing) can now be approved. The check looked for saved discrepancies instead of whether the analysis ran.
+- Industrial Safety LFI: the Screenplay and later stages now accept the production plan derived from the
+  approved learning narrative (they asked for an AI Director concept, which this workflow does not use), so LFI
+  projects can reach 100%.
+- Acceptance runner: Industrial Safety LFI scenario (fictional report INC-2026-117) from upload to final film.
+
 ## 0.16.2 — Release candidate 3
 - Installed app: audio mixes and final films longer than a few seconds no longer hang. FFmpeg (and PowerShell,
   Piper) inherited the desktop shell's control pipe and blocked on it; they now get the null device and only the

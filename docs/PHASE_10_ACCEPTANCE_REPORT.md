@@ -37,6 +37,18 @@ All seven film workflows passed end to end in the installed app: every runner ch
 check passed, no warnings, no failed jobs; 1 h 25 min in total. Approvals inside these projects were given by the
 runner without visual or aural inspection; human acceptance is pending.
 
+## Industrial Safety LFI: two defects found while preparing its run, fixed in 0.16.3
+The LFI run is driven through the same API the screens use (`run-acceptance.ps1 -Only industrial_safety_lfi`),
+with the fictional report `tools/acceptance/scenarios/documents/INC-2026-117_fictional_report.pdf`. Rehearsing it
+against the real backend (stand-in AI engines) found:
+
+| Defect | Effect | Fix (0.16.3) |
+|---|---|---|
+| Record approval required saved discrepancy rows as proof that the analysis ran | A consistent report (no discrepancies) could never be approved | analysis run is recorded; old projects still recognised by their rows |
+| Screenplay stage condition required a selected AI Director concept | LFI projects (plan derived from the narrative) stuck at 40% | condition follows the workflow's plan source, as the screenplay engine does |
+
+Both are locked in by the end-to-end test `test_industrial_safety_lfi_end_to_end_from_a_report` (253 backend tests pass).
+
 ## Results
 | # | Workflow | Project | Machine verification | Human acceptance |
 |---|---|---|---|---|

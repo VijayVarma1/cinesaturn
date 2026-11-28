@@ -11,7 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import Project
-from app.models.lfi import Discrepancy, EvidenceItem
+from app.models.lfi import Discrepancy, EvidenceItem, LfiOutput
 from app.models.project import utc_now
 from app.services.discrepancy_engine import detect_timing_discrepancies
 from app.core.logging import get_logger
@@ -188,8 +188,24 @@ def analyse(db: Session, project: Project) -> dict:
     for fp, d in existing.items():
         if fp not in fingerprints:
             d.still_detected = False
+    # remember that the analysis ran: a consistent report finds nothing, and "no rows" must not read as "never run"
+    marker = db.scalars(select(LfiOutput).where(LfiOutput.project_id == project.id, LfiOutput.kind == "analysis")).first()
+    run = {"last_run": utc_now().isoformat(), "found": len(found), "evidence_items": len(items)}
+    if marker is None:
+        db.add(LfiOutput(project_id=project.id, kind="analysis", version=1, status="draft", source="generated",
+                         content=run, approval={}, note="Discrepancy analysis run"))
+    else:
+        marker.content = {**run, "runs": int((marker.content or {}).get("runs", 1)) + 1}
     db.commit()
     return summary(db, project)
+
+
+def analysis_run(db: Session, project: Project) -> bool:
+    """True once the discrepancy analysis has run for this project (projects analysed before the marker existed
+    are recognised by their discrepancy rows)."""
+    return (db.scalars(select(LfiOutput.id).where(LfiOutput.project_id == project.id,
+                                                   LfiOutput.kind == "analysis")).first() is not None
+            or db.scalars(select(Discrepancy.id).where(Discrepancy.project_id == project.id)).first() is not None)
 
 
 def summary(db: Session, project: Project) -> dict:

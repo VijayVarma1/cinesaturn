@@ -64,7 +64,15 @@ def _concept_selected(db: Session, project: Project) -> str | None:
 
 def _production_plan_approved(db: Session, project: Project) -> str | None:
     from app.director.service import approved_plan
+    from app.workflows.registry import get_workflow
 
+    workflow = get_workflow(project.workflow_id)
+    if workflow is not None and workflow.director.plan_source:
+        # the plan comes from another approved source (LFI: the learning narrative), not from a selected concept,
+        # exactly as approved_plan() resolves it for the screenplay engine
+        if approved_plan(db, project) is None:
+            return "no production plan derived from the approved source (for LFI: approve the learning narrative)"
+        return None
     reason = _concept_selected(db, project)
     if reason:
         return reason

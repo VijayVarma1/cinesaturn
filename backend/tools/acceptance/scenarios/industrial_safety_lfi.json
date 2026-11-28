@@ -1,0 +1,25 @@
+{
+  "workflow_id": "industrial_safety_lfi",
+  "title": "[ACCEPTANCE] Industrial Safety LFI – compressed air hose whip (fictional report)",
+  "genre": "Safety Training",
+  "documents": ["documents/INC-2026-117_fictional_report.pdf"],
+  "brief": {
+    "incident_title": "Compressed air hose whip in packing hall",
+    "incident_reference": "INC-2026-117",
+    "organisation_site": "Riverside Packaging Works (fictional)",
+    "incident_date": "09/10/2026",
+    "incident_location": "Packing line 3",
+    "incident_category": "Near miss",
+    "actual_consequences": "Damaged guard panel, line stopped for 40 minutes, no injury.",
+    "potential_consequences": "Serious head or eye injury to an operator.",
+    "equipment_process": "Compressed air hose HC-12 on packing line 3",
+    "anonymisation": "Role titles only - no names",
+    "audience": "Maintenance technicians",
+    "learning_objective": "Check that a coupling is rated for the supply pressure and fit whip restraints before reconnecting a hose.",
+    "duration": "2 minutes",
+    "language": "English",
+    "tone": "Factual and calm",
+    "confidentiality": "Internal"
+  },
+  "expect": {"aspect": "16:9", "size": [1344, 768], "profile": "1080p", "disclosure": "ILLUSTRATIVE"}
+}
