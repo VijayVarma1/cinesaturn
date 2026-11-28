@@ -14,6 +14,7 @@
 param(
     [string[]]$Only,
     [switch]$OperatorApproves,
+    [string]$ReviewDir,          # Phase 11: a person reviews portraits, frames, clips and the film through this folder
     [string]$StorageRoot = (Join-Path $env:LOCALAPPDATA 'CineForgeStudio'),
     [string]$CondaEnv = 'cineforge'
 )
@@ -35,6 +36,7 @@ if ($Only) { $scenarios = $scenarios | Where-Object { $Only -contains $_.BaseNam
 if (-not $scenarios) { throw 'No scenarios selected.' }
 
 $approve = @(); if ($OperatorApproves) { $approve = @('--operator-approves') }
+if ($ReviewDir) { New-Item -ItemType Directory -Force -Path $ReviewDir | Out-Null; $approve += @('--review-dir', $ReviewDir) }
 $summary = @()
 Push-Location -LiteralPath $backend
 try {

@@ -99,8 +99,15 @@ def start_images(db: Session, project: Project, shot_ids: list[str] | None, mode
     if not targets:
         raise ImageError("Every shot already has an image. Select shots to make new variants.")
 
-    from app.images.references import resolve_for_spec
+    from app.images.references import missing_portraits, resolve_for_spec
 
+    # Phase 11 (spec 1.4): a character is drawn from an approved reference portrait in every shot, or not at all
+    # (owner review of project #22: without one the keeper was a woman, then a man, then a younger man).
+    missing = sorted({m for sid in targets for m in missing_portraits(db, specs[sid])})
+    if missing:
+        raise ImageError("Approve a reference portrait for every character first, so each person looks the same in "
+                         "every shot: " + "; ".join(missing) + ". Storyboard Studio → the character → Generate "
+                         "candidates → Use as reference.")
     settings = {**model.default_options, **task.options}
     planned = []
     for sid in targets:
@@ -215,13 +222,20 @@ def _asset(db: Session, asset_id: int) -> Asset:
     return asset
 
 
-def review(db: Session, asset_id: int, decision: str, note: str = "") -> Asset:
+def review(db: Session, asset_id: int, decision: str, note: str = "", acknowledge_flags: bool = False) -> Asset:
     asset = _asset(db, asset_id)
     project = db.get(Project, asset.project_id)
     stage_key = {"audio": "audio_production", "video": "video_generation"}.get(asset.kind, "image_generation")
     stage = _stage(db, project.id, stage_key)
     if stage is not None and stage.status in ("in_review", "approved", "completed"):
         raise ImageError(f"The {stage_key.replace('_', ' ')} stage is in review or approved. Reopen it to change approvals.")
+    if decision == "approve" and asset.kind == "video" and not acknowledge_flags:
+        # Phase 11: a clip the automatic check flagged (or could not check) needs a person who watched it
+        from app.video.review import approval_problem
+
+        problem = approval_problem(asset)
+        if problem:
+            raise ImageError(problem, 428)
     if decision == "approve":
         # one approved take per shot/line; imported audio (no shot_id) can have many approved files
         others = [] if asset.shot_id is None else db.scalars(select(Asset).where(

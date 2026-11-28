@@ -6,7 +6,7 @@ import httpx
 
 from app.ai.providers.comfyui import ComfyUIProvider
 from app.core.config import DATA_DIR
-from tests.test_images_gpu import approved_storyboard_project, engines, png  # noqa: F401  (fixture)
+from tests.test_images_gpu import approved_storyboard_project, as_pre_phase11_storyboard, engines, png  # noqa: F401  (fixture)
 
 GRAPH_BASE = {"3", "4", "5", "6", "7", "8", "9"}
 
@@ -45,7 +45,8 @@ def test_upload_requires_locked_identity_and_a_real_image(client, make_project, 
 
 def test_without_references_the_graph_is_unchanged(client, make_project, engines):  # noqa: F811
     comfy, _ = engines
-    pid = approved_storyboard_project(client, make_project, "Plain")
+    pid = approved_storyboard_project(client, make_project, "Plain", portraits=False)
+    as_pre_phase11_storyboard(pid)          # finished projects keep exactly their graphs
     client.post(f"/api/projects/{pid}/images/generate", json={"mode": "missing"})
     assert comfy.prompts and all(set(g) == GRAPH_BASE for g in comfy.prompts) and not comfy.uploads
     assets = [a for s in client.get(f"/api/projects/{pid}/images").json()["shots"] for a in s["assets"]]
@@ -55,7 +56,7 @@ def test_without_references_the_graph_is_unchanged(client, make_project, engines
 def test_references_refused_when_ipadapter_missing(client, make_project, engines):  # noqa: F811
     comfy, _ = engines
     pid = approved_storyboard_project(client, make_project, "No Adapter")
-    upload(client, pid, identity(client, pid, "Mara")["id"])
+    comfy.ipadapter = False
     r = client.post(f"/api/projects/{pid}/images/generate", json={"mode": "missing"})
     assert r.status_code == 409 and "IPAdapter" in r.json()["detail"] and not comfy.prompts
 
@@ -72,10 +73,11 @@ def test_reference_applied_frozen_and_verified(client, make_project, engines):  
     adapters = [k for k, n in graph.items() if n["class_type"] == "IPAdapterAdvanced"]
     assert len(adapters) == 1 and graph["3"]["inputs"]["model"] == [adapters[0], 0]
     node = graph[adapters[0]]["inputs"]
-    assert node["weight"] == 0.5 and node["model"] == ["4", 0]                      # character weight from config
+    assert node["weight"] == 0.75 and node["model"] == ["4", 0]                     # Phase 11: face adapter weight
     load = graph[node["image"][0]]["inputs"]["image"]
     assert load == f"cineforge_refs/ref_{ref['sha256'][:16]}.png" and comfy.uploads
-    assert graph["20"]["inputs"]["ipadapter_file"] == "ip-adapter-plus_sdxl_vit-h.safetensors"
+    assert graph["22"]["inputs"]["ipadapter_file"] == "ip-adapter-plus-face_sdxl_vit-h.safetensors"
+    assert node["ipadapter"] == ["22", 0] and node["start_at"] == 0.0 and "attn_mask" not in node   # one person
     shot = client.get(f"/api/projects/{pid}/images").json()["shots"][0]
     asset = client.get(f"/api/assets/{shot['assets'][0]['id']}").json()
     frozen = asset["spec"]["references"] if "spec" in asset else None
@@ -165,7 +167,8 @@ def test_drift_check_is_advisory_and_uses_paths(client, make_project, engines): 
 
 
 def test_drift_needs_a_reference(client, make_project, engines):  # noqa: F811
-    pid = approved_storyboard_project(client, make_project, "No Ref")
+    pid = approved_storyboard_project(client, make_project, "No Ref", portraits=False)
+    as_pre_phase11_storyboard(pid)
     client.post(f"/api/projects/{pid}/images/generate", json={"mode": "missing"})
     r = client.post(f"/api/projects/{pid}/images/consistency", json={})
     assert r.status_code == 409 and "reference image" in r.json()["detail"]
@@ -212,5 +215,5 @@ def test_reference_framing_follows_style_and_kind():
     p, w, h = reference_framing(frog, "Storybook watercolour")
     assert p.startswith("Storybook watercolour style") and "person" not in p and (w, h) == (1024, 1024)
     p, w, h = reference_framing(girl, "Storybook watercolour")
-    assert "one person alone" in p and (w, h) == (832, 1216)
+    assert "one person alone" in p and "face clearly visible" in p and (w, h) == (896, 1152)
     assert reference_framing(lamp, "")[0].startswith("product photograph")

@@ -78,12 +78,28 @@ def video_graphs(comfy) -> list[dict]:
                                             for n in g.values())]
 
 
+class Vision:
+    """Stand-in for the local vision model's answers (clip checks, film review). `stranger` makes a person walk in."""
+
+    def __init__(self):
+        self.stranger, self.calls = False, []
+
+    def __call__(self, db, prompt, system, schema, images, project_id, meta):
+        self.calls.append(meta)
+        if "people_start" in schema["properties"]:
+            return {"people_start": 1, "people_middle": 2 if self.stranger else 1, "people_end": 2 if self.stranger else 1,
+                    "new_person_appears": self.stranger, "same_faces": True, "notes": ""}
+        return {"people": 1, "person_speaking_visible": True, "main_person": "woman", "notes": ""}
+
+
 @pytest.fixture
-def video_comfy(engines):  # noqa: F811
+def video_comfy(engines, monkeypatch):  # noqa: F811
     comfy = VideoComfy()
     set_provider_instance("comfyui", ComfyUIProvider("comfyui", "http://127.0.0.1:8188", 30,
                                                      transport=httpx.MockTransport(comfy)))
-    from app.video import service
+    from app.video import review, service
+    comfy.vision = Vision()
+    monkeypatch.setattr(review, "_vision", comfy.vision)
     service._support_cache.clear()
     yield comfy
     service._support_cache.clear()
@@ -111,7 +127,8 @@ def test_movement_clips_are_made_from_approved_frames_reviewed_and_rendered(clie
     pid, shots = project_with_images(client, make_project, "Animated")
     state = client.get(f"/api/projects/{pid}/video").json()
     assert state["unavailable"] == {"movement": None, "lipsync": None}
-    animatable = [s for s in state["shots"] if s["image_asset_id"] and s["shot_type"] != "text_card"]
+    animatable = [s for s in state["shots"] if s["image_asset_id"] and s["shot_type"] != "text_card" and not s["speaks"]]
+    assert any(s["speaks"] for s in state["shots"])               # speaking shots get lip-sync clips instead
     r = client.post(f"/api/projects/{pid}/video/generate", json={"mode": "missing"})
     assert r.status_code == 202, r.text
     assert r.json()["queued"] == len(animatable)
@@ -173,38 +190,36 @@ def test_lipsync_clip_speaks_an_approved_line(client, make_project, video_comfy)
                        json={"shot_id": shot["shot_id"], "speech_asset_id": line}).status_code == 422
 
 
-def test_acceptance_runner_animates_shots_and_lip_syncs_one_line(client, make_project, video_comfy):
+def test_acceptance_runner_animates_every_shot_and_lip_syncs_every_line(client, make_project, video_comfy,
+                                                                        monkeypatch):
+    from tests.test_acceptance_runner import Person
+    from tests.test_audio import FakeSpeech, approve_all_speech, tone
     from tools.acceptance.runner import Runner
-    pid, _ = project_with_images(client, make_project, "Runner video")
-    shots = [s for s in client.get(f"/api/projects/{pid}/video").json()["shots"]
-             if s["image_asset_id"] and s["shot_type"] != "text_card"]
-    talker = shots[-1]
-    speech_take(pid, seconds=1.5, scene=talker["scene"], speaker="NARRATOR")   # never lip-synced
-    line = speech_take(pid, seconds=1.5, scene=talker["scene"], speaker="KEEPER")
-    runner = Runner(client, {"title": "[ACCEPTANCE] video", "workflow_id": "ai_filmmaking",
-                             "video": {"movement": 1, "lipsync": 1}},
-                    operator_approves=True, sleep=lambda _: None, log=lambda *_: None)
-    runner.pid = pid
-    real_get = runner.get
-
-    def get(path):   # the keeper is on screen in the last shot (the fixture storyboard names no characters)
-        data = real_get(path)
-        if path.endswith("/video"):
-            for s in data["shots"]:
-                if s["shot_id"] == talker["shot_id"]:
-                    s["characters"] = ["Keeper"]
-        return data
-    runner.get = get
-    out = runner.video()
+    from app.ai.registry import set_provider_instance
+    fake = FakeSpeech()
+    monkeypatch.setattr(FakeSpeech, "synthesize", lambda self, text, voice, settings, out: (
+        out.write_bytes(tone(1.5)), {"engine": "fake", "elapsed_ms": 1})[1])
+    set_provider_instance("windows_sapi", fake)
+    try:
+        pid, _ = project_with_images(client, make_project, "Runner video")
+        client.post(f"/api/projects/{pid}/audio/voices/init")
+        client.post(f"/api/projects/{pid}/audio/speech", json={})
+        approve_all_speech(client, pid)
+        person = Person()
+        runner = Runner(client, {"title": "[ACCEPTANCE] video", "workflow_id": "ai_filmmaking", "video": {"animate": "all"}},
+                        operator_approves=True, sleep=lambda _: None, log=lambda *_: None, reviewer=person)
+        runner.pid = pid
+        out = runner.video()
+    finally:
+        set_provider_instance("windows_sapi", None)
+    assert person.gates == ["clips"]                                      # a person looked at every clip
     state = client.get(f"/api/projects/{pid}/video").json()
-    approved = {s["shot_id"]: c for s in state["shots"] for c in s["clips"] if c["status"] == "approved"}
-    assert out["lipsync"] == {"shot": talker["shot_id"], "line": line}
-    assert approved[talker["shot_id"]]["mode"] == "lipsync"
-    assert approved[talker["shot_id"]]["speech"]["asset_id"] == line
-    assert len(out["movement"]) == 1 and talker["shot_id"] not in out["movement"]
-    assert approved[out["movement"][0]]["mode"] == "movement"
-    assert all(c["passed"] for c in runner.report["checks"])
-
+    moving = [s for s in state["shots"] if s["shot_type"] != "text_card"]
+    assert all(s["approved_clip_id"] for s in moving)
+    modes = {s["shot_id"]: next(c["mode"] for c in s["clips"] if c["status"] == "approved") for s in moving}
+    assert {modes[sid] for sid in out["lipsync_shots"]} == {"lipsync"}
+    assert {m for sid, m in modes.items() if sid not in out["lipsync_shots"]} == {"movement"}
+    assert all(c["passed"] for c in runner.report["checks"]), runner.report["checks"]
 
 def test_standard_mode_and_missing_models_are_refused_clearly(client, make_project, video_comfy, monkeypatch):
     from app.core import config

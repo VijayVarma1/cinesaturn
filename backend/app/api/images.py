@@ -19,6 +19,7 @@ class GenerateRequest(BaseModel):
 
 class ReviewRequest(BaseModel):
     note: str = Field(default="", max_length=1000)
+    acknowledge_flags: bool = False     # Phase 11: "I watched this clip" when its automatic check flagged it
 
 
 def _project(db: Session, project_id: int, writable: bool = False) -> Project:
@@ -105,7 +106,8 @@ def text_cards(project_id: int, body: TextCardRequest | None = None, db: Session
 def review(asset_id: int, decision: str, body: ReviewRequest | None = None, db: Session = Depends(get_db)):
     if decision not in ("approve", "reject", "reset"):
         raise HTTPException(status_code=404, detail="Not found")
-    asset = _call(service.review, db, asset_id, decision, body.note if body else "")
+    asset = _call(service.review, db, asset_id, decision, body.note if body else "",
+                  bool(body and body.acknowledge_flags))
     return service.serialize_asset(asset)
 
 

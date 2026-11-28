@@ -19,6 +19,8 @@ class IdentityEdit(BaseModel):
     details: str = Field(default="", max_length=500)
     palette: str = Field(default="", max_length=200)
     distinguishing_features: str = Field(default="", max_length=300)
+    presentation: str | None = Field(default=None, max_length=16)   # Phase 11: man, woman, boy, girl, non_human, other
+    age: str | None = Field(default=None, max_length=40)
 
 
 class IdentityCreate(BaseModel):
@@ -86,7 +88,7 @@ def create_identity(project_id: int, body: IdentityCreate, db: Session = Depends
 @router.put("/identities/{identity_id}")
 def edit_identity(project_id: int, identity_id: int, body: IdentityEdit, db: Session = Depends(get_db)):
     project = _project(db, project_id, True)
-    _call(service.update_identity, db, project, identity_id, body.model_dump())
+    _call(service.update_identity, db, project, identity_id, body.model_dump(exclude_none=True))
     return service.state(db, project)
 
 

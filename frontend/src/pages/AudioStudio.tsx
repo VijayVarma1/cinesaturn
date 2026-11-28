@@ -24,6 +24,12 @@ function VoiceRow({ profile, state, disabled, onSave }: {
   return (
     <div className={`cf-au-voice ${profile.locked ? "locked" : ""}`}>
       <strong>{profile.speaker}</strong>
+      <small className="cf-au-voice-who">
+        {profile.presentation && profile.presentation !== "narrator" ? `for a ${profile.presentation}` : profile.presentation === "narrator" ? "narrator" : "no character linked"}
+        {profile.voice_gender ? ` · ${profile.voice_gender} voice` : ""}
+        {profile.source === "user" ? " · chosen by you" : profile.voice ? " · matched to the character" : ""}
+      </small>
+      {profile.problem && <div className="cf-err-count">{profile.problem}</div>}
       <select value={p.model_id} disabled={disabled || profile.locked} onChange={(e) => setP({ ...p, model_id: e.target.value, voice: "" })}>
         {state.models.map((m) => <option key={m.model_id} value={m.model_id} disabled={m.health.status !== "online"}>{m.model_id} ({m.health.status})</option>)}
       </select>
@@ -38,8 +44,15 @@ function VoiceRow({ profile, state, disabled, onSave }: {
       <label title={model?.supports.pitch ? "" : "This engine does not support pitch; recorded only"}>Pitch
         <input type="number" min={-12} max={12} step={1} value={p.pitch} disabled={disabled || profile.locked || !model?.supports.pitch}
           onChange={(e) => setP({ ...p, pitch: num(e.target.value) })} /></label>
+      <label>Language <input value={p.language ?? ""} maxLength={32} disabled={disabled || profile.locked}
+        onChange={(e) => setP({ ...p, language: e.target.value })} /></label>
+      <label>Accent <input value={p.accent ?? ""} maxLength={64} disabled={disabled || profile.locked}
+        onChange={(e) => setP({ ...p, accent: e.target.value })} /></label>
+      <label>Speaking style <input value={p.style ?? ""} maxLength={200} disabled={disabled || profile.locked} placeholder="e.g. slow, gravelly"
+        onChange={(e) => setP({ ...p, style: e.target.value })} /></label>
       {changed && <button className="cf-stage-btn primary" disabled={disabled}
-        onClick={() => onSave({ model_id: p.model_id, voice: p.voice, speed: p.speed, volume: p.volume, pitch: p.pitch })}><Save size={12} /> Save</button>}
+        onClick={() => onSave({ ...(p.voice !== profile.voice || p.model_id !== profile.model_id ? { model_id: p.model_id, voice: p.voice } : {}),
+          speed: p.speed, volume: p.volume, pitch: p.pitch, language: p.language ?? "", accent: p.accent ?? "", style: p.style ?? "" })}><Save size={12} /> Save</button>}
       <button className="cf-stage-btn" disabled={disabled || changed}
         onClick={() => onSave(profile.locked ? { unlock: true } : { locked: true })}>
         {profile.locked ? <><LockOpen size={12} /> Unlock</> : <><Lock size={12} /> Lock voice</>}
@@ -206,7 +219,8 @@ export default function AudioStudio({ projects, projectsLoading, projectsError }
                           {l.takes.map((t) => (
                             <div key={t.id} className={`cf-au-take ${t.status}`}>
                               <audio controls preload="none" src={`${API_URL}/api/assets/${t.id}/file`} />
-                              <small>take {t.variant + 1} · {t.duration?.toFixed(1)} s · {String(t.generation.voice ?? "")}</small>
+                              <small>take {t.variant + 1} · {t.duration?.toFixed(1)} s · {String(t.generation.voice ?? "")}
+                                {t.spec.pitch_hz ? ` · sounds ${String(t.spec.voice_heard)} (${Number(t.spec.pitch_hz).toFixed(0)} Hz)` : ""}</small>
                               <span className={`cf-brief-pill ${t.status === "approved" ? "approved" : t.status === "rejected" ? "pending" : ""}`}>{t.status}</span>
                               {!locked && t.status !== "approved" && <button className="cf-stage-btn primary" disabled={working}
                                 onClick={() => act(() => api.reviewAsset(t.id, "approve"), true)}><Check size={11} /> Approve</button>}

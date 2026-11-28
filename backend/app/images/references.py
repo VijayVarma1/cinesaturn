@@ -38,8 +38,9 @@ REF_PREFIX = "REF-I"
 REFERENCE_PROMPTS = {
     "prop": ("the object alone, centred, entire object visible, plain light grey background, soft even lighting, "
              "sharp focus", 1024, 1024),
-    "character": ("one person alone, full figure standing, neutral pose, facing the viewer, plain light grey "
-                  "background, soft even lighting", 832, 1216),
+    # Phase 11: waist-up so the face is large enough for the face adapter, with the wardrobe still visible
+    "character": ("character reference portrait, one person alone, waist-up, facing the viewer, face clearly visible "
+                  "and in sharp focus, neutral expression, plain light grey background, soft even lighting", 896, 1152),
     "creature": ("the character alone in its natural pose, entire body visible, centred, plain light grey background, "
                  "soft even lighting", 1024, 1024),
     "location": ("the empty place, no people, even natural lighting, wide view", 1344, 768),
@@ -215,7 +216,11 @@ def start_reference_generation(db: Session, project: Project, identity_id: int, 
     base_seed = int(hashlib.sha1(f"{project.id}:{shot_id}".encode()).hexdigest()[:8], 16)
     job_ids = []
     for variant in range(first, first + max(1, min(count, 4))):
-        spec = {"spec_version": "ref-1.0", "shot_id": shot_id, "prompt": f"{framing}. {identity.prompt_fragment}",
+        subject = identity.prompt_fragment
+        attrs = identity.attributes or {}
+        if identity.kind == "character" and attrs.get("presentation") in ("man", "woman", "boy", "girl"):
+            subject = f"a {attrs['presentation']}{', ' + attrs['age'] if attrs.get('age') else ''}. {subject}"
+        spec = {"spec_version": "ref-1.1", "shot_id": shot_id, "prompt": f"{framing}. {subject}",
                 "negative_prompt": negative, "width": width, "height": height,
                 "seed": (base_seed + variant * 1_000_003) % 2**32, "identity_id": identity.id,
                 "identity_version": identity.version}
@@ -239,8 +244,14 @@ def candidates(db: Session, project_id: int, identity_id: int) -> list[Asset]:
 
 
 def resolve_for_spec(db: Session, spec: dict, settings: dict) -> list[dict]:
-    """References for the identities a shot shows: strongest first, at most `max_references`."""
+    """References for the identities a shot shows: strongest first, at most `max_references`.
+
+    Spec 1.4 (Phase 11): characters use the face adapter (cfg.face) and are all kept (up to
+    max_references_characters); with two or more characters each face reference is confined to that character's
+    part of the frame (left to right, as the prompt places them), so the faces do not blend."""
     cfg = settings.get("reference") or {}
+    if (spec.get("assembly") or "") >= "1.4" and cfg.get("face"):
+        return _resolve_v14(db, spec, cfg)
     weights = cfg.get("weights") or {}
     found, seen = [], set()
     for ref in spec.get("identity_refs") or []:
@@ -256,6 +267,53 @@ def resolve_for_spec(db: Session, spec: dict, settings: dict) -> list[dict]:
                       "weight": float(weights.get(identity.kind, 0.5))})
     found.sort(key=lambda r: -r["weight"])
     return found[: int(cfg.get("max_references", 2))]
+
+
+def _resolve_v14(db: Session, spec: dict, cfg: dict) -> list[dict]:
+    face, weights = cfg["face"], cfg.get("weights") or {}
+    layout = spec.get("character_layout") or []
+    people, others, seen = [], [], set()
+    for ref in spec.get("identity_refs") or []:
+        if ref["id"] in seen:
+            continue
+        seen.add(ref["id"])
+        identity = db.get(VisualIdentity, ref["id"])
+        asset = current_reference(db, identity) if identity is not None else None
+        if asset is None:
+            continue
+        item = {"identity_id": identity.id, "name": identity.name, "kind": identity.kind, "asset_id": asset.id,
+                "sha256": asset.sha256, "relative_path": asset.relative_path}
+        if identity.kind == "character":
+            people.append({**item, "adapter": "face", "weight": float(face.get("weight", 0.75)),
+                           "start_at": float(face.get("start_at", 0.0)), "end_at": float(face.get("end_at", 1.0))})
+        else:
+            others.append({**item, "adapter": "plus", "weight": float(weights.get(identity.kind, 0.5))})
+    if len(people) >= 2:
+        order = {n: i for i, n in enumerate(layout)}
+        people.sort(key=lambda r: order.get(r["name"], len(order)))
+        for i, r in enumerate(people):
+            r["mask"] = {"index": i, "of": len(people)}
+    others.sort(key=lambda r: -r["weight"])
+    limit = int(cfg.get("max_references_characters", 3))
+    return (people + others)[: max(limit, len(people))]
+
+
+def missing_portraits(db: Session, spec: dict) -> list[str]:
+    """Characters a 1.4 shot shows that have no approved reference portrait or no presentation."""
+    if (spec.get("assembly") or "") < "1.4":
+        return []
+    out = []
+    for ref in spec.get("identity_refs") or []:
+        if ref["kind"] != "character":
+            continue
+        identity = db.get(VisualIdentity, ref["id"])
+        if identity is None:
+            continue
+        if current_reference(db, identity) is None:
+            out.append(f"{identity.name} (no approved reference portrait)")
+        elif not (identity.attributes or {}).get("presentation"):
+            out.append(f"{identity.name} (man, woman, boy, girl... not set)")
+    return sorted(set(out))
 
 
 def serialize_reference(asset: Asset | None) -> dict | None:

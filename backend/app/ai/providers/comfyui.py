@@ -116,8 +116,10 @@ class ComfyUIProvider(BaseProvider):
             encoders = self._choices("CLIPVisionLoader", "clip_name") or []
         except ProviderError as exc:
             return exc.message
-        missing = [f for f, have in ((ref["ipadapter_model"], adapters), (ref["clip_vision_model"], encoders))
-                   if f not in have]
+        wanted = [(ref["ipadapter_model"], adapters), (ref["clip_vision_model"], encoders)]
+        if (ref.get("face") or {}).get("ipadapter_model"):
+            wanted.append((ref["face"]["ipadapter_model"], adapters))     # Phase 11: character faces
+        missing = [f for f, have in wanted if f not in have]
         if missing:
             return f"ComfyUI cannot find {', '.join(missing)} (ai-engine/models/ipadapter and clip_vision). Restart ComfyUI after copying."
         return None
@@ -142,21 +144,46 @@ class ComfyUIProvider(BaseProvider):
         if len(reference_names or []) != len(refs):
             raise ProviderError("Reference images were not uploaded to ComfyUI.")
         ref = settings.get("reference") or {}
+        face = ref.get("face") or {}
         graph["20"] = {"class_type": "IPAdapterModelLoader", "inputs": {"ipadapter_file": ref["ipadapter_model"]}}
         graph["21"] = {"class_type": "CLIPVisionLoader", "inputs": {"clip_name": ref["clip_vision_model"]}}
+        if any(r.get("adapter") == "face" for r in refs):
+            graph["22"] = {"class_type": "IPAdapterModelLoader", "inputs": {"ipadapter_file": face["ipadapter_model"]}}
         model = ["4", 0]
         for i, (r, name) in enumerate(zip(refs, reference_names)):
             load, apply = str(30 + 2 * i), str(31 + 2 * i)
+            is_face = r.get("adapter") == "face"
             graph[load] = {"class_type": "LoadImage", "inputs": {"image": name}}
             graph[apply] = {"class_type": "IPAdapterAdvanced", "inputs": {
-                "model": model, "ipadapter": ["20", 0], "image": [load, 0], "clip_vision": ["21", 0],
-                "weight": float(r["weight"]), "weight_type": ref.get("weight_type", "linear"),
-                "combine_embeds": "concat", "start_at": float(ref.get("start_at", 0.0)),
-                "end_at": float(ref.get("end_at", 1.0)), "embeds_scaling": ref.get("embeds_scaling", "V only"),
+                "model": model, "ipadapter": ["22" if is_face else "20", 0], "image": [load, 0],
+                "clip_vision": ["21", 0], "weight": float(r["weight"]),
+                "weight_type": (face if is_face else ref).get("weight_type", "linear"),
+                "combine_embeds": "concat",
+                "start_at": float(r.get("start_at", (face if is_face else ref).get("start_at", 0.0))),
+                "end_at": float(r.get("end_at", (face if is_face else ref).get("end_at", 1.0))),
+                "embeds_scaling": ref.get("embeds_scaling", "V only"),
             }}
+            if r.get("mask"):
+                graph[apply]["inputs"]["attn_mask"] = ComfyUIProvider._band_mask(graph, i, r["mask"], spec)
             model = [apply, 0]
         graph["3"]["inputs"]["model"] = model
         return graph
+
+    @staticmethod
+    def _band_mask(graph: dict, i: int, mask: dict, spec: dict) -> list:
+        """A vertical band of the frame (left to right) for one character's face reference, with a soft overlap."""
+        width, height = int(spec["width"]), int(spec["height"])
+        n, k = max(1, int(mask["of"])), int(mask["index"])
+        band = width / n
+        overlap = int(band * 0.12)
+        x0 = max(0, int(k * band) - overlap)
+        x1 = min(width, int((k + 1) * band) + overlap)
+        base, fill, comp = str(60 + 3 * i), str(61 + 3 * i), str(62 + 3 * i)
+        graph[base] = {"class_type": "SolidMask", "inputs": {"value": 0.0, "width": width, "height": height}}
+        graph[fill] = {"class_type": "SolidMask", "inputs": {"value": 1.0, "width": x1 - x0, "height": height}}
+        graph[comp] = {"class_type": "MaskComposite", "inputs": {"destination": [base, 0], "source": [fill, 0],
+                                                                 "x": x0, "y": 0, "operation": "add"}}
+        return [comp, 0]
 
     @staticmethod
     def _base_graph(spec: dict, checkpoint: str, settings: dict, filename_prefix: str) -> dict:

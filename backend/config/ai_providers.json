@@ -116,7 +116,15 @@
             "character": 0.5,
             "location": 0.35
           },
-          "max_references": 2
+          "max_references": 2,
+          "face": {
+            "ipadapter_model": "ip-adapter-plus-face_sdxl_vit-h.safetensors",
+            "weight": 0.75,
+            "start_at": 0.0,
+            "end_at": 1.0,
+            "weight_type": "linear"
+          },
+          "max_references_characters": 3
         }
       }
     },
@@ -138,7 +146,7 @@
         "sampler": "uni_pc",
         "scheduler": "simple",
         "fps": 24,
-        "max_frames": 81,
+        "max_frames": 121,
         "sizes": {
           "16:9": [
             832,

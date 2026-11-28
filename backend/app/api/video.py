@@ -21,8 +21,14 @@ class ClipsRequest(BaseModel):
 
 class LipSyncRequest(BaseModel):
     shot_id: str = Field(min_length=1, max_length=40)
-    speech_asset_id: int
+    speech_asset_id: int | None = None      # default: every line mapped to the shot (Dialogue coverage)
     prompt: str = Field(default="", max_length=1500)
+
+
+class DialogueChoice(BaseModel):
+    mode: str = Field(pattern="^(lipsync|voice_over|auto)$")
+    shot_id: str | None = Field(default=None, max_length=40)
+    note: str = Field(default="", max_length=500)
 
 
 def _project(db: Session, project_id: int, writable: bool = False) -> Project:
@@ -35,8 +41,12 @@ def _project(db: Session, project_id: int, writable: bool = False) -> Project:
 
 
 def _call(fn, *args, **kwargs):
+    from app.video.dialogue import DialogueError
+
     try:
         return fn(*args, **kwargs)
+    except DialogueError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
     except VideoError as exc:
         raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
     except gpu.GpuUnavailable as exc:
@@ -62,3 +72,29 @@ def lipsync(project_id: int, body: LipSyncRequest, background: BackgroundTasks, 
     job_id = _call(service.start_lipsync, db, project, body.shot_id, body.speech_asset_id, body.prompt)
     background.add_task(service.run_video_batch, [job_id])
     return {"queued": 1, "job_ids": [job_id]}
+
+
+# ---- Phase 11 rework: dialogue -> character -> shot, and lip sync for every spoken line
+
+@router.get("/api/projects/{project_id}/video/dialogue")
+def dialogue_coverage(project_id: int, db: Session = Depends(get_db)):
+    from app.video import dialogue
+
+    return _call(dialogue.coverage, db, _project(db, project_id))
+
+
+@router.put("/api/projects/{project_id}/video/dialogue/{line_key}")
+def choose_dialogue_shot(project_id: int, line_key: str, body: DialogueChoice, db: Session = Depends(get_db)):
+    from app.video import dialogue
+
+    project = _project(db, project_id, True)
+    _call(dialogue.assign, db, project, line_key, body.mode, body.shot_id, body.note)
+    return _call(dialogue.coverage, db, project)
+
+
+@router.post("/api/projects/{project_id}/video/lipsync-all", status_code=202)
+def lipsync_all(project_id: int, background: BackgroundTasks, db: Session = Depends(get_db)):
+    project = _project(db, project_id, True)
+    ids, skipped = _call(service.start_all_lipsync, db, project)
+    background.add_task(service.run_video_batch, ids)
+    return {"queued": len(ids), "job_ids": ids, "skipped": skipped}

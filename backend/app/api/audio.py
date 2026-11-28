@@ -25,6 +25,9 @@ class ProfileUpdate(BaseModel):
     volume: float | None = Field(default=None, ge=0, le=1.5)
     locked: bool | None = None
     unlock: bool = False
+    language: str | None = Field(default=None, max_length=32)     # Phase 11: what the voice is
+    accent: str | None = Field(default=None, max_length=64)
+    style: str | None = Field(default=None, max_length=200)
 
 
 class MixEdit(BaseModel):
@@ -80,6 +83,7 @@ def init_voices(project_id: int, db: Session = Depends(get_db)):
     project = _project(db, project_id, writable=True)
     _, line_list = _call(service.lines, db, project)
     _call(service.ensure_profiles, db, project, sorted({ln["speaker"] for ln in line_list}))
+    _call(service.assign_voices, db, project)          # Phase 11: each character gets a voice that fits them
     return service.state(db, project)["profiles"]
 
 

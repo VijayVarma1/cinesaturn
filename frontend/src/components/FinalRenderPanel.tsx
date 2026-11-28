@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, Download, Film, RefreshCw, X } from "lucide-react";
+import { Check, Download, Film, LoaderCircle, RefreshCw, X } from "lucide-react";
 
 import { api, API_URL } from "../api/client";
 import type { EditingState, RenderJobView } from "../types";
@@ -95,7 +95,35 @@ export default function FinalRenderPanel({ projectId, state, working, act }: Pro
                   ))}
                 </ul>
                 {qa.recommendations.length > 0 && <ul className="cf-ed-issues">{qa.recommendations.map((t) => <li key={t}>{t}</li>)}</ul>}
+                {qa.animation?.animated && (
+                  <p className={qa.animation.unexplained_frozen_seconds ? "cf-stage-error" : "cf-ok"}>
+                    Animation: {qa.animation.animated_seconds.toFixed(1)} s of {qa.animation.film_seconds.toFixed(1)} s is
+                    moving clip ({Math.round(qa.animation.animated_share * 100)}%), {qa.animation.camera_motion_seconds.toFixed(1)} s
+                    still with camera movement, {qa.animation.intentional_hold_seconds.toFixed(1)} s intentional hold,
+                    {" "}{qa.animation.unexplained_frozen_seconds.toFixed(1)} s frozen without reason
+                    {qa.animation.frozen.length > 0 && ` (${qa.animation.frozen.map((f) => `${f.from.toFixed(1)}–${f.to.toFixed(1)} s`).join(", ")})`}.
+                  </p>
+                )}
               </>
+            )}
+            {r.output.review?.status === "running" && <p className="cf-muted"><LoaderCircle className="cf-spinner" size={12} /> Checking the film at every spoken line…</p>}
+            {r.output.review?.status === "done" && (
+              <div className="cf-film-review">
+                <p className={(r.output.review.findings ?? []).length ? "cf-stage-error" : "cf-ok"}>
+                  Film review: {(r.output.review.findings ?? []).length
+                    ? `${r.output.review.findings!.length} moment(s) to watch before approving`
+                    : `the right person is seen speaking at every lip-synced line, with a voice that fits`}
+                </p>
+                <ul className="cf-au-qa">
+                  {(r.output.review.lines ?? []).map((l) => (
+                    <li key={l.line_key} className={l.flags.length ? "cf-stage-error" : "cf-ok"}>
+                      {l.flags.length ? "✗" : "✓"} {l.at.toFixed(1)} s · {l.speaker}
+                      {l.expected_presentation ? ` (${l.expected_presentation})` : ""} · {l.voice ?? "?"} sounds {l.voice_heard}
+                      {l.pitch_hz ? ` (${l.pitch_hz.toFixed(0)} Hz)` : ""}{l.flags.length ? ` — ${l.flags.join("; ")}` : ""}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             )}
             {r.status === "succeeded" && (
               <>
@@ -103,9 +131,10 @@ export default function FinalRenderPanel({ projectId, state, working, act }: Pro
                 <div className="cf-dir-controls">
                   <a className="text-button" href={`${API_URL}/api/renders/${r.id}/file`} download><Download size={12} /> Download MP4</a>
                   <a className="text-button" href={`${API_URL}/api/renders/${r.id}/qa.md`}><Download size={12} /> QA report</a>
-                  {!r.approved_at && qa?.passed && (
+                  {!r.approved_at && qa?.passed && r.output.review?.status !== "running" && (
                     <button className="cf-stage-btn primary" disabled={working}
-                      onClick={() => (qa.warnings.length ? setAck(r) : act(() => api.approveFilm(projectId, r.id, false), true))}>
+                      onClick={() => (qa.warnings.length || (r.output.review?.findings ?? []).length ? setAck(r)
+                        : act(() => api.approveFilm(projectId, r.id, false), true))}>
                       <Check size={12} /> I watched it — approve final film
                     </button>
                   )}
@@ -119,8 +148,9 @@ export default function FinalRenderPanel({ projectId, state, working, act }: Pro
       {ack && (
         <div className="cf-modal-backdrop" onMouseDown={() => setAck(null)}>
           <div className="cf-modal" onMouseDown={(e) => e.stopPropagation()} role="dialog" aria-label="Approve film with warnings">
-            <h2>Approve the final film with {ack.output.qa?.warnings.length} QA warning(s)?</h2>
-            <ul className="cf-ed-issues">{ack.output.qa?.warnings.map((w) => <li key={w} className="cf-ed-warning">{w}</li>)}</ul>
+            <h2>Approve the final film with {(ack.output.qa?.warnings.length ?? 0) + (ack.output.review?.findings?.length ?? 0)} finding(s)?</h2>
+            <ul className="cf-ed-issues">{ack.output.qa?.warnings.map((w) => <li key={w} className="cf-ed-warning">{w}</li>)}
+              {(ack.output.review?.findings ?? []).map((w) => <li key={w} className="cf-ed-warning">Film review: {w}</li>)}</ul>
             <div className="cf-ed-actions">
               <button className="cf-cancel-button" onClick={() => setAck(null)}>Cancel</button>
               <button className="primary-button" disabled={working} onClick={() => { act(() => api.approveFilm(projectId, ack.id, true), true); setAck(null); }}>I watched it and accept these — approve</button>

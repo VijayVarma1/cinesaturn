@@ -150,7 +150,7 @@ def test_full_storyboard_prompts_built_from_identities(client, make_project, sb_
     spec = shot["image_spec"]
     assert "weathered woman in her 50s, navy oilskin coat" in spec["prompt"]   # identity text injected by code
     assert "whitewashed stone tower" in spec["prompt"]
-    assert spec["width"] == 1344 and spec["height"] == 768 and spec["spec_version"] == "1.1"
+    assert spec["width"] == 1344 and spec["height"] == 768 and spec["spec_version"] == "1.1" and spec["assembly"] == "1.4"
     assert spec["disclosure_label"] is None and spec["provenance"] == "creative"
     assert {r["name"] for r in spec["identity_refs"]} == {"Mara", "Lighthouse"}
     assert shot["shot_id"].startswith(f"P{pid}-SB1-S01-")

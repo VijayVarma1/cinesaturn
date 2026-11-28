@@ -1,5 +1,31 @@
 # CineForge AI Studio — Release notes
 
+## 0.18.0 — Characters, voices and dialogue (Phase 11 rework after the owner's review of project #22)
+Fixes the causes, not the symptoms, of a film where the keeper changed face and gender between shots, spoke with a
+man's voice, and two thirds of the picture stood still. Films planned before this version are unchanged.
+- **Characters**: each character records man / woman / boy / girl and age, and must have an approved reference
+  portrait (waist-up, generated candidates you pick from, or an upload) before any of their shots can be drawn.
+  Every shot is drawn from it with IP-Adapter Plus Face (Apache-2.0, 0.8 GB, `download-face-adapter.ps1`); in shots
+  with two or more people each face is confined to that person's side of the frame, and the prompt says who stands
+  where.
+- **Voices**: each voice is linked to its character and matched to them (a woman gets a female voice), never handed
+  out in turn. Language, accent and speaking style are stored and editable; a voice you choose is kept and any
+  mismatch is shown. Each recorded line's pitch is measured, so a male-sounding take on a woman is flagged.
+- **Dialogue coverage** (Video Studio): every line is mapped to a shot that shows its speaker (close and alone
+  preferred), or is voice-over (narration, V.O./O.S., or your choice). The report lists each line's speaker, voice,
+  shot and lip-sync status; an animated film cannot be rendered or approved while a line is uncovered, a lip-sync
+  clip is missing, failed or waiting for review. "Lip-sync every line" makes one clip per speaking shot with all
+  its lines.
+- **Animation**: movement clips are as long as the shot allows (up to 5 s, at most 1.25x stretch; the shot is
+  shortened rather than frozen), lip-sync shots are as long as their lines, stills get a gentle push-in, text cards
+  are intentional holds. The final QA reports animated / camera-motion / held / frozen seconds and fails an
+  animated film on any unexplained frozen stretch over 1 s (a freeze running to the very end was missed before).
+- **Review**: every clip is checked automatically (start, middle and end frames by the local vision model): a clip
+  where someone new appears or a face changes is rejected with the reason; nothing is ever approved
+  automatically, and a flagged clip can only be approved by someone confirming they watched it. After the final
+  render the film itself is checked at every lip-synced line (someone visibly speaking, the right man/woman, a
+  voice that fits); findings must be acknowledged to approve the film.
+
 ## 0.17.3 — Lip-sync shots fit their line
 - A shot that plays an approved lip-sync clip is made long enough for the whole clip (plus the line's lead-in and
   the transition) when the timeline is generated. Found in the Phase 11.7 run (project #21): a 2.3 s line on a

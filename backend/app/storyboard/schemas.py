@@ -38,7 +38,10 @@ def normalise_transition(value: str | None) -> str:
             return result
     return "cut"
 IMAGE_SPEC_VERSION = "1.1"
-SPEC_ASSEMBLY = "1.3"   # assembly rules for newly planned storyboards (see migration 0011)
+SPEC_ASSEMBLY = "1.4"   # assembly rules for newly planned storyboards (see migration 0011)
+# 1.4 (Phase 11): every character is drawn from an approved reference portrait (face adapter), two or more
+# characters are placed left to right in the prompt and each face reference is confined to its part of the frame.
+PRESENTATIONS = ["man", "woman", "boy", "girl", "non_human", "other"]
 
 # Prompt assembly budgets (words). SDXL reads prompts in 77-token chunks and follows text beyond the
 # first one or two chunks poorly, so each part is trimmed at sentence boundaries to its budget.
@@ -63,6 +66,8 @@ class IdentityProposal(BaseModel):
     palette: str = Field(default="", max_length=200)
     distinguishing_features: str = Field(default="", max_length=300)
     prompt_fragment: str = Field(min_length=5, max_length=600)
+    presentation: str = Field(default="", max_length=16)   # Phase 11: characters only (see PRESENTATIONS)
+    age: str = Field(default="", max_length=40)             # Phase 11: e.g. "late 70s", "early 20s"
 
 
 class IdentitySet(BaseModel):
@@ -80,8 +85,11 @@ def identity_json_schema(required_names: list[str]) -> dict:
             "palette": {"type": "string"},
             "distinguishing_features": {"type": "string"},
             "prompt_fragment": {"type": "string"},
+            "presentation": {"type": "string", "enum": PRESENTATIONS + [""]},
+            "age": {"type": "string", "maxLength": 40},
         },
-        "required": ["kind", "name", "appearance", "details", "palette", "distinguishing_features", "prompt_fragment"],
+        "required": ["kind", "name", "appearance", "details", "palette", "distinguishing_features", "prompt_fragment",
+                     "presentation", "age"],
     }
     return {
         "type": "object",
@@ -281,6 +289,15 @@ def _mentioned(name: str, *texts: str) -> bool:
     return any(w in haystack for w in keywords) if keywords else name.lower() in haystack
 
 
+def _person(identity: dict) -> str:
+    """'the woman (late 70s)' from a character's presentation and age; the name when neither is known."""
+    noun = {"man": "man", "woman": "woman", "boy": "boy", "girl": "girl"}.get(identity.get("presentation") or "")
+    if not noun:
+        return identity.get("name") or "the person"
+    age = (identity.get("age") or "").strip()
+    return f"the {noun} ({age})" if age else f"the {noun}"
+
+
 def build_image_spec(
     *,
     shot: Shot,
@@ -337,11 +354,21 @@ def build_image_spec(
         shot.composition and f"composition: {fit(shot.composition, BUDGET['composition'])}",
         not current and style and fit(style, BUDGET["style"]),      # pre-1.3: style last (unchanged)
     ]
+    layout = []
+    if assembly >= "1.4" and len(characters) >= 2:
+        # 1.4: say who stands where, so each face reference can be confined to that part of the frame
+        sides = ["on the left", "on the right"] if len(characters) == 2 else \
+            ["on the left", *(["in the centre"] * (len(characters) - 2)), "on the right"]
+        layout = [c.get("name") for c in characters]
+        parts.append(", ".join(f"{_person(c)} {side}" for c, side in zip(characters, sides)))
     prompt = ". ".join(p.strip().rstrip(".") for p in parts if p and p.strip())
     seed = int(sha1(shot_id.encode()).hexdigest()[:8], 16)
     return {
         # 1.3 = style-led; 1.2 = native vertical/square composition; 1.1 = base assembly
         "spec_version": "1.3" if lead_style else ("1.2" if native else IMAGE_SPEC_VERSION),
+        # Phase 11: the storyboard's assembly rules (1.4 = drawn from approved portraits, see SPEC_ASSEMBLY)
+        "assembly": assembly,
+        "character_layout": layout,
         "shot_id": shot_id,
         "prompt": prompt,
         "prompt_words": len(prompt.split()),

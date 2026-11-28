@@ -112,15 +112,19 @@ def scene_windows(timeline_content: dict) -> dict[int, tuple[float, float]]:
 
 
 def lipsync_windows(db: Session, timeline_content: dict) -> dict[int, tuple[float, float, str]]:
-    """Phase 11: speech asset id -> (start, end, shot) of the shot whose approved lip-sync clip speaks it."""
+    """Phase 11: speech asset id -> (when the line must start, shot end, shot) for every line an approved lip-sync
+    clip speaks. A clip's audio starts LIPSYNC_LEAD after its shot appears; each line sits at its offset in it."""
     out, t = {}, 0.0
     clips = timeline_content["clips"]
     for i, c in enumerate(clips):
         if c.get("video_asset_id") and c.get("use_video", True):
             v = db.get(Asset, c["video_asset_id"])
-            speech = ((v.spec or {}).get("speech") or {}).get("asset_id") if v is not None else None
-            if v is not None and v.status == "approved" and (v.spec or {}).get("mode") == "lipsync" and speech:
-                out.setdefault(speech, (round(t, 3), round(t + c["duration"], 3), c["shot_id"]))
+            spec = (v.spec or {}) if v is not None else {}
+            if v is not None and v.status == "approved" and spec.get("mode") == "lipsync":
+                spoken = spec.get("speech_lines") or ([{**spec["speech"], "offset": 0.0}] if spec.get("speech") else [])
+                for ln in spoken:
+                    out.setdefault(ln["asset_id"], (round(t + LIPSYNC_LEAD + float(ln.get("offset") or 0), 3),
+                                                    round(t + c["duration"], 3), c["shot_id"]))
         t += c["duration"] - (c["transition_duration"] if i < len(clips) - 1 and c["transition"] != "cut" else 0)
     return out
 
@@ -185,7 +189,7 @@ def generate(db: Session, project: Project) -> AudioMix:
         scene_start = windows.get(ln["scene"], (previous_end, previous_end))[0]
         start = max(cursor_by_scene.get(ln["scene"], scene_start + SCENE_LEAD_IN), previous_end + 0.1)
         if asset is not None and asset.id in lips:      # the speaker's lips move on that shot: speak with them
-            start = max(start, lips[asset.id][0] + LIPSYNC_LEAD)
+            start = max(lips[asset.id][0], previous_end + 0.05)
         start = round(start, 3)
         track = "dialogue" if ln["kind"] == "dialogue" else "narration"
         clips.append(MixClip(id=ln["key"], track=track, asset_id=asset.id if asset else None,
@@ -279,10 +283,10 @@ def validate(db: Session, project: Project, m: AudioMix) -> dict:
     for c in content["clips"]:
         label = c.get("line_key") or c["id"]
         if c.get("asset_id") in lips and c["track"] in SPEECH_TRACKS and not c.get("muted"):
-            l0, l1, shot = lips[c["asset_id"]]
-            if c["start"] < l0 - 0.05 or c["start"] + c["duration"] > l1 + 0.05:
-                warnings.append(f"{label}: its lip-sync clip plays on {shot} ({l0:.1f}–{l1:.1f}s) but the line is at "
-                                f"{c['start']:.1f}s — lips and voice are out of step. Regenerate the mix.")
+            due, l1, shot = lips[c["asset_id"]]
+            if abs(c["start"] - due) > 0.1 or c["start"] + c["duration"] > l1 + 0.05:
+                warnings.append(f"{label}: the lips move on {shot} from {due:.2f}s (shot ends {l1:.1f}s) but the line "
+                                f"is at {c['start']:.2f}s — lips and voice are out of step. Regenerate the mix.")
         if not c.get("asset_id"):
             errors.append(f"{label}: no approved audio (missing media).")
             continue

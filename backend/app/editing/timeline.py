@@ -60,6 +60,7 @@ class Clip(BaseModel):
     video_asset_id: int | None = None
     video_sha256: str | None = None
     use_video: bool = True
+    hold: bool = False        # Phase 11: an intentional still (text card, or a person's choice); never "frozen"
 
     @field_validator("transition")
     @classmethod
@@ -195,6 +196,25 @@ def build_content(specs: list[dict], assets: dict[str, Asset], fmt: str = "16:9"
             transition=transition, motion=MOVEMENT_TO_MOTION.get(spec["shot"].get("movement", "static"), "static"),
             description=spec["shot"].get("description", "")[:600], disclosure_label=spec.get("disclosure_label"),
         ))
+    # Phase 11 rework (owner review of project #22: two thirds of the film frozen): a movement clip's shot is no
+    # longer than the clip can fill (stretched at most MAX_STRETCH), text cards are intentional holds, and every
+    # other still gets a gentle push-in instead of standing frozen. Storyboards before spec 1.4 keep their timing.
+    from app.editing.ffmpeg import MAX_STRETCH
+
+    for clip, spec in zip(clips, specs):
+        current = (spec.get("assembly") or "") >= "1.4"
+        if spec["shot"].get("shot_type") == "text_card":
+            clip.hold, clip.motion = True, "static"
+            continue
+        if not current:
+            continue
+        video = (videos or {}).get(clip.shot_id) if clip.video_asset_id else None
+        if video is not None and (video.spec or {}).get("mode") == "movement":
+            fill = round(float(video.spec.get("seconds") or 0) * MAX_STRETCH, 2)
+            if fill >= 0.5:
+                clip.duration = min(clip.duration, fill)
+        elif video is None and clip.motion == "static":
+            clip.motion, clip.motion_strength = "zoom_in", 0.06
     # Phase 11: a lip-sync shot lasts at least as long as its clip, with room for the line's lead-in and the
     # outgoing transition (live 11.7: a 2.8 s clip on a 2.0 s shot cut the speaker off mid-line)
     for clip in clips:

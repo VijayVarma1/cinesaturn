@@ -25,3 +25,14 @@
 .cf-video-prompt textarea { width: 100%; box-sizing: border-box; resize: vertical; font: inherit; font-size: 12px; }
 .cf-video-lipsync { display: flex; gap: 6px; align-items: center; margin: 4px 0 8px; }
 .cf-video-lipsync select { flex: 1; min-width: 0; font-size: 12px; }
+.cf-identity-who { font-size: 12px; margin: 2px 0 6px; }
+.cf-identity-who-edit { display: flex; gap: 10px; margin: 6px 0; font-size: 12px; }
+.cf-identity-who-edit label { display: flex; flex-direction: column; gap: 2px; }
+.cf-au-voice-who { display: block; font-size: 11px; opacity: 0.8; }
+.cf-dialogue { margin: 12px 0; }
+.cf-dialogue h3 { margin: 0 0 6px; font-size: 15px; }
+.cf-dialogue-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.cf-dialogue-table th, .cf-dialogue-table td { border-bottom: 1px solid rgba(255,255,255,0.08); padding: 6px; vertical-align: top; text-align: left; }
+.cf-dialogue-table tr.problem td { background: rgba(255, 120, 80, 0.05); }
+.cf-dialogue-table select { max-width: 260px; font-size: 12px; }
+.cf-video-qa.ok { color: #6fcf97; font-size: 12px; }

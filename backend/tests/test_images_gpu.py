@@ -40,7 +40,7 @@ class FakeComfy:
         self.fail_next = False
         self.native_size = False      # opt-in: return images at the size the graph asked for
         self.size = (1536, 640)
-        self.ipadapter = False        # IPAdapter Plus nodes + models installed
+        self.ipadapter = True         # IPAdapter Plus nodes + models installed (Phase 11: always used)
         self.uploads: list[tuple[str, bytes]] = []
 
     def __call__(self, request: httpx.Request) -> httpx.Response:
@@ -77,7 +77,8 @@ class FakeComfy:
         if path.startswith("/object_info/"):
             node = path.rsplit("/", 1)[1]
             options = {"IPAdapterAdvanced": ("weight_type", ["linear"]),
-                       "IPAdapterModelLoader": ("ipadapter_file", ["ip-adapter-plus_sdxl_vit-h.safetensors"]),
+                       "IPAdapterModelLoader": ("ipadapter_file", ["ip-adapter-plus_sdxl_vit-h.safetensors",
+                                                                   "ip-adapter-plus-face_sdxl_vit-h.safetensors"]),
                        "CLIPVisionLoader": ("clip_name", ["CLIP-ViT-H-14-laion2B-s32B-b79K.safetensors"])}
             if node in options and (self.ipadapter or node == "CLIPVisionLoader"):
                 field, values = options[node]
@@ -216,15 +217,46 @@ def test_insufficient_free_vram_measured_not_assumed(engines):
 
 # ------------------------------------------------------------------ images
 
-def approved_storyboard_project(client, make_project, title):
+def portrait_png(shade: int = 128) -> bytes:
+    import io
+
+    from PIL import Image
+    buf = io.BytesIO()
+    Image.new("RGB", (448, 576), (shade, shade - 20, shade - 40)).save(buf, format="PNG")
+    return buf.getvalue()
+
+
+def approve_portraits(client, pid):
+    """Phase 11 (spec 1.4): every character needs an approved reference portrait before its shots are drawn.
+    The test acts as the person who picks it (here: an uploaded portrait)."""
+    for n, identity in enumerate(client.get(f"/api/projects/{pid}/storyboard").json()["identities"]):
+        if identity["kind"] == "character" and not identity.get("reference"):
+            r = client.post(f"/api/projects/{pid}/storyboard/identities/{identity['id']}/reference/upload",
+                            files={"file": (f"portrait_{n}.png", portrait_png(100 + 20 * n), "image/png")})
+            assert r.status_code == 200, r.text
+
+
+def approved_storyboard_project(client, make_project, title, portraits=True):
     pid = screenplay_approved_project(client, make_project, title)
     client.post(f"/api/projects/{pid}/storyboard/identities/propose")
     lock_all(client, pid)
+    if portraits:
+        approve_portraits(client, pid)
     client.post(f"/api/projects/{pid}/storyboard/generate")
     sb = client.get(f"/api/projects/{pid}/storyboard").json()["storyboard"]
     r = client.post(f"/api/projects/{pid}/storyboard/{sb['id']}/approve", json={"acknowledge_warnings": True})
     assert r.status_code == 200, r.text
     return pid
+
+
+def as_pre_phase11_storyboard(pid):
+    """A storyboard planned before Phase 11 (spec assembly 1.3), like every finished project: it keeps its rules."""
+    from app.core.database import SessionLocal
+    from app.models import Storyboard
+    with SessionLocal() as db:
+        for sb in db.query(Storyboard).filter(Storyboard.project_id == pid):
+            sb.spec_assembly = "1.3"
+        db.commit()
 
 
 def test_requires_approved_storyboard(client, make_project, engines):
@@ -324,10 +356,10 @@ def test_asset_library_lists_details_and_verifies(client, make_project, engines)
     client.post(f"/api/assets/{shots[0]['assets'][0]['id']}/approve")
     client.post(f"/api/assets/{shots[1]['assets'][0]['id']}/reject", json={"note": "Extra person"})
 
-    lib = client.get("/api/assets", params={"project_id": pid}).json()
+    lib = client.get("/api/assets", params={"project_id": pid, "kind": "image"}).json()
     assert lib["total"] == 9 and lib["counts"] == {"candidate": 7, "approved": 1, "rejected": 1}
     assert lib["items"][0]["project_title"] == "Library"
-    rejected = client.get("/api/assets", params={"project_id": pid, "status": "rejected"}).json()
+    rejected = client.get("/api/assets", params={"project_id": pid, "status": "rejected", "kind": "image"}).json()
     assert rejected["total"] == 1 and rejected["items"][0]["review_note"] == "Extra person"
     assert rejected["counts"]["approved"] == 1  # counts describe the project/search filter, not the status tab
     one = client.get("/api/assets", params={"project_id": pid, "search": shots[2]["shot_id"]}).json()
@@ -373,5 +405,5 @@ def test_rejected_images_never_count_as_approved(client, make_project, engines):
     assert state["approved_count"] == 0 and all(s["approved_asset_id"] is None for s in state["shots"])
     # a missing-only run regenerates shots whose only images are rejected; rejected files are retained
     assert client.post(f"/api/projects/{pid}/images/generate", json={"mode": "missing"}).json()["queued"] == len(shots)
-    lib = client.get("/api/assets", params={"project_id": pid}).json()
+    lib = client.get("/api/assets", params={"project_id": pid, "kind": "image"}).json()
     assert lib["counts"]["rejected"] == len(shots) and lib["total"] == 2 * len(shots)

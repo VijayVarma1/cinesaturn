@@ -69,8 +69,21 @@ def _srt_shift(srt: str, offset: float) -> str:
 
 # ---------------------------------------------------------------- start
 
+def _require_dialogue(db: Session, project: Project) -> None:
+    """Phase 11: an animated film is finished only when every spoken line is voiced by the right character and
+    lip-synced on a shot of them (or deliberately voice-over). A still is never passed off as a lip-synced shot."""
+    from app.video.dialogue import DialogueError, require_complete
+
+    try:
+        require_complete(db, project)
+    except DialogueError as exc:
+        raise TimelineError(exc.message) from exc
+
+
 def start_final(db: Session, project: Project, timeline_id: int, settings: dict) -> RenderJob:
     from app.audio import mix as mixes
+
+    _require_dialogue(db, project)
 
     from app.workflows.registry import get_workflow
 
@@ -257,9 +270,17 @@ def build_final(tool: dict, tl_content: dict, sources: list[tuple[str, int, int]
     # film body: same joining rules as previews
     acc, length, timing, t = "v0", clips[0]["duration"], [], 0.0
     for i in range(len(clips)):
-        timing.append({"shot_id": clips[i]["shot_id"], "start": t, "end": t + clips[i]["duration"],
-                       "motion": "video" if clips[i].get("source") == "video" else clips[i]["motion"],
-                       "label": clips[i].get("disclosure_label")})
+        c = clips[i]
+        played = None
+        if c.get("source") == "video":     # how long the clip itself moves on screen (Phase 11 animation coverage)
+            secs = float(c.get("video_seconds") or 0)
+            played = min(c["duration"], (float(c.get("video_offset") or 0) + secs) if c.get("video_mode") == "lipsync"
+                         else secs * min(max(c["duration"] / max(secs, 0.1), 1.0), ffmpeg.MAX_STRETCH))
+        timing.append({"shot_id": c["shot_id"], "start": t, "end": t + c["duration"],
+                       "motion": "video" if c.get("source") == "video" else c["motion"],
+                       "label": c.get("disclosure_label"), "hold": bool(c.get("hold")),
+                       "video_mode": c.get("video_mode"), "video_played": played,
+                       "video_offset": float(c.get("video_offset") or 0)})
         if i + 1 < len(clips):
             t += clips[i]["duration"] - (clips[i]["transition_duration"] if clips[i]["transition"] != "cut" else 0)
     for i in range(1, len(clips)):
@@ -362,6 +383,19 @@ def run_final(job_id: str, session_factory=None) -> None:
             finally:
                 _processes.pop(job_id, None)
                 shutil.rmtree(work, ignore_errors=True)
+    # Phase 11 rework: an animated film is looked at, not only measured - frames of the rendered file at every
+    # spoken line go to the vision model (after the render lock, so previews are not held up)
+    from app.core.database import SessionLocal as _Session
+    from app.models import Project
+    from app.video.review import film_review, needs_review
+
+    with (session_factory or _Session)() as db:
+        job = db.get(RenderJob, job_id)
+        if job is not None and job.status == "succeeded" and needs_review(db, db.get(Project, job.project_id)):
+            job.output = {**job.output, "review": {"status": "running"}}
+            db.commit()
+    if job is not None and job.status == "succeeded" and (job.output or {}).get("review"):
+        film_review(job_id, session_factory or _Session)
 
 
 def _final(db: Session, job: RenderJob, work: Path) -> None:
@@ -496,7 +530,7 @@ def production_qa(tool: dict, path: Path, s: dict, expected: float, timing: list
     # pass 2: detectors and meters (they report at info level)
     meters = subprocess.run([tool["path"], "-hide_banner", "-nostats", "-i", str(path), "-af",
                              "astats=metadata=0,ebur128=peak=sample,silencedetect=noise=-50dB:d=1.5",
-                             "-vf", "blackdetect=d=0.5:pic_th=0.97,freezedetect=n=0.003:d=2", "-f", "null", "-"],
+                             "-vf", "blackdetect=d=0.5:pic_th=0.97,freezedetect=n=0.003:d=1", "-f", "null", "-"],
                             capture_output=True, text=True, timeout=7200)
     log = meters.stderr
     # black frames: expected only inside fades / fade-to-black transitions / card fades
@@ -525,16 +559,38 @@ def production_qa(tool: dict, path: Path, s: dict, expected: float, timing: list
         elif start is not None:
             freezes.append((start, float(value)))
             start = None
-    # animated clips (Phase 11) hold their first frame until a line starts and their last frame to the shot's end
-    static = [(seg["start"] - 0.1, seg["end"] + 0.1) for seg in timing if seg["motion"] in ("static", "video")]
+    if start is not None:          # frozen until the last frame: FFmpeg reports no end (missed before Phase 11)
+        freezes.append((start, duration))
+    animated = any(seg["motion"] == "video" for seg in timing)
+    cards = s["intro_seconds"] if s.get("intro_text") else 0.0
+    if animated:
+        # Phase 11 rework: in an animated film only intentional holds (text cards, a person's choice) and the
+        # intro/outro cards may stand still; any other frozen stretch over 1 s fails QA
+        static = [(seg["start"] + cards - 0.1, seg["end"] + cards + 0.1) for seg in timing if seg.get("hold")]
+    else:   # still-image films (before Phase 11): static stills and held clips are frozen by design
+        static = [(seg["start"] - 0.1, seg["end"] + 0.1) for seg in timing if seg["motion"] in ("static", "video")]
     if s.get("intro_text"):
         static.append((0, s["intro_seconds"] + 0.1))
     if s.get("outro_text"):
         static.append((duration - s["outro_seconds"] - 0.1, duration + 0.1))
     odd = [(a, b) for a, b in freezes if not any(x <= a and b <= y for x, y in static)]
     check("no unexpected frozen picture", not odd,
-          "; ".join(f"frozen {a:.2f}–{b:.2f}s" for a, b in odd[:5]) or "Freezes only on static shots.", "warning",
-          [a for a, _ in odd[:5]])
+          "; ".join(f"frozen {a:.2f}–{b:.2f}s" for a, b in odd[:6]) or
+          ("No frozen stretch outside intentional holds." if animated else "Freezes only on static shots."),
+          "critical" if animated else "warning", [a for a, _ in odd[:6]])
+    body = sum(seg["end"] - seg["start"] for seg in timing) or 1.0
+    moving = sum(seg["video_played"] or 0 for seg in timing if seg["motion"] == "video")
+    camera = sum(seg["end"] - seg["start"] for seg in timing if seg["motion"] not in ("video", "static"))
+    held = sum(seg["end"] - seg["start"] for seg in timing if seg.get("hold"))
+    frozen = sum(b - a for a, b in odd)
+    animation = {"animated": animated, "film_seconds": round(body, 2), "animated_seconds": round(moving, 2),
+                 "camera_motion_seconds": round(camera, 2), "intentional_hold_seconds": round(held, 2),
+                 "unexplained_frozen_seconds": round(frozen, 2), "animated_share": round(moving / body, 3),
+                 "frozen": [{"from": round(a, 2), "to": round(b, 2)} for a, b in odd]}
+    if animated:
+        check("animation coverage", True, f"{moving:.1f} s of {body:.1f} s is animated clip "
+              f"({moving / body:.0%}), {camera:.1f} s still with camera movement, {held:.1f} s intentional hold, "
+              f"{frozen:.1f} s frozen without reason.", "warning")
     peaks = [float(x) for x in re.findall(r"Peak level dB:\s*(-?[\d.]+)", log)]
     peak = max(peaks) if peaks else -120.0
     check("audio not silent", peak > -60, f"Audio peak {peak:.1f} dBFS.")
@@ -554,6 +610,7 @@ def production_qa(tool: dict, path: Path, s: dict, expected: float, timing: list
             if min(b, g1) - max(a, g0) > 1.5]
     check("speech audible where placed", not gaps, "; ".join(gaps[:5]) or "Speech present in every line.", "warning")
     return {"checks": checks, "critical": critical, "warnings": warnings, "passed": not critical,
+            "animation": animation,
             "probe": {"duration": duration, "video": video, "audio": audio,
                       "size": int(info.get("format", {}).get("size", 0) or 0)},
             "recommendations": _recommend(checks)}
@@ -577,6 +634,12 @@ def approve_film(db: Session, project: Project, job_id: str, acknowledge: bool) 
         raise TimelineError("Final render not found.", 404)
     if job.status != "succeeded":
         raise TimelineError("Only a finished render can be approved.")
+    _require_dialogue(db, project)
+    from app.video.review import review_problem
+
+    problem = review_problem(job)
+    if problem and ("still running" in problem or not acknowledge):
+        raise TimelineError(problem, 409 if "still running" in problem else 428)
     qa = job.output.get("qa", {})
     if qa.get("critical"):
         raise TimelineError("Production QA found critical problems: " + " ".join(qa["critical"][:3]))

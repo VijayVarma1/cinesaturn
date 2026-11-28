@@ -51,7 +51,7 @@ const label = (v: string) => v.replaceAll("_", " ");
 function IdentityCard({ identity, busy, onSave, onLock, onUpload, onGenerate, onPick, onClear }: {
   identity: VisualIdentityView;
   busy: boolean;
-  onSave: (fragment: string) => Promise<void>;
+  onSave: (fragment: string, presentation?: string, age?: string) => Promise<void>;
   onLock: (locked: boolean) => Promise<void>;
   onUpload: (file: File) => Promise<void>;
   onGenerate: () => Promise<void>;
@@ -61,6 +61,9 @@ function IdentityCard({ identity, busy, onSave, onLock, onUpload, onGenerate, on
   const fileInput = useRef<HTMLInputElement>(null);
   const [editing, setEditing] = useState(false);
   const [fragment, setFragment] = useState(identity.prompt_fragment);
+  const [presentation, setPresentation] = useState(identity.attributes?.presentation ?? "");
+  const [age, setAge] = useState(identity.attributes?.age ?? "");
+  const character = identity.kind === "character";
   return (
     <div className={`cf-identity ${identity.locked ? "locked" : ""}`}>
       <div className="cf-identity-top">
@@ -71,13 +74,33 @@ function IdentityCard({ identity, busy, onSave, onLock, onUpload, onGenerate, on
           : <span className="cf-brief-pill pending">Unlocked</span>}
       </div>
       {identity.attributes?.appearance && <p className="cf-muted">{identity.attributes.appearance}</p>}
+      {character && !editing && (
+        <p className="cf-identity-who">
+          {identity.attributes?.presentation ? `A ${identity.attributes.presentation.replace("_", "-")}` : "Man, woman, boy or girl not set"}
+          {identity.attributes?.age ? `, ${identity.attributes.age}` : ""}
+        </p>
+      )}
       {identity.warnings?.map((w) => <div key={w} className="cf-err-count">{w}</div>)}
       {editing ? (
         <>
           <textarea rows={3} value={fragment} maxLength={600} onChange={(e) => setFragment(e.target.value)} />
+          {character && (
+            <div className="cf-identity-who-edit">
+              <label>Is a
+                <select aria-label={`${identity.name} is a`} value={presentation} onChange={(e) => setPresentation(e.target.value)}>
+                  <option value="">(choose)</option>
+                  {["man", "woman", "boy", "girl", "non_human", "other"].map((p) => <option key={p} value={p}>{p.replace("_", "-")}</option>)}
+                </select>
+              </label>
+              <label>Age
+                <input aria-label={`${identity.name} age`} value={age} maxLength={40} placeholder="e.g. late 70s" onChange={(e) => setAge(e.target.value)} />
+              </label>
+            </div>
+          )}
           <div className="cf-form-actions">
             <button className="cf-cancel-button" onClick={() => { setEditing(false); setFragment(identity.prompt_fragment); }}>Cancel</button>
-            <button className="primary-button" disabled={busy} onClick={async () => { await onSave(fragment); setEditing(false); }}>Save</button>
+            <button className="primary-button" disabled={busy}
+              onClick={async () => { await onSave(fragment, character ? presentation : undefined, character ? age : undefined); setEditing(false); }}>Save</button>
           </div>
         </>
       ) : (
@@ -90,6 +113,9 @@ function IdentityCard({ identity, busy, onSave, onLock, onUpload, onGenerate, on
               <img src={`${API_URL}/api/assets/${identity.reference.asset_id}/file`} alt={`${identity.name} reference`} />
               <figcaption>Reference · {identity.reference.origin.replaceAll("_", " ")}</figcaption>
             </figure>
+          ) : character ? (
+            <div className="cf-err-count">Portrait required: pick or upload one before this character's shots can be drawn,
+              so they look the same in every shot.</div>
           ) : <small className="cf-muted">No reference image. Shots are generated from the text description only.</small>}
           {(identity.reference_candidates?.length ?? 0) > 0 && (
             <div className="cf-variants">
@@ -263,7 +289,7 @@ export default function StoryboardStudio({ projects, projectsLoading, projectsEr
                 <div className="cf-identity-grid">
                   {state.identities.map((identity) => (
                     <IdentityCard key={`${identity.id}-${identity.version}`} identity={identity} busy={busy}
-                      onSave={(fragment) => act(() => api.editIdentity(effectiveId!, identity.id, fragment))}
+                      onSave={(fragment, presentation, age) => act(() => api.editIdentity(effectiveId!, identity.id, fragment, presentation, age))}
                       onLock={(locked) => act(() => api.lockIdentity(effectiveId!, identity.id, locked))}
                       onUpload={(file) => act(() => api.uploadReference(effectiveId!, identity.id, file))}
                       onGenerate={() => act(() => api.generateReferences(effectiveId!, identity.id))}

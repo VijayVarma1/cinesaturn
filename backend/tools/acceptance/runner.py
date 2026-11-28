@@ -45,16 +45,41 @@ def _same_person(speaker: str, character: str) -> bool:
     return bool(a and b) and (a == b or a in b.split() or b in a.split() or a.split()[0] == b.split()[0])
 
 
+class FileReviewer:
+    """Phase 11 rework: portraits, frames, clips and the finished film are judged by a person, never approved blindly.
+    The runner writes review/pending_<gate>_<n>.json (what to look at, with file paths) and waits for the person's
+    decision_<gate>_<n>.json in the same folder. The decision file names who reviewed."""
+
+    def __init__(self, folder, sleep=time.sleep, timeout: float = 24 * 3600, log=print):
+        self.folder, self.sleep, self.timeout, self.log = Path(folder), sleep, timeout, log
+        self.folder.mkdir(parents=True, exist_ok=True)
+        self.count: dict[str, int] = {}
+
+    def __call__(self, gate: str, payload: dict) -> dict:
+        n = self.count[gate] = self.count.get(gate, 0) + 1
+        pending, decision = self.folder / f"pending_{gate}_{n}.json", self.folder / f"decision_{gate}_{n}.json"
+        pending.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+        self.log(f"  waiting for a person to review {gate} (round {n}): {decision}")
+        start = time.monotonic()
+        while not decision.exists():
+            if time.monotonic() - start > self.timeout:
+                raise GateReached(f"No review decision for {gate} within {self.timeout / 3600:.0f} h.")
+            self.sleep(10)
+        self.sleep(1)
+        return json.loads(decision.read_text(encoding="utf-8"))
+
+
 class Runner:
     def __init__(self, client, scenario: dict, operator_approves: bool = False, poll: float = 3.0,
-                 sleep=time.sleep, log=print, max_wait: float = 1800):
+                 sleep=time.sleep, log=print, max_wait: float = 1800, reviewer=None):
         if not scenario.get("title", "").startswith(PREFIX):
             raise AcceptanceError(f"Scenario titles must start with '{PREFIX}' so test projects are never confused with real ones.")
         self.c, self.s, self.approve_ok = client, scenario, operator_approves
         self.poll, self.sleep, self.log, self.max_wait = poll, sleep, log, max_wait
         self.pid: int | None = None
+        self.reviewer = reviewer
         self.report = {"scenario": scenario["title"], "workflow_id": scenario["workflow_id"], "steps": [],
-                       "checks": [], "gpu": [], "warnings_acknowledged": [], "result": "running"}
+                       "checks": [], "gpu": [], "warnings_acknowledged": [], "reviews": [], "result": "running"}
 
     # ------------------------------------------------------------ http
     def _req(self, method, path, body=None, ok=(200, 201, 202)):
@@ -101,6 +126,23 @@ class Runner:
             raise GateReached(f"Human approval needed: {what}. Re-run with --operator-approves to act as the "
                               "acceptance-test operator, or approve in the app.")
         return fn()
+
+    def ask_person(self, gate: str, payload: dict) -> dict:
+        """A person's decision. Without a reviewer the run stops here: generated portraits, frames and clips are
+        never approved automatically (owner, 2026-11-29)."""
+        if self.reviewer is None:
+            raise GateReached(f"A person must review the {gate}. Run with a reviewer (--review-dir) or review in the app.")
+        decision = self.reviewer(gate, {"project_id": self.pid, "gate": gate, **payload})
+        self.report["reviews"].append({"gate": gate, "reviewer": decision.get("reviewer", "unknown"),
+                                       "decision": {k: v for k, v in decision.items() if k != "reviewer"}})
+        return decision
+
+    def files(self, asset_ids) -> dict:
+        out = {}
+        for aid in asset_ids:
+            a = self.get(f"/api/assets/{aid}")
+            out[aid] = a.get("relative_path")
+        return out
 
     def check(self, name, passed, detail=""):
         self.report["checks"].append({"check": name, "passed": bool(passed), "detail": detail})
@@ -197,6 +239,40 @@ class Runner:
         self.approve("identity lock", lambda: [self.post(self.p(f"/storyboard/identities/{i['id']}/lock"))
                                                for i in st["identities"]])
         return {"identities": [f"{i['kind']}: {i['name']}" for i in st["identities"]], "warnings": warnings}
+
+    def portraits(self):
+        """Every character gets reference portrait candidates; a person picks one per character (or asks for more)."""
+        picked, rounds = {}, 0
+        while True:
+            chars = [i for i in self.get(self.p("/storyboard"))["identities"]
+                     if i["kind"] == "character" and i["locked"] and not i.get("reference")]
+            if not chars:
+                break
+            rounds += 1
+            if rounds > 5:
+                raise AcceptanceError("No portrait was chosen after 5 rounds: " + ", ".join(c["name"] for c in chars))
+            for c in chars:
+                if not [x for x in c["reference_candidates"] if x["status"] != "rejected"] or c["id"] in picked.get("_again", []):
+                    self.post(self.p(f"/storyboard/identities/{c['id']}/reference/generate"), {"count": 3})
+                    self.wait("portrait candidates", lambda: self.get(self.p("/storyboard"))["reference_jobs_running"] == 0,
+                              interval=max(self.poll, 5))
+            chars = [i for i in self.get(self.p("/storyboard"))["identities"] if i["id"] in {c["id"] for c in chars}]
+            payload = {"characters": [{"identity_id": c["id"], "name": c["name"],
+                                       "presentation": c["attributes"].get("presentation"), "age": c["attributes"].get("age"),
+                                       "prompt_fragment": c["prompt_fragment"],
+                                       "candidates": [{"asset_id": x["asset_id"], **{"path": p}}
+                                                      for x in c["reference_candidates"] if x["status"] != "rejected"
+                                                      for p in [self.files([x["asset_id"]])[x["asset_id"]]]]}
+                                      for c in chars],
+                       "decide": {"use": {"<identity_id>": "<asset_id>"}, "again": ["<identity_id> for new candidates"],
+                                  "reviewer": "who looked"}}
+            d = self.ask_person("portraits", payload)
+            for iid, aid in (d.get("use") or {}).items():
+                self.post(self.p(f"/storyboard/identities/{int(iid)}/reference"), {"asset_id": int(aid)})
+                picked[int(iid)] = int(aid)
+            picked["_again"] = [int(x) for x in d.get("again") or []]
+        picked.pop("_again", None)
+        return {"portraits": picked, "rounds": rounds}
 
     def references(self):
         out = []
@@ -299,10 +375,39 @@ class Runner:
                 newest = max((a for a in s["assets"] if a["status"] != "rejected"), key=lambda a: a["variant"], default=None)
                 if newest and newest["status"] != "approved":
                     self.post(f"/api/assets/{newest['id']}/approve", {"note": NOTE})
-        self.approve("images", approve_all)
+        if self.reviewer is not None:
+            self.review_frames()
+        else:
+            self.approve("images", approve_all)
         return {"queued": queued, "seconds": seconds, "text_cards": made,
                 "per_image_s": round(seconds / queued, 1) if queued else None,
                 "assets": [a["id"] for a in assets]}
+
+    def review_frames(self):
+        """A person looks at every frame (faces, people, continuity) and approves one per shot or asks for another."""
+        for rounds in range(1, 7):
+            state = self.get(self.p("/images"))
+            open_shots = [s for s in state["shots"] if not s["approved_asset_id"]]
+            if not open_shots:
+                return
+            payload = {"shots": [{"shot_id": s["shot_id"], "scene": s["scene"], "shot_type": s["shot"]["shot_type"],
+                                  "description": s["shot"].get("description"), "characters": s["shot"].get("characters"),
+                                  "candidates": [{"asset_id": a["id"], "variant": a["variant"], "status": a["status"],
+                                                  "path": self.files([a["id"]])[a["id"]]}
+                                                 for a in s["assets"] if a["status"] != "rejected"]}
+                                 for s in open_shots],
+                       "decide": {"approve": ["<asset_id>"], "reject": {"<asset_id>": "why"},
+                                  "again": ["<shot_id> for a new variant"], "reviewer": "who looked"}}
+            d = self.ask_person("frames", payload)
+            for aid, note in (d.get("reject") or {}).items():
+                self.post(f"/api/assets/{int(aid)}/reject", {"note": note})
+            for aid in d.get("approve") or []:
+                self.post(f"/api/assets/{int(aid)}/approve", {"note": d.get("note") or "Reviewed: same people, no extra faces"})
+            again = d.get("again") or []
+            if again:
+                self.post(self.p("/images/generate"), {"mode": "selected", "shot_ids": again})
+                self.wait("new frames", lambda: self.get(self.p("/images"))["active_jobs"] == 0, interval=max(self.poll, 5))
+        raise AcceptanceError("Frames still unapproved after 6 review rounds.")
 
     def consistency(self):
         if not self.s.get("references"):
@@ -322,14 +427,17 @@ class Runner:
         if not online:
             raise AcceptanceError("No speech engine is online.")
         model = online[0]["model_id"]
-        voices = self.get(f"/api/audio/models/{model}/voices")
-        ids = [v["id"] for v in voices] or [""]
+        # Phase 11 rework: the app matches each character's voice to the character (never rotation); the runner
+        # only checks the result and locks it. A voice that does not fit fails the run before any speech is made.
+        profiles = self.post(self.p("/audio/voices/init"))
+        problems = [p["problem"] for p in profiles if p.get("problem")]
+        self.check("every character has a fitting voice", not problems, "; ".join(problems))
+        if problems:
+            raise AcceptanceError("Voices do not fit the characters: " + "; ".join(problems))
         assigned = {}
-        for n, prof in enumerate(a["profiles"]):     # distinct voices in turn, so speakers can be told apart
-            voice = self.s.get("voice") if n == 0 and self.s.get("voice") else ids[n % len(ids)]
-            assigned[prof["speaker"]] = voice
-            self._req("PUT", self.p(f"/audio/voices/{prof['id']}"),
-                      {"model_id": model, "voice": voice, "speed": 1, "volume": 1, "locked": True})
+        for prof in profiles:
+            assigned[prof["speaker"]] = f"{prof['voice']} ({prof.get('voice_gender') or '?'}, for {prof.get('presentation')})"
+            self._req("PUT", self.p(f"/audio/voices/{prof['id']}"), {"speed": 1, "volume": 1, "locked": True})
         r = self.c.post(self.p("/audio/speech"), json={"mode": "missing"})
         if r.status_code not in (202, 409):
             raise AcceptanceError(f"Speech: {r.status_code} {r.text[:300]}")
@@ -342,65 +450,92 @@ class Runner:
                 if takes and not any(t["status"] == "approved" for t in takes):
                     self.post(f"/api/assets/{max(takes, key=lambda t: t['variant'])['id']}/approve", {"note": NOTE})
         self.approve("speech takes", approve_takes)
+        heard = [f"{ln['key']} ({ln['speaker']}): sounds {t['spec'].get('voice_heard')}"
+                 for ln in self.get(self.p("/audio"))["lines"] for t in ln["takes"] if t["status"] == "approved"
+                 for want in [{"man": "male", "boy": "male", "woman": "female", "girl": "female"}.get(
+                     next((p["presentation"] for p in profiles if p["speaker"] == ln["speaker"]), ""))]
+                 if want and t["spec"].get("voice_heard") in ("male", "female") and t["spec"]["voice_heard"] != want]
+        self.check("every approved take sounds like its character", not heard, "; ".join(heard))
         return {"engine": model, "voices": assigned, "lines": len(lines)}
 
     def video(self):
-        """Phase 11: animate some shots and make one lip-sync clip, as the scenario's "video" block asks.
-
-        {"movement": N, "lipsync": 1}. Movement takes the first N non-card shots with an approved frame;
-        lip sync takes a dialogue line whose speaker appears in a shot of the same scene (never a narrator)."""
-        want = self.s.get("video") or {}
+        """Phase 11: every shot moves. Non-speaking shots get movement clips, every speaking shot a lip-sync clip of
+        its lines (Dialogue coverage). A person reviews every clip; the app has already rejected clips that bring in
+        an unplanned person or change a face."""
         st = self.get(self.p("/video"))
         blocked = {m: r for m, r in (st.get("unavailable") or {}).items() if r}
         if blocked:
             raise AcceptanceError("Video generation unavailable: " + "; ".join(f"{m}: {r}" for m, r in blocked.items()))
-        shots = [s for s in st["shots"] if s["shot_type"] != "text_card" and s["image_asset_id"]]
-        lip = None
-        if want.get("lipsync"):
-            for line in st["lines"]:
-                speaker = (line.get("speaker") or "").strip().lower()
-                if not speaker or line.get("category") == "narration" or speaker in ("narrator", "voice-over", "voiceover"):
-                    continue
-                # best face for lip sync: the speaker alone, close; then medium; then any shot showing them
-                rank = {"close_up": 0, "extreme_close_up": 0, "medium_close_up": 0, "medium": 1}
-                fits = [s for s in shots if s["scene"] == line.get("scene")
-                        and any(_same_person(speaker, str(c)) for c in s["characters"])]
-                shot = min(fits, key=lambda s: (len(s["characters"]) != 1, rank.get(s["shot_type"], 2)), default=None)
-                if shot:
-                    lip = (shot, line)
-                    break
-            self.check("a dialogue shot for lip sync", lip is not None,
-                       "" if lip else "no approved dialogue line whose speaker is in a shot of the same scene")
-        moving = [s for s in shots if not lip or s["shot_id"] != lip[0]["shot_id"]][: int(want.get("movement", 0))]
-        limit = max(self.max_wait, 1200 * (len(moving) + (1 if lip else 0)))
-        t = time.monotonic()
-        queued = 0
-        if moving:
-            queued += self.post(self.p("/video/generate"), {"mode": "selected",
-                                                            "shot_ids": [s["shot_id"] for s in moving]})["queued"]
-            self.wait("movement clips", lambda: self.get(self.p("/video"))["active_jobs"] == 0,
-                      interval=max(self.poll, 10), limit=limit)
-        if lip:
-            queued += self.post(self.p("/video/lipsync"), {"shot_id": lip[0]["shot_id"],
-                                                           "speech_asset_id": lip[1]["asset_id"]})["queued"]
-            self.wait("lip-sync clip", lambda: self.get(self.p("/video"))["active_jobs"] == 0,
-                      interval=max(self.poll, 10), limit=limit)
+        cov = self.get(self.p("/video/dialogue"))
+        uncovered = [f"{r['line_key']} ({r['speaker']}): {r['reason']}" for r in cov["lines"]
+                     if r["mode"] == "lipsync" and not r["shot_id"]]
+        self.check("every dialogue line has a shot showing its speaker", not uncovered, "; ".join(uncovered))
+        if uncovered:
+            raise AcceptanceError("Dialogue is not covered: " + "; ".join(uncovered))
+        t, queued = time.monotonic(), 0
+        limit = max(self.max_wait, 600 * len(st["shots"]))
+        r = self.c.post(self.p("/video/generate"), json={"mode": "missing"})
+        if r.status_code == 202:
+            queued += r.json()["queued"]
+        self.wait("movement clips", lambda: self.get(self.p("/video"))["active_jobs"] == 0, interval=max(self.poll, 10),
+                  limit=limit)
+        r = self.c.post(self.p("/video/lipsync-all"))
+        skipped = r.json().get("skipped", []) if r.status_code == 202 else []
+        if r.status_code == 202:
+            queued += r.json()["queued"]
+        self.wait("lip-sync clips", lambda: self.get(self.p("/video"))["active_jobs"] == 0, interval=max(self.poll, 10),
+                  limit=limit)
+        self.check("every speaking shot could be lip-synced", not skipped, "; ".join(skipped))
         seconds = round(time.monotonic() - t, 1)
+        rounds = self.review_clips(limit)
+        cov = self.get(self.p("/video/dialogue"))
+        self.check("dialogue coverage complete", cov["complete"], "; ".join(cov["blocking"][:6]))
         st = self.get(self.p("/video"))
-        wanted = {s["shot_id"] for s in moving} | ({lip[0]["shot_id"]} if lip else set())
-        made = {s["shot_id"]: s for s in st["shots"] if s["shot_id"] in wanted}
-        failed = [sid for sid, s in made.items() if not s["clips"]]
-        self.check("every video job produced a clip", not failed, ", ".join(failed))
-
-        def approve_clips():
-            for s in made.values():
-                newest = max((c for c in s["clips"] if c["status"] != "rejected"), key=lambda c: c["variant"], default=None)
-                if newest and newest["status"] != "approved":
-                    self.post(f"/api/assets/{newest['id']}/approve", {"note": NOTE})
-        self.approve("video clips", approve_clips)
+        moving = [s for s in st["shots"] if s["shot_type"] != "text_card"]
+        self.check("every shot has an approved clip", all(s["approved_clip_id"] for s in moving),
+                   ", ".join(s["shot_id"] for s in moving if not s["approved_clip_id"]))
+        auto_rejected = [c for s in st["shots"] for c in s["clips"] if (c.get("review_note") or "").startswith("Automatic check")]
         return {"queued": queued, "seconds": seconds, "per_clip_s": round(seconds / queued, 1) if queued else None,
-                "movement": [s["shot_id"] for s in moving],
-                "lipsync": {"shot": lip[0]["shot_id"], "line": lip[1]["asset_id"]} if lip else None}
+                "review_rounds": rounds, "auto_rejected": [{"clip": c["id"], "shot": c["shot_id"], "why": c["review_note"]}
+                                                          for c in auto_rejected],
+                "lipsync_shots": cov["summary"]["lipsync_shots"]}
+
+    def review_clips(self, limit) -> int:
+        for rounds in range(1, 7):
+            st = self.get(self.p("/video"))
+            todo = [s for s in st["shots"] if s["shot_type"] != "text_card" and not s["approved_clip_id"]]
+            if not todo:
+                return rounds - 1
+            payload = {"shots": [{"shot_id": s["shot_id"], "characters": s["characters"], "description": s["description"],
+                                  "speaks": [f"{x['speaker']}: {x['text']}" for x in s["speaks"]],
+                                  "frame_path": self.files([s["image_asset_id"]])[s["image_asset_id"]] if s["image_asset_id"] else None,
+                                  "clips": [{"clip_id": c["id"], "mode": c["mode"], "status": c["status"], "seconds": c["seconds"],
+                                             "path": self.files([c["id"]])[c["id"]], "qa": c.get("qa"),
+                                             "review_note": c.get("review_note")} for c in s["clips"]]}
+                                 for s in todo],
+                       "decide": {"approve": ["<clip_id>"], "approve_flagged": ["<clip_id> watched despite a flag"],
+                                  "reject": {"<clip_id>": "why"}, "again": ["<shot_id> for a new clip"],
+                                  "reviewer": "who looked"}}
+            d = self.ask_person("clips", payload)
+            for cid, note in (d.get("reject") or {}).items():
+                self.post(f"/api/assets/{int(cid)}/reject", {"note": note})
+            for cid in d.get("approve") or []:
+                self.post(f"/api/assets/{int(cid)}/approve", {"note": d.get("note") or "Reviewed: watched the clip"})
+            for cid in d.get("approve_flagged") or []:
+                self.post(f"/api/assets/{int(cid)}/reset")
+                self.post(f"/api/assets/{int(cid)}/approve", {"note": "Watched despite the automatic flag",
+                                                              "acknowledge_flags": True})
+            again = d.get("again") or []
+            speaking = {s["shot_id"] for s in st["shots"] if s["speaks"]}
+            move = [x for x in again if x not in speaking]
+            if move:
+                self.post(self.p("/video/generate"), {"mode": "selected", "shot_ids": move})
+            if any(x in speaking for x in again):
+                self.c.post(self.p("/video/lipsync-all"))
+            if again:
+                self.wait("new clips", lambda: self.get(self.p("/video"))["active_jobs"] == 0,
+                          interval=max(self.poll, 10), limit=limit)
+        raise AcceptanceError("Clips still unapproved after 6 review rounds.")
 
     def timeline(self):
         tl = self.post(self.p("/timeline/generate"), {})
@@ -411,7 +546,9 @@ class Runner:
         self.check("native framing (no crop)", tl["content"]["framing"] == "fill", tl["content"]["framing"])
         if self.s.get("video"):
             used = [c["shot_id"] for c in tl["content"]["clips"] if c.get("video_asset_id") and c.get("use_video", True)]
+            still = [c["shot_id"] for c in tl["content"]["clips"] if not c.get("video_asset_id") and not c.get("hold")]
             self.check("approved clips used in the timeline", bool(used), ", ".join(used))
+            self.check("no shot left as a still", not still, ", ".join(still))
         self.report["timeline_id"] = tl["id"]
         self.approve("timeline", lambda: self.ack(self.p(f"/timeline/{tl['id']}/approve"), "timeline"))
         return {"clips": len(tl["content"]["clips"]), "seconds": tl["validation"]["duration"],
@@ -442,6 +579,24 @@ class Runner:
                    done["settings"]["profile"])
         if exp.get("subtitles"):
             self.check("subtitles in the film", done["settings"]["subtitles"] != "none", done["settings"]["subtitles"])
+        anim = qa.get("animation")
+        if anim and anim.get("animated"):
+            self.check("no unexplained frozen picture", not anim["unexplained_frozen_seconds"],
+                       f"{anim['animated_seconds']} s of {anim['film_seconds']} s animated; frozen: {anim['frozen']}")
+        if self.reviewer is not None:
+            review = self.wait("film review", lambda: (r := next(x for x in self.get(self.p("/timeline"))["renders"]
+                                                                  if x["id"] == job["id"])) and
+                               ((r.get("output") or {}).get("review") or {"status": "done"}).get("status") == "done" and r,
+                               interval=max(self.poll, 10))
+            findings = ((review.get("output") or {}).get("review") or {}).get("findings", [])
+            self.check("film review: right person speaking every line", not findings, "; ".join(findings))
+            d = self.ask_person("film", {"path": out.get("relative_path") or done.get("relative_path"),
+                                     "findings": findings, "animation": anim,
+                                     "review_lines": ((review.get("output") or {}).get("review") or {}).get("lines"),
+                                     "decide": {"approve": "true/false", "note": "what you saw", "reviewer": "who watched"}})
+            if not d.get("approve"):
+                self.report["film_rejected"] = d.get("note")
+                raise GateReached(f"The reviewer did not accept the film: {d.get('note')}")
         self.approve("final film", lambda: self.ack(self.p(f"/renders/{job['id']}/approve"), "final film"))
         return {"profile": done["settings"]["profile"], "seconds": out.get("duration"), "bytes": out.get("size"),
                 "video": f"{out['video']['width']}x{out['video']['height']}", "subtitles": done["settings"]["subtitles"],
@@ -542,10 +697,10 @@ class Runner:
         self.brief()
         return {"stage_changes": len(changes)}
 
-    STEPS = ["create", "brief", "concepts", "plan", "screenplay", "identities", "references", "storyboard", "images",
+    STEPS = ["create", "brief", "concepts", "plan", "screenplay", "identities", "portraits", "references", "storyboard", "images",
              "consistency", "speech", "video", "timeline", "mix", "final", "sync"]
     LFI_STEPS = ["create", "documents", "extract", "review", "record", "lfi_brief", "narrative", "screenplay",
-                 "lfi_identities", "storyboard", "images", "speech", "video", "timeline", "mix", "final", "sync"]
+                 "lfi_identities", "portraits", "storyboard", "images", "speech", "video", "timeline", "mix", "final", "sync"]
 
     def run(self) -> dict:
         self.report["started"] = time.strftime("%Y-%m-%dT%H:%M:%S")
@@ -556,6 +711,9 @@ class Runner:
                 if name == "video" and not self.s.get("video"):
                     continue
                 self.step(name, getattr(self, name))
+                if name == self.s.get("stop_after"):
+                    self.report["stopped_after"] = name      # staged tests (Phase 11.7) end early on purpose
+                    break
             failed = [c for c in self.report["checks"] if not c["passed"]]
             self.report["result"] = "passed" if not failed else "checks_failed"
         except GateReached:
@@ -585,11 +743,14 @@ def main():
     ap.add_argument("--operator-approves", action="store_true",
                     help="Act as the acceptance-test operator and give the approvals in this test project.")
     ap.add_argument("--out", default="data/test_output/acceptance")
+    ap.add_argument("--review-dir", default=None,
+                    help="Folder where a person reviews portraits, frames, clips and the film (pending_/decision_ files).")
     args = ap.parse_args()
     scenario = json.loads(Path(args.scenario).read_text(encoding="utf-8"))
     scenario["_dir"] = str(Path(args.scenario).resolve().parent)   # documents are relative to the scenario file
     with httpx.Client(base_url=args.base_url, timeout=120) as client:
-        report = Runner(client, scenario, operator_approves=args.operator_approves).run()
+        reviewer = FileReviewer(args.review_dir) if args.review_dir else None
+        report = Runner(client, scenario, operator_approves=args.operator_approves, reviewer=reviewer).run()
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     stem = f"{scenario['workflow_id']}_{time.strftime('%Y%m%d-%H%M%S')}"

@@ -133,6 +133,109 @@ def ensure_profiles(db: Session, project: Project, speakers: list[str]) -> dict[
     return have
 
 
+# ---------------------------------------------------------------- character-linked voices (Phase 11 rework)
+
+VOICE_GENDER = {"man": "male", "boy": "male", "woman": "female", "girl": "female"}
+NARRATOR = "NARRATOR"
+
+
+def speaker_key(name: str) -> str:
+    """'THE KEEPER' and 'Keeper (V.O.)' -> 'keeper'."""
+    key = re.sub(r"\(.*?\)", " ", (name or "").lower())
+    return " ".join(w for w in re.findall(r"[a-z0-9']+", key) if w not in ("the", "a", "an"))
+
+
+def character_for(db: Session, project_id: int, speaker: str):
+    """The locked character identity a screenplay speaker is (exact name first, then a forgiving match)."""
+    from app.models.storyboard import VisualIdentity
+
+    chars = list(db.scalars(select(VisualIdentity).where(VisualIdentity.project_id == project_id,
+                                                         VisualIdentity.kind == "character")))
+    key = speaker_key(speaker)
+    exact = [c for c in chars if speaker_key(c.name) == key]
+    if exact:
+        return exact[0]
+    loose = [c for c in chars if key and (key in speaker_key(c.name).split() or speaker_key(c.name) in key.split())]
+    return loose[0] if len(loose) == 1 else None
+
+
+def voice_gender(voice: dict | None) -> str:
+    g = str((voice or {}).get("gender") or "").strip().lower()
+    return "male" if g.startswith("male") else "female" if g.startswith("female") else ""
+
+
+def _voices_for(model_id: str, cache: dict) -> list[dict]:
+    if model_id not in cache:
+        try:
+            cache[model_id] = model_voices(model_id)
+        except AudioError:
+            cache[model_id] = []
+    return cache[model_id]
+
+
+def voice_problem(p: VoiceProfile) -> str | None:
+    """Why this voice does not fit the character (None = fine). A voice a person chose is reported, not refused."""
+    if p.speaker == NARRATOR or (p.presentation or "") in ("", "non_human", "other", "narrator"):
+        return None if p.voice or p.speaker == NARRATOR else f"{p.speaker}: no voice chosen."
+    if not p.voice:
+        want = VOICE_GENDER.get(p.presentation or "")
+        return f"{p.speaker} is a {p.presentation}: no {want or 'suitable'} voice is installed for {p.model_id}. " \
+               "Install one (Windows: Settings → Time & language → Speech) or choose a voice manually."
+    want = VOICE_GENDER.get(p.presentation or "")
+    if want and p.voice_gender and p.voice_gender != want:
+        return f"{p.speaker} is a {p.presentation} but the voice '{p.voice}' is {p.voice_gender}."
+    return None
+
+
+def assign_voices(db: Session, project: Project) -> list[str]:
+    """Link every voice to its character and pick a matching voice (presentation -> voice gender).
+
+    Never rotates voices: a character gets a voice of its own gender, a different one from other characters when
+    the engine has enough. A voice a person chose (source 'user') or a locked voice is kept as it is."""
+    cache: dict = {}
+    profiles = list(db.scalars(select(VoiceProfile).where(VoiceProfile.project_id == project.id)
+                               .order_by(VoiceProfile.id)))
+    taken: dict[str, set] = {}
+    for p in profiles:
+        identity = character_for(db, project.id, p.speaker) if p.speaker != NARRATOR else None
+        if identity is not None:
+            p.identity_id = identity.id
+            p.presentation = (identity.attributes or {}).get("presentation") or p.presentation or ""
+        elif p.speaker == NARRATOR:
+            p.presentation = "narrator"
+        voices = _voices_for(p.model_id, cache)
+        current = next((v for v in voices if v.get("id") == p.voice), None)
+        if current is not None:
+            p.voice_gender = voice_gender(current) or p.voice_gender
+            p.language = p.language or current.get("culture") or None
+        if p.voice and (p.locked or p.source == "user"):
+            taken.setdefault(p.model_id, set()).add(p.voice)
+    for p in profiles:
+        if p.locked or p.source == "user":
+            continue
+        voices = _voices_for(p.model_id, cache)
+        want = VOICE_GENDER.get(p.presentation or "")
+        fitting = [v for v in voices if not want or voice_gender(v) == want]
+        if not fitting:
+            p.voice, p.voice_gender, p.source = "", None, "auto"
+            continue
+        used = taken.setdefault(p.model_id, set())
+        pick = next((v for v in fitting if v.get("id") not in used), fitting[0])
+        p.voice, p.voice_gender, p.source = pick.get("id") or "", voice_gender(pick) or None, "auto"
+        p.language = pick.get("culture") or p.language
+        if p.speaker != NARRATOR:
+            used.add(p.voice)
+    db.commit()
+    return [m for p in profiles if (m := voice_problem(p))]
+
+
+def serialize_profile(p: VoiceProfile) -> dict:
+    return {"id": p.id, "speaker": p.speaker, "model_id": p.model_id, "voice": p.voice, "speed": p.speed,
+            "pitch": p.pitch, "volume": p.volume, "locked": p.locked, "identity_id": p.identity_id,
+            "presentation": p.presentation, "language": p.language, "accent": p.accent, "style": p.style,
+            "voice_gender": p.voice_gender, "source": p.source or "auto", "problem": voice_problem(p)}
+
+
 def update_profile(db: Session, project: Project, profile_id: int, data: dict) -> VoiceProfile:
     _require_unlocked(db, project)
     p = db.get(VoiceProfile, profile_id)
@@ -142,9 +245,13 @@ def update_profile(db: Session, project: Project, profile_id: int, data: dict) -
         raise AudioError("This voice is locked. Unlock it to change it (generated lines keep their recorded voice).")
     if "model_id" in data and data["model_id"] not in {m["model_id"] for m in speech_models()}:
         raise AudioError("Unknown speech model.", 422)
-    for key in ("model_id", "voice", "speed", "pitch", "volume", "locked"):
+    for key in ("model_id", "voice", "speed", "pitch", "volume", "locked", "language", "accent", "style"):
         if key in data and data[key] is not None:
             setattr(p, key, data[key])
+    if data.get("voice") is not None or data.get("model_id") is not None:
+        p.source = "user"                       # a person chose this voice: kept as it is, mismatches reported
+        match = next((v for v in _voices_for(p.model_id, {}) if v.get("id") == p.voice), None)
+        p.voice_gender = voice_gender(match) or None
     if data.get("unlock"):
         p.locked = False
     db.commit()
@@ -178,6 +285,13 @@ def start_speech(db: Session, project: Project, keys: list[str] | None, mode: st
     if not targets:
         raise AudioError("Every line already has audio. Select lines to make new takes.")
     profiles = ensure_profiles(db, project, sorted({by_key[k]["speaker"] for k in targets}))
+    # Phase 11 rework: a character speaks with a voice that fits them, never a rotated one
+    if any(not prof.voice or (prof.identity_id is None and prof.speaker != NARRATOR) for prof in profiles.values()):
+        assign_voices(db, project)
+    blocked = [m for sp in sorted({by_key[k]["speaker"] for k in targets})
+               if (m := voice_problem(profiles[sp])) and profiles[sp].source != "user"]
+    if blocked:
+        raise AudioError("Fix the voices first: " + " ".join(blocked))
     models = {m.id: m for m in get_config().models}
     ids = []
     for key in targets:
@@ -193,6 +307,7 @@ def start_speech(db: Session, project: Project, keys: list[str] | None, mode: st
         job = GenerationJob(id=str(uuid.uuid4()), project_id=project.id, task=SPEECH_TASK, provider_id=model.provider,
                             model_id=model.id, status="queued",
                             request={"line": ln, "variant": variant, "voice": prof.voice,
+                                     "voice_gender": prof.voice_gender, "presentation": prof.presentation,
                                      "settings": {"speed": prof.speed, "pitch": prof.pitch, "volume": prof.volume}})
         db.add(job)
         ids.append(job.id)
@@ -236,6 +351,10 @@ def _run_one(db: Session, job: GenerationJob) -> None:
     out = folder / f"{ln['key']}_v{req['variant']:02d}.wav"
     result = get_provider(model.provider).synthesize(ln["text"], req["voice"] or None, req["settings"], out)
     info = wav_info(out)
+    from app.video.review import pitch_hz, voice_range
+
+    info["pitch_hz"] = pitch_hz(out)                 # Phase 11: what the voice actually sounds like
+    info["voice_heard"] = voice_range(info["pitch_hz"])
     if info["duration"] <= 0:
         raise ProviderError("The speech engine wrote an empty file.", code="invalid_output")
     data = out.read_bytes()
@@ -245,7 +364,9 @@ def _run_one(db: Session, job: GenerationJob) -> None:
         sha256=hashlib.sha256(data).hexdigest(), width=None, height=None, job_id=job.id,
         spec={"category": ln["kind"], "text": ln["text"], "speaker": ln["speaker"], "scene": ln["scene"],
               "screenplay_id": ln["screenplay_id"], "element": ln["element"], "parenthetical": ln["parenthetical"],
-              "duration": info["duration"]},
+              "duration": info["duration"], "voice": req["voice"] or None,
+              "voice_gender": req.get("voice_gender"), "presentation": req.get("presentation"),
+              "pitch_hz": info["pitch_hz"], "voice_heard": info["voice_heard"]},
         generation={"provider": model.provider, "model": model.id, "voice": req["voice"] or "(engine default)",
                     "settings": req["settings"], "engine": result, **info},
     ))
@@ -352,8 +473,7 @@ def state(db: Session, project: Project) -> dict:
                            if ln["key"] in jobs else None)} for ln in line_list],
         "approved_lines": len(approved),
         "speakers": sorted({ln["speaker"] for ln in line_list}),
-        "profiles": [{"id": p.id, "speaker": p.speaker, "model_id": p.model_id, "voice": p.voice, "speed": p.speed,
-                      "pitch": p.pitch, "volume": p.volume, "locked": p.locked} for p in profiles],
+        "profiles": [serialize_profile(p) for p in profiles],
         "imported": [serialize_audio(a) for a in imported],
         "active_jobs": len(_active(db, project.id)),
         "categories": CATEGORIES, "licences": LICENCES,

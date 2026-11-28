@@ -33,6 +33,7 @@ from app.storyboard.schemas import (
     Shot,
     ShotList,
     SPEC_ASSEMBLY,
+    PRESENTATIONS,
     build_image_spec,
     check_shots,
     identity_json_schema,
@@ -59,10 +60,32 @@ _PRESENTATION = re.compile(
     r"child|infant|baby|teenager|robot|android|creature|animal|object|toy|vehicle)\b", re.IGNORECASE)
 
 
+_WORDS = {"man": ("man", "male", "gentleman"), "woman": ("woman", "female", "lady"), "boy": ("boy",), "girl": ("girl",),
+          "non_human": ("robot", "android", "creature", "animal", "object", "toy", "vehicle")}
+
+
+def normalise_presentation(value: str, fragment: str = "") -> str:
+    """A valid presentation: the given one, else the first presentation word in the character's prompt text."""
+    value = (value or "").strip().lower().replace("-", "_").replace(" ", "_")
+    if value in PRESENTATIONS:
+        return value
+    head = " ".join(re.findall(r"[a-z]+", (fragment or "").lower())[:12])
+    for key, words in _WORDS.items():
+        if any(re.search(rf"\b{w}\b", head) for w in words):
+            return key
+    return ""
+
+
 def identity_warnings(identity: VisualIdentity) -> list[str]:
     """Deterministic checks on what an identity's image-prompt text leaves the image model to guess."""
     if identity.kind != "character":
         return []
+    presentation = (identity.attributes or {}).get("presentation")
+    if presentation and presentation not in ("non_human", "other"):
+        said = normalise_presentation("", identity.prompt_fragment)
+        if said and said != presentation:
+            return [f"{identity.name}: presentation is '{presentation}' but the image prompt says '{said}'. "
+                    "Make them agree, or images and the voice will not match."]
     prompt_text = fit(identity.prompt_fragment or "", BUDGET["character"])
     if not _PRESENTATION.search(prompt_text):
         return [f"{identity.name}: the image prompt never states whether this is a man, woman, child or other "
@@ -152,6 +175,11 @@ def start_identities(db: Session, project: Project) -> GenerationJob:
           "A character's prompt_fragment must say right after the name whether this is a man, woman, boy, girl "
           "(or an animal, creature, robot or object), e.g. 'MARA: a woman in her 40s, ...'. Take it from the screenplay; "
           "if the screenplay does not say, choose one and keep it.\n"
+          # Phase 11 (owner review of project #22): the keeper was a woman in one shot and a man in the next, and
+          # spoke with a male voice. Presentation and age are now structured: images, voices and checks use them.
+          "For every character also give presentation (exactly one of: man, woman, boy, girl, non_human, other) "
+          "and age (e.g. 'late 70s', 'early 20s'); they must agree with the prompt_fragment. For locations and "
+          "props give presentation '' and age ''.\n"
           "Include recurring props that appear in more than one scene (e.g. a logbook, a lantern), if any.\n"
         + (f"Already locked (do not change, but you may omit them): {', '.join(sorted(locked))}\n" if locked else "")
         + "Rules:\n" + "\n".join(f"- {r}" for r in config.identity_rules)
@@ -202,6 +230,9 @@ def run_identity_job(job_id: str, session_factory=SessionLocal) -> None:
             current = existing.get((p.kind, p.name))
             attributes = {"appearance": p.appearance, "details": p.details, "palette": p.palette,
                           "distinguishing_features": p.distinguishing_features}
+            if p.kind == "character":
+                attributes["presentation"] = normalise_presentation(p.presentation, p.prompt_fragment)
+                attributes["age"] = p.age.strip()[:40]
             if current is None:
                 db.add(VisualIdentity(project_id=job.project_id, kind=p.kind, name=p.name, attributes=attributes,
                                       prompt_fragment=p.prompt_fragment, reference_asset_ids=[], source="ai"))
@@ -228,6 +259,12 @@ def update_identity(db: Session, project: Project, identity_id: int, data: dict)
         raise StoryboardError("The prompt fragment must be 5–600 characters.", 422)
     attributes = {k: str(data.get(k, identity.attributes.get(k, "")))[:500]
                   for k in ("appearance", "details", "palette", "distinguishing_features")}
+    if identity.kind == "character":
+        presentation = data.get("presentation", identity.attributes.get("presentation", ""))
+        if presentation and presentation not in PRESENTATIONS:
+            raise StoryboardError(f"presentation must be one of: {', '.join(PRESENTATIONS)}.", 422)
+        attributes["presentation"] = presentation or normalise_presentation("", fragment)
+        attributes["age"] = str(data.get("age", identity.attributes.get("age", "")))[:40]
     identity.attributes, identity.prompt_fragment = attributes, fragment
     identity.version += 1
     identity.source = "user"
@@ -491,7 +528,8 @@ def regenerate_failed(db: Session, project: Project, storyboard_id: int) -> None
 
 def _identity_map(db: Session, project_id: int) -> dict[str, dict]:
     return {i.name: {"id": i.id, "kind": i.kind, "name": i.name, "version": i.version,
-                     "prompt_fragment": i.prompt_fragment, "reference_asset_ids": i.reference_asset_ids or []}
+                     "prompt_fragment": i.prompt_fragment, "reference_asset_ids": i.reference_asset_ids or [],
+                     "presentation": (i.attributes or {}).get("presentation", ""), "age": (i.attributes or {}).get("age", "")}
             for i in identities(db, project_id) if i.locked}
 
 

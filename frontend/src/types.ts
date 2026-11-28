@@ -332,7 +332,8 @@ export type VisualIdentityView = {
   id: number;
   kind: "character" | "location" | "prop";
   name: string;
-  attributes: { appearance?: string; details?: string; palette?: string; distinguishing_features?: string };
+  attributes: { appearance?: string; details?: string; palette?: string; distinguishing_features?: string;
+    presentation?: string; age?: string };   // Phase 11: characters (man, woman, boy, girl, non_human, other)
   prompt_fragment: string;
   locked: boolean;
   version: number;
@@ -573,7 +574,15 @@ export type RenderJobView = {
   settings: Record<string, unknown>;
   output: {
     duration?: number; size?: number; expected_duration?: number; sha256?: string; video?: { codec_name?: string };
-    qa?: { passed: boolean; critical: string[]; warnings: string[]; recommendations: string[]; checks: { check: string; passed: boolean; detail: string; at: number[] | null }[] };
+    qa?: { passed: boolean; critical: string[]; warnings: string[]; recommendations: string[]; checks: { check: string; passed: boolean; detail: string; at: number[] | null }[];
+      // Phase 11 rework: how much of the film actually moves
+      animation?: { animated: boolean; film_seconds: number; animated_seconds: number; camera_motion_seconds: number;
+        intentional_hold_seconds: number; unexplained_frozen_seconds: number; animated_share: number;
+        frozen: { from: number; to: number }[] } };
+    // Phase 11 rework: frames of the rendered film at every spoken line, checked against speaker and voice
+    review?: { status: "running" | "done"; findings?: string[];
+      lines?: { line_key: string; speaker: string; at: number; expected_presentation: string | null; voice: string | null;
+        pitch_hz: number | null; voice_heard: string; flags: string[]; frames?: { relative_path: string }[] }[] };
   };
   approved_at: string | null;
   error: string | null;
@@ -611,7 +620,12 @@ export type AudioTake = {
   duration: number | null;
 };
 
-export type VoiceProfileView = { id: number; speaker: string; model_id: string; voice: string; speed: number; pitch: number; volume: number; locked: boolean };
+export type VoiceProfileView = {
+  id: number; speaker: string; model_id: string; voice: string; speed: number; pitch: number; volume: number; locked: boolean;
+  // Phase 11 rework: the character this voice speaks for, and what the voice is
+  identity_id?: number | null; presentation?: string | null; language?: string | null; accent?: string | null;
+  style?: string | null; voice_gender?: string | null; source?: "auto" | "user"; problem?: string | null;
+};
 
 export type MixClip = {
   id: string; track: string; asset_id: number | null; asset_sha256: string | null; start: number; trim_in: number;
@@ -763,6 +777,10 @@ export type VideoClip = {
   review_note: string;
   created_at: string;
   reviewed_at: string | null;
+  // Phase 11 rework: every line the clip speaks, and the automatic continuity check of the clip
+  speech_lines?: { asset_id: number; line_key: string; offset: number; duration: number; text: string | null }[] | null;
+  qa?: { status: "checked" | "unavailable"; flags?: string[]; notes?: string[]; detail?: string;
+    answers?: Record<string, unknown> } | null;
 };
 
 export type VideoShot = {
@@ -777,6 +795,28 @@ export type VideoShot = {
   clips: VideoClip[];
   approved_clip_id: number | null;
   job: { id: string; status: string; mode: string | null; error: string | null } | null;
+  speaks?: { line_key: string; speaker: string; text: string; take: { asset_id: number; duration: number | null } | null }[];
+};
+
+export type DialogueLine = {
+  line_key: string; scene: number; kind: string; speaker: string; text: string;
+  mode: "lipsync" | "voice_over"; shot_id: string | null; reason: string; shot_type: string | null;
+  shot_characters: string[];
+  voice: { voice: string; voice_gender: string | null; presentation: string | null; language: string | null;
+    accent: string | null; style: string | null; source: string } | null;
+  take: { asset_id: number; duration: number | null; pitch_hz?: number | null; voice_heard?: string | null } | null;
+  lipsync: { status: string; clip_id?: number | null; error?: string; flags?: string[] };
+  problems: string[];
+};
+
+export type DialogueCoverage = {
+  storyboard: { id: number; version: number };
+  lines: DialogueLine[];
+  summary: { lines: number; lipsync: number; voice_over: number; lipsync_approved: number; uncovered: number;
+    lipsync_shots: string[] };
+  required: boolean;
+  complete: boolean;
+  blocking: string[];
 };
 
 export type SpeechLine = {
@@ -803,4 +843,6 @@ export type VideoState = {
   active_jobs?: number;
   approved_count?: number;
   clip_count?: number;
+  dialogue?: { summary: DialogueCoverage["summary"] | Record<string, never>; complete: boolean; required: boolean;
+    blocking: string[] };
 };

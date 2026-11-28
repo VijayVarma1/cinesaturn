@@ -14,6 +14,7 @@ import type {
   ImageAsset,
   ImageState,
   VideoState,
+  DialogueCoverage,
   AssetDetail,
   AssetLibraryPage,
   EditingState,
@@ -232,10 +233,11 @@ export const api = {
   storyboardState: (projectId: number) => request<StoryboardState>(`/api/projects/${projectId}/storyboard`),
   proposeIdentities: (projectId: number) =>
     request<StoryboardState>(`/api/projects/${projectId}/storyboard/identities/propose`, { method: "POST" }),
-  editIdentity: (projectId: number, identityId: number, promptFragment: string) =>
+  editIdentity: (projectId: number, identityId: number, promptFragment: string, presentation?: string, age?: string) =>
     request<StoryboardState>(`/api/projects/${projectId}/storyboard/identities/${identityId}`, {
       method: "PUT",
-      body: JSON.stringify({ prompt_fragment: promptFragment }),
+      body: JSON.stringify({ prompt_fragment: promptFragment, ...(presentation !== undefined ? { presentation } : {}),
+        ...(age !== undefined ? { age } : {}) }),
     }),
   setReference: (projectId: number, identityId: number, assetId: number, crop?: number[]) =>
     request<StoryboardState>(`/api/projects/${projectId}/storyboard/identities/${identityId}/reference`, {
@@ -299,13 +301,22 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ mode, shot_ids: shotIds ?? null, prompts: prompts ?? null }),
     }),
-  lipSync: (projectId: number, shotId: string, speechAssetId: number, prompt = "") =>
+  lipSync: (projectId: number, shotId: string, speechAssetId: number | null = null, prompt = "") =>
     request<{ queued: number; job_ids: string[] }>(`/api/projects/${projectId}/video/lipsync`, {
       method: "POST",
       body: JSON.stringify({ shot_id: shotId, speech_asset_id: speechAssetId, prompt }),
     }),
-  reviewAsset: (assetId: number, decision: "approve" | "reject" | "reset", note = "") =>
-    request<ImageAsset>(`/api/assets/${assetId}/${decision}`, { method: "POST", body: JSON.stringify({ note }) }),
+  reviewAsset: (assetId: number, decision: "approve" | "reject" | "reset", note = "", acknowledgeFlags = false) =>
+    request<ImageAsset>(`/api/assets/${assetId}/${decision}`, {
+      method: "POST", body: JSON.stringify({ note, ...(acknowledgeFlags ? { acknowledge_flags: true } : {}) }),
+    }),
+  dialogueCoverage: (projectId: number) => request<DialogueCoverage>(`/api/projects/${projectId}/video/dialogue`),
+  chooseDialogueShot: (projectId: number, lineKey: string, mode: "lipsync" | "voice_over" | "auto", shotId: string | null = null) =>
+    request<DialogueCoverage>(`/api/projects/${projectId}/video/dialogue/${encodeURIComponent(lineKey)}`, {
+      method: "PUT", body: JSON.stringify({ mode, shot_id: shotId }),
+    }),
+  lipSyncAll: (projectId: number) =>
+    request<{ queued: number; job_ids: string[]; skipped: string[] }>(`/api/projects/${projectId}/video/lipsync-all`, { method: "POST" }),
   assets: (f: { projectId?: number; status?: string; search?: string; limit?: number; offset?: number }) => {
     const q = new URLSearchParams();
     if (f.projectId !== undefined) q.set("project_id", String(f.projectId));

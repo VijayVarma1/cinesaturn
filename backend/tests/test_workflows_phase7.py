@@ -113,6 +113,8 @@ def test_product_explainer_vertical_through_the_shared_pipeline(client, make_pro
     assert client.post(f"/api/projects/{pid}/screenplay/{sid}/approve", json={"acknowledge_warnings": True}).status_code == 200
     client.post(f"/api/projects/{pid}/storyboard/identities/propose")
     lock_all(client, pid)
+    from tests.test_images_gpu import approve_portraits
+    approve_portraits(client, pid)                   # Phase 11: characters are drawn from approved portraits
     client.post(f"/api/projects/{pid}/storyboard/generate")
     shot_prompts = [r["messages"][-1]["content"] for r in sb_ollama.requests if "shots" in (r.get("format") or {}).get("properties", {})]
     assert shot_prompts and all("Frame format: 9:16" in p for p in shot_prompts)

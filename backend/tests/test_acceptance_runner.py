@@ -31,6 +31,25 @@ def no_sleep(_):
     return None
 
 
+class Person:
+    """The test acts as the person who reviews: first portrait candidate, every frame and clip, the film."""
+
+    def __init__(self):
+        self.gates = []
+
+    def __call__(self, gate, payload):
+        self.gates.append(gate)
+        if gate == "portraits":
+            return {"use": {str(c["identity_id"]): c["candidates"][0]["asset_id"] for c in payload["characters"]},
+                    "reviewer": "test"}
+        if gate == "frames":
+            return {"approve": [max(s["candidates"], key=lambda a: a["variant"])["asset_id"] for s in payload["shots"]],
+                    "reviewer": "test"}
+        if gate == "clips":
+            return {"approve": [c["clip_id"] for s in payload["shots"] for c in s["clips"][-1:]], "reviewer": "test"}
+        return {"approve": True, "note": "watched", "reviewer": "test"}
+
+
 @pytest.mark.parametrize("name", sorted(p.stem for p in SCENARIOS.glob("*.json")))
 def test_every_scenario_brief_is_complete_for_its_workflow(name):
     from app.workflows.registry import get_workflow
@@ -70,7 +89,7 @@ def test_marketing_vertical_end_to_end(client, engines, speech, monkeypatch):  #
     comfy.native_size = True
     ollama.plan_reply = plan(total=15)
     ollama.shots = lambda prompt: shots_reply(total=5)
-    report = Runner(client, scenario("marketing_promotional"), operator_approves=True, sleep=no_sleep,
+    report = Runner(client, scenario("marketing_promotional"), operator_approves=True, sleep=no_sleep, reviewer=Person(),
                     log=lambda *_: None).run()
     failed = [c for c in report["checks"] if not c["passed"]]
     assert report["result"] == "passed", (report["steps"][-1], failed)
@@ -90,7 +109,7 @@ def test_creative_with_character_and_location_references(client, engines, speech
     ollama.plan_reply = plan(total=60)
     ollama.shots = lambda prompt: shots_reply(total=20)
     s = scenario("creative_storytelling")
-    report = Runner(client, s, operator_approves=True, sleep=no_sleep, log=lambda *_: None).run()
+    report = Runner(client, s, operator_approves=True, sleep=no_sleep, reviewer=Person(), log=lambda *_: None).run()
     refs = next(st for st in report["steps"] if st["step"] == "references")["details"]["references"]
     assert {r["kind"] for r in refs} == {"character", "location"}
     assert any(n["class_type"] == "IPAdapterAdvanced" for g in comfy.prompts for n in g.values())
@@ -104,7 +123,7 @@ def test_marketing_disclaimer_becomes_the_outro(client, engines, speech, monkeyp
     comfy.native_size = True
     ollama.plan_reply = plan(total=15)
     ollama.shots = lambda prompt: shots_reply(total=5)
-    report = Runner(client, scenario("marketing_promotional"), operator_approves=True, sleep=no_sleep,
+    report = Runner(client, scenario("marketing_promotional"), operator_approves=True, sleep=no_sleep, reviewer=Person(),
                     log=lambda *_: None).run()
     pid = report["project_id"]
     final_job = next(r for r in client.get(f"/api/projects/{pid}/timeline").json()["renders"] if r["kind"] == "final")
@@ -152,7 +171,7 @@ def test_industrial_safety_lfi_end_to_end_from_a_report(client, engines, speech,
     ollama.shots = lambda prompt: shots_reply(total=20, provenance="illustrative", location="Work area", characters=["Operator"])
     s = scenario("industrial_safety_lfi")
     s["_dir"] = str(SCENARIOS)
-    report = Runner(client, s, operator_approves=True, sleep=no_sleep, log=lambda *_: None).run()
+    report = Runner(client, s, operator_approves=True, sleep=no_sleep, reviewer=Person(), log=lambda *_: None).run()
     steps = {st["step"]: st for st in report["steps"]}
     failed = [c for c in report["checks"] if not c["passed"]]
     assert report["result"] == "passed", (report["steps"][-1], failed)

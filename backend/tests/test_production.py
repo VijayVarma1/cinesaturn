@@ -52,9 +52,11 @@ def test_export_package_has_manifest_and_approved_media(client, make_project, en
     pid, shots = project_with_images(client, make_project, "Export")
     z = zipfile.ZipFile(io.BytesIO(client.get(f"/api/projects/{pid}/export").content))
     manifest = json.loads(z.read("manifest.json"))
-    assert manifest["format"] == "cineforge.project_export" and len(manifest["assets"]) == len(shots)
+    assert manifest["format"] == "cineforge.project_export"
+    assert len([a for a in manifest["assets"] if a["kind"] == "image"]) == len(shots)
+    assert any(a["kind"] == "reference" for a in manifest["assets"])      # Phase 11: the approved portrait
     media = [n for n in z.namelist() if n.startswith("media/")]
-    assert len(media) == len(shots) and all(a["sha256"] for a in manifest["assets"])
+    assert len(media) == len(shots) + 1 and all(a["sha256"] for a in manifest["assets"])   # + the portrait
     slim = zipfile.ZipFile(io.BytesIO(client.get(f"/api/projects/{pid}/export", params={"media": False}).content))
     assert slim.namelist() == ["manifest.json"]
 

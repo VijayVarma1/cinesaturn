@@ -40,7 +40,7 @@ class FakeSpeech(SpeechProvider):
         return {"status": "online", "voices": 2}
 
     def voices(self):
-        return [{"id": "Voice A"}, {"id": "Voice B"}]
+        return [{"id": "Voice A", "gender": "Female", "culture": "en-US"}, {"id": "Voice B", "gender": "Male", "culture": "en-US"}]
 
     def synthesize(self, text, voice, settings, out_path):
         if self.fail:
@@ -110,7 +110,7 @@ def test_voice_profiles_drive_generation_and_lock(client, make_project, engines,
     client.post(f"/api/projects/{pid}/audio/speech", json={})
     used = [c for c in speech.calls if c[1] == "Voice B"]
     assert used and all(c[2]["speed"] == 1.25 for c in used)
-    assert client.get("/api/audio/models/sapi/voices").json() == [{"id": "Voice A"}, {"id": "Voice B"}]
+    assert [v["id"] for v in client.get("/api/audio/models/sapi/voices").json()] == ["Voice A", "Voice B"]
 
 
 def test_failed_speech_job_is_reported(client, make_project, engines, speech):  # noqa: F811
