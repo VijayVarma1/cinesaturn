@@ -89,7 +89,7 @@ def video_comfy(engines):  # noqa: F811
     service._support_cache.clear()
 
 
-def speech_take(project_id: int, seconds: float = 2.0, scene: int = 1) -> int:
+def speech_take(project_id: int, seconds: float = 2.0, scene: int = 1, speaker: str = "Keeper") -> int:
     """An approved speech take (as Audio Studio would produce)."""
     rel = f"audio/project_{project_id}/speech/test_line.wav"
     path = DATA_DIR / rel
@@ -100,7 +100,7 @@ def speech_take(project_id: int, seconds: float = 2.0, scene: int = 1) -> int:
     with SessionLocal() as db:
         a = Asset(project_id=project_id, kind="audio", status="approved", shot_id=None, variant=0, relative_path=rel,
                   sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
-                  spec={"category": "dialogue", "text": "Every night, love.", "speaker": "Keeper", "scene": scene,
+                  spec={"category": "dialogue", "text": "Every night, love.", "speaker": speaker, "scene": scene,
                         "duration": seconds}, generation={})
         db.add(a)
         db.commit()
@@ -171,6 +171,39 @@ def test_lipsync_clip_speaks_an_approved_line(client, make_project, video_comfy)
         db.commit()
     assert client.post(f"/api/projects/{pid}/video/lipsync",
                        json={"shot_id": shot["shot_id"], "speech_asset_id": line}).status_code == 422
+
+
+def test_acceptance_runner_animates_shots_and_lip_syncs_one_line(client, make_project, video_comfy):
+    from tools.acceptance.runner import Runner
+    pid, _ = project_with_images(client, make_project, "Runner video")
+    shots = [s for s in client.get(f"/api/projects/{pid}/video").json()["shots"]
+             if s["image_asset_id"] and s["shot_type"] != "text_card"]
+    talker = shots[-1]
+    speech_take(pid, seconds=1.5, scene=talker["scene"], speaker="NARRATOR")   # never lip-synced
+    line = speech_take(pid, seconds=1.5, scene=talker["scene"], speaker="KEEPER")
+    runner = Runner(client, {"title": "[ACCEPTANCE] video", "workflow_id": "ai_filmmaking",
+                             "video": {"movement": 1, "lipsync": 1}},
+                    operator_approves=True, sleep=lambda _: None, log=lambda *_: None)
+    runner.pid = pid
+    real_get = runner.get
+
+    def get(path):   # the keeper is on screen in the last shot (the fixture storyboard names no characters)
+        data = real_get(path)
+        if path.endswith("/video"):
+            for s in data["shots"]:
+                if s["shot_id"] == talker["shot_id"]:
+                    s["characters"] = ["Keeper"]
+        return data
+    runner.get = get
+    out = runner.video()
+    state = client.get(f"/api/projects/{pid}/video").json()
+    approved = {s["shot_id"]: c for s in state["shots"] for c in s["clips"] if c["status"] == "approved"}
+    assert out["lipsync"] == {"shot": talker["shot_id"], "line": line}
+    assert approved[talker["shot_id"]]["mode"] == "lipsync"
+    assert approved[talker["shot_id"]]["speech"]["asset_id"] == line
+    assert len(out["movement"]) == 1 and talker["shot_id"] not in out["movement"]
+    assert approved[out["movement"][0]]["mode"] == "movement"
+    assert all(c["passed"] for c in runner.report["checks"])
 
 
 def test_standard_mode_and_missing_models_are_refused_clearly(client, make_project, video_comfy, monkeypatch):

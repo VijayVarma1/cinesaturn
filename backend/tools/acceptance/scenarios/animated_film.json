@@ -1,0 +1,17 @@
+{
+  "workflow_id": "ai_filmmaking",
+  "title": "[ACCEPTANCE] Animated film – the lighthouse key (installed app, Phase 11)",
+  "genre": "Drama",
+  "brief": {
+    "concept": "At dawn after a winter storm, an elderly lighthouse keeper climbs the tower stairs with a young apprentice, looks out over the calming sea, and hands her the brass key with a few words.",
+    "genre": "Drama",
+    "audience": "Adults",
+    "duration": "1 minute",
+    "language": "English",
+    "visual_style": "Cinematic realism",
+    "aspect_ratio": "16:9"
+  },
+  "plan_direction": "Use exactly 2 scenes. In scene 2 the keeper, on screen, says one short line of dialogue to the apprentice (no narrator in that scene).",
+  "video": {"movement": 3, "lipsync": 1},
+  "expect": {"aspect": "16:9", "size": [1344, 768], "profile": "1080p", "subtitles": false}
+}

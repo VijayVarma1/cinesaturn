@@ -18,6 +18,7 @@ Usage (Windows, conda env "cineforge", backend running):
 
 import argparse
 import json
+import re
 import time
 from pathlib import Path
 
@@ -33,6 +34,15 @@ class AcceptanceError(Exception):
 
 class GateReached(Exception):
     pass
+
+
+def _same_person(speaker: str, character: str) -> bool:
+    """'THE KEEPER' speaks for 'Keeper'; 'Elias (V.O.)' for 'Elias'."""
+    def norm(x):
+        x = re.sub(r"\(.*?\)", "", x.lower())
+        return " ".join(w for w in re.findall(r"[a-z0-9']+", x) if w not in ("the", "a", "an", "old", "young"))
+    a, b = norm(speaker), norm(character)
+    return bool(a and b) and (a == b or a in b.split() or b in a.split() or a.split()[0] == b.split()[0])
 
 
 class Runner:
@@ -69,13 +79,13 @@ class Runner:
     def p(self, suffix=""):
         return f"/api/projects/{self.pid}{suffix}"
 
-    def wait(self, what, done, interval=None):
+    def wait(self, what, done, interval=None, limit=None):
         start = time.monotonic()
         while True:
             value = done()
             if value:
                 return value
-            if time.monotonic() - start > self.max_wait:
+            if time.monotonic() - start > (limit or self.max_wait):
                 raise AcceptanceError(f"Timed out waiting for {what}.")
             self.sleep(interval or self.poll)
 
@@ -334,6 +344,61 @@ class Runner:
         self.approve("speech takes", approve_takes)
         return {"engine": model, "voices": assigned, "lines": len(lines)}
 
+    def video(self):
+        """Phase 11: animate some shots and make one lip-sync clip, as the scenario's "video" block asks.
+
+        {"movement": N, "lipsync": 1}. Movement takes the first N non-card shots with an approved frame;
+        lip sync takes a dialogue line whose speaker appears in a shot of the same scene (never a narrator)."""
+        want = self.s.get("video") or {}
+        st = self.get(self.p("/video"))
+        blocked = {m: r for m, r in (st.get("unavailable") or {}).items() if r}
+        if blocked:
+            raise AcceptanceError("Video generation unavailable: " + "; ".join(f"{m}: {r}" for m, r in blocked.items()))
+        shots = [s for s in st["shots"] if s["shot_type"] != "text_card" and s["image_asset_id"]]
+        lip = None
+        if want.get("lipsync"):
+            for line in st["lines"]:
+                speaker = (line.get("speaker") or "").strip().lower()
+                if not speaker or line.get("category") == "narration" or speaker in ("narrator", "voice-over", "voiceover"):
+                    continue
+                shot = next((s for s in shots if s["scene"] == line.get("scene")
+                             and any(_same_person(speaker, str(c)) for c in s["characters"])), None)
+                if shot:
+                    lip = (shot, line)
+                    break
+            self.check("a dialogue shot for lip sync", lip is not None,
+                       "" if lip else "no approved dialogue line whose speaker is in a shot of the same scene")
+        moving = [s for s in shots if not lip or s["shot_id"] != lip[0]["shot_id"]][: int(want.get("movement", 0))]
+        limit = max(self.max_wait, 1200 * (len(moving) + (1 if lip else 0)))
+        t = time.monotonic()
+        queued = 0
+        if moving:
+            queued += self.post(self.p("/video/generate"), {"mode": "selected",
+                                                            "shot_ids": [s["shot_id"] for s in moving]})["queued"]
+            self.wait("movement clips", lambda: self.get(self.p("/video"))["active_jobs"] == 0,
+                      interval=max(self.poll, 10), limit=limit)
+        if lip:
+            queued += self.post(self.p("/video/lipsync"), {"shot_id": lip[0]["shot_id"],
+                                                           "speech_asset_id": lip[1]["asset_id"]})["queued"]
+            self.wait("lip-sync clip", lambda: self.get(self.p("/video"))["active_jobs"] == 0,
+                      interval=max(self.poll, 10), limit=limit)
+        seconds = round(time.monotonic() - t, 1)
+        st = self.get(self.p("/video"))
+        wanted = {s["shot_id"] for s in moving} | ({lip[0]["shot_id"]} if lip else set())
+        made = {s["shot_id"]: s for s in st["shots"] if s["shot_id"] in wanted}
+        failed = [sid for sid, s in made.items() if not s["clips"]]
+        self.check("every video job produced a clip", not failed, ", ".join(failed))
+
+        def approve_clips():
+            for s in made.values():
+                newest = max((c for c in s["clips"] if c["status"] != "rejected"), key=lambda c: c["variant"], default=None)
+                if newest and newest["status"] != "approved":
+                    self.post(f"/api/assets/{newest['id']}/approve", {"note": NOTE})
+        self.approve("video clips", approve_clips)
+        return {"queued": queued, "seconds": seconds, "per_clip_s": round(seconds / queued, 1) if queued else None,
+                "movement": [s["shot_id"] for s in moving],
+                "lipsync": {"shot": lip[0]["shot_id"], "line": lip[1]["asset_id"]} if lip else None}
+
     def timeline(self):
         tl = self.post(self.p("/timeline/generate"), {})
         exp = self.s.get("expect") or {}
@@ -341,6 +406,9 @@ class Runner:
                    tl["content"]["format"])
         self.check("timeline has no errors", not tl["validation"]["errors"], "; ".join(tl["validation"]["errors"]))
         self.check("native framing (no crop)", tl["content"]["framing"] == "fill", tl["content"]["framing"])
+        if self.s.get("video"):
+            used = [c["shot_id"] for c in tl["content"]["clips"] if c.get("video_asset_id") and c.get("use_video", True)]
+            self.check("approved clips used in the timeline", bool(used), ", ".join(used))
         self.report["timeline_id"] = tl["id"]
         self.approve("timeline", lambda: self.ack(self.p(f"/timeline/{tl['id']}/approve"), "timeline"))
         return {"clips": len(tl["content"]["clips"]), "seconds": tl["validation"]["duration"],
@@ -465,15 +533,17 @@ class Runner:
         return {"stage_changes": len(changes)}
 
     STEPS = ["create", "brief", "concepts", "plan", "screenplay", "identities", "references", "storyboard", "images",
-             "consistency", "speech", "timeline", "mix", "final", "sync"]
+             "consistency", "speech", "video", "timeline", "mix", "final", "sync"]
     LFI_STEPS = ["create", "documents", "extract", "review", "record", "lfi_brief", "narrative", "screenplay",
-                 "lfi_identities", "storyboard", "images", "speech", "timeline", "mix", "final", "sync"]
+                 "lfi_identities", "storyboard", "images", "speech", "video", "timeline", "mix", "final", "sync"]
 
     def run(self) -> dict:
         self.report["started"] = time.strftime("%Y-%m-%dT%H:%M:%S")
         try:
             for name in (self.LFI_STEPS if self.s.get("documents") else self.STEPS):
                 if name == "references" and not self.s.get("references"):
+                    continue
+                if name == "video" and not self.s.get("video"):
                     continue
                 self.step(name, getattr(self, name))
             failed = [c for c in self.report["checks"] if not c["passed"]]
