@@ -241,3 +241,27 @@ def test_frame_counts_follow_wan_rules():
     assert frame_count(3.0, 24, 81) == (73, False)
     assert frame_count(10.0, 24, 81) == (81, True)
     assert frame_count(0.2, 24, 81) == (17, False)
+
+
+def test_shot_cast_comes_from_character_identity_refs():
+    from app.video.service import _characters
+    spec = {"shot": {"shot_type": "close_up"},
+            "identity_refs": [{"kind": "character", "name": "Elderly Lighthouse Keeper"},
+                              {"kind": "location", "name": "Ruined Lighthouse"}]}
+    assert _characters(spec) == ["Elderly Lighthouse Keeper"]
+    assert _characters({"shot": {"characters": ["Mara"]}, "identity_refs": []}) == ["Mara"]
+    assert _characters({"shot": {}}) == []
+
+
+def test_stage_sync_completes_the_video_stage_only_with_approved_clips(client, make_project, video_comfy):
+    pid, _ = project_with_images(client, make_project, "Stage sync with clips")
+    client.post(f"/api/projects/{pid}/video/generate", json={"mode": "missing"})
+    clip = next(c for s in client.get(f"/api/projects/{pid}/video").json()["shots"] for c in s["clips"])
+    assert client.post(f"/api/assets/{clip['id']}/approve").json()["status"] == "approved"
+    r = client.post(f"/api/projects/{pid}/stages/sync").json()
+    assert {c["stage"]: c["result"] for c in r["changes"]}["video_generation"] == "completed"
+    assert {s["key"]: s["status"] for s in r["stages"]}["video_generation"] == "completed"
+
+    pid2, _ = project_with_images(client, make_project, "Stage sync without clips")
+    r = client.post(f"/api/projects/{pid2}/stages/sync").json()
+    assert {s["key"]: s["status"] for s in r["stages"]}["video_generation"] == "skipped"

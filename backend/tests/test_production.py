@@ -30,7 +30,7 @@ def test_stage_sync_follows_order_and_stops_when_not_ready(client, make_project,
     assert done[:4] == ["story_development", "screenplay", "characters_locations", "storyboard"]
     assert "image_generation" in done          # every shot approved
     results = {c["stage"]: c["result"] for c in r["changes"]}
-    assert results["video_generation"] == "skipped"   # Phase 7: optional, no provider yet
+    assert results["video_generation"] == "skipped"   # optional: no approved animated clips
     assert "audio_production" not in done      # not ready: sync stops there
     status = {s["key"]: s["status"] for s in r["stages"]}
     assert status["storyboard"] == "approved" and status["video_generation"] == "skipped"

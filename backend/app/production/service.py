@@ -174,6 +174,11 @@ def overview(db: Session, project: Project) -> dict:
 
 # ---------------------------------------------------------------- stage sync (human-triggered)
 
+def _approved_clips(db: Session, project: Project) -> int:
+    return db.scalar(select(func.count()).select_from(Asset).where(
+        Asset.project_id == project.id, Asset.kind == "video", Asset.status == "approved")) or 0
+
+
 def sync_stages(db: Session, project: Project) -> list[dict]:
     """Advance stages, in order, whose exit conditions are met by already-approved work. Stops at the first stage
     that is not ready. Stages without exit conditions always need a person to complete them."""
@@ -183,15 +188,23 @@ def sync_stages(db: Session, project: Project) -> list[dict]:
     for st in _stages(db, project):
         if st["status"] in ("approved", "completed", "skipped"):
             continue
+        ready = st["ready"]
         if st["optional"] and not st["conditions"]:
-            try:
-                transition_stage(db, project, st["key"], "skipped", "Optional stage skipped (no engine for it yet)")
-                changes.append({"stage": st["key"], "result": "skipped"})
-                continue
-            except StageTransitionError as exc:
-                changes.append({"stage": st["key"], "result": f"stopped: {exc}"})
-                break
-        if not st["ready"]:
+            # Phase 11: the video stage is done when animated clips were approved; otherwise it is skipped
+            clips = _approved_clips(db, project) if st["key"] == "video_generation" else 0
+            if clips:
+                ready = True
+            else:
+                note = ("Optional stage skipped (no approved animated clips; the film uses still frames)"
+                        if st["key"] == "video_generation" else "Optional stage skipped")
+                try:
+                    transition_stage(db, project, st["key"], "skipped", note)
+                    changes.append({"stage": st["key"], "result": "skipped"})
+                    continue
+                except StageTransitionError as exc:
+                    changes.append({"stage": st["key"], "result": f"stopped: {exc}"})
+                    break
+        if not ready:
             break
         path = ["in_progress", "in_review", "approved"] if st["requires_approval"] else ["in_progress", "completed"]
         if st["status"] == "in_progress":

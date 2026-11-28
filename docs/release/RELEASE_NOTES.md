@@ -1,5 +1,12 @@
 # CineForge AI Studio — Release notes
 
+## 0.17.1 — Animated video fixes (found in the Phase 11.7 installed run)
+- Video Studio now knows who is on screen in each shot (the cast is read from the shot's character references),
+  so dialogue lines can be lip-synced onto the speaker's shot. In 0.17.0 every shot showed no characters.
+- "Bring stages up to date" completes the optional Video generation stage when animated clips are approved, and
+  only skips it when none are (it said "no engine for it yet").
+- Acceptance runner: lip sync goes onto the speaker's best shot (alone, close-up first).
+
 ## 0.17.0 — Animated video (Phase 11)
 - New **Video Studio**: turns approved storyboard frames into short moving clips with the local Wan2.2 TI2V-5B
   model (motion description written from the shot's camera move, editable), and makes lip-sync clips for dialogue

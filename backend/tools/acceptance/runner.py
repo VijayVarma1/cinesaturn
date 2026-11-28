@@ -448,7 +448,11 @@ class Runner:
         changes = self.post(self.p("/stages/sync"))["changes"]
         project = self.get(self.p(""))
         stages = {s["key"]: s["status"] for s in self.get(self.p("/stages"))["stages"]}
-        self.check("video stage skipped (optional)", stages.get("video_generation") == "skipped")
+        if self.s.get("video"):
+            self.check("video stage completed (approved clips)", stages.get("video_generation") == "completed",
+                       stages.get("video_generation"))
+        else:
+            self.check("video stage skipped (optional)", stages.get("video_generation") == "skipped")
         self.check("project complete", project["progress"] == 100, f"{project['progress']}%")
         return {"changes": len(changes), "progress": project["progress"]}
 

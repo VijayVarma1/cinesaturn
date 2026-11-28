@@ -324,6 +324,12 @@ def serialize_clip(a: Asset) -> dict:
             "review_note": a.review_note, "created_at": a.created_at, "reviewed_at": a.reviewed_at}
 
 
+def _characters(spec: dict) -> list[str]:
+    """Who is on screen: the shot spec carries the cast as character identity references."""
+    return (spec["shot"].get("characters")
+            or [r["name"] for r in spec.get("identity_refs") or [] if r.get("kind") == "character"])
+
+
 def state(db: Session, project: Project) -> dict:
     from app.core import config
 
@@ -353,7 +359,7 @@ def state(db: Session, project: Project) -> dict:
     for sid, s in specs.items():
         job = latest.get(sid)
         shots.append({"shot_id": sid, "scene": s["scene"], "shot_type": s["shot"]["shot_type"],
-                      "description": s["shot"].get("description"), "characters": s["shot"].get("characters") or [],
+                      "description": s["shot"].get("description"), "characters": _characters(s),
                       "duration": s["shot"].get("duration_seconds"), "motion_prompt": motion_prompt(s),
                       "image_asset_id": frames[sid].id if sid in frames else None,
                       "clips": clips.get(sid, []),
