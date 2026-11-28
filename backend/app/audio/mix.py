@@ -33,6 +33,7 @@ BED_TRACKS = {"music", "ambience"}
 WORDS_PER_SECOND = 2.6          # only for placing lines that have no audio yet
 SCENE_LEAD_IN = 0.5
 LINE_GAP = 0.35
+LIPSYNC_LEAD = 0.15   # a lip-synced line starts just after its shot appears
 
 
 class MixClip(BaseModel):
@@ -110,6 +111,20 @@ def scene_windows(timeline_content: dict) -> dict[int, tuple[float, float]]:
     return windows
 
 
+def lipsync_windows(db: Session, timeline_content: dict) -> dict[int, tuple[float, float, str]]:
+    """Phase 11: speech asset id -> (start, end, shot) of the shot whose approved lip-sync clip speaks it."""
+    out, t = {}, 0.0
+    clips = timeline_content["clips"]
+    for i, c in enumerate(clips):
+        if c.get("video_asset_id") and c.get("use_video", True):
+            v = db.get(Asset, c["video_asset_id"])
+            speech = ((v.spec or {}).get("speech") or {}).get("asset_id") if v is not None else None
+            if v is not None and v.status == "approved" and (v.spec or {}).get("mode") == "lipsync" and speech:
+                out.setdefault(speech, (round(t, 3), round(t + c["duration"], 3), c["shot_id"]))
+        t += c["duration"] - (c["transition_duration"] if i < len(clips) - 1 and c["transition"] != "cut" else 0)
+    return out
+
+
 def _wrap(text: str, width: int = 42) -> str:
     words, lines_, current = text.split(), [], ""
     for w in words:
@@ -162,12 +177,15 @@ def generate(db: Session, project: Project) -> AudioMix:
     _, line_list = lines(db, project)
     approved = approved_speech(db, project.id, line_list)
     windows = scene_windows(tl.content)
+    lips = lipsync_windows(db, tl.content)
     clips, subs, cursor_by_scene, previous_end = [], [], {}, 0.0
     for ln in line_list:
         asset = approved.get(ln["key"])
         duration = asset.spec["duration"] if asset else round(max(1.0, len(ln["text"].split()) / WORDS_PER_SECOND), 2)
         scene_start = windows.get(ln["scene"], (previous_end, previous_end))[0]
         start = max(cursor_by_scene.get(ln["scene"], scene_start + SCENE_LEAD_IN), previous_end + 0.1)
+        if asset is not None and asset.id in lips:      # the speaker's lips move on that shot: speak with them
+            start = max(start, lips[asset.id][0] + LIPSYNC_LEAD)
         start = round(start, 3)
         track = "dialogue" if ln["kind"] == "dialogue" else "narration"
         clips.append(MixClip(id=ln["key"], track=track, asset_id=asset.id if asset else None,
@@ -257,8 +275,14 @@ def validate(db: Session, project: Project, m: AudioMix) -> dict:
         errors.append(exc.message)
         texts = {}
     windows = scene_windows(tl.content)
+    lips = lipsync_windows(db, tl.content)
     for c in content["clips"]:
         label = c.get("line_key") or c["id"]
+        if c.get("asset_id") in lips and c["track"] in SPEECH_TRACKS and not c.get("muted"):
+            l0, l1, shot = lips[c["asset_id"]]
+            if c["start"] < l0 - 0.05 or c["start"] + c["duration"] > l1 + 0.05:
+                warnings.append(f"{label}: its lip-sync clip plays on {shot} ({l0:.1f}–{l1:.1f}s) but the line is at "
+                                f"{c['start']:.1f}s — lips and voice are out of step. Regenerate the mix.")
         if not c.get("asset_id"):
             errors.append(f"{label}: no approved audio (missing media).")
             continue

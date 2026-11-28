@@ -1,5 +1,11 @@
 # CineForge AI Studio — Release notes
 
+## 0.17.2 — Lip sync in step with the voice
+- The audio mix starts a line that has an approved lip-sync clip when that clip's shot appears, so the voice and
+  the moving lips play together. Before, the line kept its usual place (start of the scene) and the lips could move
+  seconds later, silently; the render QA cannot see this. Found in the Phase 11.7 run (project #20: 3.5 s apart).
+- The mix check warns when a lip-synced line and its shot are out of step (e.g. after the timeline was edited).
+
 ## 0.17.1 — Animated video fixes (found in the Phase 11.7 installed run)
 - Video Studio now knows who is on screen in each shot (the cast is read from the shot's character references),
   so dialogue lines can be lip-synced onto the speaker's shot. In 0.17.0 every shot showed no characters.

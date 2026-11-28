@@ -265,3 +265,35 @@ def test_stage_sync_completes_the_video_stage_only_with_approved_clips(client, m
     pid2, _ = project_with_images(client, make_project, "Stage sync without clips")
     r = client.post(f"/api/projects/{pid2}/stages/sync").json()
     assert {s["key"]: s["status"] for s in r["stages"]}["video_generation"] == "skipped"
+
+
+def test_mix_starts_a_lip_synced_line_with_its_shot(client, make_project, video_comfy):
+    from app.audio.service import lines
+    from app.models import Project
+    pid, _ = project_with_images(client, make_project, "Lip sync in the mix")
+    with SessionLocal() as db:
+        line_list = lines(db, db.get(Project, pid))[1]
+    shots = [s for s in client.get(f"/api/projects/{pid}/video").json()["shots"]
+             if s["image_asset_id"] and s["shot_type"] != "text_card"]
+    ln = next(ln for ln in line_list if sum(s["scene"] == ln["scene"] for s in shots) > 1)
+    target = [s for s in shots if s["scene"] == ln["scene"]][-1]       # not the scene's first shot
+    take = speech_take(pid, seconds=1.2, scene=ln["scene"])
+    with SessionLocal() as db:                                         # the take records this screenplay line
+        a = db.get(Asset, take)
+        a.shot_id, a.spec = ln["key"], {**a.spec, "text": ln["text"], "speaker": ln["speaker"], "duration": 1.2}
+        db.commit()
+    r = client.post(f"/api/projects/{pid}/video/lipsync", json={"shot_id": target["shot_id"], "speech_asset_id": take})
+    assert r.status_code == 202, r.text
+    clip = next(s for s in client.get(f"/api/projects/{pid}/video").json()["shots"]
+                if s["shot_id"] == target["shot_id"])["clips"][0]
+    client.post(f"/api/assets/{clip['id']}/approve")
+    tl = client.post(f"/api/projects/{pid}/timeline/generate", json={"format": "16:9"}).json()
+    t, shot_start = 0.0, None
+    for i, c in enumerate(tl["content"]["clips"]):
+        if c["shot_id"] == target["shot_id"]:
+            shot_start = t
+        t += c["duration"] - (c["transition_duration"] if c["transition"] != "cut" and i + 1 < len(tl["content"]["clips"]) else 0)
+    mix = client.post(f"/api/projects/{pid}/audio/mix/generate").json()
+    placed = next(c for c in mix["content"]["clips"] if c.get("asset_id") == take)
+    assert placed["start"] >= shot_start and abs(placed["start"] - (shot_start + 0.15)) < 0.4, (placed["start"], shot_start)
+    assert not [w for w in mix["validation"]["warnings"] if "lip-sync" in w], mix["validation"]["warnings"]
