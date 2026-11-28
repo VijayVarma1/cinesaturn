@@ -44,7 +44,7 @@ Decision 11.2 (owner): go / no-go after watching both clips, with the measured m
 | 11.5 Timeline use with still fallback, per-clip switch, render timing, lip-sync offset in the mix, freeze QA | CLOSED (automated) | `editing/timeline.py`, `editing/ffmpeg.py`, `editing/media.py` |
 | 11.5 GPU coordinator (video alone), Standard Mode refusal | CLOSED (automated) | `run_video_batch` under the GPU lock |
 | 11.6 Video Studio screen, Editing Studio *Animated clip* switch | CLOSED (automated) | `frontend/src/pages/VideoStudio.tsx` + tests |
-| 11.7 One animated film in the installed app | machine verification CLOSED (run 4, 0.17.3, project #22); human acceptance PENDING | |
+| 11.7 One animated film in the installed app | OPEN: run 4 (#22) passed machine checks but the owner rejected it | |
 
 ## 11.7 Installed-app acceptance runs (scenario `animated_film`, operator = acceptance runner)
 | Run | Version | Project | Result | Found / fixed |
@@ -52,7 +52,7 @@ Decision 11.2 (owner): go / no-go after watching both clips, with the measured m
 | 1 | 0.17.0 | #19 | 3 movement clips made, approved, in the film; QA passed; **lip sync not matched**; video stage *skipped* | Shot cast not read from the spec (`identity_refs`), stage sync skipped the video stage despite approved clips → fixed in 0.17.1 |
 | 2 | 0.17.1 | #20 | All checks passed: 3 movement + 1 lip-sync clip (keeper, medium shot), video stage *completed*, QA passed, 28.4 min | Measured afterwards: the lip-synced line played at 0.5 s, its clip at 4.0 s (3.5 s apart, invisible to render QA) → fixed in 0.17.2 (mix aligns the line with its shot; mix check warns) |
 | 3 | 0.17.2 | #21 | All checks passed except the new lip-sync timing check: the line now starts with its shot (14.15 s vs 14.0 s) but is 2.3 s on a 2.0 s shot | Lip-sync shots lengthened to fit their clip → fixed in 0.17.3 |
-| 4 | 0.17.3 | #22 | **PASSED — all 16 checks**, 30.7 min: 3 movement + 1 lip-sync clip; line 13.15–17.54 s on its shot 13.0–18.81 s (clip 4.8 s); video stage completed; final 1080p film 56 s, QA passed | — machine verification CLOSED; human acceptance (watch #22) PENDING |
+| 4 | 0.17.3 | #22 | **PASSED — all 16 checks**, 30.7 min: 3 movement + 1 lip-sync clip; line 13.15–17.54 s on its shot 13.0–18.81 s (clip 4.8 s); video stage completed; final 1080p film 56 s, QA passed | Machine checks passed, **owner REJECTED the film 2026-11-29** (see below) |
 
 Measured on the RTX 3060 12 GB: movement clip (832×480, 81 frames, 20 steps) 3.7–5.7 min; lip-sync clip
 (~2 s line, 4 steps) 3.7 min. Projects #19 and #20 are kept as evidence (not archived).
@@ -63,3 +63,16 @@ Defaults: 832×480 (16:9), 480×832 (9:16), 640×640 (1:1); movement 24 fps / 20
 Video engine connection (storyboard frame as first frame, AI-written motion description, clip assets and a Video
 Studio screen) · lip sync for dialogue shots · per-clip approval and timeline use with still fallback · GPU
 coordinator (video runs alone), Standard Mode, cancellation · acceptance of one animated film in the installed app.
+
+
+## Owner review of project #22 (2026-11-29): REJECTED
+- Characters change from shot to shot (keeper: old woman / old man / middle-aged man; apprentice: woman / girl /
+  young man). Frames are drawn from text only: the runner locks identities without reference portraits.
+- 13.15–17.5 s: lip sync is good, but a male voice speaks through a woman on screen. The runner assigns voices in
+  turn, not by the character's gender, and the character's gender is not fixed anywhere.
+- 17.9–20.6 s: the apprentice's line plays over a still picture; only one line in the film is lip-synced.
+- ~36 of 56 s are frozen (18.8–55 s): only 4 of 13 shots animated, clips are ~3.4 s and then hold, stills get
+  no camera motion, and the freeze QA lets this through.
+- Shot 2's movement clip invents an extra person entering from the left; it was auto-approved.
+Lesson: machine checks prove the pipeline runs, not that the film is watchable; a frame review is needed before
+reporting a film as done.
