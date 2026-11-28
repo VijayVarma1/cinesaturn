@@ -361,8 +361,11 @@ class Runner:
                 speaker = (line.get("speaker") or "").strip().lower()
                 if not speaker or line.get("category") == "narration" or speaker in ("narrator", "voice-over", "voiceover"):
                     continue
-                shot = next((s for s in shots if s["scene"] == line.get("scene")
-                             and any(_same_person(speaker, str(c)) for c in s["characters"])), None)
+                # best face for lip sync: the speaker alone, close; then medium; then any shot showing them
+                rank = {"close_up": 0, "extreme_close_up": 0, "medium_close_up": 0, "medium": 1}
+                fits = [s for s in shots if s["scene"] == line.get("scene")
+                        and any(_same_person(speaker, str(c)) for c in s["characters"])]
+                shot = min(fits, key=lambda s: (len(s["characters"]) != 1, rank.get(s["shot_type"], 2)), default=None)
                 if shot:
                     lip = (shot, line)
                     break
