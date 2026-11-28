@@ -288,6 +288,8 @@ def test_mix_starts_a_lip_synced_line_with_its_shot(client, make_project, video_
                 if s["shot_id"] == target["shot_id"])["clips"][0]
     client.post(f"/api/assets/{clip['id']}/approve")
     tl = client.post(f"/api/projects/{pid}/timeline/generate", json={"format": "16:9"}).json()
+    lip_clip = next(c for c in tl["content"]["clips"] if c["shot_id"] == target["shot_id"])
+    assert lip_clip["duration"] >= clip["seconds"] + 1.0 - 0.01      # the shot is long enough for the whole line
     t, shot_start = 0.0, None
     for i, c in enumerate(tl["content"]["clips"]):
         if c["shot_id"] == target["shot_id"]:
@@ -297,3 +299,17 @@ def test_mix_starts_a_lip_synced_line_with_its_shot(client, make_project, video_
     placed = next(c for c in mix["content"]["clips"] if c.get("asset_id") == take)
     assert placed["start"] >= shot_start and abs(placed["start"] - (shot_start + 0.15)) < 0.4, (placed["start"], shot_start)
     assert not [w for w in mix["validation"]["warnings"] if "lip-sync" in w], mix["validation"]["warnings"]
+
+
+def test_a_lip_sync_shot_is_long_enough_for_its_clip():
+    from types import SimpleNamespace as NS
+    from app.editing.timeline import LIPSYNC_ROOM, build_content
+    specs = [{"shot_id": f"P1-SB1-S01-0{i}", "scene": 1, "disclosure_label": None,
+              "shot": {"duration_seconds": 2.0, "movement": "static", "transition": "dissolve", "description": ""}}
+             for i in (1, 2, 3)]
+    stills = {s["shot_id"]: NS(id=i, sha256="x", width=1344, height=768) for i, s in enumerate(specs, 1)}
+    videos = {"P1-SB1-S01-02": NS(id=9, sha256="v", spec={"mode": "lipsync", "seconds": 2.812}),
+              "P1-SB1-S01-03": NS(id=10, sha256="w", spec={"mode": "movement", "seconds": 3.375})}
+    clips = build_content(specs, stills, videos=videos)["clips"]
+    assert clips[1]["duration"] == round(2.812 + LIPSYNC_ROOM, 2)     # lengthened for the whole line
+    assert clips[0]["duration"] == 2.0 and clips[2]["duration"] == 2.0  # movement clips keep the storyboard length

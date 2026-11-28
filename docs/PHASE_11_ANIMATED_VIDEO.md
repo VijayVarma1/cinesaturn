@@ -44,7 +44,18 @@ Decision 11.2 (owner): go / no-go after watching both clips, with the measured m
 | 11.5 Timeline use with still fallback, per-clip switch, render timing, lip-sync offset in the mix, freeze QA | CLOSED (automated) | `editing/timeline.py`, `editing/ffmpeg.py`, `editing/media.py` |
 | 11.5 GPU coordinator (video alone), Standard Mode refusal | CLOSED (automated) | `run_video_batch` under the GPU lock |
 | 11.6 Video Studio screen, Editing Studio *Animated clip* switch | CLOSED (automated) | `frontend/src/pages/VideoStudio.tsx` + tests |
-| 11.7 One animated film in the installed app | see below | |
+| 11.7 One animated film in the installed app | machine runs below; human acceptance PENDING | |
+
+## 11.7 Installed-app acceptance runs (scenario `animated_film`, operator = acceptance runner)
+| Run | Version | Project | Result | Found / fixed |
+|---|---|---|---|---|
+| 1 | 0.17.0 | #19 | 3 movement clips made, approved, in the film; QA passed; **lip sync not matched**; video stage *skipped* | Shot cast not read from the spec (`identity_refs`), stage sync skipped the video stage despite approved clips → fixed in 0.17.1 |
+| 2 | 0.17.1 | #20 | All checks passed: 3 movement + 1 lip-sync clip (keeper, medium shot), video stage *completed*, QA passed, 28.4 min | Measured afterwards: the lip-synced line played at 0.5 s, its clip at 4.0 s (3.5 s apart, invisible to render QA) → fixed in 0.17.2 (mix aligns the line with its shot; mix check warns) |
+| 3 | 0.17.2 | #21 | All checks passed except the new lip-sync timing check: the line now starts with its shot (14.15 s vs 14.0 s) but is 2.3 s on a 2.0 s shot | Lip-sync shots lengthened to fit their clip → fixed in 0.17.3 |
+| 4 | 0.17.3 | (running) | | |
+
+Measured on the RTX 3060 12 GB: movement clip (832×480, 81 frames, 20 steps) 3.7–5.7 min; lip-sync clip
+(~2 s line, 4 steps) 3.7 min. Projects #19 and #20 are kept as evidence (not archived).
 
 Defaults: 832×480 (16:9), 480×832 (9:16), 640×640 (1:1); movement 24 fps / 20 steps; lip sync 16 fps / 4 steps.
 

@@ -1,5 +1,10 @@
 # CineForge AI Studio — Release notes
 
+## 0.17.3 — Lip-sync shots fit their line
+- A shot that plays an approved lip-sync clip is made long enough for the whole clip (plus the line's lead-in and
+  the transition) when the timeline is generated. Found in the Phase 11.7 run (project #21): a 2.3 s line on a
+  2.0 s shot, so the speaker would have been cut off mid-line.
+
 ## 0.17.2 — Lip sync in step with the voice
 - The audio mix starts a line that has an approved lip-sync clip when that clip's shot appears, so the voice and
   the moving lips play together. Before, the line kept its usual place (start of the scene) and the lips could move

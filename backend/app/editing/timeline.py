@@ -171,6 +171,9 @@ def native_framing(assets: dict[str, Asset], fmt: str) -> str:
     return DEFAULT_FRAMING[fmt]
 
 
+LIPSYNC_ROOM = 1.0   # 0.15 s line lead-in + up to 0.75 s outgoing transition + margin
+
+
 def _approved_videos(db: Session, project_id: int, storyboard_id: int) -> dict[str, Asset]:
     from app.video.service import approved_clips
 
@@ -192,6 +195,13 @@ def build_content(specs: list[dict], assets: dict[str, Asset], fmt: str = "16:9"
             transition=transition, motion=MOVEMENT_TO_MOTION.get(spec["shot"].get("movement", "static"), "static"),
             description=spec["shot"].get("description", "")[:600], disclosure_label=spec.get("disclosure_label"),
         ))
+    # Phase 11: a lip-sync shot lasts at least as long as its clip, with room for the line's lead-in and the
+    # outgoing transition (live 11.7: a 2.8 s clip on a 2.0 s shot cut the speaker off mid-line)
+    for clip in clips:
+        video = (videos or {}).get(clip.shot_id) if clip.video_asset_id else None
+        if video is not None and (video.spec or {}).get("mode") == "lipsync":
+            need = float(video.spec.get("seconds") or 0) + LIPSYNC_ROOM
+            clip.duration = min(60.0, max(clip.duration, round(need, 2)))
     # a transition may use at most half of either shot it joins (Phase 7.2 live: 0.5 s shots next to a
     # 0.75 s fade made a generated timeline that could never be approved)
     for a, b in zip(clips, clips[1:]):
