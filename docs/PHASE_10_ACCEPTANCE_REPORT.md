@@ -32,16 +32,21 @@ images and speech; marketing through the mix. No run finished. Test projects #2�
 Development runs (Phase 7.2) could not show either defect: the development service has no control pipe and
 the runner had not been used with the packaged service.
 
+## Run 2 on 0.16.2 (2026-11-28 16:58–18:23)
+All seven film workflows passed end to end in the installed app: every runner check and every final-render QA
+check passed, no warnings, no failed jobs; 1 h 25 min in total. Approvals inside these projects were given by the
+runner without visual or aural inspection; human acceptance is pending.
+
 ## Results
 | # | Workflow | Project | Machine verification | Human acceptance |
 |---|---|---|---|---|
-| 1 | AI Filmmaking | — | PENDING | PENDING |
-| 2 | Corporate Films | — | PENDING | PENDING |
-| 3 | Creative Storytelling | — | PENDING | PENDING |
-| 4 | Documentaries | — | PENDING | PENDING |
-| 5 | Education & Training | — | PENDING | PENDING |
-| 6 | Marketing & Promotional | — | PENDING | PENDING |
-| 7 | Product Explainer | — | PENDING | PENDING |
+| 1 | AI Filmmaking | #9 | **CLOSED** — run 2 passed (12 checks), 75 s 1920×1080, final QA 14/14, 12.5 min | PENDING (owner to watch) |
+| 2 | Corporate Films | #10 | **CLOSED** — passed (13 checks), 76.5 s 1920×1080, QA 14/14, 12.2 min | PENDING (owner to watch) |
+| 3 | Creative Storytelling | #11 | **CLOSED** — passed (12 checks, character + location references), 71.75 s 1920×1080, QA 14/14, 17.2 min | PENDING (owner to watch) |
+| 4 | Documentaries | #12 | **CLOSED** — passed (14 checks), 157 s 1920×1080, QA 15/15, 15.8 min | PENDING (owner to watch) |
+| 5 | Education & Training | #13 | **CLOSED** — passed (13 checks), 121.75 s 1080×1080, burned subtitles, QA 13/13, 14.3 min | PENDING (owner to watch) |
+| 6 | Marketing & Promotional | #14 | **CLOSED** — passed (13 checks), 35 s 1080×1920, burned subtitles, QA 14/14, 5.9 min | PENDING (owner to watch) |
+| 7 | Product Explainer | #15 | **CLOSED** — passed (13 checks), 43.25 s 1920×1080, QA 14/14, 6.5 min | PENDING (owner to watch) |
 | 8 | Industrial Safety LFI | — | PENDING | PENDING |
 
 ## Installed-app operations
