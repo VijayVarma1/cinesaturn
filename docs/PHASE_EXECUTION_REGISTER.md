@@ -35,7 +35,7 @@ standard-user machine (BLOCKED), Windows run of `relocate` and of `restore --app
 ## Phase 10 — End-to-end production acceptance (B-13)
 | Item | Acceptance criteria | Status |
 |---|---|---|
-| Packaged app, eight workflows | Dedicated `[ACCEPTANCE]` projects; machine verification and human acceptance recorded separately | IN PROGRESS (started 2026-11-28 on 0.16.1): scenarios for all seven film workflows (ai_filmmaking and product_explainer added), `scripts/windows/run-acceptance.ps1` for the installed app; results in PHASE_10_ACCEPTANCE_REPORT.md |
+| Packaged app, eight workflows | Dedicated `[ACCEPTANCE]` projects; machine verification and human acceptance recorded separately | Machine verification **CLOSED** 2026-11-28 on 0.16.4 (projects #9–#15, #18; backup, export, Standard Mode); human acceptance PENDING (owner); see PHASE_10_ACCEPTANCE_REPORT.md |
 | Clean Windows 11 Enterprise | Standard user, no Python/Conda/Node/Git/WebStorm | BLOCKED: no administrator rights for Windows Sandbox (owner, 2026-11-28); needs a separate standard-user computer; procedure in docs/release/CLEAN_MACHINE_ACCEPTANCE.md |
 
 ## Proposed backlog (not assigned to a phase; not implemented speculatively)

@@ -4,13 +4,13 @@ Goal: real motion in CineForge films (moving water, walking characters, lip-sync
 behind the existing optional **Video Generation** stage. Still-image films stay the fallback (Standard Mode, or
 any shot without an approved clip).
 
-## 11.1 Feasibility test (in progress)
+## 11.1 Feasibility test (in progress; models downloaded 2026-11-28, 7 files, Apache-2.0)
 | Item | Choice | Licence | Notes |
 |---|---|---|---|
 | Movement (image-to-video) | Wan2.2 TI2V-5B (`wan2.2_ti2v_5B_fp16`, ~10 GB) | Apache-2.0 | ComfyUI native; documented to fit 8 GB VRAM with offloading; 720p/24 fps native |
 | Lip sync (speech-to-video) | Wan2.2 S2V-14B fp8 (`wan2.2_s2v_14B_fp8_scaled`, ~16 GB) | Apache-2.0 | ComfyUI native; 14B on 12 GB relies on offloading to the 64 GB system RAM — the main thing to measure |
-| Speed-up for lip sync | lightx2v 4-step LoRA (Comfy-Org repackaged) | to be confirmed in 11.1 | 4 sampling steps instead of ~20 |
-| Shared | UMT5-XXL fp8 text encoder, Wan 2.1/2.2 VAEs, wav2vec2-large English audio encoder | Apache-2.0 (Wan); wav2vec2 to be confirmed | |
+| Speed-up for lip sync | lightx2v 4-step LoRA (Comfy-Org repackaged) | Apache-2.0 (lightx2v) | 4 sampling steps instead of ~20 |
+| Shared | UMT5-XXL fp8 text encoder, Wan 2.1/2.2 VAEs, wav2vec2-large English audio encoder | Apache-2.0 (Wan; Facebook wav2vec2-large English models) | |
 
 Files come from the Comfy-Org repackaged repositories on Hugging Face, into `ai-engine\models` on G: (audio encoder
 into `ai-engine\ComfyUI\models\audio_encoders`). No ComfyUI, CUDA or PyTorch setting is changed.

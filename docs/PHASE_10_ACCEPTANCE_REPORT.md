@@ -49,6 +49,22 @@ against the real backend (stand-in AI engines) found:
 
 Both are locked in by the end-to-end test `test_industrial_safety_lfi_end_to_end_from_a_report` (253 backend tests pass).
 
+## LFI run on 0.16.3 (project #17) and fixes in 0.16.4
+0.16.3's fixes held in the real app (a consistent report's record was approved; stages advanced). The storyboard was
+then blocked by the app's own rules: one shot described an injury (LFI visual-safety rule, working as designed) and
+shots showed an "Operator" with no locked look. Cause of the second: the narrative-derived plan looked up evidence
+categories on a field that does not exist, so it never cast the anonymous Operator — fixed in 0.16.4. The runner now
+also acts as a reviewer when a storyboard is blocked (records each action). Project #17 is left as it is.
+
+Installed-app checks: the first attempt failed in the test script itself (Windows PowerShell 5.1 returns a JSON list as
+one object; `--home` placed after the command). Fixed; the re-run passed. The app also now writes backups under a
+temporary name so an unfinished backup is never listed (0.16.4).
+
+## Phase 10 machine verification: complete (2026-11-28, release 0.16.4)
+All eight workflows pass end to end in the installed app; backup, export and Standard Mode pass. The seven unfinished
+projects of run 1 (#2–#8) are archived (not deleted). Remaining: human acceptance of the eight films (owner), and the
+clean standard-user machine test (BLOCKED).
+
 ## Results
 | # | Workflow | Project | Machine verification | Human acceptance |
 |---|---|---|---|---|
@@ -59,12 +75,12 @@ Both are locked in by the end-to-end test `test_industrial_safety_lfi_end_to_end
 | 5 | Education & Training | #13 | **CLOSED** — passed (13 checks), 121.75 s 1080×1080, burned subtitles, QA 13/13, 14.3 min | PENDING (owner to watch) |
 | 6 | Marketing & Promotional | #14 | **CLOSED** — passed (13 checks), 35 s 1080×1920, burned subtitles, QA 14/14, 5.9 min | PENDING (owner to watch) |
 | 7 | Product Explainer | #15 | **CLOSED** — passed (13 checks), 43.25 s 1920×1080, QA 14/14, 6.5 min | PENDING (owner to watch) |
-| 8 | Industrial Safety LFI | — | PENDING | PENDING |
+| 8 | Industrial Safety LFI | #18 | **CLOSED** — 0.16.4, passed (22 checks): fictional report → 25 evidence items verified, 0 discrepancies, record + narrative approved, Operator cast, 38 shots (12 text cards), 143.5 s 1920×1080, QA 15/15, 100 %, 17.7 min | PENDING (owner to watch) |
 
 ## Installed-app operations
 | Check | Status |
 |---|---|
-| Backup of the installed data after the runs, verified | PENDING |
-| Export / download of a finished film | PENDING |
-| Standard Mode run (`CINEFORGE_MODE=standard`): app works, image generation refused clearly | PENDING |
+| Backup of the installed data after the runs, verified | **CLOSED** — 0.16.4: 436 files, no hash mismatch, database integrity ok, 18 projects |
+| Export / download of a finished film | **CLOSED** — project #9 package: 28 files, 38.5 MB, final film + manifest |
+| Standard Mode run (`CINEFORGE_MODE=standard`): app works, image generation refused clearly | **CLOSED** — second service on a separate test data folder: mode standard, image generation refused (409, clear message), clean stop |
 | Clean standard-user Windows 11 machine | BLOCKED: no admin rights for Windows Sandbox; no second computer arranged |

@@ -35,13 +35,15 @@ Write-Host ("Installed app {0} at {1}" -f $h.version, $base) -ForegroundColor Cy
 $results.version = $h.version
 
 # 1. backup + verify -------------------------------------------------------------------------------------------
-$before = @(Invoke-RestMethod "$base/api/system/backups")
+# Windows PowerShell 5.1 returns a JSON list from Invoke-RestMethod as ONE object; unroll it into items
+function Get-Items([string]$url) { @(Invoke-RestMethod $url | ForEach-Object { $_ }) }
+$before = Get-Items "$base/api/system/backups"
 $names = @($before | ForEach-Object { $_.name })
 Invoke-RestMethod -Method Post "$base/api/system/backups" -ContentType 'application/json' -Body '{"note":"[ACCEPTANCE] Phase 10 installed-app check"}' | Out-Null
 $new = $null
 for ($i = 0; $i -lt 300 -and -not $new; $i++) {
     Start-Sleep -Seconds 2
-    $new = @(Invoke-RestMethod "$base/api/system/backups") | Where-Object { $names -notcontains $_.name -and -not $_.error } | Select-Object -First 1   # complete backups only
+    $new = Get-Items "$base/api/system/backups" | Where-Object { $names -notcontains $_.name -and -not $_.error } | Select-Object -First 1   # complete backups only
 }
 if ($new) {
     $v = Invoke-RestMethod -Method Post "$base/api/system/backups/$($new.name)/verify"
@@ -68,7 +70,7 @@ New-Item -ItemType Directory -Force -Path $home2 | Out-Null
 [IO.File]::WriteAllText((Join-Path $home2 'settings.json'), '{"mode": "standard"}', (New-Object Text.UTF8Encoding($false)))
 $psi = New-Object Diagnostics.ProcessStartInfo
 $psi.FileName = $Program
-$psi.Arguments = ('serve --watch-stdin --home "{0}"' -f $home2)
+$psi.Arguments = ('--home "{0}" serve --watch-stdin' -f $home2)   # --home is a global option, before the command
 $psi.UseShellExecute = $false; $psi.RedirectStandardInput = $true; $psi.RedirectStandardOutput = $true; $psi.CreateNoWindow = $true
 $proc = [Diagnostics.Process]::Start($psi)
 $ready = $null
