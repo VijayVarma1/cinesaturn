@@ -1,0 +1,19 @@
+{
+  "workflow_id": "product_explainer",
+  "title": "[ACCEPTANCE] Product Explainer – the water-saving tap (installed app)",
+  "genre": "Explainer",
+  "brief": {
+    "product_name": "FlowSense tap (fictional product)",
+    "product_information": "A kitchen tap that slows the flow automatically when no hands or dishes are under it, saving water without changing how people wash up.",
+    "features": ["Motion sensor under the spout", "Automatic low-flow mode", "Fits standard sinks"],
+    "benefits": ["Uses less water", "No new habits needed"],
+    "audience": "Home owners renovating a kitchen",
+    "duration": "30 seconds",
+    "brand_identity": "Clean whites and soft blue, bright kitchen, no logos.",
+    "call_to_action": "Find out more at example.com",
+    "aspect_ratio": "16:9",
+    "language": "English"
+  },
+  "plan_direction": "Use exactly 2 scenes.",
+  "expect": {"aspect": "16:9", "size": [1344, 768], "profile": "1080p", "subtitles": true}
+}

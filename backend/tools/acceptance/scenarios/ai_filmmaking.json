@@ -1,0 +1,16 @@
+{
+  "workflow_id": "ai_filmmaking",
+  "title": "[ACCEPTANCE] AI Filmmaking – the lighthouse keeper (installed app)",
+  "genre": "Drama",
+  "brief": {
+    "concept": "An elderly lighthouse keeper on a remote rocky island keeps the lamp burning through one last winter storm, then hands the key to a young apprentice at dawn.",
+    "genre": "Drama",
+    "audience": "Adults",
+    "duration": "1 minute",
+    "language": "English",
+    "visual_style": "Cinematic realism",
+    "aspect_ratio": "16:9"
+  },
+  "plan_direction": "Use exactly 3 scenes.",
+  "expect": {"aspect": "16:9", "size": [1344, 768], "profile": "1080p", "subtitles": false}
+}
