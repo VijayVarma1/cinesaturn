@@ -5,12 +5,19 @@ Compares shot images with the approved reference image of every identity they sh
 model (task `image_understanding`, qwen2.5vl). Advisory only: results are shown next to the images and never
 approve, reject or regenerate anything. Runs as ordinary AI jobs, so the GPU coordinator hands the GPU from
 ComfyUI to Ollama first.
+
+Phase 11.8: a second, independent reviewer. When a local image encoder is installed (app.ai.embeddings), the
+reference and the frame are also compared as embeddings - a number the vision model cannot talk itself into.
+When the two reviewers disagree the result is "contested" and a person decides. Without an encoder the vision
+model's verdict stands alone, as before.
 """
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.ai.embeddings import image_similarity
 from app.ai.jobs import create_text_job, run_job
+from app.core.config import DATA_DIR
 from app.models import GenerationJob, Project
 from app.models.gpu_asset import Asset
 from app.models.storyboard import VisualIdentity
@@ -43,6 +50,12 @@ SYSTEM = ("You check visual continuity for a film. You compare one subject betwe
           "change what the subject is. Answer in JSON.")
 
 
+# Embedding thresholds (cosine of unit vectors, whole images). A reference portrait and a wide shot of the same
+# person differ a lot, so only a very low score counts as "a different subject"; calibrate on your own frames (B-33).
+SIM_DIFFERENT = {"character": 0.30, "prop": 0.30, "location": 0.35}
+SIM_SAME = 0.60
+
+
 class DriftError(Exception):
     def __init__(self, message: str, status_code: int = 409):
         super().__init__(message)
@@ -70,6 +83,19 @@ def verdict(data: dict) -> dict:
     score = round(100 * (len(CHECKS) - len(failed)) / len(CHECKS))
     return {"present": True, "consistency": score, "failed_checks": failed,
             "verdict": "consistent" if not failed else "drift"}
+
+
+def panel(result: dict, similarity: float | None, kind: str) -> dict:
+    """Combine the vision verdict with the embedding score. Disagreement -> 'contested' (a person decides)."""
+    result = {**result, "embedding_similarity": similarity, "reviewers": ["vision"], "contested": False}
+    if similarity is None or not result.get("present"):
+        return result
+    low = SIM_DIFFERENT.get(kind, 0.30)
+    seen = "drift" if similarity < low else "consistent" if similarity >= SIM_SAME else "unsure"
+    result["reviewers"], result["embedding_verdict"] = ["vision", "embedding"], seen
+    if (result["verdict"], seen) in (("consistent", "drift"), ("drift", "consistent")):
+        result["contested"], result["vision_verdict"], result["verdict"] = True, result["verdict"], "contested"
+    return result
 
 
 def _shot_assets(db: Session, project: Project, asset_ids: list[int] | None) -> list[Asset]:
@@ -110,12 +136,13 @@ def start(db: Session, project: Project, asset_ids: list[int] | None = None) -> 
     job_ids = []
     for asset, identity, reference in pairs:
         used = {r.get("asset_id") for r in asset.spec.get("references") or []}
+        similarity = image_similarity(DATA_DIR / reference.relative_path, DATA_DIR / asset.relative_path)
         job = create_text_job(
             db, task=TASK, prompt=_prompt(identity.kind, identity.name), system=SYSTEM, json_schema=SCHEMA,
             project_id=project.id, options={"temperature": 0},
             metadata={"kind": KIND, "asset_id": asset.id, "shot_id": asset.shot_id, "identity_id": identity.id,
                       "identity": identity.name, "identity_kind": identity.kind, "reference_asset_id": reference.id,
-                      "generated_with_reference": reference.id in used},
+                      "generated_with_reference": reference.id in used, "embedding_similarity": similarity},
             images=[{"relative_path": reference.relative_path, "sha256": reference.sha256},
                     {"relative_path": asset.relative_path, "sha256": asset.sha256}])
         job_ids.append(job.id)
@@ -149,5 +176,6 @@ def report(db: Session, project_id: int) -> dict[int, list[dict]]:
             diffs = data.get("differences") or []
             diffs = [diffs] if isinstance(diffs, str) else [str(d) for d in diffs]
             result.update(verdict(data), differences="; ".join(d for d in diffs if d)[:300])
+            result = panel(result, meta.get("embedding_similarity"), meta["identity_kind"])
         out.setdefault(meta["asset_id"], []).append(result)
     return out

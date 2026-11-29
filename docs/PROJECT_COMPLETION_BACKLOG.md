@@ -28,10 +28,12 @@ Updated 2026-11-21 (after Phase 3). Done items stay listed for traceability.
 | B-30 | Redistribution review of GPL-3.0 ComfyUI_IPAdapter_plus before any installer | Phase 9 |
 | B-27 | Image-to-video provider for the optional `video_generation` stage | open |
 | B-28 | Live runs of the other five new workflows and of a 1:1 project | ✅ Phase 7.2 |
-| B-31 | Storyboard validation: flag shot descriptions that are transitions/effects ('screen fades to black'), not pictures | open |
+| B-31 | Storyboard validation: flag shot descriptions that are transitions/effects ('screen fades to black'), not pictures | ✅ 0.19.0 (Phase 11.8) |
 | B-32 | Voice choice from identity presentation (voice gender/age metadata) | open |
-| B-33 | Drift check calibration for stylised art and small subjects (or a stronger local vision model) | open |
+| B-33 | Drift check calibration for stylised art and small subjects (or a stronger local vision model) | partly: independent image-encoder reviewer in 0.19.0; thresholds to calibrate on real frames |
 | B-34 | ✅ QA check for text legibility/overflow on cards and labels (Phase 8 H-04, "text fits the frame") | done |
+| B-35 | Bundle onnxruntime + numpy in the desktop installer so the installed app can use the image encoder (size, licence notices) | open |
+| B-36 | Contact sheet, clip check at 1 frame/s, document search, quality checks, prompt tuning (Phase 11.8) | ✅ 0.19.0 |
 | B-17 | Piper voices installation (user/IT); Kokoro provider via GPU coordinator | open |
 | B-18 | Local subtitle translation via Ollama | open |
 | B-19 | Drag-and-drop waveform lanes for the mix | open (Phase 8 UX) |

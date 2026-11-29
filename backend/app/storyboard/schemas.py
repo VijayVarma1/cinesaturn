@@ -279,6 +279,14 @@ def check_shots(
     if previous_last_shot is not None and shots and _norm(shots[0].description) == _norm(previous_last_shot.description):
         warnings.append("The first shot repeats the previous scene's last shot.")
 
+    from app.quality.checks import not_a_picture   # B-31 (Phase 11.8)
+
+    for i, shot in enumerate(shots, 1):
+        effect = None if shot.shot_type == "text_card" else not_a_picture(shot.description)
+        if effect:
+            warnings.append(f"Shot {i}: '{shot.description[:80]}' describes a transition ('{effect}'), not a picture. "
+                            "Describe what is visible and set the effect as the shot's transition.")
+
     on_screen = {c for shot in shots for c in shot.characters}
     missing_speakers = sorted(s for s in speaking_characters if s not in on_screen)
     if missing_speakers:

@@ -217,6 +217,21 @@
         "speech_synthesis"
       ],
       "notes": "Natural neural voices (*.onnx) from the configured voices folder."
+    },
+    {
+      "id": "nomic-embed-text",
+      "provider": "ollama",
+      "model_name": "nomic-embed-text",
+      "capabilities": [
+        "text_embedding"
+      ],
+      "vram_gb": 0,
+      "default_options": {
+        "num_gpu": 0,
+        "num_ctx": 2048,
+        "num_predict": 64
+      },
+      "notes": "Optional (Phase 11.8, Apache-2.0): 'ollama pull nomic-embed-text'. CPU only. Without it document search is keyword-only."
     }
   ],
   "tasks": {
@@ -295,6 +310,20 @@
       "model": "wan22-s2v-14b",
       "capability": "lip_sync",
       "description": "Animated video: lip-synced clips for dialogue shots (Phase 11)"
+    },
+    "text_embedding": {
+      "model": "nomic-embed-text",
+      "capability": "text_embedding",
+      "description": "Document search: meaning-based matching (optional)"
+    },
+    "search_rerank": {
+      "model": "qwen3-14b",
+      "capability": "structured_output",
+      "options": {
+        "temperature": 0,
+        "num_predict": 600
+      },
+      "description": "Document search: optional re-ranking of the best matches"
     }
   }
 }

@@ -6,6 +6,7 @@ from the workflow definition's `director` block (guidance and
 constraints), so adding a workflow does not require editing prompts.
 """
 
+from app.quality.prompt_rules import extra_rules
 from app.workflows.registry import WorkflowDefinition
 
 CORE_RULES = [
@@ -35,7 +36,7 @@ def system_prompt(workflow: WorkflowDefinition) -> str:
     ]
     if director and director.guidance:
         parts.append(director.guidance)
-    rules = CORE_RULES + (director.constraints if director else [])
+    rules = CORE_RULES + (director.constraints if director else []) + extra_rules("director")
     parts.append("Rules:\n" + "\n".join(f"{i}. {rule}" for i, rule in enumerate(rules, start=1)))
     audio = workflow.audio
     if audio.narration_style or audio.music_direction:

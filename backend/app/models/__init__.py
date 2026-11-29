@@ -1,7 +1,7 @@
 from app.models.project import Project
 from app.models.production import ProjectStage
 from app.models.brief import ProjectBrief
-from app.models.document import ProjectDocument
+from app.models.document import DocumentChunk, ProjectDocument
 from app.models.ai_job import GenerationJob
 from app.models.director import DirectorOutput
 from app.models.screenplay import Screenplay, ScreenplayScene
@@ -11,4 +11,4 @@ from app.models.editing import RenderJob, Timeline
 from app.models.audio import AudioMix, DialogueAssignment, VoiceProfile
 from app.models.lfi import Discrepancy, EvidenceItem, LfiOutput
 
-__all__ = ["Project", "ProjectStage", "ProjectBrief", "ProjectDocument", "GenerationJob", "DirectorOutput", "Screenplay", "ScreenplayScene", "Storyboard", "StoryboardScene", "VisualIdentity", "Asset", "GpuState", "Timeline", "RenderJob", "AudioMix", "VoiceProfile", "DialogueAssignment", "EvidenceItem", "Discrepancy", "LfiOutput"]
+__all__ = ["Project", "ProjectStage", "ProjectBrief", "ProjectDocument", "DocumentChunk", "GenerationJob", "DirectorOutput", "Screenplay", "ScreenplayScene", "Storyboard", "StoryboardScene", "VisualIdentity", "Asset", "GpuState", "Timeline", "RenderJob", "AudioMix", "VoiceProfile", "DialogueAssignment", "EvidenceItem", "Discrepancy", "LfiOutput"]

@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { Check, Download, Film, LoaderCircle, RefreshCw, X } from "lucide-react";
+import { Check, Download, Film, Grid3x3, LoaderCircle, RefreshCw, X } from "lucide-react";
 
 import { api, API_URL } from "../api/client";
 import type { EditingState, RenderJobView } from "../types";
+import ContactSheet from "./ContactSheet";
 
 type Props = {
   projectId: number;
@@ -20,6 +21,8 @@ export default function FinalRenderPanel({ projectId, state, working, act }: Pro
   const [form, setForm] = useState({ profile: "", codec: defaults?.default_codec ?? "h264", subtitles: defaults?.default_subtitles ?? "soft",
     intro_text: "", outro_text: "", intro_seconds: 4, outro_seconds: 4 });
   const [ack, setAck] = useState<RenderJobView | null>(null);
+  const [sheetOpen, setSheetOpen] = useState<Record<string, boolean>>({});
+  const [sheetSeen, setSheetSeen] = useState<Record<string, boolean>>({});
   const finals = state.renders.filter((r) => r.kind === "final");
   const rendering = state.renders.some((r) => r.status === "queued" || r.status === "running");
   const profiles = Object.keys(PROFILE_FORMAT).filter((p) => !format || PROFILE_FORMAT[p] === format);
@@ -131,14 +134,25 @@ export default function FinalRenderPanel({ projectId, state, working, act }: Pro
                 <div className="cf-dir-controls">
                   <a className="text-button" href={`${API_URL}/api/renders/${r.id}/file`} download><Download size={12} /> Download MP4</a>
                   <a className="text-button" href={`${API_URL}/api/renders/${r.id}/qa.md`}><Download size={12} /> QA report</a>
+                  <button className="cf-stage-btn" onClick={() => setSheetOpen({ ...sheetOpen, [r.id]: !sheetOpen[r.id] })}>
+                    <Grid3x3 size={12} /> {sheetOpen[r.id] ? "Hide contact sheet" : "Contact sheet"}
+                  </button>
                   {!r.approved_at && qa?.passed && r.output.review?.status !== "running" && (
-                    <button className="cf-stage-btn primary" disabled={working}
+                    <button className="cf-stage-btn primary" disabled={working || !sheetSeen[r.id]}
+                      title={sheetSeen[r.id] ? "" : "Open the contact sheet and confirm you looked through it first"}
                       onClick={() => (qa.warnings.length || (r.output.review?.findings ?? []).length ? setAck(r)
-                        : act(() => api.approveFilm(projectId, r.id, false), true))}>
+                        : act(() => api.approveFilm(projectId, r.id, false, true), true))}>
                       <Check size={12} /> I watched it — approve final film
                     </button>
                   )}
                 </div>
+                {!r.approved_at && !sheetSeen[r.id] && !sheetOpen[r.id] && (
+                  <small className="cf-muted">Before approving: open the contact sheet and look through every second.</small>
+                )}
+                {sheetOpen[r.id] && (
+                  <ContactSheet projectId={projectId} renderId={r.id} seen={!!sheetSeen[r.id]}
+                    onSeen={(v) => setSheetSeen({ ...sheetSeen, [r.id]: v })} />
+                )}
               </>
             )}
           </div>
@@ -153,7 +167,7 @@ export default function FinalRenderPanel({ projectId, state, working, act }: Pro
               {(ack.output.review?.findings ?? []).map((w) => <li key={w} className="cf-ed-warning">Film review: {w}</li>)}</ul>
             <div className="cf-ed-actions">
               <button className="cf-cancel-button" onClick={() => setAck(null)}>Cancel</button>
-              <button className="primary-button" disabled={working} onClick={() => { act(() => api.approveFilm(projectId, ack.id, true), true); setAck(null); }}>I watched it and accept these — approve</button>
+              <button className="primary-button" disabled={working} onClick={() => { act(() => api.approveFilm(projectId, ack.id, true, true), true); setAck(null); }}>I watched it and accept these — approve</button>
             </div>
           </div>
         </div>

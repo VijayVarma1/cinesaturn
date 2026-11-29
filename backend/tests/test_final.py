@@ -70,10 +70,11 @@ def test_final_render_qa_and_human_approval(client, make_project, engines, speec
 
     # automated QA never approves; a person does (warnings acknowledged)
     assert job["approved_at"] is None
-    r = client.post(f"/api/projects/{pid}/renders/{job['id']}/approve", json={})
+    r = client.post(f"/api/projects/{pid}/renders/{job['id']}/approve", json={"contact_sheet_reviewed": True})
     if qa["warnings"]:
         assert r.status_code == 428
-        r = client.post(f"/api/projects/{pid}/renders/{job['id']}/approve", json={"acknowledge_warnings": True})
+        r = client.post(f"/api/projects/{pid}/renders/{job['id']}/approve",
+                        json={"acknowledge_warnings": True, "contact_sheet_reviewed": True})
     assert r.status_code == 200 and r.json()["approved_at"]
     with SessionLocal() as db:
         from app.models import Project

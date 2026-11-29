@@ -176,12 +176,12 @@ class Runner:
             except Exception:  # noqa: BLE001 - a GPU reading must never hide the step result
                 pass
 
-    def ack(self, path, what):
+    def ack(self, path, what, extra=None):
         """Approve; a 428 means warnings to acknowledge, which the operator does and the report records."""
-        r = self.c.post(path, json={})
+        r = self.c.post(path, json={**(extra or {})})
         if r.status_code == 428:
             self.report["warnings_acknowledged"].append({"what": what, "detail": r.json().get("detail")})
-            r = self.c.post(path, json={"acknowledge_warnings": True})
+            r = self.c.post(path, json={"acknowledge_warnings": True, **(extra or {})})
         if r.status_code != 200:
             raise AcceptanceError(f"Approving {what} failed: {r.status_code} {r.text[:300]}")
         return r.json()
@@ -303,6 +303,12 @@ class Runner:
             self.check("disclosure label on every shot",
                        all(exp["disclosure"] in (sh["image_spec"].get("disclosure_label") or "") for sh in shots))
         fixes = self.approve("storyboard", lambda: self.approve_storyboard(sb["id"]))
+        # Phase 11.8: yes/no checks on what the AI wrote (presentation + age, shots that are pictures)
+        quality = self.get(self.p("/quality-checks"))
+        self.report["quality_checks"] = quality
+        if exp.get("quality_checks"):
+            for q in quality["checks"]:
+                self.check(f"quality: {q['check']}", q["passed"], "; ".join(q["problems"][:4]))
         sb = self.get(self.p("/storyboard"))["storyboard"]
         shots = [sh for sc in sb["scenes"] for sh in sc["shots"]]
         return {"shots": len(shots), "text_cards": sum(sh["shot_type"] == "text_card" for sh in shots),
@@ -583,6 +589,16 @@ class Runner:
         if anim and anim.get("animated"):
             self.check("no unexplained frozen picture", not anim["unexplained_frozen_seconds"],
                        f"{anim['animated_seconds']} s of {anim['film_seconds']} s animated; frozen: {anim['frozen']}")
+        # Phase 11.8: the contact sheet (one frame per second, problem moments marked) goes into the report and to
+        # the person reviewing; a film is never reported as done from machine checks alone.
+        sheet = self.get(self.p(f"/renders/{job['id']}/contact-sheet"))
+        marked = [{"t": x["t"], "shot": x["shot_id"], "marks": x["marks"]} for x in sheet["seconds"] if x["marks"]]
+        self.report["contact_sheet"] = {"summary": sheet["summary"], "marked": marked[:60],
+                                        "folder": f"contact sheet of render {job['id']}"}
+        if sheet["animated"]:
+            self.check("contact sheet: no frozen or held picture", not any(
+                m.startswith(("frozen", "clip has ended")) for x in marked for m in x["marks"]),
+                f"{sheet['summary']['marked']} of {sheet['summary']['total']} s marked")
         if self.reviewer is not None:
             review = self.wait("film review", lambda: (r := next(x for x in self.get(self.p("/timeline"))["renders"]
                                                                   if x["id"] == job["id"])) and
@@ -592,12 +608,16 @@ class Runner:
             self.check("film review: right person speaking every line", not findings, "; ".join(findings))
             d = self.ask_person("film", {"path": out.get("relative_path") or done.get("relative_path"),
                                      "findings": findings, "animation": anim,
+                                     "contact_sheet": {"summary": sheet["summary"], "marked": marked},
                                      "review_lines": ((review.get("output") or {}).get("review") or {}).get("lines"),
                                      "decide": {"approve": "true/false", "note": "what you saw", "reviewer": "who watched"}})
             if not d.get("approve"):
                 self.report["film_rejected"] = d.get("note")
                 raise GateReached(f"The reviewer did not accept the film: {d.get('note')}")
-        self.approve("final film", lambda: self.ack(self.p(f"/renders/{job['id']}/approve"), "final film"))
+        seen_by = "the reviewer" if self.reviewer is not None else "the acceptance operator (not a person watching)"
+        self.approve("final film", lambda: self.ack(self.p(f"/renders/{job['id']}/approve"), "final film",
+                                                    {"contact_sheet_reviewed": True,
+                                                     "note": f"Contact sheet reviewed by {seen_by}."}))
         return {"profile": done["settings"]["profile"], "seconds": out.get("duration"), "bytes": out.get("size"),
                 "video": f"{out['video']['width']}x{out['video']['height']}", "subtitles": done["settings"]["subtitles"],
                 "qa_checks": len(qa.get("checks") or []), "qa_warnings": qa.get("warnings")}

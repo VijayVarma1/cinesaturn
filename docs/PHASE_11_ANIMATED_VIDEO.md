@@ -87,3 +87,26 @@ the final film remains with the owner.
 |---|---|---|---|
 | 1 one character | 0.18.0 | #23 | Stopped: production plan rejected (a 121-character role; the model was not told the limit) → 0.18.1 |
 | 1 one character | 0.18.1 | #24 | Portrait chosen from 3; 26 frames. **Same woman in ~18 shots** (face, headscarf, clothes). Found: the portrait dictated the pose in every shot (hands / shell close-ups became portraits, "back to camera" faced it); an unplanned "young girl" from the screenplay was drawn as a second copy of the old woman; a hands shot not linked to her. Face-adapter tuning on 4 shots x 4 settings (`tools/face_tuning.py`, `test_output/face_tuning/sheet_tuning.jpg`): start 0.3 / weight 0.85 keeps the identity and lets the text set the shot → 0.18.2 |
+
+
+## 11.8 Review that sees what the viewer sees — implemented in 0.19.0 (automated tests)
+Source: a review of the open-source awesome-llm-apps collection (Apache-2.0) for patterns that address the #22
+findings. Only ideas were taken; every part runs on CineForge's own local engines and nothing was copied in.
+
+| Item | What | Where | Tests |
+|---|---|---|---|
+| Contact sheet + approval gate | 1 frame/s of the final render, marks per second (frozen, clip ended and holds, still in an animated film, line over a still, flagged/contested clip, film-review finding); approving a final film needs `contact_sheet_reviewed` | `app/editing/contact_sheet.py`, `final.approve_film`, `components/ContactSheet.tsx`, runner | `test_contact_sheet.py`, `ReviewAndSearch.test.tsx` |
+| Clip check at 1 frame/s | samples every second (3–12 frames); the most-changed sample is the vision model's middle frame | `app/video/review.py` | `test_review_panel.py`, `test_review_gates.py` |
+| Second reviewer (optional) | local ONNX image encoder on the CPU; clip: similarity of every sample to the first frame (< 0.75 = sharp change); frame vs reference: similarity next to the vision verdict; disagreement = *contested* → a person confirms | `app/ai/embeddings.py`, `app/images/drift.py`, `review.py`; `install-image-encoder.ps1` | `test_review_panel.py` (+ a real onnxruntime run with a test model) |
+| Quality checks | presentation + age per character; shots are pictures (B-31); every line on a shot of its speaker; endpoint + acceptance scenarios (`expect.quality_checks`) | `app/quality/checks.py`, `/api/projects/{id}/quality-checks` | `test_quality.py` |
+| Prompt tuning (proposals only) | replays past requests, scores with the checks, keeps one new rule at a time only if the score rises; never applies anything; approved rules in `config/prompt_rules.json` | `tools/prompt_tuning/tune.py`, `tune-prompts.ps1`, `app/quality/prompt_rules.py` | `test_quality.py` |
+| Document search | FTS5 keyword search (BM25) + optional meaning search (Ollama `nomic-embed-text`, CPU), reciprocal rank fusion, optional re-ranking (`search_rerank`, GPU via the coordinator); migration 0013 | `app/search/service.py`, `/api/projects/{id}/search`, `components/DocumentSearch.tsx` | `test_search.py` |
+
+Open (owner decisions or machine steps):
+- Install the image encoder on the workstation (`install-image-encoder.ps1`) and calibrate the thresholds
+  (`review.CLIP_SIM_MIN`, `drift.SIM_DIFFERENT` / `SIM_SAME`) on real frames from projects #22–#24; until then they
+  are conservative defaults (B-33).
+- Bundling onnxruntime + numpy in the desktop installer (about 40 MB, MIT/BSD): not done; the installed app uses the
+  encoder only if they are added (B-35).
+- `ollama pull nomic-embed-text` for meaning search (optional).
+- First overnight prompt-tuning run and owner review of its proposal.

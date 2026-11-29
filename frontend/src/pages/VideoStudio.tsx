@@ -37,7 +37,8 @@ function ClipCard({ clip, shot, locked, working, act }: {
 }) {
   const flags = clip.qa?.flags ?? [];
   const unchecked = !clip.qa || clip.qa.status !== "checked";
-  const needsWatching = flags.length > 0 || unchecked;
+  const contested = clip.qa?.contested ?? [];
+  const needsWatching = flags.length > 0 || contested.length > 0 || unchecked;
   return (
     <figure className={`cf-variant ${clip.status}`}>
       <video src={`${API_URL}/api/assets/${clip.id}/file`} controls preload="metadata" loop muted={clip.mode !== "lipsync"}
@@ -49,10 +50,11 @@ function ClipCard({ clip, shot, locked, working, act }: {
       {clip.speech_lines && clip.speech_lines.length > 0
         ? clip.speech_lines.map((l) => <small key={l.line_key} className="cf-muted">“{l.text}”</small>)
         : clip.speech && <small className="cf-muted">“{clip.speech.text}” — {clip.speech.speaker}</small>}
-      {clip.qa?.status === "checked" && flags.length === 0 && (
-        <small className="cf-video-qa ok">Checked: same people throughout, nobody new.</small>
+      {clip.qa?.status === "checked" && flags.length === 0 && contested.length === 0 && (
+        <small className="cf-video-qa ok">Checked{clip.qa.samples ? ` (${clip.qa.samples.length} frames${clip.qa.reviewers?.includes("embedding") ? ", two reviewers" : ""})` : ""}: same people throughout, nobody new.</small>
       )}
       {flags.map((f) => <div key={f} className="cf-err-count">Check found: {f}</div>)}
+      {contested.map((f) => <div key={f} className="cf-err-count">Reviewers disagree: {f}. Watch it.</div>)}
       {(clip.qa?.notes ?? []).map((n) => <small key={n} className="cf-muted">Note: {n}</small>)}
       {unchecked && <small className="cf-muted">{clip.qa?.detail ? `Not checked: ${clip.qa.detail}` : "Automatic check pending."}</small>}
       {clip.review_note && <small className="cf-muted">{clip.review_note}</small>}

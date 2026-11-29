@@ -20,6 +20,7 @@ class Capability(str, Enum):
     VIDEO_GENERATION = "video_generation"
     LIP_SYNC = "lip_sync"
     SPEECH_SYNTHESIS = "speech_synthesis"
+    TEXT_EMBEDDING = "text_embedding"
 
 
 TEXT_CAPABILITIES = {Capability.TEXT_GENERATION, Capability.STRUCTURED_OUTPUT, Capability.REASONING, Capability.VISION}

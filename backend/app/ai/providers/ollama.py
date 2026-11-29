@@ -151,6 +151,14 @@ class OllamaProvider(BaseProvider):
             result.data = parse_json_output(text)
         return result
 
+    def embed(self, model_name: str, texts: list[str], *, options: dict | None = None) -> list[list[float]]:
+        """Phase 11.8: text embeddings for document search. Runs on the CPU (num_gpu 0) unless the model's options
+        say otherwise, so it never needs the GPU coordinator."""
+        opts = {"num_gpu": 0, **(options or {})}
+        data = self._request("POST", "/api/embed", json={"model": model_name, "input": texts, "options": opts,
+                                                          "truncate": True})
+        return [list(map(float, v)) for v in data.get("embeddings") or []]
+
 
 def _error_text(response: httpx.Response) -> str:
     try:

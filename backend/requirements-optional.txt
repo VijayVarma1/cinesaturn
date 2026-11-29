@@ -1,0 +1,5 @@
+# Phase 11.8 (optional): the local image encoder used as a second, independent reviewer of frames and clips.
+# CPU only. Not bundled in the desktop installer yet (size + IT approval; see docs/PHASE_11_ANIMATED_VIDEO.md 11.8).
+# Install into the development env:  conda run -n cineforge python -m pip install -r requirements-optional.txt
+numpy>=2.0
+onnxruntime>=1.20

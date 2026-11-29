@@ -1,5 +1,6 @@
 """Prompts for scene-by-scene screenplay writing."""
 
+from app.quality.prompt_rules import extra_rules
 from app.director.prompts import system_prompt as director_system_prompt
 from app.screenplay.schemas import SPOKEN_WORDS_PER_SECOND
 from app.workflows.registry import WorkflowDefinition
@@ -30,7 +31,7 @@ def system_prompt(workflow: WorkflowDefinition) -> str:
             "You are the screenwriter of CineForge AI Studio",
         )
         + "\n\nScreenwriting rules:\n"
-        + "\n".join(f"- {rule}" for rule in SCREENWRITER_RULES)
+        + "\n".join(f"- {rule}" for rule in [*SCREENWRITER_RULES, *extra_rules("screenplay")])
         + ("\n\nConventions for this workflow:\n" + "\n".join(f"- {c}" for c in workflow.screenplay.conventions)
            if workflow.screenplay.conventions else "")
     )

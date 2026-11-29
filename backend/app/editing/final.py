@@ -628,7 +628,12 @@ def _recommend(checks: list[dict]) -> list[str]:
     return [tips[c["check"]] for c in checks if not c["passed"] and c["check"] in tips]
 
 
-def approve_film(db: Session, project: Project, job_id: str, acknowledge: bool) -> RenderJob:
+CONTACT_SHEET_NEEDED = ("Look through the contact sheet (one frame per second, with the moments worth a look marked) "
+                        "and confirm you did before approving the film.")
+
+
+def approve_film(db: Session, project: Project, job_id: str, acknowledge: bool,
+                 contact_sheet_reviewed: bool = False, note: str = "") -> RenderJob:
     job = db.get(RenderJob, job_id)
     if job is None or job.project_id != project.id or job.kind != "final":
         raise TimelineError("Final render not found.", 404)
@@ -648,10 +653,13 @@ def approve_film(db: Session, project: Project, job_id: str, acknowledge: bool) 
         raise TimelineError("The rendered file is missing or changed since QA.")
     if qa.get("warnings") and not acknowledge:
         raise TimelineError(f"QA reported {len(qa['warnings'])} warning(s). Watch the film and confirm.", 428)
+    if not contact_sheet_reviewed:   # Phase 11.8: machine checks prove the pipeline ran, not that the film is watchable
+        raise TimelineError(CONTACT_SHEET_NEEDED, 428)
     for other in db.scalars(select(RenderJob).where(RenderJob.project_id == project.id, RenderJob.kind == "final")):
         if other.output.get("approved_at") and other.id != job.id:
             other.output = {**other.output, "approved_at": None, "superseded_at": utc_now().isoformat()}
-    job.output = {**job.output, "approved_at": utc_now().isoformat(), "warnings_acknowledged": qa.get("warnings", [])}
+    job.output = {**job.output, "approved_at": utc_now().isoformat(), "warnings_acknowledged": qa.get("warnings", []),
+                  "contact_sheet_reviewed_at": utc_now().isoformat(), "contact_sheet_note": note.strip()[:1000]}
     db.commit()
     db.refresh(job)
     return job

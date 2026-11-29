@@ -10,6 +10,11 @@
   are checked - is a person shown speaking, how many people, man or woman - against the speaker and voice.
   Findings must be acknowledged by the person approving the film.
 Owner review of project #22 is why: a stranger slid into a clip, and a man's voice came out of a woman.
+
+Phase 11.8: the clip check samples one frame per second, not three. With a local image encoder installed every
+sample is compared with the first frame (a second, independent reviewer); the frame that changed most is the one
+shown to the vision model as its "middle" frame, so a person who walks in and out between start and end is not
+missed. When only the encoder sees a problem the clip is "contested": not rejected, but it needs a person.
 """
 
 import array
@@ -22,6 +27,7 @@ from pathlib import Path
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.ai.embeddings import cosine, embed_images
 from app.ai.jobs import create_text_job, run_job
 from app.core.config import DATA_DIR
 from app.core.database import SessionLocal
@@ -155,6 +161,29 @@ def clip_flags(result: dict, planned: int | None) -> tuple[list[str], list[str]]
     return reject, notes
 
 
+SAMPLE_FPS, MAX_SAMPLES = 1.0, 12
+CLIP_SIM_MIN = 0.75        # a sampled frame this far from the first frame: something on screen changed a lot
+
+
+def sample_times(seconds: float) -> list[float]:
+    """One frame per second from start to end (at least start, middle and end; at most MAX_SAMPLES)."""
+    end = max(seconds - 0.15, 0.1)
+    n = min(MAX_SAMPLES, max(3, int(seconds * SAMPLE_FPS) + 1))
+    return [round(0.05 + (end - 0.05) * i / (n - 1), 3) for i in range(n)]
+
+
+def embedding_review(paths: list[Path], times: list[float]) -> dict | None:
+    """Similarity of every sample to the first frame; None without an encoder."""
+    vectors = embed_images(paths)
+    if not vectors:
+        return None
+    sims = [round(cosine(vectors[0], v), 3) for v in vectors]
+    worst = min(range(1, len(sims)), key=lambda i: sims[i]) if len(sims) > 1 else 0
+    flags = [] if sims[worst] >= CLIP_SIM_MIN else [
+        f"the picture changes sharply at {times[worst]:.1f} s (similarity {sims[worst]:.2f} to the first frame)"]
+    return {"similarity": sims, "times": times, "most_changed": worst, "flags": flags}
+
+
 def check_clips(asset_ids: list[int], session_factory=SessionLocal) -> None:
     """Run after a video batch: check each new clip, reject the ones that break continuity."""
     with session_factory() as db:
@@ -165,21 +194,29 @@ def check_clips(asset_ids: list[int], session_factory=SessionLocal) -> None:
             path = DATA_DIR / clip.relative_path
             seconds = float((clip.spec or {}).get("seconds") or 2)
             qa_dir = path.parent / "qa"
+            times = sample_times(seconds)
             try:
-                images = [frame_at(path, t, qa_dir / f"{path.stem}_{n}.png")
-                          for n, t in enumerate((0.05, seconds / 2, max(seconds - 0.15, 0.1)))]
+                samples = [frame_at(path, t, qa_dir / f"{path.stem}_s{n:02d}.png") for n, t in enumerate(times)]
             except (subprocess.SubprocessError, OSError) as exc:
                 _store(db, clip, {"status": "unavailable", "detail": f"frames could not be read: {exc}"})
                 continue
+            emb = embedding_review([DATA_DIR / f["relative_path"] for f in samples], times)
+            middle = emb["most_changed"] if emb and emb["most_changed"] not in (0, len(samples) - 1) \
+                else len(samples) // 2
+            images = [samples[0], samples[middle], samples[-1]]
+            extra = {"samples": [{"t": t, **f} for t, f in zip(times, samples)], "embedding": emb,
+                     "reviewers": ["vision", "embedding"] if emb else ["vision"]}
             result = _vision(db, CLIP_PROMPT, CLIP_SYSTEM, CLIP_SCHEMA, images, clip.project_id,
                              {"kind": CLIP_KIND, "asset_id": clip.id, "shot_id": clip.shot_id})
             if result is None:
                 _store(db, clip, {"status": "unavailable", "detail": "the vision model did not answer",
-                                  "frames": images})
+                                  "frames": images, **extra})
                 continue
             reject, notes = clip_flags(result, (clip.spec or {}).get("planned_people"))
+            # two reviewers: the vision model's findings reject; the encoder alone only contests
+            contested = [] if reject or not emb else emb["flags"]
             _store(db, clip, {"status": "checked", "answers": result, "flags": reject, "notes": notes,
-                              "frames": images})
+                              "contested": contested, "frames": images, **extra})
             if reject and clip.status == "candidate":
                 clip.status = "rejected"
                 clip.review_note = "Automatic check: " + "; ".join(reject) + ". Watch it; reset to reconsider."
@@ -201,6 +238,9 @@ def approval_problem(clip: Asset) -> str | None:
         return f"The automatic clip check could not run ({qa.get('detail')}). Watch the clip and confirm."
     if qa.get("flags"):
         return "The automatic check found: " + "; ".join(qa["flags"]) + ". Watch the clip and confirm to approve it."
+    if qa.get("contested"):
+        return ("The two automatic reviewers disagree: the vision model saw nothing wrong, but "
+                + "; ".join(qa["contested"]) + ". Watch the clip and confirm to approve it.")
     return None
 
 

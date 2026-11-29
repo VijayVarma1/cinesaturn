@@ -188,10 +188,13 @@ export default function ImageStudio({ projects, projectsLoading, projectsError, 
                               )}
                               {a.consistency?.map((c) => (
                                 <small key={c.identity} title={c.differences || c.error || ""}
-                                  className={c.verdict === "drift" ? "cf-err-count" : "cf-muted"}>
+                                  className={c.verdict === "drift" || c.verdict === "contested" ? "cf-err-count" : "cf-muted"}>
                                   {c.identity}: {c.verdict === "consistent" ? `consistent ${c.consistency}` : c.verdict === "drift"
                                     ? `drift ${c.consistency} — ${c.differences}` : c.verdict === "absent" ? "not visible"
+                                    : c.verdict === "contested"
+                                      ? `reviewers disagree — vision: ${c.vision_verdict}, image match ${c.embedding_similarity?.toFixed(2)}. Look at it.`
                                     : c.job_status === "failed" ? "check failed" : "checking…"}
+                                  {c.verdict !== "contested" && c.embedding_similarity != null && ` · match ${c.embedding_similarity.toFixed(2)}`}
                                 </small>
                               ))}
                               {!state.locked && (

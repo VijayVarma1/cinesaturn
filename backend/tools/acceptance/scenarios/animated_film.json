@@ -13,5 +13,5 @@
   },
   "plan_direction": "Use exactly 2 scenes. In scene 2 the keeper, on screen, says one short line of dialogue to the apprentice (no narrator in that scene).",
   "video": {"movement": 3, "lipsync": 1},
-  "expect": {"aspect": "16:9", "size": [1344, 768], "profile": "1080p", "subtitles": false}
+  "expect": {"aspect": "16:9", "size": [1344, 768], "profile": "1080p", "subtitles": false, "quality_checks": true}
 }

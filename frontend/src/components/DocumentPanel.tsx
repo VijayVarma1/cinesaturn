@@ -3,6 +3,7 @@ import { FileText, LoaderCircle, TriangleAlert, Upload } from "lucide-react";
 
 import { api } from "../api/client";
 import type { ProjectDocument } from "../types";
+import DocumentSearch from "./DocumentSearch";
 
 type Props = {
   projectId: number;
@@ -104,6 +105,7 @@ export default function DocumentPanel({ projectId, defaultRole, readOnly = false
           ))}
         </ul>
       )}
+      {documents !== null && documents.length > 0 && <DocumentSearch projectId={projectId} />}
     </div>
   );
 }

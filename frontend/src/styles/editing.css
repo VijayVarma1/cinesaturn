@@ -34,3 +34,14 @@
 .cf-final-job { display: flex; flex-direction: column; gap: 6px; padding: 10px; border: 1px solid #262230; border-radius: 8px; }
 .cf-ed-settings input:not([type]) { width: 180px; }
 .cf-ed-video { display: flex; gap: 4px; align-items: center; font-size: 12px; margin-top: 4px; }
+
+/* Phase 11.8: contact sheet of a final render */
+.cf-contact { display: flex; flex-direction: column; gap: 8px; }
+.cf-contact-filter, .cf-contact-confirm { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #a6a0b2; }
+.cf-contact-confirm { padding: 8px 10px; border: 1px solid #3a3346; border-radius: 8px; color: #e9e6f0; }
+.cf-contact-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; max-height: 560px; overflow-y: auto; }
+.cf-contact-cell { margin: 0; display: flex; flex-direction: column; gap: 2px; padding: 4px; border: 1px solid #262230; border-radius: 6px; background: #121019; font-size: 11px; }
+.cf-contact-cell img { width: 100%; border-radius: 4px; background: #000; }
+.cf-contact-cell figcaption { color: #817b8c; }
+.cf-contact-cell.marked { border-color: #d9734a; }
+.cf-contact-cell small { color: #f0a37f; line-height: 1.3; }

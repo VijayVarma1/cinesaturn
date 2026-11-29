@@ -1,5 +1,29 @@
 # CineForge AI Studio — Release notes
 
+## 0.19.0 — Review that sees what the viewer sees (Phase 11.8)
+Patterns from the open-source awesome-llm-apps collection (Apache-2.0), rebuilt on CineForge's own local engines;
+no code or dependency was taken from it.
+- **Contact sheet** (Final film): one frame per second of the rendered film, with the moments worth a look marked:
+  frozen picture, a clip that ended and holds, a still in an animated film, a line spoken over a still, clips the
+  automatic checks flagged or disagreed on, film-review findings. Approving a final film now needs you to confirm you
+  looked through it. The acceptance runner puts the contact sheet in its report and fails an animated film that
+  freezes or holds.
+- **Clip check, one frame per second**: clips are sampled every second instead of at start, middle and end.
+- **Second, independent reviewer (optional)**: with a local image encoder installed (DINOv2-small, Apache-2.0, CPU;
+  `install-image-encoder.ps1`), frames are also compared as numbers. The frame that changed most is the one the
+  vision model looks at. When the two reviewers disagree the clip or frame is marked *contested*: a clip is not
+  rejected, but you must confirm before approving it. Without the encoder everything works as before.
+- **Quality checks on what the AI wrote** (`/api/projects/{id}/quality-checks`, acceptance scenarios): every
+  character has presentation and age; every shot describes a picture (B-31: "screen fades to black" is now a
+  storyboard warning); every spoken line can be shown on a shot of its speaker.
+- **Overnight prompt tuning** (`tune-prompts.ps1`): replays past storyboard or identity requests from your database,
+  scores them with those checks, and tries one new rule at a time, keeping only rules that raise the score. It only
+  writes a proposal; rules you accept go into `config/prompt_rules.json` and are added to the prompts.
+- **Document search** (Documents panel): keyword search (SQLite FTS5) across a project's documents, plus search by
+  meaning when the optional local embedding model is pulled (`ollama pull nomic-embed-text`, Apache-2.0, CPU only),
+  combined so passages found both ways come first. Optional re-ranking by the local text model. Every result names
+  its document and page. Older documents are indexed on first search. Database revision 0013 (additive).
+
 ## 0.18.2 — from the Phase 11 stage-1 test (one character, 26 shots, project #24)
 - The face reference now starts at 30 % of the image steps (weight 0.85): measured on four shots, the shot's own
   description sets the composition (hands, a shell, a small figure on a long pier) while the character keeps her

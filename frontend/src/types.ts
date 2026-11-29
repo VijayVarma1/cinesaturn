@@ -364,8 +364,14 @@ export type ConsistencyResult = {
   present?: boolean;
   consistency?: number | null;
   differences?: string;
-  verdict?: "consistent" | "drift" | "absent";
+  verdict?: "consistent" | "drift" | "absent" | "contested";
   failed_checks?: string[];
+  // Phase 11.8: second reviewer (local image encoder)
+  embedding_similarity?: number | null;
+  embedding_verdict?: "consistent" | "drift" | "unsure";
+  vision_verdict?: "consistent" | "drift";
+  contested?: boolean;
+  reviewers?: string[];
 };
 
 export type ImageSpec = {
@@ -780,6 +786,7 @@ export type VideoClip = {
   // Phase 11 rework: every line the clip speaks, and the automatic continuity check of the clip
   speech_lines?: { asset_id: number; line_key: string; offset: number; duration: number; text: string | null }[] | null;
   qa?: { status: "checked" | "unavailable"; flags?: string[]; notes?: string[]; detail?: string;
+    contested?: string[]; reviewers?: string[]; samples?: { t: number; relative_path: string }[];
     answers?: Record<string, unknown> } | null;
 };
 
@@ -845,4 +852,24 @@ export type VideoState = {
   clip_count?: number;
   dialogue?: { summary: DialogueCoverage["summary"] | Record<string, never>; complete: boolean; required: boolean;
     blocking: string[] };
+};
+
+// Phase 11.8: contact sheet of a final render (one frame per second, moments worth a look marked)
+export type ContactSheetView = {
+  render_id: string;
+  seconds: { t: number; index: number; shot_id: string | null; source: "clip" | "still" | "card"; marks: string[]; image: string }[];
+  summary: { total: number; frozen: number; still: number; clip: number; marked: number };
+  animated: boolean;
+  reviewed_at: string | null;
+  reviewed_by_note?: string | null;
+};
+
+// Phase 11.8: document search (keyword + meaning, optional re-ranking)
+export type DocumentSearchView = {
+  query: string;
+  mode: "hybrid" | "keyword";
+  reranked: boolean;
+  notes: string[];
+  results: { chunk_id: number; document_id: string; filename: string; page: number | null; text: string; score: number;
+    matched_by: string[]; relevance?: number }[];
 };

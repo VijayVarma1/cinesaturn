@@ -24,6 +24,8 @@ class EditTimeline(BaseModel):
 
 class Approve(BaseModel):
     acknowledge_warnings: bool = False
+    contact_sheet_reviewed: bool = False          # Phase 11.8: final films only
+    note: str = Field(default="", max_length=1000)
 
 
 class RenderRequest(BaseModel):
@@ -161,7 +163,23 @@ def approve_film(project_id: int, job_id: str, body: Approve, db: Session = Depe
     from app.editing import final
 
     project = _project(db, project_id, writable=True)
-    return render.serialize(_call(final.approve_film, db, project, job_id, body.acknowledge_warnings))
+    return render.serialize(_call(final.approve_film, db, project, job_id, body.acknowledge_warnings,
+                                  body.contact_sheet_reviewed, body.note))
+
+
+@router.get("/api/projects/{project_id}/renders/{job_id}/contact-sheet")
+def contact_sheet(project_id: int, job_id: str, db: Session = Depends(get_db)):
+    """Phase 11.8: one frame per second of a final render, with the moments worth a look marked."""
+    from app.editing import contact_sheet as sheet
+
+    return _call(sheet.build, db, _project(db, project_id), job_id)
+
+
+@router.get("/api/renders/{job_id}/contact/{index}.jpg")
+def contact_frame(job_id: str, index: int, db: Session = Depends(get_db)):
+    from app.editing import contact_sheet as sheet
+
+    return FileResponse(_call(sheet.frame_file, db, job_id, index), media_type="image/jpeg")
 
 
 @router.get("/api/renders/{job_id}/qa.md")

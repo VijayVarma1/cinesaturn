@@ -10,7 +10,7 @@ The standalone POST /api/incidents/upload endpoint keeps working.
 import uuid
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, UploadFile
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -57,6 +57,7 @@ def list_documents(project_id: int, db: Session = Depends(get_db)):
 @router.post("", status_code=201)
 async def upload_document(
     project_id: int,
+    background: BackgroundTasks,
     file: UploadFile = File(...),
     role: str = Form("source_document"),
     db: Session = Depends(get_db),
@@ -123,5 +124,13 @@ async def upload_document(
         register(db, doc)
     except Exception as exc:  # noqa: BLE001 - recorded later by the LFI register on demand
         _log.warning("Document analysis deferred (%s)", type(exc).__name__)
+        db.rollback()
+    try:  # Phase 11.8: passages for document search (keyword now, embeddings in the background)
+        from app.search.service import embed_missing, index_document
+
+        index_document(db, doc)
+        background.add_task(embed_missing, project.id)
+    except Exception as exc:  # noqa: BLE001 - search indexes it on first use instead
+        _log.warning("Search indexing deferred (%s)", type(exc).__name__)
         db.rollback()
     return _serialize(doc)

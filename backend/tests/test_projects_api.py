@@ -5,7 +5,7 @@ def test_root_and_health(client):
     assert client.get("/").json()["status"] == "online"
     health = client.get("/api/health").json()
     assert health["database"] == "connected"
-    assert health["schema_revision"] == "0012_character_voices"
+    assert health["schema_revision"] == "0013_document_search"
     assert health["workflows"] >= 3
 
 

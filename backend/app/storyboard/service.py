@@ -17,6 +17,7 @@ from pydantic import ValidationError
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
+from app.quality.prompt_rules import extra_rules
 from app.ai.jobs import create_text_job, run_job
 from app.core.database import SessionLocal
 from app.director.service import _stage, approved_brief, approved_plan, selected_concept
@@ -182,7 +183,7 @@ def start_identities(db: Session, project: Project) -> GenerationJob:
           "props give presentation '' and age ''.\n"
           "Include recurring props that appear in more than one scene (e.g. a logbook, a lantern), if any.\n"
         + (f"Already locked (do not change, but you may omit them): {', '.join(sorted(locked))}\n" if locked else "")
-        + "Rules:\n" + "\n".join(f"- {r}" for r in config.identity_rules)
+        + "Rules:\n" + "\n".join(f"- {r}" for r in [*config.identity_rules, *extra_rules("visual_identity")])
     )
     return create_text_job(
         db, task="visual_identity",
@@ -423,7 +424,7 @@ def _create_scene_job(db: Session, sb: Storyboard, scene: StoryboardScene) -> st
              if aspect in ("9:16", "1:1") and aspect in config.composition_guidance else "")
     prompt = (
         f"Visual conventions for this production:\n{config.conventions}\n\n" + frame +
-        f"Rules:\n" + "\n".join(f"- {r}" for r in config.rules) + "\n\n"
+        f"Rules:\n" + "\n".join(f"- {r}" for r in [*config.rules, *extra_rules("storyboard")]) + "\n\n"
         f"Locked visual identities (refer to them ONLY by these exact names; never describe their appearance - "
         f"appearance is added automatically):\n{identity_lines}\n\n"
         f"Scene {scene.number} of {len(ordered)} — {scene.source_scene['plan_scene'].get('title')}\n"

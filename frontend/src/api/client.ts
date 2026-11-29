@@ -46,7 +46,7 @@ import type {
   ProjectStages,
   StageStatus,
   WorkflowDetail,
-  WorkflowSummary,
+  WorkflowSummary, ContactSheetView, DocumentSearchView
 } from "../types";
 
 // The desktop app injects the address of its local service (127.0.0.1, port chosen at start-up) before the page loads;
@@ -346,8 +346,14 @@ export const api = {
     request<RenderJobView>(`/api/projects/${projectId}/timeline/${timelineId}/final`, { method: "POST", body: JSON.stringify(settings) }),
   retryRender: (projectId: number, jobId: string) =>
     request<RenderJobView>(`/api/projects/${projectId}/renders/${jobId}/retry`, { method: "POST" }),
-  approveFilm: (projectId: number, jobId: string, acknowledge: boolean) =>
-    request<RenderJobView>(`/api/projects/${projectId}/renders/${jobId}/approve`, { method: "POST", body: JSON.stringify({ acknowledge_warnings: acknowledge }) }),
+  approveFilm: (projectId: number, jobId: string, acknowledge: boolean, contactSheetReviewed = false) =>
+    request<RenderJobView>(`/api/projects/${projectId}/renders/${jobId}/approve`, {
+      method: "POST", body: JSON.stringify({ acknowledge_warnings: acknowledge, contact_sheet_reviewed: contactSheetReviewed }),
+    }),
+  searchDocuments: (projectId: number, q: string, rerank = false) =>
+    request<DocumentSearchView>(`/api/projects/${projectId}/search?${new URLSearchParams({ q, rerank: String(rerank) })}`),
+  contactSheet: (projectId: number, jobId: string) =>
+    request<ContactSheetView>(`/api/projects/${projectId}/renders/${jobId}/contact-sheet`),
   cancelRender: (projectId: number, jobId: string) =>
     request<RenderJobView>(`/api/projects/${projectId}/renders/${jobId}/cancel`, { method: "POST" }),
   audioState: (projectId: number) => request<AudioState>(`/api/projects/${projectId}/audio`),

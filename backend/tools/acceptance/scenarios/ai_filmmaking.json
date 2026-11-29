@@ -12,5 +12,5 @@
     "aspect_ratio": "16:9"
   },
   "plan_direction": "Use exactly 3 scenes.",
-  "expect": {"aspect": "16:9", "size": [1344, 768], "profile": "1080p", "subtitles": false}
+  "expect": {"aspect": "16:9", "size": [1344, 768], "profile": "1080p", "subtitles": false, "quality_checks": true}
 }

@@ -888,3 +888,11 @@
 .cf-prod-activity time { min-width: 150px; color: #756e83; }
 .cf-prod-activity strong { min-width: 190px; text-transform: capitalize; }
 .cf-prod-activity span { color: #a6a0b2; }
+
+/* Phase 11.8: document search */
+.cf-doc-search { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; }
+.cf-doc-search-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cf-doc-search-form input:not([type]) { flex: 1; min-width: 220px; padding: 8px 10px; border: 1px solid #262230; border-radius: 8px; background: #121019; color: #e9e6f0; }
+.cf-doc-search-form label { display: flex; align-items: center; gap: 4px; font-size: 12px; color: #a6a0b2; }
+.cf-doc-results { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+.cf-doc-results p { margin: 2px 0 0; color: #cfc9da; line-height: 1.45; }
