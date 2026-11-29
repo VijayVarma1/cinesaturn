@@ -2,7 +2,17 @@
 
 import re
 
+import pytest
+
 from tests.helpers import docx_bytes
+
+
+@pytest.fixture(autouse=True)
+def no_local_models(monkeypatch):
+    """These tests never reach the workstation's Ollama: with nomic-embed-text installed, the Windows run found
+    hybrid results and a real re-ranking job on the GPU (0.19.0 validation). Tests that need embeddings fake them."""
+    from app.search import service
+    monkeypatch.setattr(service, "text_embeddings", lambda texts, purpose="document": None)
 
 REPORT = ("Incident Investigation Report\n"
           "Sequence of Events\n"
@@ -63,8 +73,14 @@ def test_meaning_search_finds_what_the_words_miss(client, make_project, monkeypa
     assert "scald" in r["results"][0]["text"] and r["results"][0]["matched_by"] == ["meaning"]
 
 
-def test_older_documents_are_indexed_on_first_search_and_rerank_degrades(client, make_project):
+def test_older_documents_are_indexed_on_first_search_and_rerank_degrades(client, make_project, monkeypatch):
+    from app.ai import jobs
+    from app.ai.base import ProviderUnavailableError
     from app.core.database import SessionLocal
+
+    def unavailable(*args, **kwargs):
+        raise ProviderUnavailableError("Ollama is not running.", retryable=True)
+    monkeypatch.setattr(jobs, "create_text_job", unavailable)         # the local text model cannot run
     from app.models.document import DocumentChunk
     from sqlalchemy import delete
 
