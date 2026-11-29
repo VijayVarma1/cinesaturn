@@ -19,6 +19,8 @@ _TMP = Path(tempfile.mkdtemp(prefix="cineforge_tests_"))
 os.environ["CINEFORGE_DATABASE_URL"] = f"sqlite:///{(_TMP / 'test.db').as_posix()}"
 os.environ["CINEFORGE_BACKUP_DIR"] = str(_TMP / "backups")
 os.environ["CINEFORGE_DATA_DIR"] = str(_TMP / "data")
+# Never pick up an image encoder installed on this workstation (0.19.0 validation): tests that need one install a fake.
+os.environ["CINEFORGE_EMBEDDING_DIR"] = str(_TMP / "no_image_encoder")
 # Settings files live in the temporary folder too, so no test ever writes into backend/config.
 (_TMP / "config").mkdir()
 shutil.copy2(Path(__file__).resolve().parents[1] / "config" / "ai_providers.json", _TMP / "config" / "ai_providers.json")

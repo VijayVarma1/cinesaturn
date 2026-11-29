@@ -95,3 +95,40 @@ def test_encoder_files_without_onnxruntime_degrade_to_the_vision_reviewer(tmp_pa
         assert embeddings.image_similarity(tmp_path / "a.png", tmp_path / "b.png") is None
     finally:
         embeddings.set_image_embedder(None)
+
+
+@pytest.mark.parametrize("bom", [b"", b"\xef\xbb\xbf"])
+def test_encoder_metadata_reads_with_and_without_a_bom(tmp_path, bom):
+    """Windows PowerShell 5.1 writes UTF-8 with a BOM; the metadata must load either way (0.19.0 validation)."""
+    from app.ai.embeddings import META_FILE, read_meta
+    (tmp_path / META_FILE).write_bytes(bom + b'{"name": "dinov2-small", "size": 224, "resize": 256}')
+    assert read_meta(tmp_path) == {"name": "dinov2-small", "size": 224, "resize": 256}
+
+
+def test_encoder_metadata_that_is_not_an_object_is_refused(tmp_path):
+    from app.ai.embeddings import META_FILE, read_meta
+    (tmp_path / META_FILE).write_text("[1, 2]", encoding="utf-8")
+    with pytest.raises(ValueError):
+        read_meta(tmp_path)
+
+
+def test_the_installed_dinov2_model_loads_and_embeds_on_the_cpu(tmp_path):
+    """Real model, when installed (skipped otherwise): finite, non-empty, 384-dimensional unit vectors."""
+    import math
+    from pathlib import Path
+
+    from app.ai import embeddings
+    folder = Path(__file__).resolve().parents[2] / "ai-engine" / "models" / "embeddings"
+    if not (folder / embeddings.MODEL_FILE).exists():
+        pytest.skip("DINOv2 encoder not installed")
+    pytest.importorskip("onnxruntime")
+    from PIL import Image
+    enc = embeddings.OnnxImageEmbedder(folder)
+    a, b = tmp_path / "a.png", tmp_path / "b.png"
+    Image.new("RGB", (832, 480), (180, 60, 40)).save(a)
+    Image.new("RGB", (480, 832), (40, 60, 180)).save(b)
+    va, vb = enc.embed([a, b])
+    assert len(va) == len(vb) == 384
+    assert all(math.isfinite(x) for x in va + vb)
+    assert abs(math.sqrt(sum(x * x for x in va)) - 1) < 1e-3
+    assert embeddings.cosine(va, enc.embed([a])[0]) > 0.999          # deterministic
