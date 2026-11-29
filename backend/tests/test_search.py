@@ -52,7 +52,7 @@ def test_meaning_search_finds_what_the_words_miss(client, make_project, monkeypa
 
     concepts = {"burn": ["scald", "burn", "hot", "injury"], "valve": ["flange", "valve", "pump"]}
 
-    def fake(texts):                    # a toy embedding: one dimension per concept
+    def fake(texts, purpose="document"):  # a toy embedding: one dimension per concept
         vecs = [[float(sum(w in t.lower() for w in words)) + 0.01 for words in concepts.values()] for t in texts]
         return vecs, "fake-embed"
     monkeypatch.setattr(service, "text_embeddings", fake)
@@ -76,3 +76,29 @@ def test_older_documents_are_indexed_on_first_search_and_rerank_degrades(client,
     r = client.get(f"/api/projects/{pid}/search", params={"q": "permit to work", "rerank": "true"}).json()
     assert r["results"] and re.search("permit", r["results"][0]["text"], re.I)
     assert r["reranked"] is False and any("Re-ranking could not run" in n for n in r["notes"])
+
+
+def test_nomic_task_prefixes_are_added(monkeypatch):
+    """nomic-embed-text matches poorly without its task prefixes (found in 0.19.0 production validation)."""
+    from app.ai import embeddings, registry
+
+    seen = []
+
+    class Provider:
+        def embed(self, model_name, texts, options=None):
+            seen.append(texts)
+            return [[1.0, 0.0] for _ in texts]
+    monkeypatch.setattr(registry, "get_provider", lambda _id: Provider())
+    assert embeddings.text_embeddings(["a passage"], "document")[1] == "nomic-embed-text"
+    embeddings.text_embeddings(["a question"], "query")
+    assert seen == [["search_document: a passage"], ["search_query: a question"]]
+
+
+def test_stopwords_do_not_match_every_passage(client, make_project):
+    pid = make_project("Stopwords")["id"]
+    upload(client, pid)
+    upload(client, pid, "Lighthouse logbook\nThe beam failed during the storm.", "logbook.docx")
+    hits = client.get(f"/api/projects/{pid}/search", params={"q": "the beam"}).json()["results"]
+    assert [h["filename"] for h in hits] == ["logbook.docx"]        # "the" alone does not pull in the report
+    from app.search.service import _fts_query
+    assert _fts_query("to the") == '"to" OR "the"'                 # only stopwords: still searched

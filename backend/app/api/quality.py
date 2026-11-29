@@ -43,4 +43,4 @@ def embedding_status():
     """Phase 11.8: whether the optional second reviewer (local image encoder) and meaning search are available."""
     from app.ai.embeddings import status, text_embeddings
 
-    return {**status(), "text_embedding": text_embeddings(["status check"]) is not None}
+    return {**status(), "text_embedding": text_embeddings(["status check"], "query") is not None}

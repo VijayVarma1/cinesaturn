@@ -2,43 +2,65 @@
 .SYNOPSIS
   Phase 11.8 (optional): install the local image encoder - the second, independent reviewer of frames and clips.
 .DESCRIPTION
+  Model: DINOv2-small (facebook/dinov2-small, Apache-2.0) as ONNX, converted by Xenova (Hugging Face staff) for
+  Transformers.js: huggingface.co/Xenova/dinov2-small, file onnx/model.onnx (about 88.5 MB), PINNED to revision
+  560a572cedd01ab59cf1a614c2d9673397b65ef2 so the file cannot change under the same URL.
+
+  Integrity: Hugging Face serves the file's SHA-256 (its storage id) in the X-Linked-Etag header. The script reads
+  it before downloading and refuses the file unless the downloaded SHA-256 matches it (or -ExpectedSha256, if
+  given). The verified hash is recorded in image_encoder.json.
+
   1. Installs onnxruntime + numpy (CPU only) into the backend conda environment (requirements-optional.txt).
-  2. Downloads DINOv2-small as ONNX (Apache-2.0, about 90 MB) into ai-engine\models\embeddings on this drive,
-     as image_encoder.onnx, and writes image_encoder.json next to it. Resumable; an existing file is kept.
-  Nothing else changes. Without these files CineForge works exactly as before (the vision model reviews alone).
-  Restart the backend afterwards; GET /api/ai/embeddings then reports image_embedding: true.
-  For the installed desktop app, set CINEFORGE_EMBEDDING_DIR to the same folder (the installer does not bundle
-  onnxruntime yet).
+  2. Downloads into ai-engine\models\embeddings on this drive (never the system drive) as image_encoder.onnx and
+     writes image_encoder.json. Resumable; an existing verified file is kept.
+  Without these files CineForge works exactly as before (the vision model reviews alone). The installed desktop
+  app does not include onnxruntime/numpy (packaging excludes numpy), so it cannot use the encoder yet.
 .EXAMPLE
   .\scripts\windows\install-image-encoder.ps1
-  .\scripts\windows\install-image-encoder.ps1 -Url <a different DINOv2/SigLIP ONNX export>
 #>
 param(
-    [string]$Url = 'https://huggingface.co/Xenova/dinov2-small/resolve/main/onnx/model.onnx',
+    [string]$Revision = '560a572cedd01ab59cf1a614c2d9673397b65ef2',
+    [string]$ExpectedSha256,
     [string]$CondaEnv = 'cineforge'
 )
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot '_common.ps1')
 Assert-Conda
 
+$Url = "https://huggingface.co/Xenova/dinov2-small/resolve/$Revision/onnx/model.onnx"
 $backend = Join-Path $Root 'backend'
 conda run -n $CondaEnv --no-capture-output python -m pip install -r (Join-Path $backend 'requirements-optional.txt')
 if ($LASTEXITCODE -ne 0) { throw "pip install failed (exit $LASTEXITCODE)." }
 
+$curl = Join-Path $env:SystemRoot 'System32\curl.exe'
+if (-not $ExpectedSha256) {
+    $head = & $curl -sI $Url
+    $line = $head | Where-Object { $_ -match '^x-linked-etag:' } | Select-Object -First 1
+    if (-not $line) { throw "Hugging Face did not report a SHA-256 for $Url. Pass -ExpectedSha256 from the model page." }
+    $ExpectedSha256 = ($line -replace '^x-linked-etag:\s*', '' -replace '"', '').Trim()
+}
+$ExpectedSha256 = $ExpectedSha256.ToUpperInvariant()
+if ($ExpectedSha256 -notmatch '^[0-9A-F]{64}$') { throw "Not a SHA-256: $ExpectedSha256" }
+Write-Host "Expected SHA-256: $ExpectedSha256"
+
 $Dir = Join-Path $Root 'ai-engine\models\embeddings'
 New-Item -ItemType Directory -Force -Path $Dir | Out-Null
 $target = Join-Path $Dir 'image_encoder.onnx'
-$curl = Join-Path $env:SystemRoot 'System32\curl.exe'
-if (Test-Path -LiteralPath $target) { Write-Host 'Already present: image_encoder.onnx' -ForegroundColor Green }
-else {
+if ((Test-Path -LiteralPath $target) -and ((Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash -eq $ExpectedSha256)) {
+    Write-Host 'Already present and verified: image_encoder.onnx' -ForegroundColor Green
+} else {
     & $curl -L --fail --retry 5 --retry-delay 5 -C - -o "$target.part" $Url
-    if ($LASTEXITCODE -ne 0) { throw "Could not download the encoder (curl exit $LASTEXITCODE). Check -Url, or run again to resume." }
-    Move-Item -LiteralPath "$target.part" -Destination $target
+    if ($LASTEXITCODE -ne 0) { throw "Could not download the encoder (curl exit $LASTEXITCODE). Run again to resume." }
+    $got = (Get-FileHash -LiteralPath "$target.part" -Algorithm SHA256).Hash
+    if ($got -ne $ExpectedSha256) {
+        throw "SHA-256 mismatch: got $got, expected $ExpectedSha256. The file was NOT installed ($target.part kept for inspection)."
+    }
+    Move-Item -Force -LiteralPath "$target.part" -Destination $target
 }
-$meta = [ordered]@{ name = 'dinov2-small'; size = 224; mean = @(0.485, 0.456, 0.406); std = @(0.229, 0.224, 0.225)
-                    licence = 'Apache-2.0'; source = $Url }
-$meta | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $Dir 'image_encoder.json') -Encoding UTF8
 $item = Get-Item -LiteralPath $target
-"{0} {1:N0} MB" -f $item.Name, ($item.Length / 1MB)
-(Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash
-conda run -n $CondaEnv --no-capture-output python -c "import sys; sys.path.insert(0, r'$backend'); from app.ai.embeddings import status; print(status())"
+$meta = [ordered]@{ name = 'dinov2-small (Xenova ONNX)'; size = 224; resize = 256
+                    mean = @(0.485, 0.456, 0.406); std = @(0.229, 0.224, 0.225)
+                    licence = 'Apache-2.0 (facebook/dinov2-small)'; source = $Url; sha256 = $ExpectedSha256
+                    bytes = $item.Length }
+$meta | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $Dir 'image_encoder.json') -Encoding UTF8
+"{0} {1:N1} MB, SHA-256 verified {2}" -f $item.Name, ($item.Length / 1MB), $ExpectedSha256

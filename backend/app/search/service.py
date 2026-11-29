@@ -97,7 +97,7 @@ def embed_missing(project_id: int, session_factory=SessionLocal) -> int:
                                    .order_by(DocumentChunk.id).limit(EMBED_BATCH)))
             if not rows:
                 return done
-            result = text_embeddings([r.text for r in rows])
+            result = text_embeddings([r.text for r in rows], "document")
             if result is None:          # no embedding model configured or pulled: keyword search only
                 return done
             vectors, model_id = result
@@ -109,9 +109,22 @@ def embed_missing(project_id: int, session_factory=SessionLocal) -> int:
 
 # ---------------------------------------------------------------- searching
 
-def _fts_query(query: str) -> str:
+# Words that carry no meaning for keyword matching. Without this, "injury to the arm" matched every passage on
+# "to" and "the" (found in 0.19.0 production validation).
+STOPWORDS = frozenset(
+    "a an and are as at be been but by for from has have he her his i if in into is it its of on or our she so "
+    "than that the their them then there these they this to was we were what when where which who why will with "
+    "you your".split())
+
+
+def _words(query: str) -> list[str]:
     words = re.findall(r"\w+", query.lower())
-    return " OR ".join(f'"{w}"' for w in words[:24])
+    kept = [w for w in words if w not in STOPWORDS]
+    return kept or words                     # a query of only stopwords still searches for them
+
+
+def _fts_query(query: str) -> str:
+    return " OR ".join(f'"{w}"' for w in _words(query)[:24])
 
 
 def keyword(db: Session, project_id: int, query: str, limit: int) -> list[int]:
@@ -123,7 +136,7 @@ def keyword(db: Session, project_id: int, query: str, limit: int) -> list[int]:
                                "WHERE document_chunks_fts MATCH :m AND c.project_id = :p ORDER BY bm25(document_chunks_fts) "
                                "LIMIT :n"), {"m": match, "p": project_id, "n": limit})
         return [r[0] for r in rows]
-    words = re.findall(r"\w+", query.lower())[:8]          # other databases: plain substring match
+    words = _words(query)[:8]                               # other databases: plain substring match
     rows = db.scalars(select(DocumentChunk.id).where(DocumentChunk.project_id == project_id,
                                                      or_(*[DocumentChunk.text.ilike(f"%{w}%") for w in words]))
                       .limit(limit))
@@ -135,7 +148,7 @@ def meaning(db: Session, project_id: int, query: str, limit: int) -> list[int] |
                       .where(DocumentChunk.project_id == project_id, DocumentChunk.embedding.is_not(None))).all()
     if not rows:
         return None
-    result = text_embeddings([query])
+    result = text_embeddings([query], "query")
     if result is None:
         return None
     q = result[0][0]

@@ -4,7 +4,7 @@
   with onnxruntime, so it never competes with ComfyUI or Ollama for the GPU. Two files in the embeddings folder
   (CINEFORGE_EMBEDDING_DIR, <data>/models/embeddings or ai-engine/models/embeddings; see install-image-encoder.ps1):
       image_encoder.onnx   the exported encoder
-      image_encoder.json   {"name": "...", "size": 224, "mean": [..3], "std": [..3], "licence": "Apache-2.0"}
+      image_encoder.json   {"name": "...", "size": 224, "resize": 256, "mean": [..3], "std": [..3], "licence": "..."}
   Used as an independent second reviewer next to the vision model: a number, not an opinion.
 * Text embeddings - task `text_embedding` in config/ai_providers.json (Ollama, run on the CPU). Used by document
   search; without it search is keyword-only.
@@ -55,6 +55,7 @@ class OnnxImageEmbedder:
         self.np = np
         self.name = meta.get("name") or "image_encoder"
         self.size = int(meta.get("size") or 224)
+        self.resize = int(meta.get("resize") or self.size)     # short side before the centre crop (DINOv2: 256)
         self.mean = np.array(meta.get("mean") or [0.485, 0.456, 0.406], dtype=np.float32).reshape(3, 1, 1)
         self.std = np.array(meta.get("std") or [0.229, 0.224, 0.225], dtype=np.float32).reshape(3, 1, 1)
         options = ort.SessionOptions()
@@ -68,7 +69,7 @@ class OnnxImageEmbedder:
         with Image.open(path) as img:
             img = img.convert("RGB")
             w, h = img.size
-            scale = self.size / min(w, h)
+            scale = self.resize / min(w, h)
             img = img.resize((max(self.size, round(w * scale)), max(self.size, round(h * scale))), Image.BICUBIC)
             w, h = img.size
             left, top = (w - self.size) // 2, (h - self.size) // 2
@@ -134,10 +135,19 @@ def image_similarity(a: Path, b: Path) -> float | None:
 # ---------------------------------------------------------------- text
 
 TEXT_TASK = "text_embedding"
+# Some embedding models are trained with task prefixes and match poorly without them (nomic-embed-text: model card,
+# "search_document:" for stored passages, "search_query:" for the question). Found in 0.19.0 production validation.
+TASK_PREFIXES = {"nomic-embed-text": {"document": "search_document: ", "query": "search_query: "}}
 
 
-def text_embeddings(texts: list[str]) -> tuple[list[list[float]], str] | None:
-    """(vectors, model id) from the configured local embedding model, or None (not configured / not pulled)."""
+def _prefix(model_name: str, purpose: str) -> str:
+    base = model_name.split(":", 1)[0]
+    return (TASK_PREFIXES.get(base) or {}).get(purpose, "")
+
+
+def text_embeddings(texts: list[str], purpose: str = "document") -> tuple[list[list[float]], str] | None:
+    """(vectors, model id) from the configured local embedding model, or None (not configured / not pulled).
+    purpose: "document" for stored passages, "query" for a search question."""
     if not texts:
         return None
     from app.ai.registry import AIRegistryError, get_provider, resolve_task
@@ -152,7 +162,9 @@ def text_embeddings(texts: list[str]) -> tuple[list[list[float]], str] | None:
         if embed is None:
             continue
         try:
-            vectors = embed(model.model_name, texts, options={**model.default_options, **task.options})
+            prefix = _prefix(model.model_name, purpose)
+            vectors = embed(model.model_name, [prefix + t for t in texts],
+                            options={**model.default_options, **task.options})
         except Exception as exc:
             _log.info("Text embedding with %s unavailable: %s", model.id, exc)
             continue
