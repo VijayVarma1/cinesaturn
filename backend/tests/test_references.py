@@ -73,11 +73,11 @@ def test_reference_applied_frozen_and_verified(client, make_project, engines):  
     adapters = [k for k, n in graph.items() if n["class_type"] == "IPAdapterAdvanced"]
     assert len(adapters) == 1 and graph["3"]["inputs"]["model"] == [adapters[0], 0]
     node = graph[adapters[0]]["inputs"]
-    assert node["weight"] == 0.75 and node["model"] == ["4", 0]                     # Phase 11: face adapter weight
+    assert node["weight"] == 0.85 and node["model"] == ["4", 0]                     # Phase 11: face adapter weight
     load = graph[node["image"][0]]["inputs"]["image"]
     assert load == f"cineforge_refs/ref_{ref['sha256'][:16]}.png" and comfy.uploads
     assert graph["22"]["inputs"]["ipadapter_file"] == "ip-adapter-plus-face_sdxl_vit-h.safetensors"
-    assert node["ipadapter"] == ["22", 0] and node["start_at"] == 0.0 and "attn_mask" not in node   # one person
+    assert node["ipadapter"] == ["22", 0] and node["start_at"] == 0.3 and "attn_mask" not in node   # one person
     shot = client.get(f"/api/projects/{pid}/images").json()["shots"][0]
     asset = client.get(f"/api/assets/{shot['assets'][0]['id']}").json()
     frozen = asset["spec"]["references"] if "spec" in asset else None

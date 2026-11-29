@@ -149,3 +149,36 @@ def test_a_person_can_override_and_the_mismatch_stays_visible(client, cast):
     keeper = profiles(pid)["Elderly Lighthouse Keeper"]
     assert keeper.voice == "David"
     assert serialize_profile(keeper)["problem"] == "Elderly Lighthouse Keeper is a woman but the voice 'David' is male."
+
+
+def test_people_who_are_not_characters_block_the_storyboard():
+    """Stage-1 live run (project #24): the screenplay added a young girl nobody planned; she had no portrait."""
+    from app.storyboard.schemas import check_shots, unplanned_people
+    people = {"Old fisherwoman": "woman"}
+
+    def sh(description, chars):
+        return Shot.model_validate({"shot_type": "medium", "camera_angle": "eye_level", "description": description,
+                                    "duration_seconds": 3, "characters": chars, "location": "Pier"})
+    assert unplanned_people(sh("The old fisherwoman watches the young girl run toward her", ["Old fisherwoman"]), people) == ["girl"]
+    assert unplanned_people(sh("The woman mends her net", ["Old fisherwoman"]), people) == []      # it is her
+    assert unplanned_people(sh("Her granddaughter laughs", ["Old fisherwoman"]), people) == ["granddaughter"]
+    assert unplanned_people(sh("A man walks past", []), people) == ["man"]
+    shots = [sh("The old fisherwoman watches the young girl run toward her", ["Old fisherwoman"])]
+    kinds = {"character": {"Old fisherwoman"}, "location": {"Pier"}}
+    common = dict(target_seconds=None, speaking_characters=set(), identities=kinds, allowed_shot_types=["medium"],
+                  allowed_provenance=["creative"], evidence_available=False)
+    assert any("'girl' appears in the shot" in e for e in check_shots(shots, people=people, **common)["errors"])
+    assert not check_shots(shots, **common)["errors"]           # storyboards before spec 1.4: no new check
+
+
+def test_a_character_named_by_the_last_word_of_its_name_is_drawn_from_its_portrait():
+    fisher = {"id": 3, "kind": "character", "name": "Old fisherwoman", "version": 1, "presentation": "woman",
+              "age": "late 70s", "prompt_fragment": "OLD FISHERWOMAN: a woman in her late 70s, blue shawl"}
+    shot = Shot.model_validate({"shot_type": "close_up", "camera_angle": "low", "duration_seconds": 3,
+                                "description": "Close-up of the fisherwoman's hands mending a net.", "characters": []})
+    spec = build_image_spec(shot=shot, shot_id="X", identities={"Old fisherwoman": fisher}, style="", aspect_ratio="16:9",
+                            negative_prompt="", disclosure_labels={}, assembly="1.4")
+    assert [r["name"] for r in spec["identity_refs"]] == ["Old fisherwoman"] and "blue shawl" in spec["prompt"]
+    old = build_image_spec(shot=shot, shot_id="X", identities={"Old fisherwoman": fisher}, style="", aspect_ratio="16:9",
+                           negative_prompt="", disclosure_labels={}, assembly="1.3")
+    assert old["identity_refs"] == []

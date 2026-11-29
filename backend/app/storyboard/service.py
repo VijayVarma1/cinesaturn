@@ -564,6 +564,8 @@ def _scene_views(db: Session, project: Project, sb: Storyboard) -> list[dict]:
             identities=kinds, allowed_shot_types=config.shot_types, allowed_provenance=config.provenance,
             evidence_available=False, previous_last_shot=previous_last,
             forbidden_terms=config.forbidden_terms, reconstruction_allowed=reconstruction_allowed,
+            people=({n: v.get("presentation") or "" for n, v in id_map.items() if v["kind"] == "character"}
+                    if (sb.spec_assembly or "") >= "1.4" else None),
         ) if shots else {"errors": [], "warnings": [], "total_seconds": 0})
         views.append({
             "number": scene.number,

@@ -284,8 +284,8 @@ def _resolve_v14(db: Session, spec: dict, cfg: dict) -> list[dict]:
         item = {"identity_id": identity.id, "name": identity.name, "kind": identity.kind, "asset_id": asset.id,
                 "sha256": asset.sha256, "relative_path": asset.relative_path}
         if identity.kind == "character":
-            people.append({**item, "adapter": "face", "weight": float(face.get("weight", 0.75)),
-                           "start_at": float(face.get("start_at", 0.0)), "end_at": float(face.get("end_at", 1.0))})
+            people.append({**item, "adapter": "face", "weight": float(face.get("weight", 0.85)),
+                           "start_at": float(face.get("start_at", 0.3)), "end_at": float(face.get("end_at", 1.0))})
         else:
             others.append({**item, "adapter": "plus", "weight": float(weights.get(identity.kind, 0.5))})
     if len(people) >= 2:

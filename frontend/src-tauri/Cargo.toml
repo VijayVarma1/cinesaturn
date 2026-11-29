@@ -1,6 +1,6 @@
 [package]
 name = "cineforge-desktop"
-version = "0.18.1"
+version = "0.18.2"
 description = "CineForge AI Studio - Windows desktop shell"
 authors = ["CineForge"]
 edition = "2021"

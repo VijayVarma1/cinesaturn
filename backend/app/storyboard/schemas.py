@@ -189,6 +189,37 @@ def _norm(text: str) -> str:
     return " ".join(re.sub(r"[^a-z0-9 ]", " ", text.lower()).split())
 
 
+# Phase 11 rework (stage-1 live run, project #24): the screenplay added "a young girl" no one had planned; she had
+# no identity and no portrait, so she would have looked different in every shot.
+_PERSON_WORDS = {"girl": "girl", "boy": "boy", "man": "man", "woman": "woman", "lady": "woman", "gentleman": "man",
+                 "mother": "woman", "father": "man", "daughter": "girl|woman", "son": "boy|man",
+                 "grandmother": "woman", "grandfather": "man", "child": "boy|girl", "kid": "boy|girl",
+                 "baby": "boy|girl", "toddler": "boy|girl", "granddaughter": "girl|woman", "grandson": "boy|man",
+                 "wife": "woman", "husband": "man", "sister": "girl|woman", "brother": "boy|man", "aunt": "woman",
+                 "uncle": "man", "stranger": "", "visitor": "", "passerby": ""}
+
+
+_GENERIC_PEOPLE = {"girl", "boy", "man", "woman", "lady", "gentleman", "child", "kid", "baby", "toddler"}
+
+
+def unplanned_people(shot: "Shot", people: dict[str, str]) -> list[str]:
+    """Person words in a shot that none of its characters can be (a 'girl' when the shot only shows a woman)."""
+    text = re.sub(r"\b(" + "|".join(re.escape(n.lower()) for n in sorted(people, key=len, reverse=True)) + r")\b", " ",
+                  f"{shot.description} {shot.composition}".lower()) if people else f"{shot.description} {shot.composition}".lower()
+    shown = {people.get(c, "") for c in shot.characters}
+    names = " ".join(c.lower() for c in shot.characters)
+    found = []
+    for word, kinds in _PERSON_WORDS.items():
+        if not re.search(rf"\b{word}s?\b", text):
+            continue
+        if word in _GENERIC_PEOPLE:          # 'the woman' can be the woman on screen
+            if not (kinds and shown & set(kinds.split("|"))):
+                found.append(word)
+        elif not re.search(rf"\b{word}\b", names):   # 'her granddaughter' is someone else unless that is her name
+            found.append(word)
+    return found
+
+
 def check_shots(
     shots: list[Shot],
     *,
@@ -201,6 +232,7 @@ def check_shots(
     previous_last_shot: Shot | None = None,
     forbidden_terms: list[str] | None = None,
     reconstruction_allowed: bool = True,
+    people: dict[str, str] | None = None,     # Phase 11 (spec 1.4): character name -> presentation; None = no check
 ) -> dict:
     errors: list[str] = []
     warnings: list[str] = []
@@ -228,6 +260,11 @@ def check_shots(
             warnings.append(f"Shot {i}: props without a visual identity: {', '.join(unknown_props)}.")
         if not shot.location and shot.shot_type not in ("diagram", "text_card", "screen_capture"):
             warnings.append(f"Shot {i}: no location set.")
+        if people is not None:
+            for word in unplanned_people(shot, people):
+                errors.append(f"Shot {i}: '{word}' appears in the shot but is not one of its characters, so nobody can "
+                              "keep their look consistent. Make them a character (it then gets a portrait) and list "
+                              "them in the shot, or remove them from the shot.")
 
     seen: dict[str, int] = {}
     for i, shot in enumerate(shots, start=1):
@@ -327,6 +364,16 @@ def build_image_spec(
     # (Phase 7.2 live: "the vibrant paper boat" without the boat's identity came out orange)
     characters += [{**i, "name": n} for n, i in identities.items() if current and i["kind"] == "character"
                    and n not in shot.characters and re.search(rf"\b{re.escape(n.lower())}\b", shot.description.lower())]
+    if assembly >= "1.4":
+        # 1.4: "the fisherwoman's hands" is the character "Old fisherwoman" (stage-1 live run: her hands came out in
+        # another person's sleeves). The name's last word counts when it is specific, not "man" or "woman".
+        named = {c["name"] for c in characters} | set(shot.characters)
+        for n, i in identities.items():
+            head = n.lower().split()[-1] if n.split() else ""
+            if (i["kind"] == "character" and n not in named and len(head) >= 5 and head not in _PERSON_WORDS
+                    and re.search(rf"\b{re.escape(head)}(?:'s|s)?\b", shot.description.lower())):
+                characters.append({**i, "name": n})
+                named.add(n)
     location = identities.get(shot.location) if shot.location else None
     props_in_frame = [n for n in shot.props if n in identities and _mentioned(n, shot.description, shot.composition)]
     omitted_props = [n for n in shot.props if n not in props_in_frame]

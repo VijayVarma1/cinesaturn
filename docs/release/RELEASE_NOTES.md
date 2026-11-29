@@ -1,5 +1,15 @@
 # CineForge AI Studio — Release notes
 
+## 0.18.2 — from the Phase 11 stage-1 test (one character, 26 shots, project #24)
+- The face reference now starts at 30 % of the image steps (weight 0.85): measured on four shots, the shot's own
+  description sets the composition (hands, a shell, a small figure on a long pier) while the character keeps her
+  face and clothes. Before, every shot copied the portrait's pose, facing the camera.
+- A storyboard shot that mentions a person who is not one of its characters (e.g. "the young girl") is a blocking
+  error: make them a character with a portrait, or remove them. The screenplay had added a girl nobody planned,
+  and she was drawn as a second copy of the old woman.
+- "The fisherwoman's hands" now counts as the character "Old fisherwoman" (last word of the name), so her hands
+  are drawn in her own clothes.
+
 ## 0.18.1
 - The length limits the app checks (character roles, titles, descriptions...) are now given to the text model when it
   writes concepts, production plans, identities and screenplays, so its answer cannot exceed them. Found in the

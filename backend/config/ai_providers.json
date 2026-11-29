@@ -119,8 +119,8 @@
           "max_references": 2,
           "face": {
             "ipadapter_model": "ip-adapter-plus-face_sdxl_vit-h.safetensors",
-            "weight": 0.75,
-            "start_at": 0.0,
+            "weight": 0.85,
+            "start_at": 0.3,
             "end_at": 1.0,
             "weight_type": "linear"
           },

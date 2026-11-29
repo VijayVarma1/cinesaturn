@@ -76,3 +76,14 @@ coordinator (video runs alone), Standard Mode, cancellation · acceptance of one
 - Shot 2's movement clip invents an extra person entering from the left; it was auto-approved.
 Lesson: machine checks prove the pipeline runs, not that the film is watchable; a frame review is needed before
 reporting a film as done.
+
+
+## Rework (owner-approved 2026-11-29): staged tests
+Reviewer for portraits, frames and clips in these test projects: Claude, reviewing for the owner (authorised
+2026-11-29), recorded in each decision file under `backend/data/test_output/acceptance/review/`. Owner acceptance of
+the final film remains with the owner.
+
+| Stage | Version | Project | Result |
+|---|---|---|---|
+| 1 one character | 0.18.0 | #23 | Stopped: production plan rejected (a 121-character role; the model was not told the limit) → 0.18.1 |
+| 1 one character | 0.18.1 | #24 | Portrait chosen from 3; 26 frames. **Same woman in ~18 shots** (face, headscarf, clothes). Found: the portrait dictated the pose in every shot (hands / shell close-ups became portraits, "back to camera" faced it); an unplanned "young girl" from the screenplay was drawn as a second copy of the old woman; a hands shot not linked to her. Face-adapter tuning on 4 shots x 4 settings (`tools/face_tuning.py`, `test_output/face_tuning/sheet_tuning.jpg`): start 0.3 / weight 0.85 keeps the identity and lets the text set the shot → 0.18.2 |
