@@ -74,3 +74,24 @@ def test_without_an_encoder_the_clip_check_is_unchanged(client, make_project, vi
     clip = one_clip(client, pid)
     assert clip["qa"]["reviewers"] == ["vision"] and clip["qa"]["contested"] == []
     assert client.post(f"/api/assets/{clip['id']}/approve").json()["status"] == "approved"
+
+
+def test_encoder_files_without_onnxruntime_degrade_to_the_vision_reviewer(tmp_path, monkeypatch):
+    """The installed app ships without onnxruntime/numpy: model files alone must not break anything."""
+    from app.ai import embeddings
+    (tmp_path / embeddings.MODEL_FILE).write_bytes(b"not used")
+    (tmp_path / embeddings.META_FILE).write_text('{"name": "x"}', encoding="utf-8")
+
+    class Missing:
+        def __init__(self, folder):
+            raise ModuleNotFoundError("No module named 'onnxruntime'")
+    monkeypatch.setattr(embeddings, "EMBEDDING_DIR", tmp_path)
+    monkeypatch.setattr(embeddings, "OnnxImageEmbedder", Missing)
+    embeddings.set_image_embedder(None)
+    try:
+        s = embeddings.status()
+        assert s["image_embedding"] is False and "onnxruntime" in s["detail"]
+        assert embeddings.embed_images([tmp_path / "a.png"]) is None
+        assert embeddings.image_similarity(tmp_path / "a.png", tmp_path / "b.png") is None
+    finally:
+        embeddings.set_image_embedder(None)
