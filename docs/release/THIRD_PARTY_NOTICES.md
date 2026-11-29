@@ -1,6 +1,6 @@
 # CineForge AI Studio - third-party notices
 
-Generated 2026-11-28 by scripts/release/make_notices.py from the components that ship in the package. Licence identifiers are as declared by each component; full licence texts are in each component's distribution (for Python packages, in the bundled *.dist-info folders).
+Generated 2026-11-29 by scripts/release/make_notices.py from the components that ship in the package. Licence identifiers are as declared by each component; full licence texts are in each component's distribution (for Python packages, in the bundled *.dist-info folders).
 
 ## Not bundled (installed separately, under their own licences)
 
