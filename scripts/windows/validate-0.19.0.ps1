@@ -6,12 +6,15 @@
   2. ollama pull nomic-embed-text (Apache-2.0, ~274 MB), and record its digest
   3. tools.validation.probe_0190 with a TEMPORARY database (never the real one): encoder load + CPU inference,
      local embeddings, keyword vs semantic search through the API, every outbound connection recorded
-  4. backend tests and frontend tests on this machine
+  4. Reviewer calibration on the real frames and clips of projects #19-#25 (read-only; database copied to a temp
+     folder): DINOv2 similarities and the real qwen2.5vl clip check, against hand-set ground truth
+  5. backend tests and frontend tests on this machine
   Everything is logged to backend\data\test_output\validation_0190\. Nothing in your projects is changed.
 .EXAMPLE
   .\scripts\windows\validate-0.19.0.ps1
 #>
-param([string]$CondaEnv = 'cineforge', [switch]$SkipTests)
+param([string]$CondaEnv = 'cineforge', [switch]$SkipTests,
+      [string]$AppRoot = (Join-Path $env:LOCALAPPDATA 'CineForgeStudio'))
 . (Join-Path $PSScriptRoot '_common.ps1')
 Assert-Conda
 $backend = Join-Path $Root 'backend'
@@ -35,8 +38,15 @@ try {
         if ($LASTEXITCODE -ne 0) { throw "Probe failed (exit $LASTEXITCODE)." }
     } finally { Pop-Location }
 
+    Write-Host '== 4. Reviewer calibration (read-only, real frames and clips)' -ForegroundColor Cyan
+    Push-Location $backend
+    try {
+        conda run -n $CondaEnv --no-capture-output python -m tools.validation.calibrate_reviewers --app-root $AppRoot --vision
+        if ($LASTEXITCODE -ne 0) { throw "Calibration failed (exit $LASTEXITCODE)." }
+    } finally { Pop-Location }
+
     if (-not $SkipTests) {
-        Write-Host '== 4. Tests' -ForegroundColor Cyan
+        Write-Host '== 5. Tests' -ForegroundColor Cyan
         & (Join-Path $PSScriptRoot 'run-tests.ps1') -CondaEnv $CondaEnv *>&1 | Tee-Object -FilePath (Join-Path $out 'backend_tests.txt')
         & (Join-Path $PSScriptRoot 'run-tests.ps1') -Frontend *>&1 | Tee-Object -FilePath (Join-Path $out 'frontend_tests.txt')
     }
