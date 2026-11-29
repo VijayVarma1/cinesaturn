@@ -62,5 +62,7 @@ $meta = [ordered]@{ name = 'dinov2-small (Xenova ONNX)'; size = 224; resize = 25
                     mean = @(0.485, 0.456, 0.406); std = @(0.229, 0.224, 0.225)
                     licence = 'Apache-2.0 (facebook/dinov2-small)'; source = $Url; sha256 = $ExpectedSha256
                     bytes = $item.Length }
-$meta | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $Dir 'image_encoder.json') -Encoding UTF8
+# UTF-8 WITHOUT a byte-order mark (Set-Content -Encoding UTF8 adds one in Windows PowerShell 5.1)
+[System.IO.File]::WriteAllText((Join-Path $Dir 'image_encoder.json'), ($meta | ConvertTo-Json),
+                               (New-Object System.Text.UTF8Encoding $false))
 "{0} {1:N1} MB, SHA-256 verified {2}" -f $item.Name, ($item.Length / 1MB), $ExpectedSha256

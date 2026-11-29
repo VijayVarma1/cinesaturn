@@ -44,6 +44,15 @@ def cosine(a: list[float], b: list[float]) -> float:
     return dot / (na * nb) if na and nb else 0.0
 
 
+def read_meta(folder: Path) -> dict:
+    """image_encoder.json, with or without a UTF-8 byte-order mark. Windows PowerShell 5.1 writes one with
+    `Set-Content -Encoding UTF8`; plain json.loads(utf-8) then fails (0.19.0 Windows validation, 2026-11-29)."""
+    data = json.loads((folder / META_FILE).read_text(encoding="utf-8-sig"))
+    if not isinstance(data, dict):
+        raise ValueError(f"{META_FILE} must hold a JSON object")
+    return data
+
+
 class OnnxImageEmbedder:
     """CPU image encoder. Imports onnxruntime and numpy only when a model is actually installed."""
 
@@ -51,7 +60,7 @@ class OnnxImageEmbedder:
         import numpy as np
         import onnxruntime as ort
 
-        meta = json.loads((folder / META_FILE).read_text(encoding="utf-8"))
+        meta = read_meta(folder)
         self.np = np
         self.name = meta.get("name") or "image_encoder"
         self.size = int(meta.get("size") or 224)
