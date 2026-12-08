@@ -443,10 +443,27 @@ def import_audio_file(db: Session, project: Project, filename: str, out: Path, s
 
 # ---------------------------------------------------------------- state
 
+def _voice_studio_state(a: Asset) -> dict | None:
+    """Voice Studio takes (0.20.0): which voice version made them, and whether the voice changed since.
+    Possibly outdated takes are only flagged; nothing is regenerated automatically."""
+    g = a.generation or {}
+    eng = g.get("engine") if isinstance(g.get("engine"), dict) else {}
+    pid = eng.get("voice_studio_profile_id") or g.get("voice_profile_id")
+    if not pid:
+        return None
+    version = eng.get("voice_profile_version") or g.get("voice_profile_version")
+    from sqlalchemy.orm import object_session
+    from app.models.voice_studio import VoiceStudioProfile
+    db = object_session(a)
+    p = db.get(VoiceStudioProfile, int(pid)) if db is not None else None
+    return {"profile_id": int(pid), "profile_version": version, "current_version": p.version if p else None,
+            "profile_deleted": p is None, "outdated": p is None or (version is not None and p.version != version)}
+
+
 def serialize_audio(a: Asset) -> dict:
     return {"id": a.id, "line_key": a.shot_id, "variant": a.variant, "status": a.status, "spec": a.spec,
             "generation": a.generation, "review_note": a.review_note, "created_at": a.created_at,
-            "reviewed_at": a.reviewed_at, "duration": a.spec.get("duration")}
+            "reviewed_at": a.reviewed_at, "duration": a.spec.get("duration"), "voice_studio": _voice_studio_state(a)}
 
 
 def state(db: Session, project: Project) -> dict:

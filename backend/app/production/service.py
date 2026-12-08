@@ -19,6 +19,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.config import BACKUP_DIR, DATA_DIR, DATABASE_URL
+from app.voice import storage as voice_storage
 from app.core.version import APP_VERSION
 from app.models import GenerationJob, Project, ProjectStage
 from app.models.audio import AudioMix
@@ -328,11 +329,20 @@ def create_backup(note: str = "") -> Path:
         with zipfile.ZipFile(partial, "w", zipfile.ZIP_STORED, allowZip64=True) as z:
             z.write(snapshot, "cineforge.db")
             files.append({"path": "cineforge.db", "sha256": _sha256(snapshot), "bytes": snapshot.stat().st_size})
+            voice_tmp = (voice_storage.data_dir() / "Temporary").resolve()
             for f in sorted(DATA_DIR.rglob("*")):
-                if f.is_file() and "work_" not in f.parent.name:
+                if f.is_file() and "work_" not in f.parent.name and voice_tmp not in f.resolve().parents:
                     rel = f.relative_to(DATA_DIR).as_posix()
                     z.write(f, f"data/{rel}")
                     files.append({"path": f"data/{rel}", "sha256": _sha256(f), "bytes": f.stat().st_size})
+            # Voice Studio (0.20.0): the voice data folder may be on another drive; it is backed up too
+            vdir = voice_storage.data_dir()
+            if vdir.exists() and DATA_DIR.resolve() not in vdir.resolve().parents:
+                for f in sorted(vdir.rglob("*")):
+                    if f.is_file() and voice_tmp not in f.resolve().parents:
+                        rel = f.relative_to(vdir).as_posix()
+                        z.write(f, f"voice_data/{rel}")
+                        files.append({"path": f"voice_data/{rel}", "sha256": _sha256(f), "bytes": f.stat().st_size})
             z.writestr("manifest.json", json.dumps({
                 "format": "cineforge.studio_backup", "format_version": 1, "app_version": APP_VERSION,
                 "schema_revision": revision, "created_at": utc_now().isoformat(), "note": note[:500],

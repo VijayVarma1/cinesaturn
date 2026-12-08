@@ -49,6 +49,14 @@
       "enabled": true,
       "timeout_seconds": 300,
       "description": "Piper neural TTS (MIT). CPU, offline. Optional: needs piper.exe and voices"
+    },
+    {
+      "id": "voice_studio",
+      "kind": "voice_studio",
+      "base_url": "process://localhost",
+      "enabled": true,
+      "timeout_seconds": 1800,
+      "description": "Voice Studio: authorised voice profiles (consent required). Local GPU via the coordinator. Optional: needs the voice runtime"
     }
   ],
   "models": [
@@ -217,6 +225,15 @@
         "speech_synthesis"
       ],
       "notes": "Natural neural voices (*.onnx) from the configured voices folder."
+    },
+    {
+      "id": "voice-studio",
+      "provider": "voice_studio",
+      "model_name": "profiles",
+      "capabilities": [
+        "speech_synthesis"
+      ],
+      "notes": "Authorised voice profiles from Voice Studio (English, Hindi, Gujarati and other validated languages)."
     },
     {
       "id": "nomic-embed-text",

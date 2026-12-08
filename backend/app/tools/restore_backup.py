@@ -64,6 +64,13 @@ def main(argv=None) -> int:
         DATA_DIR.rename(DATA_DIR.with_name(f"{DATA_DIR.name}_before_restore_{stamp}"))
     shutil.move(str(staging / "cineforge.db"), db_path)
     shutil.move(str(staging / "data"), DATA_DIR) if (staging / "data").exists() else DATA_DIR.mkdir(parents=True)
+    if (staging / "voice_data").exists():  # Voice Studio folder kept outside the data folder (0.20.0)
+        from app.voice.storage import data_dir as voice_data_dir
+        vdir = voice_data_dir()
+        if vdir.exists():
+            vdir.rename(vdir.with_name(f"{vdir.name}_before_restore_{stamp}"))
+        vdir.parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(staging / "voice_data"), vdir)
     shutil.rmtree(staging, ignore_errors=True)
     print(f"Restored. Previous state kept as *_before_restore_{stamp}. Start the backend; migrations run as usual.")
     return 0

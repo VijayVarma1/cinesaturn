@@ -1,0 +1,32 @@
+{
+  "_about": "Voice Studio engines and CineForge's MEASURED language status (docs/voice-studio/MODEL_EVALUATION.md). Only 'supported' and 'experimental' languages are offered. There is no cloud engine.",
+  "measured_at": null,
+  "routing": {},
+  "notes": {},
+  "engines": [
+    {
+      "id": "maya2-native",
+      "label": "Maya 2 Native",
+      "env": "maya",
+      "model_repos": ["maya-research/maya2-native", "kyutai/mimi", "speechbrain/spkrec-ecapa-voxceleb"],
+      "licence": "Apache-2.0 (weights and code); Mimi codec CC-BY-4.0; ECAPA Apache-2.0",
+      "cpu": false,
+      "gpu": true,
+      "vram_mib": 0,
+      "languages": {"en": "untested", "hi": "untested", "gu": "untested"},
+      "measured": {}
+    },
+    {
+      "id": "qwen3-tts-1.7b-base",
+      "label": "Qwen3-TTS 1.7B Base",
+      "env": "qwen",
+      "model_repos": ["Qwen/Qwen3-TTS-12Hz-1.7B-Base"],
+      "licence": "Apache-2.0",
+      "cpu": false,
+      "gpu": true,
+      "vram_mib": 0,
+      "languages": {"en": "untested", "hi": "untested", "gu": "untested"},
+      "measured": {}
+    }
+  ]
+}

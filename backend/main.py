@@ -30,6 +30,7 @@ from app.api.incident_documents import router as incident_documents_router
 from app.api.project_documents import router as project_documents_router
 from app.api.projects import router as projects_router
 from app.api.workflows import router as workflows_router
+from app.api.voice import router as voice_router
 from app.core.config import ALLOWED_HOSTS, CORS_ORIGINS, DATABASE_URL  # noqa: F401  (re-export)
 from app.core.database import Base, SessionLocal, engine, get_db  # noqa: F401  (re-export)
 from app.core.logging import configure_logging, get_logger, request_id
@@ -57,6 +58,8 @@ async def lifespan(_app: FastAPI):
         recover_interrupted_storyboards(db)
         from app.editing.render import recover_interrupted as recover_interrupted_renders
         recover_interrupted_renders(db)
+        from app.voice.generation import recover_interrupted as recover_interrupted_voice
+        recover_interrupted_voice(db)
         try:  # never trust the stored GPU owner after a restart
             from app.ai.gpu import reconcile
             reconcile(db)
@@ -96,6 +99,7 @@ app.include_router(system_router)
 app.include_router(lfi_router)
 app.include_router(video_router)
 app.include_router(quality_router)
+app.include_router(voice_router)
 
 @app.middleware("http")
 async def request_logging(request: Request, call_next):

@@ -11,6 +11,7 @@ from app.models.project import utc_now
 GPU_IDLE = "idle"
 GPU_TEXT = "text"            # Ollama owns the GPU
 GPU_IMAGE = "image"          # ComfyUI owns the GPU
+GPU_VOICE = "voice"          # the Voice Studio worker owns the GPU (0.20.0)
 GPU_RELEASING = "releasing"
 GPU_RECOVERY = "recovery_required"
 

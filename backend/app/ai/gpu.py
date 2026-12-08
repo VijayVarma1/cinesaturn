@@ -1,7 +1,7 @@
 """
 GPU coordinator: one owner at a time, decided by live evidence.
 
-States: idle -> text | image -> releasing -> idle; recovery_required on any doubt.
+States: idle -> text | image | voice -> releasing -> idle; recovery_required on any doubt.
 
 Rules
 - The persisted state is only a hint. Every acquire() reconciles it against live
@@ -18,7 +18,9 @@ Rules
   is therefore also recorded: a stored baseline means ComfyUI is assumed to hold
   memory until a measured release clears it. This survives restarts.
 - Before an image job, measured free VRAM must cover the checkpoint + margin.
-- Timeouts, both engines holding memory, or not enough free VRAM ->
+- Voice (0.20.0): the Voice Studio worker is a separate process. It is released by stopping that process and
+  confirming it exited (an exited process holds no GPU memory - the same rule as an exited ComfyUI).
+- Timeouts, two engines holding memory, or not enough free VRAM ->
   recovery_required with the readings. Nothing acquires the GPU until recover().
 """
 
@@ -30,7 +32,7 @@ from sqlalchemy.orm import Session
 from app.ai.base import ProviderError
 from app.ai.registry import get_config, get_provider
 from app.ai.runtime import gpu_status
-from app.models.gpu_asset import GPU_IDLE, GPU_IMAGE, GPU_RECOVERY, GPU_RELEASING, GPU_TEXT, GpuState
+from app.models.gpu_asset import GPU_IDLE, GPU_IMAGE, GPU_RECOVERY, GPU_RELEASING, GPU_TEXT, GPU_VOICE, GpuState
 from app.models.project import utc_now
 
 MIB = 1024 * 1024
@@ -77,9 +79,23 @@ def readings() -> dict:
     return {
         "ollama_loaded": ollama_loaded,
         "comfy": comfy,
+        "voice": _voice_reading(),
         "nvidia": gpus[0] if gpus else None,
         "at": utc_now().isoformat(),
     }
+
+
+def _voice_reading() -> dict:
+    try:
+        from app.voice.runtime import worker_reading
+        return worker_reading()
+    except Exception:  # the voice runtime is optional; a failure to read it never blocks the coordinator
+        return {"running": False}
+
+
+def _voice_holds(r: dict) -> bool:
+    v = r.get("voice") or {}
+    return bool(v.get("running")) and v.get("device", "cuda") == "cuda"
 
 
 def device_free(r: dict) -> int | None:
@@ -100,11 +116,17 @@ def _comfy_holds(r: dict, recorded: bool = False) -> bool:
     return bool(recorded or c.get("queue_running", 0) > 0 or c.get("torch_vram_total", 0) > COMFY_HELD_THRESHOLD)
 
 
+def holders_text(r: dict, recorded: bool = False) -> str:
+    names = [n for n, held in (("Ollama", bool(r["ollama_loaded"])), ("ComfyUI", _comfy_holds(r, recorded)),
+                               ("the voice engine", _voice_holds(r))) if held]
+    return (" and ".join(names) + (" both hold" if len(names) == 2 else " all hold")) + " GPU memory."
+
+
 def owner_from(r: dict, recorded: bool = False) -> str:
-    text, image = bool(r["ollama_loaded"]), _comfy_holds(r, recorded)
-    if text and image:
+    text, image, voice = bool(r["ollama_loaded"]), _comfy_holds(r, recorded), _voice_holds(r)
+    if text + image + voice > 1:
         return GPU_RECOVERY
-    return GPU_TEXT if text else GPU_IMAGE if image else GPU_IDLE
+    return GPU_TEXT if text else GPU_IMAGE if image else GPU_VOICE if voice else GPU_IDLE
 
 
 # -------------------------------------------------------------- persistence
@@ -152,7 +174,7 @@ def reconcile(db: Session) -> GpuState:
     if row.state == GPU_RECOVERY:
         return _set(db, GPU_RECOVERY, row.detail or "Recovery required; confirm with Recover.", r)
     if live == GPU_RECOVERY:
-        return _set(db, GPU_RECOVERY, "Ollama and ComfyUI both hold GPU memory.", r)
+        return _set(db, GPU_RECOVERY, holders_text(r, recorded), r)
     return _set(db, live, f"Reconciled from live readings: {live}.", r)
 
 
@@ -226,13 +248,27 @@ def _release_image(db: Session, sleep=time.sleep, timeout=RELEASE_TIMEOUT_S, *, 
     return r
 
 
+def _release_voice(db: Session, sleep=time.sleep, timeout=RELEASE_TIMEOUT_S) -> dict:
+    """Stop the voice worker and confirm the process exited (its memory went with it)."""
+    from app.voice.runtime import stop_worker
+    _set(db, GPU_RELEASING, "Stopping the voice engine.", readings())
+    result = stop_worker(timeout=min(timeout, 30))
+    ok, r = _wait_until(lambda x: not (x.get("voice") or {}).get("running"), timeout, sleep)
+    if not ok:
+        _set(db, GPU_RECOVERY, f"The voice engine did not stop within {timeout:.0f}s.", r)
+        raise GpuUnavailable("The voice engine did not release the GPU.", GPU_RECOVERY)
+    _set(db, GPU_RELEASING, f"Voice engine stopped (exit {result.get('exit_code')}); "
+                            f"{(device_free(r) or 0) / MIB:.0f} MiB free, measured.", r)
+    return r
+
+
 def acquire(db: Session, engine: str, *, required_bytes: int = 0, sleep=time.sleep,
             timeout: float = RELEASE_TIMEOUT_S) -> dict:
     """
-    Make `engine` ("text" or "image") the GPU owner. Call only while holding the
+    Make `engine` ("text", "image" or "voice") the GPU owner. Call only while holding the
     process-wide GPU lock (app.ai.jobs.GPU_LOCK) so transitions never interleave.
     """
-    target = GPU_TEXT if engine == "text" else GPU_IMAGE
+    target = {"text": GPU_TEXT, "image": GPU_IMAGE, "voice": GPU_VOICE}[engine]
     row = _row(db)
     if row.state == GPU_RECOVERY:
         raise GpuUnavailable(f"GPU needs recovery before use: {row.detail}", GPU_RECOVERY)
@@ -241,8 +277,26 @@ def acquire(db: Session, engine: str, *, required_bytes: int = 0, sleep=time.sle
     recorded = _baseline(row) is not None
     live = owner_from(r, recorded)
     if live == GPU_RECOVERY:
-        _set(db, GPU_RECOVERY, "Ollama and ComfyUI both hold GPU memory.", r)
-        raise GpuUnavailable("Both engines hold GPU memory; recovery required.", GPU_RECOVERY)
+        _set(db, GPU_RECOVERY, holders_text(r, recorded), r)
+        raise GpuUnavailable(holders_text(r, recorded) + " Recovery required.", GPU_RECOVERY)
+
+    if target != GPU_VOICE and _voice_holds(r):
+        r = _release_voice(db, sleep, timeout)
+        live = owner_from(r, recorded)
+
+    if target == GPU_VOICE:
+        if live == GPU_TEXT:
+            r = _release_text(db, sleep, timeout)
+        if r["comfy"].get("online"):
+            r = _release_image(db, sleep, timeout)  # ComfyUI may hold memory without saying so: free and measure
+        free = device_free(r)
+        need = required_bytes + VRAM_MARGIN
+        if required_bytes and free is not None and free < need:
+            _set(db, GPU_RECOVERY, f"Not enough free VRAM for the voice engine: {free / MIB:.0f} MiB free, "
+                                   f"{need / MIB:.0f} MiB needed. Close other GPU applications, then Recover.", r)
+            raise GpuUnavailable("Not enough free VRAM for the voice engine.", GPU_RECOVERY)
+        _set(db, GPU_VOICE, "The voice engine owns the GPU.", r, baseline=None)
+        return r
 
     if target == GPU_TEXT:
         # ComfyUI may hold memory without saying so (cudaMallocAsync, or a workflow run from
@@ -276,6 +330,8 @@ def acquire(db: Session, engine: str, *, required_bytes: int = 0, sleep=time.sle
 def release(db: Session, sleep=time.sleep, timeout: float = RELEASE_TIMEOUT_S, *, settle_only=False) -> dict:
     """Release whichever engine holds the GPU and confirm each by measurement."""
     r = readings()
+    if _voice_holds(r):
+        r = _release_voice(db, sleep, timeout)
     if r["ollama_loaded"]:
         r = _release_text(db, sleep, timeout)
     if r["comfy"].get("online"):
