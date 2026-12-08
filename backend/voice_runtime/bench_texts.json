@@ -1,0 +1,20 @@
+{
+  "_note": "Original texts written for CineForge's Voice Studio benchmark (no third-party text). lang = language code given to the engine; asr = language forced for ASR scoring.",
+  "references": {
+    "ref_en": {"lang": "en", "text": "The morning shift starts at seven, and every team checks the safety board before work begins."},
+    "ref_hi": {"lang": "hi", "text": "सुबह की पाली सात बजे शुरू होती है, और काम से पहले हर टीम सुरक्षा बोर्ड देखती है।"},
+    "ref_gu": {"lang": "gu", "text": "સવારની પાળી સાત વાગ્યે શરૂ થાય છે, અને કામ પહેલાં દરેક ટીમ સલામતી બોર્ડ જુએ છે."}
+  },
+  "tests": {
+    "en_short": {"lang": "en", "asr": "en", "text": "Please close the valve slowly and wait for the pressure gauge to read zero."},
+    "hi_short": {"lang": "hi", "asr": "hi", "text": "कृपया वाल्व को धीरे-धीरे बंद करें और दबाव गेज के शून्य होने तक प्रतीक्षा करें।"},
+    "gu_short": {"lang": "gu", "asr": "gu", "text": "કૃપા કરીને વાલ્વ ધીમે ધીમે બંધ કરો અને દબાણ ગેજ શૂન્ય બતાવે ત્યાં સુધી રાહ જુઓ."},
+    "en_numbers": {"lang": "en", "asr": "en", "text": "Batch 42 was released at 3:15 PM on 12 March, and the pH was 7.4."},
+    "en_hi_mix": {"lang": "hi", "asr": "hi", "text": "आज की meeting में हम new safety procedure discuss करेंगे, इसलिए अपना helmet साथ लाना।"},
+    "en_gu_mix": {"lang": "gu", "asr": "gu", "text": "આજે આપણે new safety procedure વિશે discuss કરીશું, એટલે તમારું helmet સાથે લાવજો."},
+    "en_long": {"lang": "en", "asr": "en", "text": "Every year, our plant reviews the lessons learned from small incidents, because small incidents are often warnings of larger ones. Last spring, a worker noticed a faint smell near the solvent store and reported it at once. The team isolated the area, checked the ventilation, and found a cracked seal on a drum lid. Nobody was hurt, and the repair took less than an hour. The real value came afterwards: the inspection checklist was updated, the seals on every drum were checked, and the story was shared with all three shifts. When people report early, we fix problems while they are still small. That is the habit we want every new employee to learn in the first week."},
+    "hi_long": {"lang": "hi", "asr": "hi", "text": "हर साल हमारा प्लांट छोटी घटनाओं से मिली सीख की समीक्षा करता है, क्योंकि छोटी घटनाएँ अक्सर बड़ी घटनाओं की चेतावनी होती हैं। पिछले साल एक कर्मचारी ने सॉल्वेंट स्टोर के पास हल्की गंध महसूस की और तुरंत इसकी सूचना दी। टीम ने उस जगह को अलग किया, वेंटिलेशन जाँचा और एक ड्रम के ढक्कन की सील में दरार पाई। कोई घायल नहीं हुआ, और मरम्मत एक घंटे से कम समय में पूरी हो गई। जब लोग जल्दी सूचना देते हैं, तो हम समस्याओं को छोटी रहते ही ठीक कर लेते हैं।"},
+    "gu_long": {"lang": "gu", "asr": "gu", "text": "દર વર્ષે અમારો પ્લાન્ટ નાની ઘટનાઓમાંથી મળેલા બોધપાઠની સમીક્ષા કરે છે, કારણ કે નાની ઘટનાઓ ઘણી વાર મોટી ઘટનાઓની ચેતવણી હોય છે. ગયા વર્ષે એક કર્મચારીને સોલ્વન્ટ સ્ટોર પાસે હળવી ગંધ આવી અને તેણે તરત જાણ કરી. ટીમે એ જગ્યા અલગ કરી, વેન્ટિલેશન તપાસ્યું અને એક ડ્રમના ઢાંકણની સીલમાં તિરાડ શોધી કાઢી. કોઈને ઈજા થઈ નહીં, અને સમારકામ એક કલાકથી ઓછા સમયમાં પૂરું થયું. જ્યારે લોકો વહેલી જાણ કરે છે, ત્યારે અમે સમસ્યાઓ નાની હોય ત્યારે જ ઉકેલી લઈએ છીએ."}
+  },
+  "repeats": {"en_short": [1, 2, 3], "hi_short": [1, 2, 3], "gu_short": [1, 2, 3]}
+}
