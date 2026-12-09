@@ -624,7 +624,7 @@ export type AudioTake = {
   review_note: string;
   created_at: string;
   duration: number | null;
-  // Voice Studio takes (0.20.0): the voice version that made the take; flagged when the voice changed since
+  // Voice Studio takes: the voice version that made the take; flagged when the voice changed since
   voice_studio?: { profile_id: number; profile_version: number | null; current_version: number | null; profile_deleted: boolean; outdated: boolean } | null;
 };
 

@@ -10,7 +10,7 @@ from tests.helpers import docx_bytes
 @pytest.fixture(autouse=True)
 def no_local_models(monkeypatch):
     """These tests never reach the workstation's Ollama: with nomic-embed-text installed, the Windows run found
-    hybrid results and a real re-ranking job on the GPU (0.19.0 validation). Tests that need embeddings fake them."""
+    hybrid results and a real re-ranking job on the GPU. Tests that need embeddings fake them."""
     from app.search import service
     monkeypatch.setattr(service, "text_embeddings", lambda texts, purpose="document": None)
 
@@ -95,7 +95,7 @@ def test_older_documents_are_indexed_on_first_search_and_rerank_degrades(client,
 
 
 def test_nomic_task_prefixes_are_added(monkeypatch):
-    """nomic-embed-text matches poorly without its task prefixes (found in 0.19.0 production validation)."""
+    """nomic-embed-text matches poorly without its task prefixes (found in production validation)."""
     from app.ai import embeddings, registry
 
     seen = []

@@ -64,7 +64,7 @@ def main(argv=None) -> int:
         DATA_DIR.rename(DATA_DIR.with_name(f"{DATA_DIR.name}_before_restore_{stamp}"))
     shutil.move(str(staging / "cineforge.db"), db_path)
     shutil.move(str(staging / "data"), DATA_DIR) if (staging / "data").exists() else DATA_DIR.mkdir(parents=True)
-    if (staging / "voice_data").exists():  # Voice Studio folder kept outside the data folder (0.20.0)
+    if (staging / "voice_data").exists():  # Voice Studio folder kept outside the data folder
         from app.voice.storage import data_dir as voice_data_dir
         vdir = voice_data_dir()
         if vdir.exists():

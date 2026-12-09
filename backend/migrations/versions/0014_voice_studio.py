@@ -1,4 +1,4 @@
-"""Voice Studio (0.20.0): authorised speaker profiles, consent, recordings, prepared references, versions,
+"""Voice Studio: authorised speaker profiles, consent, recordings, prepared references, versions,
 generated speech and an audit trail. Additive only: new tables, nothing existing is changed.
 
 Revision ID: 0014_voice_studio

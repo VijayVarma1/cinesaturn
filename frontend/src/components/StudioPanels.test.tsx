@@ -39,7 +39,7 @@ describe("Storage clean-up panel", () => {
 describe("Diagnostics panel", () => {
   it("shows problems, engines, GPU and disk", async () => {
     const d: Diagnostics = {
-      version: "0.14.0", checked_at: "", status: "attention", problems: ["comfyui is offline"],
+      version: "1.0.0", checked_at: "", status: "attention", problems: ["comfyui is offline"],
       engines: [{ name: "ollama", kind: "ollama", status: "online", version: "0.9" }, { name: "comfyui", kind: "comfyui", status: "offline", version: null }],
       gpu: { state: "idle", detail: "", name: "RTX 3060", used_mib: 900, total_mib: 12288 },
       disk: { free_gb: 120, total_gb: 900, studio_gb: 14.2, low: false },
@@ -47,7 +47,7 @@ describe("Diagnostics panel", () => {
     };
     mocked.diagnostics.mockResolvedValue(d);
     render(<DiagnosticsPanel />);
-    expect(await screen.findByText("Needs attention · v0.14.0")).toBeInTheDocument();
+    expect(await screen.findByText("Needs attention · v1.0.0")).toBeInTheDocument();
     expect(screen.getByText("comfyui is offline")).toBeInTheDocument();
     expect(screen.getByText(/RTX 3060 · coordinator idle · 900 \/ 12288 MiB/)).toBeInTheDocument();
     expect(screen.getByText(/120 GB free of 900 GB/)).toBeInTheDocument();

@@ -10,5 +10,5 @@ PROVIDER_KINDS = {
     "comfyui": ComfyUIProvider,
     "windows_sapi": WindowsSapiProvider,
     "piper": PiperProvider,
-    "voice_studio": VoiceStudioProvider,   # 0.20.0: authorised voice profiles (Voice Studio)
+    "voice_studio": VoiceStudioProvider,   # authorised voice profiles (Voice Studio)
 }

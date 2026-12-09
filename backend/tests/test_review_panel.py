@@ -99,7 +99,7 @@ def test_encoder_files_without_onnxruntime_degrade_to_the_vision_reviewer(tmp_pa
 
 @pytest.mark.parametrize("bom", [b"", b"\xef\xbb\xbf"])
 def test_encoder_metadata_reads_with_and_without_a_bom(tmp_path, bom):
-    """Windows PowerShell 5.1 writes UTF-8 with a BOM; the metadata must load either way (0.19.0 validation)."""
+    """Windows PowerShell 5.1 writes UTF-8 with a BOM; the metadata must load either way."""
     from app.ai.embeddings import META_FILE, read_meta
     (tmp_path / META_FILE).write_bytes(bom + b'{"name": "dinov2-small", "size": 224, "resize": 256}')
     assert read_meta(tmp_path) == {"name": "dinov2-small", "size": 224, "resize": 256}

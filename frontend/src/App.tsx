@@ -695,7 +695,7 @@ function App() {
             )}
 
             <footer className="footer">
-              <span>CineForge AI Studio · Version 0.20.0</span>
+              <span>CineForge AI Studio · Version {__APP_VERSION__}</span>
               <span>Craft your vision.</span>
             </footer>
           </section>

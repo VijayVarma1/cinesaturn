@@ -46,7 +46,7 @@ def cosine(a: list[float], b: list[float]) -> float:
 
 def read_meta(folder: Path) -> dict:
     """image_encoder.json, with or without a UTF-8 byte-order mark. Windows PowerShell 5.1 writes one with
-    `Set-Content -Encoding UTF8`; plain json.loads(utf-8) then fails (0.19.0 Windows validation, 2026-11-29)."""
+    `Set-Content -Encoding UTF8`; plain json.loads(utf-8) then fails (found in Windows validation)."""
     data = json.loads((folder / META_FILE).read_text(encoding="utf-8-sig"))
     if not isinstance(data, dict):
         raise ValueError(f"{META_FILE} must hold a JSON object")
@@ -145,7 +145,7 @@ def image_similarity(a: Path, b: Path) -> float | None:
 
 TEXT_TASK = "text_embedding"
 # Some embedding models are trained with task prefixes and match poorly without them (nomic-embed-text: model card,
-# "search_document:" for stored passages, "search_query:" for the question). Found in 0.19.0 production validation.
+# "search_document:" for stored passages, "search_query:" for the question). Found in production validation.
 TASK_PREFIXES = {"nomic-embed-text": {"document": "search_document: ", "query": "search_query: "}}
 
 

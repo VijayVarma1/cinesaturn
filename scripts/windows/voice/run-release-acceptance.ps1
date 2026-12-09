@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Voice Studio 0.20.0 release acceptance on this workstation: film integration, full backup -> isolated restore,
+  Voice Studio release acceptance on this workstation: film integration, full backup -> isolated restore,
   and the real GPU handover (Maya -> ComfyUI image -> Maya, plus Ollama). Separate databases and folders under
   backend\data\test_output\voice\release\<stage>; real projects, database and backups are not used.
   For the GPU stage ComfyUI is started in its own window if it is not running, and stopped again afterwards.

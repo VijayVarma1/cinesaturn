@@ -444,7 +444,7 @@ def import_audio_file(db: Session, project: Project, filename: str, out: Path, s
 # ---------------------------------------------------------------- state
 
 def _voice_studio_state(a: Asset) -> dict | None:
-    """Voice Studio takes (0.20.0): which voice version made them, and whether the voice changed since.
+    """Voice Studio takes: which voice version made them, and whether the voice changed since.
     Possibly outdated takes are only flagged; nothing is regenerated automatically."""
     g = a.generation or {}
     eng = g.get("engine") if isinstance(g.get("engine"), dict) else {}

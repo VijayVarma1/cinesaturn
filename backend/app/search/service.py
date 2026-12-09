@@ -110,7 +110,7 @@ def embed_missing(project_id: int, session_factory=SessionLocal) -> int:
 # ---------------------------------------------------------------- searching
 
 # Words that carry no meaning for keyword matching. Without this, "injury to the arm" matched every passage on
-# "to" and "the" (found in 0.19.0 production validation).
+# "to" and "the" (found in production validation).
 STOPWORDS = frozenset(
     "a an and are as at be been but by for from has have he her his i if in into is it its of on or our she so "
     "than that the their them then there these they this to was we were what when where which who why will with "

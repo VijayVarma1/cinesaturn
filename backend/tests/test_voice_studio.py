@@ -1,4 +1,4 @@
-"""Voice Studio (0.20.0): consent gate, profiles, ingestion checks, paths, segmentation, routing, generation through
+"""Voice Studio: consent gate, profiles, ingestion checks, paths, segmentation, routing, generation through
 the REAL worker process (with the test-only engine - its output is a tone, not speech), library, backup, GPU owner.
 Real speech inference is validated on the workstation (docs/voice-studio/MODEL_EVALUATION.md), never here."""
 import io

@@ -21,7 +21,7 @@ datas = [
     (str(BACKEND / "app" / "workflows" / "definitions"), "app/workflows/definitions"),
     (str(BACKEND / "config" / "ai_providers.json"), "config"),
     (str(BACKEND / "config" / "previous_defaults.json"), "config"),   # lets the launcher refresh unedited settings
-    (str(BACKEND / "config" / "voice_engines.json"), "config"),       # Voice Studio: measured language matrix (0.20.0)
+    (str(BACKEND / "config" / "voice_engines.json"), "config"),       # Voice Studio: measured language matrix
     (str(BACKEND / "voice_runtime"), "voice_runtime"),                # Voice Studio worker; runs in the separate voice env
 ]
 datas += collect_data_files("reportlab") + collect_data_files("docx") + collect_data_files("alembic")

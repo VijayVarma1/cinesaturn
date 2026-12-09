@@ -1,5 +1,5 @@
 """
-Voice Studio 0.20.0 release acceptance (Windows workstation; real Maya, real FFmpeg, real Ollama/ComfyUI where named).
+Voice Studio release acceptance (Windows workstation; real Maya, real FFmpeg, real Ollama/ComfyUI where named).
 Every stage uses its OWN database and data folders under --out; the studio's real projects, database and backups are
 never opened. Reference voices are Maya 2 Native's licensed synthetic voices (benchmark references).
 

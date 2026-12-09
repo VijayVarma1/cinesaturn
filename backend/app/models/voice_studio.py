@@ -1,4 +1,4 @@
-"""Voice Studio (0.20.0): authorised speaker voices shared by every workflow. Audio files live in the voice data
+"""Voice Studio: authorised speaker voices shared by every workflow. Audio files live in the voice data
 folder (app.voice.storage); these tables hold metadata only. Names are prefixed voice_studio_ because
 voice_profiles already exists (Audio Studio speaker voices per project)."""
 from datetime import datetime

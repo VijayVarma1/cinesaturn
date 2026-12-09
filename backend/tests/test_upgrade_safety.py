@@ -62,7 +62,7 @@ def test_interrupted_upgrade_is_recovered_on_the_next_start(legacy_db, tmp_path)
     run_migrations(engine, backup_dir=backups)                               # stamp + upgrade to head
     # simulate: a later upgrade wrote its backup and marker, then the process was killed mid-way
     backup = migrations.backup_sqlite_database(engine, "pre_next", backups)
-    engine.dispose()   # a killed process holds no connection; Windows will not rename an open file (0.19.0 validation)
+    engine.dispose()   # a killed process holds no connection; Windows will not rename an open file
     con = sqlite3.connect(legacy_db)
     con.execute("UPDATE projects SET title = 'half-written' WHERE id = 1")
     con.commit()

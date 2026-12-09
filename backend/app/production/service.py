@@ -335,7 +335,7 @@ def create_backup(note: str = "") -> Path:
                     rel = f.relative_to(DATA_DIR).as_posix()
                     z.write(f, f"data/{rel}")
                     files.append({"path": f"data/{rel}", "sha256": _sha256(f), "bytes": f.stat().st_size})
-            # Voice Studio (0.20.0): the voice data folder may be on another drive; it is backed up too
+            # Voice Studio: the voice data folder may be on another drive; it is backed up too
             vdir = voice_storage.data_dir()
             if vdir.exists() and DATA_DIR.resolve() not in vdir.resolve().parents:
                 for f in sorted(vdir.rglob("*")):

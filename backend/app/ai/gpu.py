@@ -18,7 +18,7 @@ Rules
   is therefore also recorded: a stored baseline means ComfyUI is assumed to hold
   memory until a measured release clears it. This survives restarts.
 - Before an image job, measured free VRAM must cover the checkpoint + margin.
-- Voice (0.20.0): the Voice Studio worker is a separate process. It is released by stopping that process and
+- Voice: the Voice Studio worker is a separate process. It is released by stopping that process and
   confirming it exited (an exited process holds no GPU memory - the same rule as an exited ComfyUI).
 - Timeouts, two engines holding memory, or not enough free VRAM ->
   recovery_required with the readings. Nothing acquires the GPU until recover().
