@@ -16,6 +16,7 @@ Not legal advice. This records what is and is not redistributed in the CineForge
 | Ollama | MIT | No | Optional external runtime |
 | Model weights (Qwen, Juggernaut XL, IP-Adapter, CLIP-ViT-H) | Their own model licences | **No** | Users or IT obtain them under their terms |
 | Microsoft WebView2 | Microsoft | No (part of Windows 11) | — |
+| Voice Studio runtime: Maya 2 Native (Apache-2.0), Mimi (CC-BY-4.0), ECAPA (Apache-2.0), Qwen3-TTS (Apache-2.0), Whisper large-v3 (MIT), torch (BSD) | permissive | **No** (optional download by `install-voice-runtime.ps1`; licences recorded per environment) | 0.20.0. Mimi needs attribution to Kyutai (in THIRD_PARTY_NOTICES). Generated voices must have the speaker's consent (enforced in the app). |
 
 Because CineForge is also used **outside** the organisation:
 - Every copy includes `docs\THIRD_PARTY_NOTICES.md` (required by the MIT, BSD, Apache-2.0, MPL-2.0 and OFL licences).

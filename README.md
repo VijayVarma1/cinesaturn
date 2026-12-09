@@ -44,7 +44,8 @@ See [Project status](#project-status).
 | Image generation | One frame per shot, with variants; reference images keep identities consistent; text cards drawn at exact frame size | ComfyUI (SDXL + IP-Adapter Plus), Pillow |
 | Consistency check | Advisory comparison of each frame with its references | Ollama (qwen2.5vl:7b) |
 | Video generation | Optional stage, skipped until a local video engine exists | — |
-| Audio production | Narration takes per line, imported music and sound with licence records, mixdown | Windows SAPI or Piper, FFmpeg |
+| Audio production | Narration takes per line, imported music and sound with licence records, mixdown | Windows SAPI, Piper or Voice Studio voices, FFmpeg |
+| Voice Studio (shared, all workflows) | Authorised voice profiles with recorded consent, quick clone, guided recording, text-to-voice in English, Hindi and Gujarati (experimental), library, WAV/MP3 export | Maya 2 Native (optional local voice runtime), FFmpeg |
 | Editing | Versioned timelines built only from approved assets, with validation and previews | FFmpeg |
 | Quality review | Final render (H.264/H.265, subtitles, intro/outro cards) plus automatic QA, then human approval | FFmpeg + built in |
 | Final export | Export package, studio backup | built in |
@@ -234,6 +235,7 @@ ai-engine/                  ComfyUI, custom nodes and models (git-ignored; large
 | [docs/release/SECURITY_AND_PRIVACY.md](docs/release/SECURITY_AND_PRIVACY.md) | Every network connection, offline mode, local-service protection, logs |
 | [docs/release/TROUBLESHOOTING.md](docs/release/TROUBLESHOOTING.md) | Symptoms, causes and fixes |
 | [docs/release/RELEASE_NOTES.md](docs/release/RELEASE_NOTES.md) | Release notes and known limitations |
+| [docs/voice-studio/README.md](docs/voice-studio/README.md) | Voice Studio: user guide, consent and privacy, installation, model evaluation, architecture |
 | [docs/release/CLEAN_MACHINE_ACCEPTANCE.md](docs/release/CLEAN_MACHINE_ACCEPTANCE.md) | Clean Windows 11 test procedure |
 | [docs/release/LICENSING_REVIEW.md](docs/release/LICENSING_REVIEW.md) | What is and is not redistributed, and why |
 | [docs/release/THIRD_PARTY_NOTICES.md](docs/release/THIRD_PARTY_NOTICES.md) | Licences of the bundled components |

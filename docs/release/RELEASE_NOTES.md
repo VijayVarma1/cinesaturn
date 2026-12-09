@@ -1,5 +1,39 @@
 # CineForge AI Studio — Release notes
 
+## 0.20.0 — Voice Studio (release candidate, not yet production-ready)
+A shared capability for every workflow: speech in the voice of an **authorised** speaker. Details:
+`docs/voice-studio/`.
+- **Voice profiles with recorded consent.** One profile per speaker (you, or a person who authorised you). Nothing is
+  cloned or generated until the speaker's consent is recorded (statement, scope: cloning/generation, languages,
+  uses); uploading audio is never treated as permission. Revoking blocks the voice at once. Every consent, block,
+  generation, export and deletion goes to an audit trail (no audio, no text). Versions, compare, export to a folder
+  you choose, restore as a new profile, delete after typing the name.
+- **Quick Voice Clone** and **Guided Voice Trainer** (microphone choice, level meter, waveform, pause/resume,
+  re-record, 14 categories of original EN/HI/GU and mixed-language prompts, coverage). Recordings are checked
+  (duration, sample rate, speech, clipping, noise, level) with individual indicators, no invented score; originals are
+  kept unchanged and hashed. "Cloning" is reference conditioning: **no model is trained**.
+- **Text-to-Voice**: languages offered only where CineForge's own benchmark passed — English and Hindi *supported*,
+  Gujarati *experimental*; long scripts split at sentence/paragraph ends, generated in order and stitched; cancel,
+  retry, regenerate one segment (old takes kept), pronunciation corrections, WAV/MP3 export (loudness, sample rate,
+  channels) to a folder you choose, save to a project.
+- **Audio Library**: search, filter, sort, rename, export, delete; items made with an older voice are flagged.
+- **Projects**: speakers in Audio Studio can use the speech model `voice-studio`; takes record the voice version and
+  show *possibly outdated voice* when the profile changes (never regenerated automatically). Saved audio is an
+  ordinary project audio asset (Audio Studio, Editing Studio mix).
+- **Engine**: Maya 2 Native (Apache-2.0) in an isolated local runtime (`scripts/windows/voice/install-voice-runtime.ps1`,
+  ~35 GB on a data drive, pinned and checksum-verified). Qwen3-TTS was evaluated and is not routed; Indic Parler-TTS
+  was not installed (gated, no voice cloning). See MODEL_EVALUATION.md.
+- **GPU coordinator**: a third owner, *voice*. Ollama, ComfyUI and the voice engine never hold the GPU together; the
+  voice engine is stopped (memory measured) when another engine needs the GPU, and after 10 idle minutes. Measured
+  handovers voice ↔ Ollama and voice ↔ ComfyUI on the RTX 3060.
+- **Backups** include the voice data folder, also when it is on another drive. Database revision **0014** (additive,
+  seven new tables). The speech provider list gains `voice_studio` (unedited `ai_providers.json` files are updated).
+
+Known limitations: human listening validation is pending (owner); no recording of a real person has been used yet;
+Gujarati long text and English-Gujarati mixing need a Gujarati listener; no CPU mode for Maya (Qwen English on the CPU
+is ~7× slower than real time); speed/emotion controls are unavailable with this engine; the runtime is installed by
+script, not from inside the app; the desktop build needs the runtime folder set in Voice Studio → Model & Runtime.
+
 ## 0.19.0 — Review that sees what the viewer sees (Phase 11.8)
 Patterns from the open-source awesome-llm-apps collection (Apache-2.0), rebuilt on CineForge's own local engines;
 no code or dependency was taken from it.
