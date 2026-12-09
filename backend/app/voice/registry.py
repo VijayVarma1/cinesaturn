@@ -1,7 +1,7 @@
 """
 Engine registry and language routing.
 
-config/voice_engines.json (shipped default, copied to the settings folder) lists each engine and CineForge's
+config/voice_engines.json (shipped with the program) lists each engine and CineForge's
 MEASURED status per language (from docs/voice-studio/MODEL_EVALUATION.md):
     supported     passed the benchmark (intelligible, right language, identity kept) and human listening where noted
     experimental  works but with measured weaknesses; shown with a warning
@@ -33,8 +33,11 @@ class RoutingError(Exception):
 
 
 def _file() -> Path:
-    user = CONFIG_DIR / "voice_engines.json"
-    return user if user.exists() else BACKEND_DIR / "config" / "voice_engines.json"
+    """The measured matrix ships with CineForge (config/voice_engines.json in the program folder) so an upgrade always
+    brings the latest measurements. A deliberate local override can be placed in the settings folder as
+    voice_engines.override.json (e.g. after re-running the benchmark on another machine)."""
+    override = CONFIG_DIR / "voice_engines.override.json"
+    return override if override.exists() else BACKEND_DIR / "config" / "voice_engines.json"
 
 
 @lru_cache(maxsize=1)

@@ -6,8 +6,8 @@
   backend\data\test_output\voice\bench\: references\, <engine>_<device>\*.wav + results.json, scores.json,
   summary.json. Steps: refs, maya, qwen, qwen_cpu, score (default: all).
 #>
-param([string]$VoiceDir, [string]$Steps = 'refs,maya,qwen,qwen_cpu,score')
-$ErrorActionPreference = 'Stop'
+param([string]$VoiceDir, [string[]]$Steps = @('refs,maya,qwen,qwen_cpu,score'))
+$ErrorActionPreference = 'Continue'
 $Root = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path
 if (-not $VoiceDir) { $VoiceDir = Join-Path $Root 'ai-engine\voice' }
 $env:HF_HOME = Join-Path $VoiceDir 'cache\hf'; $env:HF_HUB_OFFLINE = '1'; $env:TRANSFORMERS_OFFLINE = '1'
@@ -16,11 +16,22 @@ $env:TEMP = Join-Path $VoiceDir 'tmp'; $env:TMP = $env:TEMP; $env:PYTHONUTF8 = '
 $rt = Join-Path $Root 'backend\voice_runtime'
 $models = Join-Path $VoiceDir 'models'
 $out = Join-Path $Root 'backend\data\test_output\voice\bench'
-$s = $Steps.Split(',') | ForEach-Object { $_.Trim() }
+$s = ($Steps -join ',').Split(',') | ForEach-Object { $_.Trim() }
 function Py($n) { Join-Path $VoiceDir "envs\$n\python.exe" }
-if ($s -contains 'refs') { & (Py 'maya') (Join-Path $rt 'benchmark.py') make_refs --models $models --out (Join-Path $out 'references') }
-if ($s -contains 'maya') { & (Py 'maya') (Join-Path $rt 'benchmark.py') run --engine maya2-native --models $models --out $out }
-if ($s -contains 'qwen') { & (Py 'qwen') (Join-Path $rt 'benchmark.py') run --engine qwen3-tts-1.7b-base --models $models --out $out }
-if ($s -contains 'qwen_cpu') { & (Py 'qwen') (Join-Path $rt 'benchmark.py') run --engine qwen3-tts-1.7b-base --models $models --out $out --device cpu }
-if ($s -contains 'score') { & (Py 'tools') (Join-Path $rt 'evaluate.py') --models $models --bench $out }
+$logs = Join-Path $out 'logs'; New-Item -ItemType Directory -Force -Path $logs | Out-Null
+function Run([string]$Name, [string]$EnvName, [string[]]$PyArgs) {
+    # output goes to log files per step (native output is not captured by a PowerShell transcript)
+    $log = Join-Path $logs "$Name.log"
+    $quoted = ($PyArgs | ForEach-Object { '"' + $_ + '"' }) -join ' '
+    Write-Host "$(Get-Date -Format s) $Name -> $log"
+    $p = Start-Process -FilePath (Py $EnvName) -ArgumentList $quoted -NoNewWindow -Wait -PassThru `
+        -RedirectStandardOutput $log -RedirectStandardError "$log.err"
+    Write-Host "$(Get-Date -Format s) $Name exit $($p.ExitCode)"
+}
+$b = Join-Path $rt 'benchmark.py'
+if ($s -contains 'refs') { Run 'refs' 'maya' @($b, 'make_refs', '--models', $models, '--out', (Join-Path $out 'references')) }
+if ($s -contains 'maya') { Run 'maya' 'maya' @($b, 'run', '--engine', 'maya2-native', '--models', $models, '--out', $out) }
+if ($s -contains 'qwen') { Run 'qwen' 'qwen' @($b, 'run', '--engine', 'qwen3-tts-1.7b-base', '--models', $models, '--out', $out) }
+if ($s -contains 'qwen_cpu') { Run 'qwen_cpu' 'qwen' @($b, 'run', '--engine', 'qwen3-tts-1.7b-base', '--models', $models, '--out', $out, '--device', 'cpu') }
+if ($s -contains 'score') { Run 'score' 'tools' @((Join-Path $rt 'evaluate.py'), '--models', $models, '--bench', $out) }
 Write-Host 'Benchmark steps finished.' -ForegroundColor Green

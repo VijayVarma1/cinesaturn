@@ -133,6 +133,7 @@ def run(a):
         print("LOAD FAILED:", exc)
         return 1
     res["load_s"] = round(time.perf_counter() - t0, 2)
+    print(f"loaded in {res['load_s']} s", flush=True)
     res["nvidia_after_load_mib"] = nvidia_used_mib()[0]
     if cuda:
         res["vram_after_load_reserved_mib"] = round(torch.cuda.memory_reserved() / 2**20)

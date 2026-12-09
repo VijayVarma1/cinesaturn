@@ -222,6 +222,8 @@ export default function AudioStudio({ projects, projectsLoading, projectsError }
                               <small>take {t.variant + 1} · {t.duration?.toFixed(1)} s · {String(t.generation.voice ?? "")}
                                 {t.spec.pitch_hz ? ` · sounds ${String(t.spec.voice_heard)} (${Number(t.spec.pitch_hz).toFixed(0)} Hz)` : ""}</small>
                               <span className={`cf-brief-pill ${t.status === "approved" ? "approved" : t.status === "rejected" ? "pending" : ""}`}>{t.status}</span>
+                              {t.voice_studio?.outdated && <span className="cf-brief-pill pending" title="The Voice Studio profile changed after this take was made. It is not regenerated automatically.">
+                                {t.voice_studio.profile_deleted ? "voice deleted" : "possibly outdated voice"}</span>}
                               {!locked && t.status !== "approved" && <button className="cf-stage-btn primary" disabled={working}
                                 onClick={() => act(() => api.reviewAsset(t.id, "approve"), true)}><Check size={11} /> Approve</button>}
                               {!locked && t.status !== "rejected" && <button className="cf-stage-btn" disabled={working}

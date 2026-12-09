@@ -64,11 +64,18 @@ class QwenEngine(VoiceEngine):
         t = time.perf_counter()
         wavs, sr = self.model.generate_voice_clone(text=text, language=language,
                                                    voice_clone_prompt=self.prompts[reference_key],
-                                                   max_new_tokens=int(settings.get("max_new_tokens", 4096)))
+                                                   max_new_tokens=int(settings.get("max_new_tokens", self.token_cap(text))))
         wall = time.perf_counter() - t
         self.sample_rate = int(sr)
         seconds = write_wav(out_wav, wavs[0], int(sr))
         return {"seconds": round(seconds, 3), "sample_rate": int(sr), "wall_s": round(wall, 3), "language_used": language}
+
+    @staticmethod
+    def token_cap(text: str) -> int:
+        """Codec frames are 12.5 per second. Allow 2.5x a slow reading pace (10 characters/s), at least 10 s, so a
+        generation that does not stop is cut off (and then flagged by the duration check) instead of running on."""
+        seconds = max(10.0, 2.5 * len(text) / 10.0)
+        return int(min(4096, 12.5 * seconds))
 
     def unload(self) -> None:
         self.model = None

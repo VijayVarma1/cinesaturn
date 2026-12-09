@@ -25,6 +25,7 @@ import {
   RefreshCw,
   Layers,
   FileText,
+  Mic,
 } from "lucide-react";
 
 import "./App.css";
@@ -35,6 +36,7 @@ import "./styles/images.css";
 import "./styles/assets.css";
 import "./styles/editing.css";
 import "./styles/audio.css";
+import "./styles/voice.css";
 import AIDirector from "./AIDirector";
 import { api } from "./api/client";
 import ProjectTabs from "./components/ProjectTabs";
@@ -47,6 +49,7 @@ import VideoStudio from "./pages/VideoStudio";
 import AssetLibrary from "./pages/AssetLibrary";
 import EditingStudio from "./pages/EditingStudio";
 import AudioStudio from "./pages/AudioStudio";
+import VoiceStudio from "./pages/VoiceStudio";
 import Production from "./pages/Production";
 import LfiWorkspace from "./pages/LfiWorkspace";
 import "./styles/lfi.css";
@@ -54,7 +57,7 @@ import { StorageCard } from "./components/StudioPanels";
 import WorkflowLibrary from "./pages/WorkflowLibrary";
 import type { Project, WorkflowSummary } from "./types";
 
-type Page = "dashboard" | "projects" | "workflows" | "ai-director" | "screenplay" | "storyboard" | "images" | "video" | "audio" | "editing" | "assets" | "production" | "lfi" | "settings";
+type Page = "dashboard" | "projects" | "workflows" | "ai-director" | "screenplay" | "storyboard" | "images" | "video" | "audio" | "voice" | "editing" | "assets" | "production" | "lfi" | "settings";
 
 const PAGE_TITLES: Record<Page, string> = {
   dashboard: "Dashboard",
@@ -66,6 +69,7 @@ const PAGE_TITLES: Record<Page, string> = {
   images: "Image Studio",
   video: "Video Studio",
   audio: "Audio Studio",
+  voice: "Voice Studio",
   production: "Production",
   lfi: "LFI workspace",
   editing: "Editing Studio",
@@ -336,6 +340,17 @@ function App() {
             </a>
 
             <a
+                className={`nav-item ${activePage === "voice" ? "active" : ""}`}
+                href="#"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setActivePage("voice");
+                }}
+            >
+              <Mic size={18} /> Voice Studio
+            </a>
+
+            <a
                 className={`nav-item ${activePage === "editing" ? "active" : ""}`}
                 href="#"
                 onClick={(e) => {
@@ -475,6 +490,8 @@ function App() {
                   onProjectsChanged={loadProjects} onOpenProject={setSelectedProject} />
           ) : activePage === "audio" ? (
               <AudioStudio projects={projects} projectsLoading={loading} projectsError={error} />
+          ) : activePage === "voice" ? (
+              <VoiceStudio projects={projects} />
           ) : activePage === "editing" ? (
               <EditingStudio projects={projects} projectsLoading={loading} projectsError={error} />
           ) : activePage === "assets" ? (
