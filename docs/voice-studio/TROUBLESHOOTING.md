@@ -14,3 +14,8 @@
 | CPU mode refused | Maya 2 Native is CUDA-only. No CPU fallback is offered for it (see MODEL_EVALUATION). |
 | Worker log | `<voice data folder>\Temporary\worker_<engine>.log` (no audio or text is logged). |
 | FFmpeg missing | Settings → Renderer: set the FFmpeg path. Voice Studio uses it to decode and export audio. |
+| "Microphone access was refused" | Windows Settings → Privacy & security → Microphone: allow microphone access and desktop apps, then press Record again. |
+| "No microphone was found" | Connect a microphone; the list refreshes when a device is plugged in. |
+| "The microphone is in use by another program" | Close the other recording/call program and try again. |
+| "Upload failed — the take is kept here; try again" | The take stays in the recorder; fix the cause (e.g. backend restarting) and press Use this take again. |
+| Model & Runtime shows "engine not installed" next to a language | The language is validated but its engine is not installed or the runtime folder is not set; nothing is offered for generation until it is. |

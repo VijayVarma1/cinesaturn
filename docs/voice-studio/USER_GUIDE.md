@@ -22,7 +22,16 @@ preview → saved.
 ## 3. Guided Voice Trainer
 Choose profile and language, pick the microphone, read each prompt (14 categories, EN/HI/GU and mixed-language
 lines), pause/resume/stop, play back, re-record, then *Use this take*. Progress shows prompts recorded, seconds and
-missing categories. See VOICE_TRAINER_GUIDE.md.
+missing categories. Correct the transcript of a take before using it if the reading differed from the prompt. When
+you have enough takes, press **Prepare <language> reference from these recordings**: the best checked take becomes the
+reference used for generation. If an upload fails the take stays in the recorder so you can try again. Microphone
+problems (access refused, no device, device busy) are explained on screen — see TROUBLESHOOTING.md. See
+VOICE_TRAINER_GUIDE.md.
+
+## Listening acceptance
+CineForge never approves a voice by itself. Before using studio voices for real productions, a listener (for
+Gujarati, a Gujarati speaker) should go through the human acceptance package (README.md, samples, FEEDBACK.csv) and
+record their decision in LANGUAGE_DECISIONS.md.
 
 ## 4. Text-to-Voice
 Choose a ready voice and a language. Only languages that passed CineForge's tests *and* are inside the speaker's

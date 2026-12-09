@@ -89,8 +89,14 @@ There is no cloud engine. **CPU mode:** none for the selected engine; Qwen runs 
 slower than real time — offered only as a manual, experimental choice.
 
 ## 6. Not measured / open
-* **Human listening** (naturalness, identity, pronunciation) — the acceptance criterion; not done by CineForge. A
-  listening pack is in `backend/data/test_output/voice/acceptance/listening/` (index.md lists every clip and text).
+* **Human listening** (naturalness, identity, pronunciation) — the acceptance criterion; not done by CineForge and
+  never marked approved automatically. The human acceptance package is in
+  `backend/data/test_output/voice/human_acceptance_package/` (README.md: every clip with its text, language, profile,
+  reference, engine revision and settings and what to listen for; FEEDBACK.csv; LANGUAGE_DECISIONS.md). Status:
+  English and Hindi *supported, human validation pending*; Gujarati *experimental* until a Gujarati-speaking listener
+  validates naturalness, pronunciation and long-form output.
 * **The owner's own voice** — no human recording was used; record one through Quick Voice Clone or the Guided Trainer.
+* Release hardening (0.20.0): real ComfyUI ↔ Maya handover with an SDXL image (see ACCEPTANCE_REPORT); Maya speech in
+  a rendered film; Maya through the packaged (PyInstaller) backend.
 * Peak system RAM and exact disk use of the environments (models: 13.1 GB, verified).
 * Other Maya languages; Indic Parler-TTS.

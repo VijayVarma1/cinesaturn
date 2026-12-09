@@ -34,3 +34,9 @@ It is included in CineForge studio backups even when it is on another drive.
   keeps a line that it happened. Generated audio stays in the library marked *voice deleted*; copies saved to projects
   stay with the projects. Other profiles and projects are never touched.
 * **Delete library audio**: confirm; only that item's folder is removed.
+
+## Human approval is never automatic
+Generated speech is never marked as human-approved by CineForge. Benchmark scores (character error rate, speaker
+similarity) are measurements, not approval. Acceptance of a voice or a language is recorded only by a person, in the
+human acceptance package's FEEDBACK.csv / LANGUAGE_DECISIONS.md, and Gujarati stays *experimental* until a
+Gujarati-speaking listener has validated it.
