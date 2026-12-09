@@ -8,6 +8,7 @@
     SHA256SUMS.txt, RELEASE_MANIFEST.json, THIRD_PARTY_NOTICES.md, RELEASE_NOTES.md
   FFmpeg, Ollama, ComfyUI and models are NOT bundled (see docs\release\INSTALLATION_AND_DEPLOYMENT.md).
 #>
+param([string]$ReleaseType = 'release')   # e.g. 'release candidate'; recorded in RELEASE_MANIFEST.json
 . (Join-Path $PSScriptRoot '_build-common.ps1')
 Assert-Command cargo 'Run setup-build-tools.ps1 first.'
 Assert-Command npm 'Install Node.js on the build machine.'
@@ -60,7 +61,7 @@ $commit = (& git -C $Root rev-parse --short HEAD 2>$null)
 $dirty = [bool](& git -C $Root status --porcelain --untracked-files=no 2>$null)
 $schema = (Get-ChildItem (Join-Path $Root 'backend\migrations\versions') -Filter '0*.py' | Sort-Object Name | Select-Object -Last 1).BaseName
 $manifest = [ordered]@{
-    product = 'CineForge AI Studio'; version = $Version; release_type = 'first official clean installation'
+    product = 'CineForge AI Studio'; version = $Version; release_type = $ReleaseType
     built = (Get-Date).ToString('s'); git_commit = $commit; git_tracked_changes = $dirty; database_schema = $schema
     platform = 'Windows x64'; install_mode = 'per user (no administrator rights)'
     files = @(foreach ($f in @($setupName, $zipName, 'THIRD_PARTY_NOTICES.md', 'RELEASE_NOTES.md')) {

@@ -1,24 +1,5 @@
 # CineForge AI Studio — Release notes
 
-## 1.0.1 — automatic ComfyUI lifecycle (release candidate)
-
-- **ComfyUI starts with CineForge.** No PowerShell, batch file or manual start: when CineForge starts, a ComfyUI
-  already running at the configured address is reused; otherwise CineForge launches the existing installation
-  (`ai-engine\ComfyUI` in a development checkout; chosen once in *Settings → Image engine* in an installed or
-  portable app) with its own Python environment (the `cineforge-ai` conda environment by default, never conda
-  base) and waits for ComfyUI's readiness endpoint, with a configurable time-out. Start-up runs in the background:
-  every other studio, Voice Studio included, is usable at once.
-- **Visible state.** Image Studio, Video Studio and *Settings → Image engine* show *Starting*, *Online* (started by
-  CineForge or external), *Offline* or *Failed*, with the reason and the last lines of `logs\comfyui.log`, and a
-  *Start* / *Try again* button. API: `/api/ai/comfyui`.
-- **Clean shutdown.** Closing CineForge stops ComfyUI only if CineForge started it (interrupt, free memory, end the
-  process tree); an external ComfyUI keeps running. On Windows the managed ComfyUI runs in a Job Object, so it also
-  ends if the CineForge service is killed: no orphaned Python processes.
-- **GPU coordination unchanged**; an image or video job now waits for a starting ComfyUI (or restarts a stopped one
-  when automatic start is on) before the usual measured handover.
-- Nothing is downloaded or installed; ComfyUI, custom nodes and models are used as they are. No data migration.
-Details: [COMFYUI_LIFECYCLE.md](COMFYUI_LIFECYCLE.md). Acceptance: [ACCEPTANCE_1.0.1.md](ACCEPTANCE_1.0.1.md).
-
 ## 1.0.0 — first official release
 
 CineForge AI Studio 1.0.0 is the first official release and a clean installation: it starts with an empty project
@@ -36,6 +17,12 @@ library, an empty Voice Studio and no generated media.
 - **Voice Studio**: authorised voice profiles with recorded consent, Quick Voice Clone, Guided Voice Trainer,
   Text-to-Voice for long scripts, Audio Library, WAV/MP3 export, studio voices in Audio Studio. Engine: Maya 2 Native
   in an isolated local runtime. English and Hindi *supported*, Gujarati *experimental*.
+- **Automatic ComfyUI lifecycle**: ComfyUI starts with CineForge (no PowerShell or batch file). A ComfyUI already
+  running is reused and never stopped; otherwise CineForge launches the existing installation with its own Python
+  environment (the `cineforge-ai` conda environment by default, never conda base), in the background, with a
+  configurable time-out. Image Studio, Video Studio and *Settings → Image engine* show Starting / Online / Offline /
+  Failed with the reason and log lines. Closing CineForge stops only a ComfyUI it started, with its whole process tree
+  (Windows Job Object: also when the service is killed). See [COMFYUI_LIFECYCLE.md](COMFYUI_LIFECYCLE.md).
 - **Audio Studio** (narration and dialogue takes, character voices, licensed music and effects, mixdown with
   ducking), **Editing Studio** (versioned timelines from approved assets), **final rendering** with QA, contact sheet
   and human approval.

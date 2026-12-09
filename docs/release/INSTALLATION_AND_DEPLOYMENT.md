@@ -1,6 +1,6 @@
 # CineForge AI Studio — Installation and deployment guide
 
-For end users and IT administrators. Version 1.0.1.
+For end users and IT administrators. Version 1.0.0.
 
 ## 1. What gets installed
 

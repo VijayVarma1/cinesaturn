@@ -36,6 +36,9 @@ $script:res = @()
 if (Test-Path $evid) { $script:res = @((Get-Content $evid -Raw | ConvertFrom-Json).results) }
 if (-not $Close) {
     if ((Comfy).Count) { throw 'ComfyUI is already running; stop it first (this test needs it offline).' }
+    # the desktop app is single-instance: with another CineForge window open, the portable copy would only focus it
+    $other = @(Get-Process -Name 'cineforge-desktop', 'CineForge AI Studio' -ErrorAction SilentlyContinue)
+    if ($other.Count) { throw "Another CineForge window is open (pid $($other[0].Id)); close it first." }
     $zip = Get-ChildItem (Join-Path $Root "release\$ver") -Filter '*-portable.zip' | Select-Object -First 1
     $dest = Join-Path $base ("portable_gui_" + (Get-Date -Format 'yyyyMMdd-HHmmss'))
     Add-Type -AssemblyName System.IO.Compression.FileSystem

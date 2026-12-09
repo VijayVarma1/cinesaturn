@@ -1,6 +1,6 @@
 # ComfyUI lifecycle (automatic start and stop)
 
-From 1.0.1 CineForge starts the local ComfyUI itself. Nobody needs to open PowerShell, run a batch file or start
+CineForge starts the local ComfyUI itself. Nobody needs to open PowerShell, run a batch file or start
 ComfyUI by hand. Code: `backend/app/ai/comfyui_runtime.py`; API `GET /api/ai/comfyui`, `POST /api/ai/comfyui/start`,
 `POST /api/ai/comfyui/stop`, `PUT /api/ai/comfyui/settings`; UI: Image Studio, Video Studio and
 *Settings → Image engine (ComfyUI)*.
