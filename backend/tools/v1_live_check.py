@@ -40,7 +40,7 @@ def main():
         rec("eight workflows appear", len(wf) == 8, ", ".join(w["name"] for w in wf))
         counts = {"projects": len(c.get("/api/projects").json()), "archived_projects": len(c.get("/api/projects", params={"include_archived": True}).json()),
                   "voice_profiles": len(c.get("/api/voice/profiles").json()), "audio_library": len(c.get("/api/voice/library").json()),
-                  "assets": len(c.get("/api/assets").json()), "backups": len(c.get("/api/system/backups").json())}
+                  "assets": c.get("/api/assets").json()["total"], "backups": len(c.get("/api/system/backups").json())}
         rec("empty libraries (projects, voice profiles, audio, assets, backups)", not any(counts.values()), json.dumps(counts))
         media = [p for p in (root / "data").rglob("*") if p.is_file() and p.suffix.lower() in (".png", ".jpg", ".jpeg", ".mp4", ".mov", ".wav", ".mp3", ".webm")]
         rec("no generated films, images or audio in the data folder", not media, f"{len(media)} media files")

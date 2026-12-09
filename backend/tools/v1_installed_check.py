@@ -115,10 +115,10 @@ def main():
                                                             and h.get("status") == "healthy" and h.get("schema_revision") == "0014_voice_studio"),
                f"version {root.get('version')}, {h.get('status')}, schema {h.get('schema_revision')}, workflows {h.get('workflows')}")
         empty = {"projects": len(c.get("/api/projects").json()), "voice_profiles": len(c.get("/api/voice/profiles").json()),
-                 "audio_library": len(c.get("/api/voice/library").json()), "assets": len(c.get("/api/assets").json())}
+                 "audio_library": len(c.get("/api/voice/library").json()), "assets": c.get("/api/assets").json()["total"]}
         record("fresh database initialises with empty libraries", ok(not any(empty.values())), json.dumps(empty))
         paths = c.get("/api/system/paths").json()
-        record("storage root of the isolated test", ok(str(home).lower() in json.dumps(paths).lower()), str(home))
+        record("storage root of the isolated test", ok(Path(paths.get("root", "")).resolve() == home.resolve()), f"{paths.get('root')}")
 
         wfs = c.get("/api/workflows").json()
         created = []

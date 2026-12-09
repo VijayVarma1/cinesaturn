@@ -19,8 +19,10 @@ function ComfyUp { try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 3 http:/
 foreach ($stage in (($Stages -join ',').Split(',') | ForEach-Object { $_.Trim() } | Where-Object { $_ })) {
     $started = $null
     if ($stage -eq 'gpu' -and -not (ComfyUp)) {
-        $started = Start-Process powershell.exe -ArgumentList '-NoLogo', '-ExecutionPolicy', 'Bypass', '-File', "`"$(Join-Path $PSScriptRoot '..\start-comfyui.ps1')`"" -PassThru
-        for ($i = 0; $i -lt 90 -and -not (ComfyUp); $i++) { Start-Sleep -Seconds 2 }
+        $clog = Join-Path $base 'comfyui.log'
+        $started = Start-Process powershell.exe -ArgumentList '-NoLogo', '-ExecutionPolicy', 'Bypass', '-File', "`"$(Join-Path $PSScriptRoot '..\start-comfyui.ps1')`"" `
+            -PassThru -RedirectStandardOutput $clog -RedirectStandardError "$clog.err"
+        for ($i = 0; $i -lt 180 -and -not (ComfyUp) -and -not $started.HasExited; $i++) { Start-Sleep -Seconds 2 }
         Write-Host "ComfyUI up: $(ComfyUp)"
     }
     $out = Join-Path $base $stage
