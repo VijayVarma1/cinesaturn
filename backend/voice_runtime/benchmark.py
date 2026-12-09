@@ -115,7 +115,7 @@ def run(a):
     texts = load_texts()
     refs_dir = Path(a.refs)
     refs = json.loads((refs_dir / "references.json").read_text(encoding="utf-8"))
-    out = Path(a.out) / f"{a.engine}_{a.device}"
+    out = Path(a.out) / (f"{a.engine}_{a.device}" + (f"_{a.tag}" if a.tag else ""))
     out.mkdir(parents=True, exist_ok=True)
     res = {"engine": a.engine, "device": a.device, "host": platform.node(), "python": sys.version.split()[0],
            "torch": torch.__version__, "cuda": torch.version.cuda, "started": time.strftime("%Y-%m-%dT%H:%M:%S"),
@@ -138,6 +138,8 @@ def run(a):
     if cuda:
         res["vram_after_load_reserved_mib"] = round(torch.cuda.memory_reserved() / 2**20)
     ref_ids = list(refs) if a.device == "cuda" else ["ref_en"]
+    if a.refs_only:
+        ref_ids = [r for r in ref_ids if r in a.refs_only.split(",")]
     for r in ref_ids:
         try:
             info = eng.prepare_reference(r, str(refs_dir / f"{r}.wav"), refs[r]["text"], refs[r]["lang"])
@@ -145,6 +147,8 @@ def run(a):
         except Exception as exc:
             res["errors"].append({"stage": f"prepare {r}", "error": f"{type(exc).__name__}: {exc}"})
     tests = texts["tests"] if a.device == "cuda" else {"en_short": texts["tests"]["en_short"]}
+    if a.tests_only:
+        tests = {k: v for k, v in tests.items() if k in a.tests_only.split(",")}
     plan = []
     for r in ref_ids:
         for tid, t in tests.items():
@@ -191,6 +195,9 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--refs")
     ap.add_argument("--device", default="cuda")
+    ap.add_argument("--refs-only", default="")
+    ap.add_argument("--tests-only", default="")
+    ap.add_argument("--tag", default="")
     a = ap.parse_args()
     if a.mode == "make_refs":
         make_refs(a)

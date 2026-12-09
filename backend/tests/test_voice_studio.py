@@ -307,3 +307,17 @@ def test_gpu_coordinator_voice_owner(client, monkeypatch):
         gpu.acquire(db, "voice", sleep=lambda s: None)
         assert gpu.current(db)["state"] == gpu.GPU_VOICE
         gpu._set(db, gpu.GPU_IDLE, "reset", {})
+
+
+def test_worker_requires_its_token_and_listens_on_loopback_only(test_engine):
+    import urllib.error
+    import urllib.request
+    from app.voice import runtime
+    w = runtime.ensure_worker("fake-test-engine", "cpu")
+    assert runtime.running() and w["token"] and len(w["token"]) >= 32
+    with pytest.raises(urllib.error.HTTPError) as e:
+        urllib.request.urlopen(f"http://127.0.0.1:{w['port']}/health", timeout=5)
+    assert e.value.code == 403
+    assert runtime._request("/health", timeout=5)["engine"] == "fake-test-engine"
+    assert runtime.stop_worker()["stopped"] and not runtime.running()
+    assert not list((storage.data_dir() / "Temporary").glob("worker_*.token"))   # the token file is removed

@@ -67,6 +67,11 @@ async def lifespan(_app: FastAPI):
             log.warning("GPU reconcile at startup failed", exc_info=True)
     log.info("ready (schema %s)", current_revision(engine))
     yield
+    try:  # Voice Studio: never leave the voice engine process holding the GPU after the backend stops
+        from app.voice.runtime import stop_worker
+        stop_worker()
+    except Exception:  # pragma: no cover
+        log.warning("stopping the voice engine failed", exc_info=True)
     log.info("stopping")
 
 

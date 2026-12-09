@@ -32,6 +32,7 @@ $b = Join-Path $rt 'benchmark.py'
 if ($s -contains 'refs') { Run 'refs' 'maya' @($b, 'make_refs', '--models', $models, '--out', (Join-Path $out 'references')) }
 if ($s -contains 'maya') { Run 'maya' 'maya' @($b, 'run', '--engine', 'maya2-native', '--models', $models, '--out', $out) }
 if ($s -contains 'qwen') { Run 'qwen' 'qwen' @($b, 'run', '--engine', 'qwen3-tts-1.7b-base', '--models', $models, '--out', $out) }
+if ($s -contains 'qwen_b') { Run 'qwen_b' 'qwen' @($b, 'run', '--engine', 'qwen3-tts-1.7b-base', '--models', $models, '--out', $out, '--refs-only', 'ref_en,ref_hi', '--tests-only', 'en_short,hi_short,gu_short,en_numbers,en_hi_mix,en_gu_mix,en_long', '--tag', 'b') }
 if ($s -contains 'qwen_cpu') { Run 'qwen_cpu' 'qwen' @($b, 'run', '--engine', 'qwen3-tts-1.7b-base', '--models', $models, '--out', $out, '--device', 'cpu') }
 if ($s -contains 'score') { Run 'score' 'tools' @((Join-Path $rt 'evaluate.py'), '--models', $models, '--bench', $out) }
 Write-Host 'Benchmark steps finished.' -ForegroundColor Green
