@@ -26,7 +26,8 @@ def main() -> int:
     from faster_whisper import WhisperModel
     m = WhisperModel(str(manifest_path(Path(a.models), "Systran/faster-whisper-large-v3")), device="cpu",
                      compute_type="int8", cpu_threads=a.threads)
-    segs, info = m.transcribe(a.wav, language=a.lang or None, beam_size=5, vad_filter=True)
+    from evaluate import load16k  # WAV decoded here; faster-whisper's PyAV decoder is incompatible with this PyAV
+    segs, info = m.transcribe(load16k(Path(a.wav)), language=a.lang or None, beam_size=5, vad_filter=True)
     text = unicodedata.normalize("NFC", " ".join(s.text.strip() for s in segs).strip())
     sys.stdout.buffer.write(json.dumps({"text": text, "language": info.language,
                                         "language_probability": round(info.language_probability, 3)},

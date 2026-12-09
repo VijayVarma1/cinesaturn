@@ -1,32 +1,80 @@
 {
   "_about": "Voice Studio engines and CineForge's MEASURED language status (docs/voice-studio/MODEL_EVALUATION.md). Only 'supported' and 'experimental' languages are offered. There is no cloud engine.",
-  "measured_at": null,
-  "routing": {},
-  "notes": {},
+  "measured_at": "2026-12-09 (RTX 3060 12 GB, driver 610.88; docs/voice-studio/MODEL_EVALUATION.md)",
+  "routing": {
+    "en": "maya2-native",
+    "hi": "maya2-native",
+    "gu": "maya2-native"
+  },
+  "notes": {
+    "en": "Measured: Whisper CER 0.00 (short, numbers, long), language 100 % correct. Human listening pending.",
+    "hi": "Measured: Whisper CER 0.02-0.08, language 100 % correct; English words in Hindi lines spoken correctly. Human listening pending.",
+    "gu": "Experimental: short lines CER 0.06-0.08 and recognised as Gujarati 5/5; long-text and English-Gujarati mixed results need a Gujarati listener (automatic Gujarati recognition is weak)."
+  },
   "engines": [
     {
       "id": "maya2-native",
       "label": "Maya 2 Native",
       "env": "maya",
-      "model_repos": ["maya-research/maya2-native", "kyutai/mimi", "speechbrain/spkrec-ecapa-voxceleb"],
+      "model_repos": [
+        "maya-research/maya2-native",
+        "kyutai/mimi",
+        "speechbrain/spkrec-ecapa-voxceleb"
+      ],
       "licence": "Apache-2.0 (weights and code); Mimi codec CC-BY-4.0; ECAPA Apache-2.0",
       "cpu": false,
       "gpu": true,
-      "vram_mib": 0,
-      "languages": {"en": "untested", "hi": "untested", "gu": "untested"},
-      "measured": {}
+      "vram_mib": 7600,
+      "languages": {
+        "en": "supported",
+        "hi": "supported",
+        "gu": "experimental"
+      },
+      "measured": {
+        "rtf_gpu": 0.37,
+        "seconds_per_minute_of_speech": 22.0,
+        "load_s": 39.1,
+        "peak_vram_reserved_mib": 7172,
+        "gpu_process_mib": 7483,
+        "cpu_mode": "none (Triton/CUDA only)",
+        "items": 33,
+        "errors": 0
+      },
+      "controls": {
+        "seed": "supported",
+        "temperature": "experimental",
+        "speed": "unavailable",
+        "emotion": "unavailable"
+      }
     },
     {
       "id": "qwen3-tts-1.7b-base",
       "label": "Qwen3-TTS 1.7B Base",
       "env": "qwen",
-      "model_repos": ["Qwen/Qwen3-TTS-12Hz-1.7B-Base"],
+      "model_repos": [
+        "Qwen/Qwen3-TTS-12Hz-1.7B-Base"
+      ],
       "licence": "Apache-2.0",
-      "cpu": false,
+      "cpu": true,
       "gpu": true,
-      "vram_mib": 0,
-      "languages": {"en": "untested", "hi": "untested", "gu": "untested"},
-      "measured": {}
+      "vram_mib": 5500,
+      "languages": {
+        "en": "experimental",
+        "hi": "unsupported",
+        "gu": "unsupported"
+      },
+      "measured": {
+        "rtf_gpu": "2.0-4.3",
+        "rtf_cpu": 6.6,
+        "load_s": 5.5,
+        "peak_vram_reserved_mib": 5424,
+        "notes": "English intelligible only with English/Hindi references; with a Gujarati reference even English failed. Hindi/Gujarati not intelligible (publisher does not support them)."
+      },
+      "controls": {
+        "seed": "supported",
+        "speed": "unavailable",
+        "emotion": "unavailable"
+      }
     }
   ]
 }

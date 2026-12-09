@@ -68,10 +68,26 @@ def signal_checks(x, sr) -> dict:
             "lead_silence_s": round(float(lead), 2), "trail_silence_s": round(float(trail), 2)}
 
 
+def load16k(path: Path):
+    """16 kHz mono float32 for Whisper. Decoded here (WAV) instead of by faster-whisper, whose PyAV decoder is
+    incompatible with the installed PyAV version (open() got an unexpected keyword 'metadata_errors')."""
+    import torch
+    import torchaudio
+    x, sr = read_wav(path)
+    t = torch.from_numpy(x)[None]
+    if sr != 16000:
+        t = torchaudio.functional.resample(t, sr, 16000)
+    return t[0].numpy()
+
+
 class Ecapa:
     def __init__(self, src: Path):
         from speechbrain.inference.speaker import EncoderClassifier
-        self.m = EncoderClassifier.from_hparams(source=str(src), savedir=str(src), run_opts={"device": "cpu"})
+        from speechbrain.utils.fetching import LocalStrategy
+        save = Path(src).parent.parent / "cache" / "ecapa_eval"
+        self.m = EncoderClassifier.from_hparams(source=str(src), savedir=str(save), run_opts={"device": "cpu"},
+                                                local_strategy=LocalStrategy.COPY,
+                                                overrides={"pretrained_path": Path(src).as_posix()})
 
     def emb(self, path: Path):
         import torch
@@ -90,6 +106,9 @@ def main() -> int:
     ap.add_argument("--models", required=True)
     ap.add_argument("--bench", required=True)
     ap.add_argument("--threads", type=int, default=16)
+    ap.add_argument("--only-tests", default="", help="re-check only these tests (comma list); writes scores_<tag>.json")
+    ap.add_argument("--vad", action="store_true", help="VAD chunking (15 s): avoids Whisper stopping early on long clips")
+    ap.add_argument("--tag", default="")
     a = ap.parse_args()
     from engines.base import manifest_path
     from faster_whisper import WhisperModel
@@ -106,7 +125,7 @@ def main() -> int:
              for i, x in enumerate(ref_meta) for y in list(ref_meta)[i + 1:]}
     ref_asr = {}
     for r, m in ref_meta.items():
-        segs, info = asr.transcribe(str(refs_dir / f"{r}.wav"), language=m["lang"], beam_size=5)
+        segs, info = asr.transcribe(load16k(refs_dir / f"{r}.wav"), language=m["lang"], beam_size=5)
         hyp = " ".join(s.text for s in segs)
         ref_asr[r] = {"cer": cer(m["text"], hyp), "hyp": hyp}
     summary = {"reference_similarity_between_speakers": scale, "reference_asr": ref_asr, "engines": {}}
@@ -116,9 +135,13 @@ def main() -> int:
         for it in res["items"]:
             wav = d / f"{it['name']}.wav"
             t = texts["tests"][it["test"]]
-            segs, _ = asr.transcribe(str(wav), language=t["asr"], beam_size=5)
+            if a.only_tests and it["test"] not in a.only_tests.split(","):
+                continue
+            audio16 = load16k(wav)
+            segs, _ = asr.transcribe(audio16, language=t["asr"], beam_size=5,
+                                     **({"vad_filter": True, "chunk_length": 15} if a.vad else {}))
             hyp = " ".join(s.text for s in segs).strip()
-            _, det = asr.transcribe(str(wav), language=None, beam_size=1, without_timestamps=True)
+            _, det = asr.transcribe(audio16, language=None, beam_size=1, without_timestamps=True)
             x, sr = read_wav(wav)
             sim = float((ecapa.emb(wav) * ref_emb[it["ref"]]).sum())
             row = {**it, "cer": cer(t["text"], hyp), "asr_text": hyp, "detected_lang": det.language,
@@ -126,9 +149,10 @@ def main() -> int:
                    **signal_checks(x, sr), "chars_per_s": round(len(t["text"]) / it["seconds"], 1) if it["seconds"] else None}
             scored.append(row)
             print(d.name, row["name"], "CER", row["cer"], "lang", row["detected_lang"], row["detected_prob"], "sim", row["speaker_sim"], flush=True)
-        (d / "scores.json").write_text(json.dumps(scored, ensure_ascii=False, indent=2), encoding="utf-8")
+        (d / (f"scores_{a.tag}.json" if a.tag else "scores.json")).write_text(json.dumps(scored, ensure_ascii=False, indent=2), encoding="utf-8")
         summary["engines"][d.name] = {"items": len(scored), "errors": res.get("errors", []), "load_s": res.get("load_s")}
-    (bench / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+    if not a.tag:
+        (bench / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
     print("written", bench / "summary.json")
     return 0
 

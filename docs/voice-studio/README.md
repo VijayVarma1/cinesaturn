@@ -12,6 +12,7 @@ other languages that passed CineForge's own tests. Everything runs on this compu
 | [INSTALLATION.md](INSTALLATION.md) | installing / removing the optional voice runtime |
 | [TROUBLESHOOTING.md](TROUBLESHOOTING.md) | common problems |
 | [MODEL_EVALUATION.md](MODEL_EVALUATION.md) | the benchmark: engines, measurements, language matrix |
+| [ACCEPTANCE_REPORT.md](ACCEPTANCE_REPORT.md) | what was validated on Windows, with PASS / PARTIAL / NOT TESTED |
 | [ARCHITECTURE.md](ARCHITECTURE.md) · [DECISIONS.md](DECISIONS.md) · [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) · [TEST_STRATEGY.md](TEST_STRATEGY.md) | engineering |
 
 **What "cloning" means here:** the engine listens to a short prepared reference clip of the speaker each time it

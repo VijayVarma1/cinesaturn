@@ -59,6 +59,7 @@ def main() -> int:
     ap.add_argument("--bench", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--skip-ollama", action="store_true")
+    ap.add_argument("--exports", help="a folder outside the CineForge folder, as a user would choose")
     a = ap.parse_args()
     out = Path(a.out).resolve()
     if out.exists():
@@ -84,8 +85,8 @@ def main() -> int:
     refs = json.loads((bench / "references" / "references.json").read_text(encoding="utf-8"))
     listening = out / "listening"
     listening.mkdir()
-    exports = out / "exports"
-    exports.mkdir()
+    exports = Path(a.exports) if a.exports else out / "exports"
+    exports.mkdir(parents=True, exist_ok=True)
     index = ["# Voice Studio acceptance - listening pack", "",
              "Reference voices: Maya 2 Native built-in synthetic voices (Apache-2.0). Listen for: right language, "
              "every word spoken, same voice as the reference, no cut-offs, natural pauses.", ""]
@@ -161,8 +162,8 @@ def main() -> int:
         long_text = "\n\n".join([texts["en_long"]["text"]] * 3)
         r = c.post("/api/voice/generate", json={"profile_id": made["en"]["id"], "text": long_text, "language": "en",
                                                 "title": "Long script (3 paragraphs)"})
-        g = c.get(f"/api/voice/generations/{r.json()['id']}").json()
-        segs = g.get("segments", [])
+        g = c.get(f"/api/voice/generations/{r.json()['id']}").json() if r.status_code == 202 else {"error": r.text}
+        segs = g.get("segments", []) if g.get("status") == "ready" else []
         order_ok = [s["i"] for s in segs] == list(range(len(segs))) and all(
             segs[i]["offset_s"] < segs[i + 1]["offset_s"] for i in range(len(segs) - 1)) if segs else False
         covered = " ".join(s["text"] for s in segs).replace(" ", "") == long_text.replace("\n", "").replace(" ", "")
@@ -202,7 +203,7 @@ def main() -> int:
                    f"text job {j['status']} in {time.time() - t0:.1f} s, owner {state}, voice worker running {runtime.running()}")
             t0 = time.time()
             r = c.post("/api/voice/generate", json={"profile_id": made["en"]["id"], "text": "Back to the voice engine.", "language": "en"})
-            g = c.get(f"/api/voice/generations/{r.json()['id']}").json()
+            g = c.get(f"/api/voice/generations/{r.json()['id']}").json() if r.status_code == 202 else {"status": r.text}
             with SessionLocal() as db:
                 ev = gpu.current(db)
             record("handover Ollama -> voice", "PASS" if g["status"] == "ready" and ev["state"] == "voice" and not ev["evidence"].get("ollama_loaded") else "FAIL",
@@ -225,7 +226,10 @@ def main() -> int:
         # ---- projects of all 8 workflows: generated audio becomes a project asset
         wf = [w["id"] for w in c.get("/api/workflows").json()]
         lib = c.get("/api/voice/library?language=en&sort=oldest").json()
-        source = next(x for x in lib if x["status"] == "ready")
+        source = next((x for x in lib if x["status"] == "ready"), None)
+        if source is None:
+            record("generated audio in all 8 workflows' projects", "NOT TESTED", "no generated audio")
+            wf = []
         ok = []
         for w in wf:
             p = c.post("/api/projects", json={"title": f"Voice acceptance {w}", "genre": "Other", "description": "Voice Studio acceptance",
@@ -235,7 +239,8 @@ def main() -> int:
             found = s.status_code == 201 and (audio.status_code != 200 or any(
                 x["id"] == s.json()["project_asset_id"] for x in audio.json().get("imported", [])))
             ok.append((w, found))
-        record("generated audio in all 8 workflows' projects", "PASS" if len(ok) == 8 and all(f for _, f in ok) else "FAIL",
+        if wf:
+          record("generated audio in all 8 workflows' projects", "PASS" if len(ok) == 8 and all(f for _, f in ok) else "FAIL",
                ", ".join(f"{w}:{'ok' if f else 'missing'}" for w, f in ok))
 
         # project speaker -> studio voice (Audio Studio speech engine), real inference

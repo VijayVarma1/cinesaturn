@@ -173,7 +173,7 @@ def test_generation_through_the_worker_segments_regenerate_export_library(client
     client.post(f"/api/voice/profiles/{p['id']}/references", json={"language": "en"})
     text = "First sentence here. Second sentence follows!\n\nA new paragraph starts."
     r = client.post("/api/voice/generate", json={"profile_id": p["id"], "text": text, "language": "en",
-                                                 "title": "Intro", "device": "cpu", "max_chars": 40})
+                                                 "title": "Intro", "device": "cpu", "engine_id": "fake-test-engine", "max_chars": 40})
     assert r.status_code == 202, r.text
     a = client.get(f"/api/voice/generations/{r.json()['id']}").json()
     assert a["status"] == "ready", a
@@ -190,7 +190,7 @@ def test_generation_through_the_worker_segments_regenerate_export_library(client
     assert (folder / "take_01.wav").exists() and (folder / "take_02.wav").exists()
     # cross-language: Hindi with an English reference is allowed and labelled
     h = client.post("/api/voice/generate", json={"profile_id": p["id"], "text": "नमस्ते। आज बैठक है।",
-                                                 "language": "hi", "device": "cpu"}).json()
+                                                 "language": "hi", "device": "cpu", "engine_id": "fake-test-engine"}).json()
     assert h["settings"]["cross_language_reference"] is True
     # export WAV and MP3 to a folder the user chose; the original is unchanged
     before = (folder / "take_02.wav").read_bytes()
@@ -215,7 +215,7 @@ def test_revoked_consent_stops_generation_and_profile_changes_mark_audio_outdate
     c = consent(client, p["id"]).json()
     client.post(f"/api/voice/profiles/{p['id']}/references", json={"language": "en"})
     a = client.post("/api/voice/generate", json={"profile_id": p["id"], "text": "One line.", "language": "en",
-                                                 "device": "cpu"}).json()
+                                                 "device": "cpu", "engine_id": "fake-test-engine"}).json()
     assert client.get(f"/api/voice/generations/{a['id']}").json()["outdated"] is False
     upload(client, p["id"], speechlike(5, seed=2), transcript="Another take.")            # the voice changed
     assert client.get(f"/api/voice/generations/{a['id']}").json()["outdated"] is True     # flagged, not regenerated
@@ -305,6 +305,10 @@ def test_gpu_coordinator_voice_owner(client, monkeypatch):
         assert stops and gpu.current(db)["state"] == gpu.GPU_TEXT
         state["voice"] = {"running": False}
         gpu.acquire(db, "voice", sleep=lambda s: None)
+        assert gpu.current(db)["state"] == gpu.GPU_VOICE
+        # a second voice job while the engine runs: its own memory is not counted against it (found on Windows)
+        state["voice"] = {"running": True, "device": "cuda"}
+        gpu.acquire(db, "voice", required_bytes=8 * 1024**3, sleep=lambda s: None)
         assert gpu.current(db)["state"] == gpu.GPU_VOICE
         gpu._set(db, gpu.GPU_IDLE, "reset", {})
 

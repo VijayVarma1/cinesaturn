@@ -285,6 +285,9 @@ def acquire(db: Session, engine: str, *, required_bytes: int = 0, sleep=time.sle
         live = owner_from(r, recorded)
 
     if target == GPU_VOICE:
+        if live == GPU_VOICE:  # the voice engine already runs and holds its memory (measured free VRAM excludes it)
+            _set(db, GPU_VOICE, "The voice engine owns the GPU.", r, baseline=None)
+            return r
         if live == GPU_TEXT:
             r = _release_text(db, sleep, timeout)
         if r["comfy"].get("online"):

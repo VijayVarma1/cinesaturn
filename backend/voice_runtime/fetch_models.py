@@ -18,15 +18,16 @@ import sys
 import time
 from pathlib import Path
 
+ECAPA_FILES = ["embedding_model.ckpt", "hyperparams.yaml", "label_encoder.txt", "mean_var_norm_emb.ckpt", "classifier.ckpt"]
 SETS = {
     # engine "maya": Maya 2 Native (Apache-2.0) + its codec (Kyutai Mimi, CC-BY-4.0) + speaker encoder (SpeechBrain, Apache-2.0)
     "maya": [("maya-research/maya2-native", None), ("kyutai/mimi", ["config.json", "model.safetensors", "preprocessor_config.json"]),
-             ("speechbrain/spkrec-ecapa-voxceleb", ["embedding_model.ckpt", "hyperparams.yaml", "label_encoder.txt"])],
+             ("speechbrain/spkrec-ecapa-voxceleb", ECAPA_FILES)],
     # engine "qwen": Qwen3-TTS Base (Apache-2.0); the 12 Hz tokenizer ships inside the model repo's speech_tokenizer/
     "qwen": [("Qwen/Qwen3-TTS-12Hz-1.7B-Base", None)],
     # evaluation tools: ASR (Whisper large-v3, MIT, CTranslate2 conversion by Systran) + speaker similarity (ECAPA)
     "tools": [("Systran/faster-whisper-large-v3", None),
-              ("speechbrain/spkrec-ecapa-voxceleb", ["embedding_model.ckpt", "hyperparams.yaml", "label_encoder.txt"])],
+              ("speechbrain/spkrec-ecapa-voxceleb", ECAPA_FILES)],
 }
 
 
