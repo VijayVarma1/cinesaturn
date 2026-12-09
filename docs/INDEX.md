@@ -1,4 +1,4 @@
-# CineForge AI Studio 1.0.0 — documentation index
+# CineForge AI Studio 1.0.1 — documentation index
 
 | Document | Audience | Content |
 |---|---|---|
@@ -19,7 +19,8 @@
 | [voice-studio/PRIVACY_AND_CONSENT.md](voice-studio/PRIVACY_AND_CONSENT.md) | users | consent rules for voices |
 | [release/THIRD_PARTY_NOTICES.md](release/THIRD_PARTY_NOTICES.md), [release/LICENSING_REVIEW.md](release/LICENSING_REVIEW.md) | IT, legal | components and licences |
 | **Release** | | |
-| [release/RELEASE_NOTES.md](release/RELEASE_NOTES.md) | everyone | what 1.0.0 contains; known limitations |
+| [release/RELEASE_NOTES.md](release/RELEASE_NOTES.md) | everyone | what each release contains; known limitations |
+| [release/ACCEPTANCE_1.0.1.md](release/ACCEPTANCE_1.0.1.md) | reviewers | 1.0.1 acceptance: ComfyUI lifecycle, suites, packaged app |
 | [release/ACCEPTANCE_REPORT.md](release/ACCEPTANCE_REPORT.md) | reviewers | 1.0.0 acceptance (PASS / FAIL / PARTIAL / NOT TESTED) |
 | [voice-studio/MODEL_EVALUATION.md](voice-studio/MODEL_EVALUATION.md), [DECISIONS.md](voice-studio/DECISIONS.md), [TEST_STRATEGY.md](voice-studio/TEST_STRATEGY.md) | developers | voice engine evaluation and decisions |
 | [cleanup/V1_CLEAN_SLATE_INVENTORY.md](cleanup/V1_CLEAN_SLATE_INVENTORY.md), [cleanup/V1_CLEAN_SLATE_VERIFICATION.md](cleanup/V1_CLEAN_SLATE_VERIFICATION.md) | reviewers | the 1.0.0 clean slate: what was removed and kept, and its verification |

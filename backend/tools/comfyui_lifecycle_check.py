@@ -149,6 +149,8 @@ def main():
     ap.add_argument("--home", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--comfy-dir", default=str(BACKEND.parent / "ai-engine" / "ComfyUI"))
+    ap.add_argument("--gpu-stage", action="store_true",
+                    help="also run the real Maya -> SDXL image -> Maya handover against the CineForge-managed ComfyUI")
     a = ap.parse_args()
     home, out = Path(a.home), Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -199,6 +201,18 @@ def main():
     record(f"{tag}: GPU handover with the managed ComfyUI (Ollama text job)", j.get("status") == "succeeded" and gpu.get("state") in ("text", "idle"),
            f"job {j.get('status')} {j.get('error_code') or ''}; GPU {gpu.get('state')}: {str(gpu.get('detail'))[:160]}")
     record(f"{tag}: ComfyUI still online after the handover", comfy_online(), "")
+    if a.gpu_stage:   # real image job + Maya voice against the ComfyUI that CineForge started
+        gout = out / f"gpu_{tag}"
+        r = subprocess.run([sys.executable, "-s", str(BACKEND / "tools" / "voice_release_acceptance.py"), "gpu", "--out", str(gout),
+                            "--runtime", str(BACKEND.parent / "ai-engine" / "voice"),
+                            "--bench", str(BACKEND / "data" / "test_output" / "voice" / "bench")],
+                           cwd=str(BACKEND), capture_output=True, text=True, timeout=1800)
+        lines = [ln for ln in r.stdout.splitlines() if ln.startswith("[")]
+        (out / f"gpu_{tag}.log").write_text(r.stdout + r.stderr[-4000:], encoding="utf-8")
+        ok = r.returncode == 0 and lines and all(ln.startswith("[PASS]") for ln in lines)
+        record(f"{tag}: Maya / SDXL image / Ollama handover with the CineForge-managed ComfyUI", ok, " | ".join(lines)[:900])
+        st = status(svc)
+        record(f"{tag}: managed ComfyUI still managed and online after the GPU stage", st["state"] == "online" and st["managed"], st["state"])
 
     # C. closing CineForge stops its ComfyUI and the whole tree
     secs = svc.stop()

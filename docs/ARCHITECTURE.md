@@ -1,6 +1,6 @@
 # CineForge AI Studio — Architecture
 
-Version 1.0.0 · Describes the implementation in this repository (checked against the source on 2026-12-09) ·
+Version 1.0.1 · Describes the implementation in this repository (checked against the source on 2026-12-09) ·
 Audience: developers, IT and reviewers. Setup and use: [README](../README.md).
 
 ---

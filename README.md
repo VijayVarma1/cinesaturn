@@ -1,6 +1,6 @@
 # CineForge AI Studio
 
-**Version 1.0.0** · Windows desktop application · local-first AI film studio
+**Version 1.0.1** (release candidate) · Windows desktop application · local-first AI film studio
 
 CineForge AI Studio turns an idea, a brief or a source document into a finished film on your own computer. Local AI
 models draft the concept, screenplay, storyboard, images, motion, speech and edit; a person reviews and approves
@@ -134,12 +134,12 @@ measures that memory was released.
 | Disk | ~80 MB for the program; projects need tens of GB; models ~70 GB on a data drive |
 
 ## 16. Installation
-1. Check the installer against `SHA256SUMS.txt` (`Get-FileHash .\CineForge-AI-Studio_1.0.0_x64-setup.exe`).
-2. Run `CineForge-AI-Studio_1.0.0_x64-setup.exe` as the user (no UAC prompt; the installer is not code-signed, so
+1. Check the installer against `SHA256SUMS.txt` (`Get-FileHash .\CineForge-AI-Studio_1.0.1_x64-setup.exe`).
+2. Run `CineForge-AI-Studio_1.0.1_x64-setup.exe` as the user (no UAC prompt; the installer is not code-signed, so
    SmartScreen may ask once).
 3. Start **CineForge AI Studio** from the Start menu.
 
-A portable build is also provided: unzip `CineForge-AI-Studio_1.0.0_x64-portable.zip` anywhere and run
+A portable build is also provided: unzip `CineForge-AI-Studio_1.0.1_x64-portable.zip` anywhere and run
 `CineForge AI Studio.exe`; its data stays in `CineForgeData` beside the program. Details:
 [docs/release/INSTALLATION_AND_DEPLOYMENT.md](docs/release/INSTALLATION_AND_DEPLOYMENT.md).
 
@@ -212,8 +212,8 @@ The product version lives in the `VERSION` file; `python scripts\release\set_ver
 ## 25. Version and release information
 | | |
 |---|---|
-| Version | 1.0.0 — first official clean installation |
+| Version | 1.0.1 release candidate — automatic ComfyUI lifecycle (1.0.0 was the first official clean installation) |
 | Database schema | `0014_voice_studio` (Alembic, additive migrations) |
-| Distribution | `release\1.0.0\`: setup.exe, portable.zip, SHA256SUMS.txt, RELEASE_MANIFEST.json, notices, release notes |
+| Distribution | `release\<version>\`: setup.exe, portable.zip, SHA256SUMS.txt, RELEASE_MANIFEST.json, notices, release notes |
 | Third-party components | [THIRD_PARTY_NOTICES.md](docs/release/THIRD_PARTY_NOTICES.md), [LICENSING_REVIEW.md](docs/release/LICENSING_REVIEW.md) |
 | Known limitations | [Release notes](docs/release/RELEASE_NOTES.md#known-limitations) |

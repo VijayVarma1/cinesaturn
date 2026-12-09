@@ -12,7 +12,7 @@ from pathlib import Path
 
 import httpx
 
-EXPECTED_VERSION = "1.0.0"
+EXPECTED_VERSION = (Path(__file__).resolve().parents[2] / "VERSION").read_text(encoding="utf-8").strip()
 
 
 def main():
