@@ -94,12 +94,26 @@ function useMicrophones() {
     setDevices(all.filter((d) => d.kind === "audioinput"));
   }, []);
   useEffect(() => {
-    navigator.mediaDevices?.enumerateDevices?.().then((all) => setDevices(all.filter((d) => d.kind === "audioinput"))).catch(() => undefined);
+    const md = navigator.mediaDevices;
+    if (!md?.enumerateDevices) return;
+    const list = () => md.enumerateDevices().then((all) => setDevices(all.filter((d) => d.kind === "audioinput"))).catch(() => undefined);
+    list();
+    md.addEventListener?.("devicechange", list);          // a microphone plugged in or removed
+    return () => md.removeEventListener?.("devicechange", list);
   }, []);
   return { devices, refresh };
 }
 
-export function Recorder({ onTake, maxSeconds = 30 }: { onTake: (blob: Blob) => void; maxSeconds?: number }) {
+function micError(e: unknown): string {
+  const name = e instanceof DOMException ? e.name : "";
+  if (name === "NotAllowedError" || name === "SecurityError")
+    return "Microphone access was refused. Allow it when CineForge asks, and check Windows Settings → Privacy & security → Microphone (\"Let desktop apps access your microphone\").";
+  if (name === "NotFoundError" || name === "OverconstrainedError") return "No microphone was found (or the chosen one was disconnected). Connect one and choose it again.";
+  if (name === "NotReadableError") return "The microphone is in use by another program or could not be opened. Close the other program and try again.";
+  return `Microphone not available: ${msg(e)}`;
+}
+
+export function Recorder({ onTake, maxSeconds = 30, busy = false }: { onTake: (blob: Blob) => void | Promise<unknown>; maxSeconds?: number; busy?: boolean }) {
   const { devices, refresh } = useMicrophones();
   const [deviceId, setDeviceId] = useState("");
   const [state, setState] = useState<"idle" | "recording" | "paused" | "done">("idle");
@@ -123,6 +137,12 @@ export function Recorder({ onTake, maxSeconds = 30 }: { onTake: (blob: Blob) => 
 
   async function start() {
     setError("");
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+      setError("This window cannot record audio. Upload a recording instead.");
+      return;
+    }
+    if (url) URL.revokeObjectURL(url);
+    setUrl(""); setBlob(null);
     try {
       const s = await navigator.mediaDevices.getUserMedia({ audio: { deviceId: deviceId ? { exact: deviceId } : undefined,
         echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
@@ -147,7 +167,7 @@ export function Recorder({ onTake, maxSeconds = 30 }: { onTake: (blob: Blob) => 
         if (x + 0.1 >= maxSeconds && r.state !== "inactive") r.stop();
         return r.state === "paused" ? x : x + 0.1;
       }), 100);
-    } catch (e) { setError(`Microphone not available: ${msg(e)}`); cleanup(); }
+    } catch (e) { setError(micError(e)); cleanup(); setState(blob ? "done" : "idle"); }
   }
   async function drawWave(b: Blob) {
     const c = canvas.current; if (!c) return;
@@ -170,13 +190,16 @@ export function Recorder({ onTake, maxSeconds = 30 }: { onTake: (blob: Blob) => 
       <div className="cf-vs-meter" role="meter" aria-label="Input level" aria-valuemin={0} aria-valuemax={1} aria-valuenow={Number(level.toFixed(2))}>
         <div style={{ width: `${Math.min(100, level * 100)}%` }} className={clipping ? "clip" : level < 0.05 && state === "recording" ? "low" : ""} />
       </div>
-      <span className="cf-vs-timer">{elapsed.toFixed(1)} s / {maxSeconds} s{clipping ? " · too loud" : ""}</span>
+      <span className="cf-vs-timer" aria-live="polite">{state === "recording" ? "Recording" : state === "paused" ? "Paused" : state === "done" ? "Recorded" : "Ready"} · {elapsed.toFixed(1)} s / {maxSeconds} s{clipping ? " · too loud" : ""}</span>
       <div className="cf-vs-row">
         {(state === "idle" || state === "done") && <button className="cf-stage-btn primary" onClick={start}><Mic size={12} /> {state === "done" ? "Re-record" : "Record"}</button>}
         {state === "recording" && <button className="cf-stage-btn" onClick={() => { rec.current?.pause(); setState("paused"); }}><Pause size={12} /> Pause</button>}
         {state === "paused" && <button className="cf-stage-btn" onClick={() => { rec.current?.resume(); setState("recording"); }}><Play size={12} /> Resume</button>}
         {(state === "recording" || state === "paused") && <button className="cf-stage-btn" onClick={() => rec.current?.stop()}><Square size={12} /> Stop</button>}
-        {state === "done" && blob && <button className="cf-stage-btn primary" onClick={() => onTake(blob)}><Upload size={12} /> Use this take</button>}
+        {state === "done" && blob && <button className="cf-stage-btn primary" disabled={busy} onClick={() => {
+          setError("");
+          Promise.resolve(onTake(blob)).catch((e) => setError(`Could not save the take (it is kept here; try again): ${msg(e)}`));
+        }}><Upload size={12} /> Use this take</button>}
       </div>
       <canvas ref={canvas} width={480} height={60} className="cf-vs-wave" aria-label="Recorded waveform" />
       {url && <audio controls src={url} />}
@@ -364,7 +387,7 @@ function QuickClone({ profiles, status, reload, goTts }: { profiles: VoiceProfil
               if (f) run(async () => setRec(await voiceApi.uploadRecording(p.id, f, f.name, { language: lang, transcript, source: "upload" }))); }} />
             <button className="cf-stage-btn primary" disabled={busy} onClick={() => fileRef.current?.click()}><Upload size={12} /> Upload</button>
           </div>
-          <Recorder maxSeconds={15} onTake={(b) => run(async () => setRec(await voiceApi.uploadRecording(p.id, b, "microphone.webm", { language: lang, transcript, source: "microphone" })))} />
+          <Recorder maxSeconds={15} busy={busy} onTake={(b) => run(async () => setRec(await voiceApi.uploadRecording(p.id, b, "microphone.webm", { language: lang, transcript, source: "microphone" })))} />
         </li>}
         {rec && p && <li><strong>Checks</strong> <RecordingRow p={p} r={rec} onChange={load} canTranscribe={!!status?.transcription} /></li>}
         {rec && p && <li><strong>Reference</strong> <button className="cf-stage-btn primary" disabled={busy || rec.status === "rejected"}
@@ -391,6 +414,7 @@ function Trainer({ profiles, reload }: { profiles: VoiceProfileSummary[]; reload
   const [current, setCurrent] = useState<string | null>(null);
   const [last, setLast] = useState<RecordingView | null>(null);
   const [error, setError] = useState("");
+  const [info, setInfo] = useState("");
   useEffect(() => { voiceApi.trainerScripts().then(setScripts).catch((e) => setError(msg(e))); }, []);
   const load = useCallback(() => { if (pid) voiceApi.profile(pid).then(setP).catch((e) => setError(msg(e))); }, [pid]);
   useEffect(() => { load(); }, [load]);
@@ -415,13 +439,20 @@ function Trainer({ profiles, reload }: { profiles: VoiceProfileSummary[]; reload
           <h4>{scripts?.categories.find((c) => c.id === prompt.category)?.label} <small>{prompt.id}{done.has(prompt.id) ? " · recorded" : ""}</small></h4>
           <p className="cf-vs-script" lang={lang}>{prompt.text}</p>
           <Recorder maxSeconds={20} onTake={(b) => voiceApi.uploadRecording(p.id, b, `${prompt.id}.webm`, { language: lang, source: "trainer",
-            prompt_id: prompt.id, style: prompt.style }).then((r) => { setLast(r); load(); reload(); }).catch((e) => setError(msg(e)))} />
+            prompt_id: prompt.id, style: prompt.style }).then((r) => { setLast(r); load(); reload(); })} />
           {last && <RecordingRow p={p} r={last} onChange={load} canTranscribe={false} />}
+          <Notice info={info} />
           <div className="cf-vs-row cf-vs-prompts">
             {prompts.map((x) => <button key={x.id} className={`cf-vs-chip ${done.has(x.id) ? "done" : ""} ${x.id === prompt.id ? "active" : ""}`}
               onClick={() => { setCurrent(x.id); setLast(null); }} title={x.text}>{done.has(x.id) && <Check size={10} />} {x.category}</button>)}
           </div>
           {!!prog?.missing_categories.length && <small>Missing categories: {prog.missing_categories.join(", ")}</small>}
+          <div className="cf-vs-row">
+            <button className="cf-stage-btn" disabled={!p.coverage[lang]?.usable} onClick={() => voiceApi.prepareReference(p.id, lang)
+              .then(() => { setInfo(`Reference prepared for ${BASE_LANGS[lang]} from the best recording (reference conditioning — no model is trained).`); load(); reload(); })
+              .catch((e) => setError(msg(e)))}><RefreshCw size={12} /> Prepare {BASE_LANGS[lang]} reference from these recordings</button>
+            {p.coverage[lang]?.reference && <span className="cf-vs-badge supported">reference ready</span>}
+          </div>
         </div>)}
       <Notice error={error} />
     </div>
