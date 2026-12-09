@@ -17,6 +17,7 @@ import {
 import type { ConceptContent, ConceptItem, ConceptVersion } from "../types";
 import {
   CONCEPT_FIELDS,
+  charactersMissingFromNarrative,
   REFINE_SUGGESTIONS,
   SOURCE_LABELS,
   changedFields,
@@ -237,6 +238,8 @@ export function ConceptEditor({ version, busy, error, onSave, onClose }: {
   const [note, setNote] = useState("");
   const [confirmClose, setConfirmClose] = useState(false);
   const dirty = CONCEPT_FIELDS.some((f) => form[f.key] !== initial[f.key]);
+  const narrativeChanged = form.synopsis !== initial.synopsis || form.logline !== initial.logline;
+  const missing = narrativeChanged ? charactersMissingFromNarrative(form) : [];
   const set = (key: keyof ConceptContent, value: string) => setForm((f) => ({ ...f, [key]: value }));
   const close = () => (dirty ? setConfirmClose(true) : onClose());
 
@@ -270,6 +273,16 @@ export function ConceptEditor({ version, busy, error, onSave, onClose }: {
         </>
       )}>
       {error && <div className="cf-alert" role="alert"><span>{error}</span></div>}
+      {missing.length > 0 && (
+        <div className="cf-cv-banner warn" data-testid="concept-consistency">
+          <TriangleAlert size={14} />
+          <span>
+            The Characters list names {missing.join(", ")}, who {missing.length === 1 ? "is" : "are"} not in the narrative or
+            summary any more. The production plan uses both, so update the Characters list (and the summary) if the story
+            changed. You can still save as it is.
+          </span>
+        </div>
+      )}
       <div className="cf-cv-editor">
         <div className="cf-cv-editor-main">
           {field("title", "Concept title", 1)}

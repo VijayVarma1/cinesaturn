@@ -126,3 +126,14 @@ export function fromForm(form: ConceptForm): ConceptContent {
     risks: lines(form.risks),
   };
 }
+
+/** Characters in the list whose name does not appear anywhere in the narrative (first name is enough). */
+export function charactersMissingFromNarrative(form: ConceptForm): string[] {
+  const narrative = `${form.synopsis}\n${form.logline}\n${form.key_scenes}`.toLowerCase();
+  return pairs(form.characters)
+    .map(([name]) => name)
+    .filter((name) => {
+      const first = name.split(/\s+/)[0]?.toLowerCase() ?? "";
+      return first.length > 1 && !narrative.includes(first);
+    });
+}

@@ -127,6 +127,12 @@ def scenario() -> None:
                 "readings and a cup of tea passed across the console. The film ends on the flare stack catching the "
                 "first light while Asha signs the logbook: another night where engineering excellence meant everyone "
                 "went home."),
+            "logline": ("Through one night shift at a refinery, two operators keep the plant safe and hand it over "
+                        "as the sun rises."),
+            "characters": [
+                {"name": "Asha Rao", "description": "Shift engineer; calm, precise, listens to the plant."},
+                {"name": "Ravi", "description": "Veteran control-room operator who has seen a thousand dawns."},
+            ],
             "tone": "Quiet pride and warmth; respectful, human, never heroic for its own sake",
             "visual_style": "Cinematic realism: blue-hour practical lights giving way to golden sunrise; slow dolly moves along pipe racks; close-ups of hands, gauges and faces",
         })
@@ -182,8 +188,15 @@ def scenario() -> None:
         check("plan request did not carry the original AI concept",
               original["C1"]["synopsis"][:80] not in prompt or original["C1"]["synopsis"][:80] in v3["content"]["synopsis"])
         plan_text = json.dumps(plan["content"]).lower()
-        names = [n for n in ("asha", "ravi") if n in json.dumps(v3["content"]).lower()]
-        check("plan uses the approved characters", all(n in plan_text for n in names), f"expected {names}")
+        approved_names = [c["name"].split()[0].lower() for c in v3["content"].get("characters", [])]
+        plan_names = [c["name"].lower() for c in plan["content"]["characters"]]
+        check("plan uses the approved version's characters",
+              bool(approved_names) and all(any(n in p for p in plan_names) for n in approved_names),
+              f"approved {approved_names}; plan {plan_names}")
+        original_names = [c["name"].split()[0].lower() for c in original["C1"].get("characters", [])]
+        dropped = [n for n in original_names if n not in approved_names and n not in " ".join(approved_names)]
+        check("plan does not use characters dropped from the approved version",
+              not any(n in plan_text for n in dropped), f"dropped {dropped}")
         cues = [w for w in ("sunrise", "flare", "handover", "hand over", "logbook", "control room", "night") if w in plan_text]
         check("plan reflects the approved story", len(cues) >= 3, f"cues found: {cues}")
         if not plan["content"]["validation"]["errors"]:

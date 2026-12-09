@@ -140,6 +140,20 @@ describe("ConceptEditor", () => {
     expect(note).toBe("New title");
   });
 
+  it("warns when the narrative no longer mentions a listed character", async () => {
+    const user = userEvent.setup();
+    render(<ConceptEditor version={version(2, 2)} busy={false} error="" onSave={noop} onClose={noop} />);
+    expect(screen.queryByTestId("concept-consistency")).not.toBeInTheDocument();
+    const narrative = screen.getByRole("textbox", { name: "Full narrative / story" });
+    await user.clear(narrative);
+    await user.type(narrative, "Ravi walks the pipe racks at dawn.");
+    expect(screen.getByTestId("concept-consistency")).toHaveTextContent("names Asha, who is not in the narrative");
+    const characters = screen.getByRole("textbox", { name: "Characters" });
+    await user.clear(characters);
+    await user.type(characters, "Ravi: Operator");
+    expect(screen.queryByTestId("concept-consistency")).not.toBeInTheDocument();
+  });
+
   it("asks before discarding unsaved changes", async () => {
     const user = userEvent.setup();
     const onClose = vi.fn();
