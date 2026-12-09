@@ -193,10 +193,15 @@ def scenario() -> None:
         check("plan uses the approved version's characters",
               bool(approved_names) and all(any(n in p for p in plan_names) for n in approved_names),
               f"approved {approved_names}; plan {plan_names}")
-        original_names = [c["name"].split()[0].lower() for c in original["C1"].get("characters", [])]
-        dropped = [n for n in original_names if n not in approved_names and n not in " ".join(approved_names)]
-        check("plan does not use characters dropped from the approved version",
-              not any(n in plan_text for n in dropped), f"dropped {dropped}")
+        # named characters of the original C1 that the approved version no longer has; generic roles ("Control Room
+        # Operator") are skipped because their words naturally appear in any refinery plan
+        roles = {"operator", "crew", "worker", "officer", "engineer", "room", "control", "team", "narrator", "voice"}
+        dropped = [c["name"] for c in original["C1"].get("characters", [])
+                   if not ({w.lower() for w in c["name"].split()} & roles)
+                   and c["name"].split()[0].lower() not in approved_names]
+        found = [n for n in dropped if n.lower() in plan_text or n.split()[0].lower() in plan_text]
+        check("plan does not use characters dropped from the approved version", not found,
+              f"dropped {dropped}; found in plan {found}")
         cues = [w for w in ("sunrise", "flare", "handover", "hand over", "logbook", "control room", "night") if w in plan_text]
         check("plan reflects the approved story", len(cues) >= 3, f"cues found: {cues}")
         if not plan["content"]["validation"]["errors"]:
