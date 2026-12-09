@@ -53,6 +53,7 @@ automatic checks are evidence for a reviewer and never approve anything.
 | API client | `src/api/client.ts` (+ `api/voice.ts`); base URL = `window.__CINEFORGE_API__` in the desktop app, `VITE_API_URL` or `http://localhost:8000` in development |
 | Studios | `src/pages/`: MyProjects, WorkflowLibrary, ScreenplayStudio, StoryboardStudio, ImageStudio, VideoStudio, AudioStudio, VoiceStudio, EditingStudio, AssetLibrary, Production, LfiWorkspace, Settings; `src/AIDirector.tsx` |
 | Shared components | `src/components/`: StagePipeline (stages and approval gates), BriefEditor, DocumentPanel, DocumentSearch, FinalRenderPanel, ContactSheet, ProjectTabs, StudioPanels (diagnostics, backups, clean-up, mode, storage, network, renderer) |
+| Help & Tutorial | `src/tutorial/`: `content.json` (lesson registry: 16 lessons, quick-reference questions, workflow guidance, the example project), `lessons.ts` (types, search, lifecycle), `progress.ts` (progress in the WebView's localStorage key `cineforge.tutorial.v1`, never in the database), `TutorialPanel.tsx` (drawer opened from the header), `Spotlight.tsx` (outlines real controls marked `data-tutorial="…"`). Read-only towards the backend; works offline. `scripts/release/export_tutorial_docs.py` generates `docs/user-guide/MODULES.md` from the registry (`--check` and `backend/tests/test_tutorial_content.py` keep them in step). |
 | Styles | `src/styles/`, bundled fonts (`@fontsource`); no external resources |
 
 ## 3. Backend

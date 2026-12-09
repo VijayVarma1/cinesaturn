@@ -384,6 +384,7 @@ export default function ScreenplayStudio({ projects, projectsLoading, projectsEr
                     <button
                       className="primary-button"
                       disabled={!canGenerate || busyAction}
+                      data-tutorial="screenplay-write"
                       onClick={() => act(() => api.generateScreenplay(effectiveId!))}
                     >
                       <WandSparkles size={16} /> {sp ? "Write a new version" : "Write screenplay"}

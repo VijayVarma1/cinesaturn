@@ -29,6 +29,10 @@ library, an empty Voice Studio and no generated media.
 - **Documents and search**: PDF/DOCX ingestion, keyword and meaning search with page citations.
 - **Production tools**: studio backup with SHA-256 manifest and verified restore, project export, diagnostics,
   storage clean-up to a recycle folder, operating modes (GPU Production / Standard), offline mode.
+- **Help & Tutorial**: a *Tutorial* button at the top right of every screen opens an interactive guide inside the app —
+  16 lessons covering all 14 modules through one example film ("The Last Sunrise", Creative Storytelling), the full
+  production lifecycle, a searchable quick reference, highlights on the real controls, and progress saved on this
+  computer (separate from projects; works offline). Written form: [../user-guide/README.md](../user-guide/README.md).
 - **Desktop application**: per-user installer without administrator rights, portable build, one storage root that
   can be placed on any drive, single instance, local-only networking.
 - **One version source**: the repository `VERSION` file.

@@ -249,7 +249,7 @@ export default function VideoStudio({ projects, projectsLoading, projectsError, 
               ) : (
                 <>
                   <div className="cf-dir-controls">
-                    <button className="primary-button" disabled={!canWork || working || missing === 0 || !!movementBlocked}
+                    <button className="primary-button" disabled={!canWork || working || missing === 0 || !!movementBlocked} data-tutorial="video-animate"
                       onClick={() => act(() => api.generateClips(effectiveId!, "missing", undefined,
                         edited(state.shots.map((s) => s.shot_id))))}>
                       <Sparkles size={16} /> Animate {missing} shot(s)

@@ -17,7 +17,7 @@ export function StorageCard() {
     return () => { cancelled = true; window.clearInterval(id); };
   }, []);
   return (
-    <div className="storage-card" title={s ? `${s.data_dir}\nBackups: ${s.backup_dir}` : undefined}>
+    <div className="storage-card" data-tutorial="storage-card" title={s ? `${s.data_dir}\nBackups: ${s.backup_dir}` : undefined}>
       <div className="storage-title">
         <span>Studio storage</span>
         <span>{s ? `${s.drive_used_percent}%` : "—"}</span>
@@ -75,7 +75,7 @@ export function BackupsPanel() {
   }
 
   return (
-    <div className="cf-au-panel">
+    <div className="cf-au-panel" data-tutorial="settings-backups">
       <h2><DatabaseBackup size={16} /> Backups</h2>
       <p className="cf-muted">A studio backup is a consistent snapshot of the database plus every media file, with SHA-256 for each file. It stays on this computer.</p>
       <div className="cf-dir-controls">

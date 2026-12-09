@@ -264,7 +264,7 @@ export default function StoryboardStudio({ projects, projectsLoading, projectsEr
 
           {!state ? <div className="cf-empty-state"><LoaderCircle className="cf-spinner" size={25} /></div> : (
             <div className="cf-dir-steps">
-              <section className="cf-dir-step">
+              <section className="cf-dir-step" data-tutorial="storyboard-identities">
                 <header>
                   <span className={`cf-step-num ${state.missing_or_unlocked.length === 0 && state.identities.length ? "done" : ""}`}>1</span>
                   <h2>Visual identities</h2>
@@ -304,7 +304,7 @@ export default function StoryboardStudio({ projects, projectsLoading, projectsEr
                   <span>The Storyboard stage is in review or approved, so this storyboard is locked.</span></div>
               )}
 
-              <section className="cf-dir-step">
+              <section className="cf-dir-step" data-tutorial="storyboard-plan">
                 <header>
                   <span className={`cf-step-num ${state.approved_id ? "done" : ""}`}>2</span>
                   <h2>Shot lists {sb && <small className="cf-muted">v{sb.version}</small>}</h2>

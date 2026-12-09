@@ -26,6 +26,7 @@ import {
   Layers,
   FileText,
   Mic,
+  GraduationCap,
 } from "lucide-react";
 
 import "./App.css";
@@ -55,6 +56,8 @@ import LfiWorkspace from "./pages/LfiWorkspace";
 import "./styles/lfi.css";
 import { StorageCard } from "./components/StudioPanels";
 import WorkflowLibrary from "./pages/WorkflowLibrary";
+import TutorialPanel from "./tutorial/TutorialPanel";
+import "./styles/tutorial.css";
 import type { Project, WorkflowSummary } from "./types";
 
 type Page = "dashboard" | "projects" | "workflows" | "ai-director" | "screenplay" | "storyboard" | "images" | "video" | "audio" | "voice" | "editing" | "assets" | "production" | "lfi" | "settings";
@@ -121,6 +124,8 @@ function App() {
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
+  // Help & Tutorial drawer. Opening it never changes activePage, so the current page (and any unsaved edit) stays mounted.
+  const [tutorialOpen, setTutorialOpen] = useState(false);
 
   const [workflows, setWorkflows] = useState<WorkflowSummary[]>([]);
   const [workflowsLoading, setWorkflowsLoading] = useState(true);
@@ -241,6 +246,7 @@ function App() {
           <nav>
             <a
                 className={`nav-item ${activePage === "dashboard" ? "active" : ""}`}
+                data-tutorial="nav-dashboard"
                 href="#"
                 onClick={(e) => {
                   e.preventDefault();
@@ -252,6 +258,7 @@ function App() {
 
             <a
                 className={`nav-item ${activePage === "projects" ? "active" : ""}`}
+                data-tutorial="nav-projects"
                 href="#"
                 onClick={(e) => {
                   e.preventDefault();
@@ -263,6 +270,7 @@ function App() {
 
             <a
                 className={`nav-item ${activePage === "workflows" ? "active" : ""}`}
+                data-tutorial="nav-workflows"
                 href="#"
                 onClick={(e) => {
                   e.preventDefault();
@@ -274,6 +282,7 @@ function App() {
 
             <a
                 className={`nav-item ${activePage === "ai-director" ? "active" : ""}`}
+                data-tutorial="nav-ai-director"
                 href="#"
                 onClick={(e) => {
                   e.preventDefault();
@@ -286,6 +295,7 @@ function App() {
 
             <a
                 className={`nav-item ${activePage === "screenplay" ? "active" : ""}`}
+                data-tutorial="nav-screenplay"
                 href="#"
                 onClick={(e) => {
                   e.preventDefault();
@@ -297,6 +307,7 @@ function App() {
 
             <a
                 className={`nav-item ${activePage === "storyboard" ? "active" : ""}`}
+                data-tutorial="nav-storyboard"
                 href="#"
                 onClick={(e) => {
                   e.preventDefault();
@@ -308,6 +319,7 @@ function App() {
 
             <a
                 className={`nav-item ${activePage === "images" ? "active" : ""}`}
+                data-tutorial="nav-images"
                 href="#"
                 onClick={(e) => {
                   e.preventDefault();
@@ -319,6 +331,7 @@ function App() {
 
             <a
                 className={`nav-item ${activePage === "video" ? "active" : ""}`}
+                data-tutorial="nav-video"
                 href="#"
                 onClick={(e) => {
                   e.preventDefault();
@@ -330,6 +343,7 @@ function App() {
 
             <a
                 className={`nav-item ${activePage === "audio" ? "active" : ""}`}
+                data-tutorial="nav-audio"
                 href="#"
                 onClick={(e) => {
                   e.preventDefault();
@@ -341,6 +355,7 @@ function App() {
 
             <a
                 className={`nav-item ${activePage === "voice" ? "active" : ""}`}
+                data-tutorial="nav-voice"
                 href="#"
                 onClick={(e) => {
                   e.preventDefault();
@@ -352,6 +367,7 @@ function App() {
 
             <a
                 className={`nav-item ${activePage === "editing" ? "active" : ""}`}
+                data-tutorial="nav-editing"
                 href="#"
                 onClick={(e) => {
                   e.preventDefault();
@@ -363,6 +379,7 @@ function App() {
 
             <a
                 className={`nav-item ${activePage === "assets" ? "active" : ""}`}
+                data-tutorial="nav-assets"
                 href="#"
                 onClick={(e) => {
                   e.preventDefault();
@@ -374,6 +391,7 @@ function App() {
 
             <a
                 className={`nav-item ${activePage === "production" ? "active" : ""}`}
+                data-tutorial="nav-production"
                 href="#"
                 onClick={(e) => {
                   e.preventDefault();
@@ -386,6 +404,7 @@ function App() {
             {projects.some((p) => p.workflow_id === "industrial_safety_lfi") && (
               <a
                   className={`nav-item ${activePage === "lfi" ? "active" : ""}`}
+                data-tutorial="nav-lfi"
                   href="#"
                   onClick={(e) => {
                     e.preventDefault();
@@ -403,6 +422,7 @@ function App() {
 
             <a
                 className={`nav-item ${activePage === "settings" ? "active" : ""}`}
+                data-tutorial="nav-settings"
                 href="#"
                 onClick={(e) => {
                   e.preventDefault();
@@ -430,6 +450,16 @@ function App() {
             </div>
 
             <div className="top-actions">
+              <button
+                className={`tutorial-button ${tutorialOpen ? "active" : ""}`}
+                aria-label="Help & Tutorial"
+                aria-expanded={tutorialOpen}
+                title="Help & Tutorial"
+                data-tutorial="header-tutorial"
+                onClick={() => setTutorialOpen((open) => !open)}
+              >
+                <GraduationCap size={18} /> <span>Tutorial</span>
+              </button>
               <button className="icon-button" aria-label="Search">
                 <Search size={19} />
               </button>
@@ -701,6 +731,17 @@ function App() {
           </section>
           )}
         </main>
+
+        {tutorialOpen && (
+          <TutorialPanel
+            activePage={activePage}
+            workflows={workflows}
+            projects={projects}
+            onClose={() => setTutorialOpen(false)}
+            onNavigate={(page) => setActivePage(page as Page)}
+            onOpenProject={(project) => setSelectedProject(project)}
+          />
+        )}
 
         {showCreateModal && (
             <div

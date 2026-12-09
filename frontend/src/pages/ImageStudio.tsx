@@ -124,7 +124,7 @@ export default function ImageStudio({ projects, projectsLoading, projectsError, 
               ) : (
                 <>
                   <div className="cf-dir-controls">
-                    <button className="primary-button" disabled={!canGenerate || working || missing === 0}
+                    <button className="primary-button" disabled={!canGenerate || working || missing === 0} data-tutorial="image-generate"
                       onClick={() => act(() => api.generateImages(effectiveId!, "missing"))}>
                       <Sparkles size={16} /> Generate {missing} missing
                     </button>

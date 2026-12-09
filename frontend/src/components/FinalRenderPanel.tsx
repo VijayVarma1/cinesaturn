@@ -28,7 +28,7 @@ export default function FinalRenderPanel({ projectId, state, working, act }: Pro
   const profiles = Object.keys(PROFILE_FORMAT).filter((p) => !format || PROFILE_FORMAT[p] === format);
 
   return (
-    <div className="cf-ed-render">
+    <div className="cf-ed-render" data-tutorial="final-film">
       <h2><Film size={15} /> Final film</h2>
       {!approved ? (
         <p className="cf-muted">Approve a timeline above, and an audio mix built on it in Audio Studio, to render the final film.</p>

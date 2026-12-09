@@ -145,7 +145,7 @@ export default function EditingStudio({ projects, projectsLoading, projectsError
                   <option value="">Brief / workflow default{state.default_format ? ` (${state.default_format})` : ""}</option>
                   {state.formats.map((f) => <option key={f} value={f}>{f}</option>)}
                 </select>
-                <button className={latest ? "cf-stage-btn" : "primary-button"} disabled={locked || working}
+                <button className={latest ? "cf-stage-btn" : "primary-button"} disabled={locked || working} data-tutorial="editing-generate"
                   onClick={() => act(() => api.generateTimeline(effectiveId!, genFormat))}>
                   <Film size={15} /> {latest ? "Generate new timeline" : "Generate timeline from storyboard"}
                 </button>

@@ -35,6 +35,7 @@ workstation, with the people in charge of every decision and the material never 
 | Final film | H.264/H.265 render, subtitles, cards, automatic QA, contact sheet, human approval |
 | Documents and search | PDF/DOCX ingestion, keyword + meaning search with page citations |
 | Production | Project export, studio backup and verified restore, diagnostics, storage clean-up |
+| Help & Tutorial | Built-in interactive tutorial (header *Tutorial* button): guided lessons for all 14 modules with one example film, lifecycle view, search, highlights on the real controls, progress saved locally. Written form: [docs/user-guide/](docs/user-guide/README.md) |
 
 ## 4. The eight workflows
 | Workflow | Typical use |

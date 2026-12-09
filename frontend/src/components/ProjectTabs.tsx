@@ -27,7 +27,7 @@ export default function ProjectTabs({ project, workflow, onChange }: Props) {
 
   return (
     <div className="cf-project-tabs">
-      <div className="cf-tab-bar" role="tablist">
+      <div className="cf-tab-bar" role="tablist" data-tutorial="project-tabs">
         {tabs.map(({ id, label, icon: Icon }) => (
           <button
             key={id}

@@ -2,6 +2,9 @@
 
 CineForge takes a film from idea to finished video on your own computer. The AI drafts; **you approve** every step.
 
+> New to CineForge? Click **Tutorial** at the top right of any screen for the interactive guide, or read
+> [../user-guide/README.md](../user-guide/README.md).
+
 ## 1. First start
 1. Start **CineForge AI Studio**. A small window appears while the local studio service starts (a few seconds;
    longer after an update).

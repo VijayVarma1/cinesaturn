@@ -1,0 +1,779 @@
+{
+  "schema": 1,
+  "title": "CineForge AI Studio — Help & Tutorial",
+  "example": {
+    "project": "The Last Sunrise",
+    "workflow": "Creative Storytelling",
+    "workflow_id": "creative_storytelling",
+    "concept": "A short cinematic film about a person rediscovering hope after a difficult period in life.",
+    "brief": {
+      "Story idea": "Mira, a lighthouse painter who stopped painting after a hard year, climbs the coastal path one last time before moving away and watches the sunrise she used to paint. The light changes her mind.",
+      "Form": "Short story",
+      "Audience": "Adults",
+      "Themes": "hope; starting again; small daily courage",
+      "Visual style": "Cinematic realism",
+      "Duration": "3 minutes",
+      "Frame format": "16:9",
+      "Language": "English"
+    },
+    "characters": "Mira (the painter, 40s) and the Narrator (voice only). One location family: the cottage, the coastal path, the cliff top at dawn.",
+    "note": "Everything in the example is fictional. No real person, place or company is used."
+  },
+  "modules": [
+    {
+      "id": "welcome",
+      "nav": null,
+      "number": 0,
+      "title": "Welcome: how CineForge makes a film",
+      "minutes": 4,
+      "purpose": "Understand the idea behind CineForge before you touch a control: one shared production engine, eight workflows, and a person who approves every creative step.",
+      "steps": [
+        {
+          "title": "What you will build",
+          "body": [
+            "In this tutorial you produce one complete short film, \"The Last Sunrise\", from an empty project to an exported MP4.",
+            "The film uses the Creative Storytelling workflow: a narrated short story over illustrated (or animated) scenes, about a person rediscovering hope after a difficult period in life.",
+            "Every lesson uses the same example, so each module builds on the previous one exactly as it would in a real production."
+          ],
+          "example": [
+            "Project: The Last Sunrise · Workflow: Creative Storytelling · About 3 minutes · 16:9 · English narration.",
+            "Main character: Mira, a painter. Locations: her cottage, the coastal path, the cliff top at dawn. All fictional."
+          ]
+        },
+        {
+          "title": "One engine, eight workflows",
+          "body": [
+            "All eight workflows (AI Filmmaking, Corporate Films, Creative Storytelling, Documentaries, Education & Training, Industrial Safety LFI, Marketing & Promotional, Product Explainer) use the same studios: AI Director, Screenplay, Storyboards, Image, Video, Audio, Voice, Editing and the final render.",
+            "A workflow decides what the brief asks for, the stages and their approval gates, the rules the AI must follow (for example, documentaries may only use facts from the listed sources) and defaults such as subtitles and frame format.",
+            "So once you have learned the studios with one workflow, you can produce any of the other seven."
+          ]
+        },
+        {
+          "title": "AI proposes, you decide",
+          "body": [
+            "The local AI drafts concepts, scenes, shots, images, clips and speech. Nothing moves into the film until a person approves it.",
+            "Approvals happen at two levels: inside a studio you approve the work itself (a plan, a screenplay, an image, a clip, a take, a mix, the final film); in the project's Pipeline you sign off the stage (Submit for review → Approve).",
+            "Automatic checks (consistency, clip review, production QA) are advice for the reviewer. They never approve anything on their own."
+          ]
+        },
+        {
+          "title": "How to use this tutorial",
+          "body": [
+            "Use Next and Previous to move through the steps. \"Show me\" highlights the real control on screen; \"Open module\" switches to that module, exactly like clicking it in the left sidebar.",
+            "Opening or closing the tutorial never changes the screen you are on, so it never discards unsaved edits. Before you use \"Open module\", save any open edit (Editing Studio and Audio Studio show \"Unsaved changes\" when there is something to save).",
+            "Your progress is stored on this computer only and has no effect on projects. You can browse any lesson without changing your progress, search for a task, and restart or reset at any time."
+          ],
+          "target": "header-tutorial"
+        }
+      ]
+    },
+    {
+      "id": "dashboard",
+      "nav": "dashboard",
+      "number": 1,
+      "title": "Dashboard",
+      "minutes": 4,
+      "purpose": "Your starting screen: a quick view of the workspace, recent projects and storage, and the fastest way to create a project.",
+      "steps": [
+        {
+          "title": "Open the Dashboard",
+          "body": [
+            "Click Dashboard at the top of the left sidebar. It opens every time CineForge starts.",
+            "The header shows \"Workspace / Dashboard\". The large card offers \"Start creating\", and \"New Project\" at the top right creates a project with any workflow."
+          ],
+          "target": "nav-dashboard"
+        },
+        {
+          "title": "Production overview",
+          "body": [
+            "\"Total projects\" counts the active projects in your workspace.",
+            "In version 1.0.0 the other three tiles (Scenes created, Production time, AI generations) are not yet counted and always show 00. Use Production for real counts per project (stages, assets, jobs, renders)."
+          ]
+        },
+        {
+          "title": "Recent projects and their progress",
+          "body": [
+            "Each project card shows its workflow, genre, status and a \"Production progress\" bar: the share of the workflow's stages that are done.",
+            "\"Open\" (or the ••• button) opens the project's detail window with its Pipeline, Creative brief and Documents, the same window you get from My Projects.",
+            "Progress moves when stages are completed or approved in the Pipeline, not when you merely generate something."
+          ]
+        },
+        {
+          "title": "Storage and warnings",
+          "body": [
+            "The \"Studio storage\" card at the bottom of the sidebar shows how full the drive with your data is.",
+            "Warnings do not collect in the bell icon in 1.0.0; each studio shows its own warnings where they matter (for example \"ComfyUI: Failed\" in Image Studio, \"FFmpeg unavailable\" in Editing Studio, \"GPU: recovery required\").",
+            "Settings → Diagnostics lists every engine and recent failures in one place."
+          ],
+          "target": "storage-card"
+        },
+        {
+          "title": "Before you start a project",
+          "body": [
+            "Check three things once: Settings → Operating mode says GPU Production Mode (needed for images, video and Voice Studio's engine); Settings → Renderer (FFmpeg) says Ready (needed for editing and rendering); Settings → Image engine (ComfyUI) says Online or Starting (CineForge starts it for you).",
+            "Ollama must be running for the AI Director, screenplay and storyboard writing; Settings → Providers shows it Online.",
+            "Then go to Workflow Library to choose the right workflow."
+          ],
+          "example": ["For \"The Last Sunrise\" you need all four: Ollama (writing), ComfyUI (frames and clips), a voice engine (narration) and FFmpeg (rendering)."]
+        }
+      ]
+    },
+    {
+      "id": "workflows",
+      "nav": "workflows",
+      "number": 2,
+      "title": "Workflow Library — choose the right workflow",
+      "minutes": 8,
+      "purpose": "The starting point of every production. Pick the workflow whose rules fit your film, then start the project from it.",
+      "showWorkflowTable": true,
+      "steps": [
+        {
+          "title": "Open the Workflow Library",
+          "body": [
+            "Click Workflow Library in the sidebar. Each card shows the workflow's name, category, description, number of stages and any required inputs (\"Needs: …\").",
+            "\"Stages\" expands the full stage list; a shield icon marks an approval gate where a person must sign off."
+          ],
+          "target": "nav-workflows"
+        },
+        {
+          "title": "The eight workflows at a glance",
+          "body": [
+            "The table below is read live from this installation, with guidance on when to choose each workflow.",
+            "Seven workflows share the standard 11 stages: Creative brief → Story development (or Key messaging / Learning design) → Screenplay → Characters & locations → Storyboard & shot plan → Image generation → Video generation (optional) → Audio production → Editing & assembly → Quality review → Render & export.",
+            "Industrial Safety LFI has 15 stages: it begins with report ingestion, incident intelligence, discrepancy review and evidence verification, builds a learning narrative from verified facts, and adds a factual review before quality review. Once an LFI project exists, an extra \"LFI workspace\" item appears in the sidebar."
+          ]
+        },
+        {
+          "title": "Why the choice matters",
+          "body": [
+            "The workflow fixes the brief's questions, the AI's rules and the approval gates for the whole project. You cannot switch a project to another workflow later; you would start a new project.",
+            "Choose by purpose: a factual film from sources is a Documentary; a film that must teach measurable objectives is Education & Training; one message with a call to action is Marketing & Promotional; a product's features and benefits is a Product Explainer; an incident report is Industrial Safety LFI.",
+            "Our example is a narrated, emotional short story with a small cast: Creative Storytelling fits (AI Filmmaking would also work for a more cinematic, dialogue-driven film)."
+          ]
+        },
+        {
+          "title": "Start the example project",
+          "body": [
+            "On the Creative Storytelling card, click \"Start project\". The \"Create a film project\" window opens with the workflow already selected and the genre set to the workflow's default.",
+            "Fill in the Project title and, optionally, the Project description, then create the project. CineForge opens the project's detail window at its Pipeline."
+          ],
+          "example": [
+            "Project title: The Last Sunrise",
+            "Project description: A short cinematic film about a person rediscovering hope after a difficult period in life.",
+            "Production workflow: Creative Storytelling (pre-selected)."
+          ],
+          "target": "workflow-start-creative_storytelling",
+          "check": "The project appears on the Dashboard and in My Projects with progress 0 %."
+        }
+      ]
+    },
+    {
+      "id": "projects",
+      "nav": "projects",
+      "number": 3,
+      "title": "My Projects — the project, its pipeline and its brief",
+      "minutes": 10,
+      "purpose": "Find, open and resume projects; work through the project's Pipeline and write the Creative brief that every later stage depends on.",
+      "steps": [
+        {
+          "title": "The project list",
+          "body": [
+            "Click My Projects. Every production is listed with its Workflow, Current stage and Progress.",
+            "Filter by workflow with \"All workflows\", tick \"Show archived\" to include archived projects, and click Refresh after changes made elsewhere.",
+            "\"Open\" opens a project's detail window. Active projects have a current stage; a finished project shows its final stage as done (100 %). Archived projects are read-only."
+          ],
+          "target": "nav-projects",
+          "example": ["Find \"The Last Sunrise\" (workflow Creative Storytelling, current stage Creative brief) and click Open."]
+        },
+        {
+          "title": "The project window: Pipeline",
+          "body": [
+            "The detail window has three tabs: Pipeline, Creative brief and Documents.",
+            "Pipeline lists the workflow's stages in order with their status (not started, in progress, in review, approved/completed, skipped, needs revision) and the conditions each stage must meet.",
+            "Buttons follow the stage status: Start → (Mark complete, or Submit for review → Approve / Request changes) → Reopen. Optional stages also offer \"Skip (optional)\". A stage can only start when the stages before it are done.",
+            "Reopening an approved stage marks later stages that had started as \"needs revision\", so nothing builds on changed work by accident."
+          ]
+        },
+        {
+          "title": "Write the Creative brief",
+          "body": [
+            "In the Pipeline, click Start on Creative brief, then open the Creative brief tab. The questions come from the workflow; required ones must be filled.",
+            "Click \"Save new version\" (an optional revision note is kept in History). The brief shows Complete when every required field is filled.",
+            "Back in Pipeline, click \"Submit for review\" and then \"Approve\". The AI Director only works from an approved brief."
+          ],
+          "example": [
+            "Story idea: Mira, a lighthouse painter who stopped painting after a hard year, climbs the coastal path one last time before moving away and watches the sunrise she used to paint. The light changes her mind.",
+            "Form: Short story · Audience: Adults · Themes: hope; starting again; small daily courage",
+            "Visual style: Cinematic realism · Duration: 3 minutes · Frame format: 16:9 · Language: English"
+          ],
+          "target": "project-tabs",
+          "check": "Creative brief shows Approved in the Pipeline; progress rises."
+        },
+        {
+          "title": "Documents",
+          "body": [
+            "The Documents tab stores source files (PDF, DOCX) for the project. Text is extracted and can be searched with page citations.",
+            "Creative Storytelling needs no documents; workflows such as Documentaries or Education & Training use them as the only allowed sources, and Industrial Safety LFI starts from the incident report uploaded here."
+          ]
+        },
+        {
+          "title": "Resume, duplicate or archive",
+          "body": [
+            "To resume, open the project: the Pipeline shows the current stage. Every studio has a project selector at the top; choose the project there and carry on where it stopped.",
+            "Archiving and duplicating are in Production (\"Archive\", \"Duplicate setup\"). Archiving makes a project read-only and hides it from active lists; nothing is deleted and it can be restored. Generated files always stay with their project."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "director",
+      "nav": "ai-director",
+      "number": 4,
+      "title": "AI Director — concept and production plan",
+      "minutes": 10,
+      "purpose": "Turn the approved brief into concept options, choose one, and approve a stage-by-stage production plan.",
+      "steps": [
+        {
+          "title": "Open the AI Director",
+          "body": [
+            "Click AI Director and choose the project in the selector. The approved creative brief is shown at the top, locked to its version.",
+            "If you see \"Complete the brief and approve the Creative brief stage first\", go back to the project's Pipeline.",
+            "Also click Start on the Story development stage in the Pipeline (Key messaging or Learning design in some workflows): generating only needs the approved brief, but the stage must be in progress before you can submit it for review."
+          ],
+          "target": "nav-ai-director"
+        },
+        {
+          "title": "Generate concepts",
+          "body": [
+            "Under Concepts, choose how many concepts to propose and, optionally, a direction (for example \"one concept should be told without dialogue\"). Click \"Generate concepts\".",
+            "Each concept shows its logline, structure, key scenes, visual style, the AI's own assessment of the fit with the brief, and risks and open questions.",
+            "The workflow's rules are applied: Creative Storytelling asks for original stories, a simple arc, at most three main characters and content suited to the audience."
+          ],
+          "example": ["Ask for 3 concepts. Direction: \"Keep it quiet and hopeful; most of the story is told by a narrator over images.\""],
+          "target": "director-concepts"
+        },
+        {
+          "title": "Choose a concept",
+          "body": [
+            "Read the options critically and click \"Select this concept\" on the one you want. This is your decision, not the AI's: an AI recommendation is only a proposal until a person selects and approves it.",
+            "If none fits, generate new concepts with a sharper direction. If the brief changes later, older concepts are marked stale and cannot be selected."
+          ]
+        },
+        {
+          "title": "Generate and approve the production plan",
+          "body": [
+            "Click \"Generate plan\" (optionally with a direction). The plan lists scenes, characters, locations, audio direction, a stage-by-stage plan and risks.",
+            "Blocking problems must be fixed by regenerating; warnings can be acknowledged with the checkbox. Click \"Approve plan\".",
+            "Then, in the Pipeline, Submit the story stage for review and Approve it. Once approved, the direction is locked; reopen the stage to change it. Every generation is kept under History with its version."
+          ],
+          "check": "Story development shows Approved; Screenplay Studio shows the approved production plan."
+        }
+      ]
+    },
+    {
+      "id": "screenplay",
+      "nav": "screenplay",
+      "number": 5,
+      "title": "Screenplay Studio — scenes, narration and dialogue",
+      "minutes": 10,
+      "purpose": "Write the screenplay scene by scene from the approved plan, revise it, and approve it before any shot planning.",
+      "steps": [
+        {
+          "title": "Write the screenplay",
+          "body": [
+            "Click Screenplay Studio, choose the project, Start the Screenplay stage in the Pipeline, and click \"Write screenplay\".",
+            "The local model writes one scene at a time (\"Writing scene by scene… n/N done\"). A failed scene can be retried alone with \"Retry n failed scene(s)\"."
+          ],
+          "target": "screenplay-write"
+        },
+        {
+          "title": "Read and revise",
+          "body": [
+            "Each scene has a heading and elements: action, narration, character and dialogue lines.",
+            "\"Revise with notes\" asks the AI to rewrite one scene from your notes; \"Edit\" lets you change the text yourself (Add element, Save scene). Every change creates a new version; older versions stay under Versions.",
+            "Speaker names in dialogue and narration matter: Audio Studio later gives each speaker a voice, and lip-sync uses them."
+          ],
+          "example": [
+            "Scene 1 — Cottage, before dawn: the narrator introduces Mira and the unused easel.",
+            "Scene 2 — Coastal path: Mira climbs; a short line of dialogue to herself.",
+            "Scene 3 — Cliff top, sunrise: the light returns; the narrator closes on hope."
+          ]
+        },
+        {
+          "title": "Warnings and approval",
+          "body": [
+            "Validation warnings (for example a scene far longer than planned) are shown before approval and must be acknowledged; errors block approval.",
+            "Click \"Approve screenplay\", then Submit for review → Approve the Screenplay stage in the Pipeline. The screenplay is locked while the stage is in review or approved.",
+            "\"Export .fountain\" downloads the screenplay in the Fountain format used by screenwriting software."
+          ],
+          "check": "The Screenplay stage is approved."
+        },
+        {
+          "title": "Why approve before storyboarding",
+          "body": [
+            "Shots, images, speech lines and timings are all derived from the approved screenplay. Approving it first means every later step works from a fixed text; if you change the screenplay later, storyboards and speech made from the older version are flagged as made from an older version."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "storyboard",
+      "nav": "storyboard",
+      "number": 6,
+      "title": "Storyboards — visual identities and shot planning",
+      "minutes": 12,
+      "purpose": "Lock how characters and places look, then plan every shot (framing, camera, duration, text) and approve the storyboard that Image Studio draws from.",
+      "steps": [
+        {
+          "title": "Propose visual identities",
+          "body": [
+            "Click Storyboards and choose the project. Under Visual identities, click \"Propose identities\": the AI describes each character, location and prop as a reusable visual description.",
+            "This is the Characters & locations stage: Start it in the Pipeline. When every identity is locked, click Mark complete (or use Production → Bring stages up to date)."
+          ],
+          "target": "storyboard-identities",
+          "example": ["Identities for the example: Mira (character), Cottage interior, Coastal path, Cliff top at dawn."]
+        },
+        {
+          "title": "Reference images and locking",
+          "body": [
+            "For each identity you can edit the description, upload a reference image, or generate reference candidates and pick one. Image Studio uses references to keep a character and a place looking the same across shots.",
+            "When an identity is right, Lock it. \"Still to lock: …\" lists what remains. If you change a locked identity later, the storyboard shows that an identity changed since planning (a stale identity)."
+          ]
+        },
+        {
+          "title": "Plan shots",
+          "body": [
+            "In the Pipeline, Start the Storyboard stage. Under Shot lists, click \"Plan shots\". The AI plans shots scene by scene: shot type, lens, camera movement, duration, characters, location and any on-screen text.",
+            "Per scene, \"Re-plan scene\" with revision notes changes only that scene; \"Retry this scene\" re-plans a failed one.",
+            "Each shot carries an image-ready specification (the frozen prompt Image Studio uses). Downloads: \"Image specs (JSON)\" and \"Shot list (CSV)\"."
+          ],
+          "target": "storyboard-plan",
+          "example": ["Scene 3, shot 2: medium close-up, Mira's face lit by the first sun, slow push-in, 5 s."]
+        },
+        {
+          "title": "Approve the storyboard",
+          "body": [
+            "Click \"Approve storyboard\" (acknowledge warnings if shown), then Submit for review → Approve the Storyboard stage in the Pipeline.",
+            "An approved storyboard is required for normal image generation: Image Studio shows \"Approve a storyboard in Storyboard Studio first\" until then.",
+            "The chain is: screenplay scene → storyboard shots → one image (and optionally one clip) per shot."
+          ],
+          "check": "Storyboard approved; Image Studio lists every shot."
+        }
+      ]
+    },
+    {
+      "id": "images",
+      "nav": "images",
+      "number": 7,
+      "title": "Image Studio — frames for every shot",
+      "minutes": 12,
+      "purpose": "Generate a frame for each approved shot with the local image engine, compare variants and approve one per shot.",
+      "steps": [
+        {
+          "title": "ComfyUI starts by itself",
+          "body": [
+            "Image Studio shows \"ComfyUI: Starting / Online / Offline / Failed\". CineForge starts ComfyUI automatically when it starts (and reuses one you started yourself); other studios stay usable meanwhile.",
+            "If it says Failed, the reason and the last lines of the ComfyUI log are shown, with \"Try again\". The ComfyUI folder and Python are set in Settings → Image engine (ComfyUI).",
+            "Image generation also needs GPU Production Mode. The GPU badge shows which engine owns the GPU; if it says \"recovery required\", use Settings → GPU → Recover GPU once the cause is solved."
+          ],
+          "target": "comfyui-status"
+        },
+        {
+          "title": "Generate frames",
+          "body": [
+            "Start the Image generation stage in the Pipeline. Click \"Generate n missing\" to make a frame for every shot without one, or tick shots and generate only those.",
+            "The prompt is built from the storyboard's frozen shot specification and the locked identities (with their reference images); you do not type prompts here. The image model is the one configured for storyboard frames (Juggernaut XL by default).",
+            "Text-card shots are drawn legibly with the storyboard's exact words (\"text cards\"), and \"Check consistency\" compares frames with the identities' references using the local vision model; it is advice only."
+          ],
+          "target": "image-generate"
+        },
+        {
+          "title": "Review: approve or reject",
+          "body": [
+            "Generated images are candidates, never accepted automatically. Click a frame to enlarge it, compare variants, then Approve one per shot or Reject.",
+            "Generate again for shots whose frames are not right; earlier variants stay in the Asset Library.",
+            "A failed job is shown on its shot with the error; most failures are ComfyUI offline, not enough GPU memory (another engine holds it), or a missing model file."
+          ],
+          "example": ["For \"The Last Sunrise\", check that Mira looks the same in the cottage and on the cliff, and that the dawn light matches the brief's cinematic realism."],
+          "check": "Every shot has an approved frame; the Image generation stage can be completed."
+        }
+      ]
+    },
+    {
+      "id": "video",
+      "nav": "video",
+      "number": 8,
+      "title": "Video Studio — animated shots and lip sync",
+      "minutes": 10,
+      "purpose": "Optionally bring approved frames to life: movement clips, and lip-synced clips for shots where a character speaks.",
+      "steps": [
+        {
+          "title": "Still image or animated clip",
+          "body": [
+            "A still image is shown in the film with gentle camera motion (zoom/pan) set in Editing Studio. An animated clip is a few seconds of real movement made from that image.",
+            "Video is optional: not every shot needs animation, and the Video generation stage can be skipped (\"Skip (optional)\" in the Pipeline). Shots without an approved clip simply stay stills.",
+            "Video needs GPU Production Mode, ComfyUI and the Wan 2.2 video models. If anything is missing the page says \"Animated video is not available: …\" with the reason."
+          ],
+          "target": "nav-video"
+        },
+        {
+          "title": "Make movement clips",
+          "body": [
+            "Choose the project and click \"Animate n shot(s)\", or tick selected shots. Each shot has a Motion description you can edit before generating.",
+            "Each clip takes several minutes on the GPU (about 4–6 min on an RTX 3060); text and image work wait meanwhile. Queue a batch and come back later."
+          ],
+          "example": ["Animate only the cliff-top sunrise shots (waves, wind in Mira's hair). Keep the cottage scenes as stills."],
+          "target": "video-animate"
+        },
+        {
+          "title": "Lip sync for speaking shots",
+          "body": [
+            "When a character speaks on screen, \"Lip-sync clip\" (per shot) or \"Lip-sync every line\" makes the character in the approved frame speak the approved speech take. Dialogue coverage shows which lines have a lip-synced clip.",
+            "Lip sync needs approved speech takes from Audio Studio first, and the speaker's voice should suit the character."
+          ]
+        },
+        {
+          "title": "Review clips",
+          "body": [
+            "Every clip is checked automatically: frames from the start, middle and end are compared for extra people or changing faces. A clip that fails is rejected with the reason; you can still watch it and approve it if the check was wrong.",
+            "Approve or Reject each clip after watching it. After the final render, the contact sheet and the frozen-frame check show any still picture where movement was expected."
+          ],
+          "check": "Approved clips are used by the edit; Editing Studio shows \"Animated clip\" on those shots."
+        }
+      ]
+    },
+    {
+      "id": "audio",
+      "nav": "audio",
+      "number": 9,
+      "title": "Audio Studio — voices, speech, music and the mix",
+      "minutes": 12,
+      "purpose": "Give every speaker a voice, generate and approve the speech lines, import licensed music and effects, then build, render and approve the mix that the final film uses.",
+      "steps": [
+        {
+          "title": "Voices for each speaker",
+          "body": [
+            "Click Audio Studio and choose the project. Start the Audio production stage in the Pipeline.",
+            "Under Voices, click \"Set up a voice for each speaker\". For each speaker choose a speech model and voice: Windows speech (SAPI), Piper if installed, or \"voice-studio\" to use an authorised Voice Studio profile.",
+            "If you want a studio voice (for example your own narrator voice), prepare it in Voice Studio first (next lesson) and come back."
+          ],
+          "target": "audio-voices",
+          "example": ["NARRATOR → voice-studio, profile \"Narrator\"; MIRA → a female SAPI or Piper voice, or a second authorised profile."]
+        },
+        {
+          "title": "Speech lines from the screenplay",
+          "body": [
+            "Click \"Generate missing lines\". Each narration and dialogue line becomes a take with exactly the screenplay's text.",
+            "Listen, then Approve or Reject each take; \"New take\" makes another version of one line. A take made with a Voice Studio profile that has changed since is marked \"possibly outdated voice\"; it is never regenerated automatically."
+          ]
+        },
+        {
+          "title": "Music, ambience and effects",
+          "body": [
+            "Under \"Music, ambience & effects\", choose a file, its category and the licence basis, and record its source. Import only audio you have the right to use; the licence is stored with the file and cannot be skipped.",
+            "Approve the imports you want to use."
+          ],
+          "example": ["Import a self-composed or licensed light orchestral piece as Music; a sea-and-wind ambience as Ambience."]
+        },
+        {
+          "title": "The mix (after the timeline exists)",
+          "body": [
+            "Speech is placed against the edit's scenes, so the mix needs an edit timeline: create it in Editing Studio first, then return here.",
+            "Click \"Generate mix from approved lines\", add approved music or effects (\"Add to mix\"), adjust start, trim, length, gain, fades and looping, edit subtitles (or import an SRT), and \"Save as v…\".",
+            "\"Render mix\", listen, then \"Approve mix\". \"Preview with picture & subtitles\" uses the latest preview from Editing Studio. Complete the Audio production stage when the mix is approved."
+          ],
+          "check": "An approved mix exists; Editing Studio's Final film panel can render."
+        }
+      ]
+    },
+    {
+      "id": "voice",
+      "nav": "voice",
+      "number": 10,
+      "title": "Voice Studio — authorised voices and narration",
+      "minutes": 12,
+      "purpose": "Create speech in the voice of an authorised speaker (yourself, or someone who gave consent), for narration in any workflow.",
+      "steps": [
+        {
+          "title": "The six tabs",
+          "body": [
+            "Voice Profiles (speakers, consent, recordings, references), Quick Voice Clone (one clip, guided), Guided Voice Trainer (read prompts into a microphone), Text-to-Voice (turn a script into speech), Audio Library (everything generated), Model & Runtime (engines, languages, storage).",
+            "Voice Studio is optional. Without its runtime installed you can still create profiles and record consent; generation needs the runtime and an NVIDIA GPU."
+          ],
+          "target": "voice-tabs"
+        },
+        {
+          "title": "Consent first",
+          "body": [
+            "Create a profile under Voice Profiles (New profile: name, speaker's name, main language).",
+            "Click \"Record consent\": who agreed, what they agreed to (cloning, generation), which languages and uses. Uploading a recording alone never counts as consent; without an active consent, preparing a reference and generating are refused.",
+            "\"Revoke\" ends the consent at once and blocks the voice; every consent, block, generation, export and deletion is logged (without audio or text)."
+          ],
+          "example": ["Profile \"Narrator\" for your own voice, speaker: you, language English, consent recorded by you for cloning and generation in English."]
+        },
+        {
+          "title": "Quick clone or guided training",
+          "body": [
+            "Quick Voice Clone: upload or record one clip of 3–15 s of clear speech with its exact transcript, run the checks, \"Prepare reference\", \"Generate preview\".",
+            "Guided Voice Trainer: choose a language and microphone, read prompts, pause/resume/stop, play back, re-record, \"Use this take\", then \"Prepare <language> reference from these recordings\". More and better recordings give a more reliable reference.",
+            "Either way, \"cloning\" here means the engine listens to your prepared reference each time it speaks; no model is trained on your recordings."
+          ]
+        },
+        {
+          "title": "Languages and quality",
+          "body": [
+            "Only languages that passed CineForge's own tests are offered: English and Hindi are supported, Gujarati is experimental. Quality differs between languages and engines; listen to every result.",
+            "Model & Runtime shows the engines, their status, the measured language table, the runtime folder and the voice data folder."
+          ]
+        },
+        {
+          "title": "Text-to-Voice and the Audio Library",
+          "body": [
+            "In Text-to-Voice choose the profile and language, paste the script (long scripts are split into sentences and stitched in order), add pronunciation corrections if needed, and click Generate. A single segment can be regenerated.",
+            "The Audio Library lists every result: play, rename, Export (WAV or MP3 to a folder you choose) or \"Save to project\" to make it a project audio asset.",
+            "For the film itself, the simplest path is to select the profile as the NARRATOR's voice in Audio Studio; the screenplay's narration lines are then spoken in that voice."
+          ],
+          "example": ["Generate a test paragraph of Mira's narration, listen, then set NARRATOR → voice-studio / Narrator in Audio Studio."],
+          "check": "Narration takes in Audio Studio are made with the Voice Studio profile."
+        }
+      ]
+    },
+    {
+      "id": "editing",
+      "nav": "editing",
+      "number": 11,
+      "title": "Editing Studio — timeline, preview and the final film",
+      "minutes": 14,
+      "purpose": "Assemble approved images and clips into a timed edit, preview it, and render, check and approve the final film.",
+      "steps": [
+        {
+          "title": "Generate the timeline",
+          "body": [
+            "Click Editing Studio and choose the project. The header shows \"FFmpeg ready\" (or the reason it is unavailable).",
+            "Start the Editing & assembly stage, choose the format (or the brief's default) and click \"Generate timeline from storyboard\". The timeline uses only approved images and clips of the current approved storyboard, in shot order."
+          ],
+          "target": "editing-generate"
+        },
+        {
+          "title": "Arrange and adjust",
+          "body": [
+            "For each clip: order (Move up / Move down), Duration, Motion and Strength for stills, Focus, transition (\"Then\" and \"Over (s)\"); remove a clip from the edit if needed.",
+            "\"Animated clip\" is ticked where Video Studio has an approved clip; untick it to keep the still with camera motion.",
+            "Whole-edit settings: Format (16:9, 9:16, 1:1), Framing (Fit = letterbox, Fill = crop to focus), Frame rate and Fade. \"Save as v…\" with a note; \"Discard\" drops unsaved changes."
+          ]
+        },
+        {
+          "title": "Preview, then approve the timeline",
+          "body": [
+            "\"Render preview (640 px)\" renders the whole film or one scene quickly for checking.",
+            "When the edit is right, \"Approve timeline\". Then go to Audio Studio to build, render and approve the mix on this timeline (lesson 9).",
+            "Editing assets means arranging approved material; rendering the final film means encoding the approved timeline with the approved mix into one MP4."
+          ]
+        },
+        {
+          "title": "Render the final film",
+          "body": [
+            "In the Final film panel (bottom of Editing Studio), choose the Profile (resolution, or match the timeline), Codec (H.264 or H.265) and Subtitles (Soft, Burned into the picture, None), then \"Render final film\". Encoding uses the CPU, so the GPU stays free.",
+            "Production QA checks black frames, freezes, silence, loudness, duration, frame rate and text fit; critical problems block approval. A failed render can be retried; the error says why (missing FFmpeg, a changed or missing file)."
+          ],
+          "target": "final-film"
+        },
+        {
+          "title": "Watch, check and approve",
+          "body": [
+            "Open the \"Contact sheet\" (one frame per second with moments worth a look marked) and look through the film; the approve button asks you to confirm you did.",
+            "Click \"I watched it — approve final film\" (acknowledge findings if there are any). \"Download MP4\" saves the film; \"QA report\" downloads the checks.",
+            "Then complete Quality review (Submit for review → Approve) and Render & export in the Pipeline."
+          ],
+          "check": "The final film is approved and downloadable."
+        }
+      ]
+    },
+    {
+      "id": "assets",
+      "nav": "assets",
+      "number": 12,
+      "title": "Asset Library — every file and where it came from",
+      "minutes": 6,
+      "purpose": "Browse every generated or imported image, clip and audio file across projects, with its exact provenance.",
+      "steps": [
+        {
+          "title": "Find assets",
+          "body": [
+            "Click Asset Library. Filter by project and by status (all, approved, candidates, rejected), search by shot ID or text, and \"Load more\" for long lists.",
+            "Images, video clips, speech takes and imported audio of a project all appear here; Voice Studio results become project assets when you save them to a project or use a studio voice in Audio Studio."
+          ],
+          "target": "nav-assets",
+          "example": ["Choose \"The Last Sunrise\" to see its frames, sunrise clips and narration takes."]
+        },
+        {
+          "title": "Provenance and integrity",
+          "body": [
+            "Click an asset to see its project, storyboard, size, seed, model, settings, render time, review note and its file path under the data folder.",
+            "\"Prompt (frozen)\" shows the exact specification that produced an image. \"Verify file integrity\" checks the file against its recorded SHA-256 fingerprint.",
+            "Review decisions (approve/reject) are made in the studios, not here. Approved assets are used by their own project; to reuse a setup in a new project, use Production → \"Duplicate setup\"."
+          ]
+        },
+        {
+          "title": "Storage",
+          "body": [
+            "Files live in the data folder shown in Settings → Storage locations; do not edit them by hand (CineForge checks fingerprints and refuses changed files).",
+            "Settings → Storage clean-up moves superseded renders and duplicates you select into a recycle folder; nothing is deleted."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "production",
+      "nav": "production",
+      "number": 13,
+      "title": "Production — overview, completion and export",
+      "minutes": 8,
+      "purpose": "See a project's whole state in one place, bring its stages up to date, and export or archive it.",
+      "steps": [
+        {
+          "title": "Project overview",
+          "body": [
+            "Click Production and choose the project. You see Stages (with progress and the current stage), Pending approvals, Assets & storage, jobs, Renders and the Production history.",
+            "\"Bring stages up to date\" marks stages done, in order, where the approved work already meets their exit conditions — useful after approving work in the studios."
+          ],
+          "target": "nav-production"
+        },
+        {
+          "title": "Where rendering happens",
+          "body": [
+            "In CineForge 1.0.0 the final render settings (profile/resolution, aspect via the timeline format, frame rate via the timeline, codec, subtitles) are chosen in Editing Studio → Final film; the audio comes from the approved mix.",
+            "Production lists every render with its status and approval. An approved production asset (an image, clip or take), an editing timeline (the arrangement) and a final rendered film (one encoded MP4 with QA and approval) are three different things."
+          ]
+        },
+        {
+          "title": "Export and finish",
+          "body": [
+            "\"Export package\" downloads the project with its media; \"Manifest only\" downloads the record without media. The film itself is downloaded from Editing Studio → Final film → \"Download MP4\".",
+            "\"Duplicate setup\" starts a new project from this one's setup; \"Archive\" makes the project read-only (nothing is deleted; it can be restored).",
+            "A project is complete when every stage, including Quality review and Render & export, is approved or completed (progress 100 %)."
+          ],
+          "target": "production-export",
+          "example": ["Export \"The Last Sunrise\" package as your archive copy and keep the MP4 for viewing."],
+          "check": "Progress 100 %; the film and the package are on your disk."
+        }
+      ]
+    },
+    {
+      "id": "settings",
+      "nav": "settings",
+      "number": 14,
+      "title": "Settings — engines, storage, backups and diagnostics",
+      "minutes": 10,
+      "purpose": "Every setting that affects production, all on this computer.",
+      "steps": [
+        {
+          "title": "AI runtime: providers, GPU and models",
+          "body": [
+            "Settings opens on AI Runtime. Providers lists each local engine (Ollama, ComfyUI, Windows speech, Piper, Voice Studio, and disabled LM Studio / llama.cpp) with Online/Offline and \"local\".",
+            "GPU shows memory use, which models are loaded, \"Unload\" (free Ollama's memory) and \"Recover GPU\" when the coordinator says recovery is required.",
+            "Models & task routing shows which model does which task (for example qwen3-14b for the screenplay, juggernaut-xl for storyboard frames). Models and routing come from the ai_providers.json configuration file; \"Test text generation\" checks Ollama."
+          ],
+          "target": "nav-settings"
+        },
+        {
+          "title": "Diagnostics and operating mode",
+          "body": [
+            "Diagnostics lists engines, GPU, disk and recent failures. Operating mode shows GPU Production Mode or Standard Mode and, for every feature, whether it is available and what it needs."
+          ]
+        },
+        {
+          "title": "Storage locations and privacy",
+          "body": [
+            "Storage locations shows every folder (projects and media, database, backups, settings), its free space and a warning if media is on the system drive. All your generated data is in this storage root.",
+            "Network and privacy lists every connection CineForge makes: all to this computer (127.0.0.1); no telemetry, no cloud."
+          ]
+        },
+        {
+          "title": "Image engine and renderer",
+          "body": [
+            "Image engine (ComfyUI): status, \"Start ComfyUI automatically when CineForge starts\", the ComfyUI folder, its Python, the start-up time-out, and Stop (only for a ComfyUI that CineForge started).",
+            "Renderer (FFmpeg): must say Ready; set the path to an approved ffmpeg.exe if it is not found."
+          ],
+          "target": "settings-comfyui"
+        },
+        {
+          "title": "Backups and clean-up",
+          "body": [
+            "Backups: \"Back up now\" writes a zip of the database, media and voice data with a fingerprint for every file; \"Verify\" checks it. Copy backups to another drive yourself.",
+            "Storage clean-up finds superseded renders and duplicates and moves what you select to a recycle folder.",
+            "Voice runtime settings are not here: they are in Voice Studio → Model & Runtime."
+          ],
+          "target": "settings-backups"
+        }
+      ]
+    },
+    {
+      "id": "lifecycle",
+      "nav": null,
+      "number": 15,
+      "title": "The complete production lifecycle",
+      "minutes": 5,
+      "purpose": "How the modules connect, in order, with the approval gates that hold the film together.",
+      "showLifecycle": true,
+      "steps": [
+        {
+          "title": "Recommended sequence",
+          "body": [
+            "Workflow Library → My Projects (project, Pipeline, Creative brief) → AI Director → Screenplay Studio → Storyboards → Image Studio → Video Studio → Audio Studio → Voice Studio → Editing Studio → Asset Library → Production → final film export.",
+            "Dashboard and Settings support you throughout. This is the recommended learning and production order, not a rule: you can return to any earlier stage (reopening it marks later started stages as needing revision)."
+          ]
+        },
+        {
+          "title": "Real dependencies to remember",
+          "body": [
+            "Approved brief before the AI Director; approved concept and plan before the screenplay; approved screenplay before shot planning; locked identities and an approved storyboard before normal image generation; reviewed images (and clips) before editing.",
+            "If you want a Voice Studio narrator, create it before generating speech lines in Audio Studio. The mix is built on the edit timeline, so: speech lines → timeline → mix → final render.",
+            "Final QA and your approval of the watched film come before release."
+          ]
+        },
+        {
+          "title": "What you have produced",
+          "body": [
+            "\"The Last Sunrise\": an approved brief, concept and plan, screenplay, locked identities, storyboard, a frame per shot, a few animated sunrise clips, narration in an authorised voice, a licensed music bed, an approved mix and timeline, and a QA-checked, approved MP4 exported with its project package.",
+            "The same path produces a film in any of the eight workflows; only the brief, rules and gates change."
+          ]
+        }
+      ]
+    }
+  ],
+  "workflow_guidance": {
+    "ai_filmmaking": {"choose": "Original fiction with a protagonist, conflict and a distinctive look; dialogue-driven or cinematic films.", "special": "Small cast (usually at most four main characters); no real people or existing franchises.", "output": "A finished short film."},
+    "corporate_films": {"choose": "Company overviews, leadership messages, culture, change and recruitment.", "special": "Key messaging stage; only the approved key messages and facts; no real executives depicted; subtitles required.", "output": "A professional internal or external company film."},
+    "creative_storytelling": {"choose": "Narrated original stories: fables, fairy tales, bedtime and short stories, myths retold, poem films.", "special": "Original or public-domain stories; content suited to the audience; at most three main characters; narrator-led.", "output": "A narrated story film over illustrated or animated scenes."},
+    "documentaries": {"choose": "Factual films that answer a question using listed sources.", "special": "Only facts the sources support; no invented quotes; AI imagery labelled as illustration; subtitles required.", "output": "A sourced factual film."},
+    "education_training": {"choose": "Instruction with explicit learning objectives and knowledge checks.", "special": "Learning design stage; only approved source material; plain language; subtitles burned in.", "output": "A training film with recaps and knowledge checks."},
+    "industrial_safety_lfi": {"choose": "Learning From Incidents films from an incident investigation report.", "special": "Requires the report; extraction, discrepancy review and human evidence verification before any creative work; factual review; no blame of individuals.", "output": "An evidence-traceable safety learning film."},
+    "marketing_promotional": {"choose": "Campaign and social films with one message and a call to action.", "special": "Key messaging; only approved claims; mandatory disclaimers on screen; vertical 9:16 and burned subtitles by default.", "output": "A short campaign film."},
+    "product_explainer": {"choose": "Explaining a product's features and benefits.", "special": "Needs product images; only features and claims in the brief; problem → product → features → benefits → call to action.", "output": "A short explainer in the brand's identity."}
+  },
+  "faq": [
+    {"q": "How do I create a project?", "lesson": "workflows", "step": 3, "keywords": "new project start create workflow"},
+    {"q": "Which workflow should I choose?", "lesson": "workflows", "step": 2, "keywords": "workflow choose compare documentary training marketing explainer lfi"},
+    {"q": "How do I fill in and approve the creative brief?", "lesson": "projects", "step": 2, "keywords": "brief approve pipeline submit review"},
+    {"q": "What do the Pipeline buttons mean?", "lesson": "projects", "step": 1, "keywords": "pipeline stage start submit approve reopen skip mark complete"},
+    {"q": "Why is the AI Director empty or locked?", "lesson": "director", "step": 0, "keywords": "director brief approved locked concept"},
+    {"q": "How do I approve a storyboard?", "lesson": "storyboard", "step": 3, "keywords": "storyboard approve shots"},
+    {"q": "Why is Image Studio unavailable?", "lesson": "images", "step": 0, "keywords": "image studio unavailable comfyui offline failed gpu storyboard"},
+    {"q": "How do I generate images?", "lesson": "images", "step": 1, "keywords": "generate images frames missing"},
+    {"q": "How do I generate a video?", "lesson": "video", "step": 1, "keywords": "video animate clip motion"},
+    {"q": "How do I make a character speak (lip sync)?", "lesson": "video", "step": 2, "keywords": "lip sync speak dialogue"},
+    {"q": "How do I clone my voice?", "lesson": "voice", "step": 2, "keywords": "clone voice record consent reference"},
+    {"q": "Which languages can Voice Studio speak?", "lesson": "voice", "step": 3, "keywords": "language hindi gujarati english voice"},
+    {"q": "How do I add music?", "lesson": "audio", "step": 2, "keywords": "music import licence effects ambience"},
+    {"q": "Why can't I generate the audio mix?", "lesson": "audio", "step": 3, "keywords": "mix timeline audio generate"},
+    {"q": "How do I render a film?", "lesson": "editing", "step": 3, "keywords": "render final film mp4 export"},
+    {"q": "How do I download the finished film?", "lesson": "editing", "step": 4, "keywords": "download mp4 export film"},
+    {"q": "Where are my generated files stored?", "lesson": "settings", "step": 2, "keywords": "files stored folder storage data location"},
+    {"q": "How do I back up my projects?", "lesson": "settings", "step": 4, "keywords": "backup restore verify"},
+    {"q": "How do I archive or duplicate a project?", "lesson": "production", "step": 2, "keywords": "archive duplicate restore"},
+    {"q": "What does GPU recovery required mean?", "lesson": "images", "step": 0, "keywords": "gpu recovery required recover memory"},
+    {"q": "Why is FFmpeg unavailable?", "lesson": "settings", "step": 3, "keywords": "ffmpeg renderer unavailable"},
+    {"q": "How do I check where an image came from?", "lesson": "assets", "step": 1, "keywords": "provenance prompt seed asset integrity"}
+  ]
+}

@@ -76,7 +76,7 @@ export default function Production({ projects, projectsLoading, projectsError, o
                 return `Created "${copy.title}" (project #${copy.id}).`;
               })}><Copy size={13} /> Duplicate setup</button>
             )}
-            {project && <a className="cf-stage-btn" href={`${API_URL}/api/projects/${project.id}/export`}><Download size={13} /> Export package</a>}
+            {project && <a className="cf-stage-btn" data-tutorial="production-export" href={`${API_URL}/api/projects/${project.id}/export`}><Download size={13} /> Export package</a>}
             {project && <a className="cf-stage-btn" href={`${API_URL}/api/projects/${project.id}/export?media=false`}><Download size={13} /> Manifest only</a>}
             {project && (project.archived_at
               ? <button className="cf-stage-btn" disabled={working} onClick={() => act(async () => { await api.unarchiveProject(project.id); return "Project restored from the archive."; })}><ArchiveRestore size={13} /> Restore</button>

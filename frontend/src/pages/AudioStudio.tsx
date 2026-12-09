@@ -185,7 +185,7 @@ export default function AudioStudio({ projects, projectsLoading, projectsError }
           {!state ? <div className="cf-empty-state"><LoaderCircle className="cf-spinner" size={25} /></div>
             : state.unavailable_reason ? <p className="cf-muted-note">{state.unavailable_reason}</p> : (
             <div className="cf-dir-steps">
-              <div className="cf-au-panel">
+              <div className="cf-au-panel" data-tutorial="audio-voices">
                 <h2><Mic size={16} /> Voices</h2>
                 {state.profiles.length === 0 ? (
                   <button className="cf-stage-btn primary" disabled={locked || working}

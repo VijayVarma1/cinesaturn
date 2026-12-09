@@ -294,7 +294,7 @@ export default function AIDirector({ projects, projectsLoading, projectsError, o
               )}
 
               {/* ---- Step 2: concepts -------------------------------------------- */}
-              <section className="cf-dir-step">
+              <section className="cf-dir-step" data-tutorial="director-concepts">
                 <header>
                   <span className={`cf-step-num ${state.selected ? "done" : ""}`}>2</span>
                   <h2>Concepts</h2>

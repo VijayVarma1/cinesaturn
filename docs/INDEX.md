@@ -5,6 +5,7 @@
 | [../README.md](../README.md) | everyone | product overview, workflows, installation, configuration, testing, development |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | developers, IT, reviewers | how the system is built (components, data, GPU, storage, packaging, security) |
 | **Using CineForge** | | |
+| [user-guide/README.md](user-guide/README.md) | users | the built-in Help & Tutorial and its written form: [module lessons](user-guide/MODULES.md), [production lifecycle](user-guide/PROJECT_LIFECYCLE.md), [troubleshooting while producing](user-guide/TROUBLESHOOTING.md) |
 | [release/USER_GUIDE.md](release/USER_GUIDE.md) | users | first start, projects, stages, studios |
 | [voice-studio/USER_GUIDE.md](voice-studio/USER_GUIDE.md), [VOICE_TRAINER_GUIDE.md](voice-studio/VOICE_TRAINER_GUIDE.md) | users | Voice Studio |
 | [release/TROUBLESHOOTING.md](release/TROUBLESHOOTING.md), [voice-studio/TROUBLESHOOTING.md](voice-studio/TROUBLESHOOTING.md) | users, IT | common problems |

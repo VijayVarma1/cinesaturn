@@ -688,7 +688,7 @@ export default function VoiceStudio({ projects }: { projects: Project[] }) {
         <h1><FileAudio size={20} /> Voice Studio</h1>
         <p className="cf-vs-help">Authorised voices for every workflow — English, Hindi, Gujarati and other validated languages. Consent is required; everything stays on this computer.</p>
       </div>
-      <div className="cf-vs-tabs" role="tablist">
+      <div className="cf-vs-tabs" role="tablist" data-tutorial="voice-tabs">
         {TABS.map((t) => <button key={t.id} role="tab" aria-selected={tab === t.id} className={tab === t.id ? "active" : ""} onClick={() => setTab(t.id)}>
           {t.id === "library" ? <Library size={13} /> : t.id === "trainer" ? <BookOpen size={13} /> : null} {t.label}</button>)}
       </div>

@@ -111,6 +111,7 @@ export default function WorkflowLibrary({ workflows, loading, error, onStartProj
                   <button
                     className="primary-button"
                     disabled={planned}
+                    data-tutorial={`workflow-start-${workflow.id}`}
                     onClick={() => onStartProject(workflow.id)}
                     title={planned ? "This workflow is planned and not yet available" : undefined}
                   >

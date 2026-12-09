@@ -45,7 +45,7 @@ export function ComfyUIStatusBar({ onOnline }: { onOnline?: () => void }) {
   if (!st) return error ? <div className="cf-alert" role="alert"><span>{error}</span></div> : null;
   const state = st.state;
   return (
-    <div className="cf-comfy-status" data-testid="comfyui-status" data-state={state}>
+    <div className="cf-comfy-status" data-testid="comfyui-status" data-tutorial="comfyui-status" data-state={state}>
       <span className={`cf-brief-pill ${state === "online" ? "complete" : "pending"}`}>
         {state === "starting" ? <LoaderCircle className="cf-spinner" size={12} /> : <ImageIcon size={12} />}
         {" "}ComfyUI: {LABEL[state] ?? state}{state === "online" && st.version ? ` · ${st.version}` : ""}
@@ -87,7 +87,7 @@ export function ComfyUIPanel() {
     await act(async () => { await api.comfyuiSettings(body); setMessage(done); setDir(""); setPy(""); setTimeoutS(""); });
   }
   return (
-    <div className="cf-au-panel" data-testid="comfyui-panel">
+    <div className="cf-au-panel" data-testid="comfyui-panel" data-tutorial="settings-comfyui">
       <h2><ImageIcon size={16} /> Image engine (ComfyUI)</h2>
       <ComfyUIStatusBar />
       {st && (
