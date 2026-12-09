@@ -633,7 +633,7 @@ function RuntimePanel({ status, reload }: { status: VoiceRuntimeStatus | null; r
   const [runtimeDir, setRuntimeDir] = useState("");
   const [error, setError] = useState("");
   if (!status) return <LoaderCircle className="spin" size={16} />;
-  const langs = Object.entries(status.languages);
+  const langs = Object.entries(status.validated_languages ?? status.languages);
   return (
     <div className="cf-vs-runtime">
       <div className="cf-vs-card">
@@ -651,7 +651,7 @@ function RuntimePanel({ status, reload }: { status: VoiceRuntimeStatus | null; r
         <h3>Languages (measured by CineForge)</h3>
         {langs.length === 0 ? <p className="cf-vs-help">No language has passed CineForge's tests on this installation yet.</p> :
           <table className="cf-vs-table"><thead><tr><th>Language</th><th>Status</th><th>Engine</th><th>Notes</th></tr></thead>
-            <tbody>{langs.map(([k, r]) => <tr key={k}><td>{r.name}</td><td><LangBadge row={r} /></td><td>{r.default_engine}</td><td>{r.notes}</td></tr>)}</tbody></table>}
+            <tbody>{langs.map(([k, r]) => <tr key={k}><td>{r.name}</td><td><LangBadge row={r} />{!status.languages[k] && <span className="cf-vs-help"> · engine not installed</span>}</td><td>{r.default_engine}</td><td>{r.notes}</td></tr>)}</tbody></table>}
       </div>
       <div className="cf-vs-card">
         <h3>Storage</h3>

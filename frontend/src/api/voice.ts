@@ -14,7 +14,7 @@ export type VoiceRuntimeStatus = {
   runtime_dir: string | null; installed: boolean; engines: EngineStatus[];
   worker: { running: boolean; engine?: string; device?: string; loaded?: boolean | null; vram_reserved_bytes?: number };
   data_dir: string; data_on_system_drive: boolean; runtime_on_system_drive: boolean; free_gb?: number;
-  languages: Record<string, LanguageRow>; limits: Record<string, number>; transcription: boolean; ffmpeg: boolean;
+  languages: Record<string, LanguageRow>; validated_languages?: Record<string, LanguageRow>; limits: Record<string, number>; transcription: boolean; ffmpeg: boolean;
   settings: Record<string, string>;
 };
 

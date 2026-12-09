@@ -111,6 +111,17 @@ def test_untested_languages_are_never_offered(monkeypatch):
                 registry.route(lang)
 
 
+def test_no_generation_offered_without_an_installed_engine(monkeypatch, tmp_path):
+    from app.voice import runtime
+    monkeypatch.delenv("CINEFORGE_VOICE_TEST_ENGINE", raising=False)
+    monkeypatch.setenv("CINEFORGE_VOICE_RUNTIME_DIR", str(tmp_path / "no-runtime"))
+    registry.reload()
+    st = runtime.status()
+    assert not st["installed"]
+    assert st["languages"] == {}                       # nothing offered that would only fail
+    assert st["validated_languages"]                   # the measured matrix is still shown
+
+
 def test_paths_cannot_escape_the_voice_folder(tmp_path):
     with pytest.raises(storage.StorageError):
         storage.resolve("../../outside.txt")

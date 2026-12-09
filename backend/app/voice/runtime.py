@@ -85,7 +85,12 @@ def status() -> dict:
             pass
     info["engines"] = [engine_status(e) for e in registry.engines()]
     info["installed"] = any(e["installed"] for e in info["engines"] if not e["test_only"])
-    info["languages"] = registry.offered_languages()
+    # offer a language only when an engine validated for it is actually installed: without the runtime the studio
+    # stays usable (profiles, consent, recordings, library) but no generation is offered that would only fail
+    ready = {e["id"] for e in info["engines"] if e["installed"]}
+    info["languages"] = {lang: row for lang, row in registry.offered_languages().items()
+                         if any(eid in ready and st in registry.OFFERED for eid, st in row["engines"].items())}
+    info["validated_languages"] = registry.offered_languages()
     return info
 
 
