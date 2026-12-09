@@ -50,7 +50,11 @@ export default function Spotlight({ target, what, why, next, moduleLabel, onOpen
 
   const pad = 6;
   const visible = box && box.width > 0 && box.height > 0;
-  const calloutTop = visible ? Math.min(box.top + box.height + pad + 10, window.innerHeight - 230) : 90;
+  // Below the control when there is room, otherwise kept fully on screen (tall targets such as a whole section).
+  const CALLOUT_HEIGHT = 330;
+  const calloutTop = visible
+    ? Math.max(12, Math.min(box.top + box.height + pad + 10, window.innerHeight - CALLOUT_HEIGHT))
+    : 90;
   const calloutLeft = visible ? Math.max(12, Math.min(box.left, window.innerWidth - 360 - 440)) : 24;
 
   return (

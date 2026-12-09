@@ -196,8 +196,10 @@ def scenario() -> None:
         # named characters of the original C1 that the approved version no longer has; generic roles ("Control Room
         # Operator") are skipped because their words naturally appear in any refinery plan
         roles = {"operator", "crew", "worker", "officer", "engineer", "room", "control", "team", "narrator", "voice"}
+        # only person-like names: not a role, not a personified thing ("The Sunrise", "The Refinery")
         dropped = [c["name"] for c in original["C1"].get("characters", [])
                    if not ({w.lower() for w in c["name"].split()} & roles)
+                   and c["name"].split()[0].lower() not in {"the", "a", "an"}
                    and c["name"].split()[0].lower() not in approved_names]
         found = [n for n in dropped if n.lower() in plan_text or n.split()[0].lower() in plan_text]
         check("plan does not use characters dropped from the approved version", not found,
