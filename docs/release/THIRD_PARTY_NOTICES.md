@@ -12,7 +12,7 @@ Generated 2026-12-09 by scripts/release/make_notices.py from the components that
 | ComfyUI_IPAdapter_plus | GPL-3.0 | Optional custom node; GPL-3.0 (B-30): not redistributed |
 | AI model weights (Qwen, SDXL checkpoints, IP-Adapter, CLIP-ViT-H) | Their own model licences | Large, separately licensed; never bundled |
 | Piper voices | Per-voice licences | Optional; placed by the user/IT |
-| Voice Studio runtime (0.20.0, optional, `install-voice-runtime.ps1`) | see below | Installed by the user into isolated environments; never bundled |
+| Voice Studio runtime (optional, `install-voice-runtime.ps1`) | see below | Installed by the user into isolated environments; never bundled |
 | - Maya 2 Native weights + `maya3` code | Apache-2.0 | voice engine |
 | - Kyutai Mimi codec | CC-BY-4.0 (attribution: Kyutai) | used by Maya 2 Native |
 | - SpeechBrain ECAPA-TDNN (spkrec-ecapa-voxceleb), speechbrain | Apache-2.0 | speaker embedding |
