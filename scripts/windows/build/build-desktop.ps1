@@ -48,7 +48,10 @@ Set-Content -Path (Join-Path $app 'portable.flag') -Value 'Portable mode: data i
 $zipName = "CineForge-AI-Studio_${Version}_x64-portable.zip"
 $zip = Join-Path $out $zipName
 if (Test-Path $zip) { Remove-Item -Force -LiteralPath $zip }
-Compress-Archive -Path $app -DestinationPath $zip
+# .NET ZipFile instead of Compress-Archive: Windows PowerShell 5.1's Compress-Archive failed on the 0.20.0 stage
+# with "Stream was not readable" (it opens every file for writing checks); ZipFile only reads.
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+[System.IO.Compression.ZipFile]::CreateFromDirectory($stage, $zip, [System.IO.Compression.CompressionLevel]::Optimal, $false)
 Remove-Item -Recurse -Force -LiteralPath $stage
 
 $sums = foreach ($f in @($setupName, $zipName)) {
