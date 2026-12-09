@@ -44,12 +44,19 @@ class ComfyUIProvider(BaseProvider):
     # ------------------------------------------------------------ status
 
     def health(self) -> dict:
+        from app.ai import comfyui_runtime as rt
         try:
             data = self._call("GET", "/system_stats", timeout=3).json()
         except ProviderError as exc:
-            return {"status": "offline", "detail": exc.message}
+            st = rt.status(check=False)
+            if st["state"] in (rt.STARTING, rt.FAILED):   # CineForge is starting it, or the start failed
+                return {"status": st["state"], "detail": st.get("error") or st.get("detail"), "managed": st.get("managed"),
+                        "log_tail": st.get("log_tail")}
+            return {"status": "offline", "detail": st.get("detail") if st.get("detail") and st["detail"] != "Not started yet."
+                    else exc.message}
         return {
             "status": "online",
+            "managed": bool(rt.status(check=False).get("managed")),
             "version": (data.get("system") or {}).get("comfyui_version"),
             "devices": [
                 {"name": d.get("name"), "vram_total_bytes": d.get("vram_total"), "vram_free_bytes": d.get("vram_free")}

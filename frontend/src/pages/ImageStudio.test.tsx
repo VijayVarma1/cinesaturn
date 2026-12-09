@@ -7,7 +7,7 @@ import { asset, imageState, project } from "../test/fixtures";
 import ImageStudio from "./ImageStudio";
 
 vi.mock("../api/client", () => ({
-  api: { imageState: vi.fn(), reviewAsset: vi.fn(), generateImages: vi.fn(), renderTextCards: vi.fn(), checkConsistency: vi.fn() },
+  api: { comfyuiStatus: vi.fn(async () => ({ state: "online", managed: true, detail: "ComfyUI is online", error: null, url: "http://127.0.0.1:8188", port: 8188, auto_start: true, startup_timeout_seconds: 240, comfyui_dir: "X", python: "P", python_source: "configured", log: "L" })), imageState: vi.fn(), reviewAsset: vi.fn(), generateImages: vi.fn(), renderTextCards: vi.fn(), checkConsistency: vi.fn() },
   API_URL: "",
 }));
 const mocked = vi.mocked(api);

@@ -78,7 +78,7 @@ automatic checks are evidence for a reviewer and never approve anything.
 | Runtime | Used for | Integration |
 |---|---|---|
 | Ollama | text (Qwen3 14B), vision (Qwen2.5-VL 7B), embeddings (nomic-embed-text, optional) | `providers/ollama.py`; every request bounded by `num_predict`; structured output with bounded JSON schemas |
-| ComfyUI | images (Juggernaut XL SDXL, IP-Adapter Plus/Plus-Face, CLIP-ViT-H), video (Wan 2.2 TI2V 5B, S2V 14B fp8 + lightx2v LoRA, umt5-xxl, Wan VAEs) | `providers/comfyui.py` builds API workflows; models in `ai-engine/models` via `extra_model_paths.yaml` |
+| ComfyUI | images (Juggernaut XL SDXL, IP-Adapter Plus/Plus-Face, CLIP-ViT-H), video (Wan 2.2 TI2V 5B, S2V 14B fp8 + lightx2v LoRA, umt5-xxl, Wan VAEs) | `providers/comfyui.py` builds API workflows; models in `ai-engine/models` via `extra_model_paths.yaml`; started and stopped by CineForge (`comfyui_runtime.py`, section 16a) |
 | Voice Studio worker | Maya 2 Native (speech), Qwen3-TTS (evaluated, manual only), faster-whisper (transcripts), SpeechBrain ECAPA (speaker check) | separate process in an isolated conda environment (section 12) |
 | Windows SAPI / Piper | basic narration | `providers/tts.py` |
 | LM Studio / llama.cpp | optional OpenAI-compatible local text | `providers/openai_compatible.py` (disabled by default) |
@@ -210,6 +210,16 @@ default (libx265, NVENC optional); 4. QA (black frames, freezes, silence, loudne
 release sets `recovery_required`, resolved in Settings. `GPU_LOCK` in `app/ai/jobs.py` serialises GPU jobs, so a
 queued job waits. Operating mode (`app/production/environment.py`): GPU Production Mode needs an NVIDIA GPU with
 ≥ 8000 MiB; otherwise Standard Mode refuses image and video generation with a reason.
+
+### 16a. ComfyUI lifecycle
+`app/ai/comfyui_runtime.py`, started from the application lifespan (`autostart()`, background thread) and stopped
+in its shutdown (`shutdown()`). An instance already answering `/system_stats` is reused and marked external; otherwise
+the configured ComfyUI folder is launched with its own Python environment (configured, `python_embeded`, venv, or
+the named conda environment — never conda base) as `main.py --listen 127.0.0.1 --port <port>`, created suspended and
+placed in a Windows Job Object (KILL_ON_JOB_CLOSE) before it runs. States starting / online / offline / failed are
+served at `GET /api/ai/comfyui` and merged into the image provider's health. `gpu.acquire("image")` calls
+`ensure_ready()` before refusing an offline ComfyUI. Shutdown stops only the managed instance (interrupt, `/free`,
+terminate the job). Details: [release/COMFYUI_LIFECYCLE.md](release/COMFYUI_LIFECYCLE.md).
 
 ## 17. Model registry
 `config/ai_providers.json` (providers, models with measured VRAM and default options, task routing) is copied to the

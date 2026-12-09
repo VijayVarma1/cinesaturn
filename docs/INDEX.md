@@ -11,6 +11,7 @@
 | **Installing and operating** | | |
 | [release/INSTALLATION_AND_DEPLOYMENT.md](release/INSTALLATION_AND_DEPLOYMENT.md) | users, IT | requirements, installer, portable, storage, modes, command line |
 | [voice-studio/INSTALLATION.md](voice-studio/INSTALLATION.md) | users, IT | optional voice runtime |
+| [release/COMFYUI_LIFECYCLE.md](release/COMFYUI_LIFECYCLE.md) | users, IT, developers | automatic start/stop of ComfyUI, settings, diagnostics |
 | [release/BACKUP_AND_RESTORE.md](release/BACKUP_AND_RESTORE.md) | users, IT | automatic protection, studio backups, restore |
 | [release/CLEAN_MACHINE_ACCEPTANCE.md](release/CLEAN_MACHINE_ACCEPTANCE.md) | IT | standard-user test procedure |
 | **Privacy, security, licences** | | |

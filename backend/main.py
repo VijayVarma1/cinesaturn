@@ -65,6 +65,8 @@ async def lifespan(_app: FastAPI):
             reconcile(db)
         except Exception:  # pragma: no cover - reported in Settings, never blocks startup
             log.warning("GPU reconcile at startup failed", exc_info=True)
+    from app.ai import comfyui_runtime
+    comfyui_runtime.autostart()  # in the background: the app is usable while ComfyUI starts
     log.info("ready (schema %s)", current_revision(engine))
     yield
     try:  # Voice Studio: never leave the voice engine process holding the GPU after the backend stops
@@ -72,6 +74,7 @@ async def lifespan(_app: FastAPI):
         stop_worker()
     except Exception:  # pragma: no cover
         log.warning("stopping the voice engine failed", exc_info=True)
+    comfyui_runtime.shutdown()  # only a ComfyUI that CineForge started; an external one keeps running
     log.info("stopping")
 
 

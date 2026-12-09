@@ -36,3 +36,10 @@
 .cf-dialogue-table tr.problem td { background: rgba(255, 120, 80, 0.05); }
 .cf-dialogue-table select { max-width: 260px; font-size: 12px; }
 .cf-video-qa.ok { color: #6fcf97; font-size: 12px; }
+
+/* ComfyUI lifecycle status (Image Studio, Video Studio, Settings) */
+.cf-comfy-status { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
+.cf-comfy-status .cf-dir-notice { display: flex; align-items: flex-start; gap: 10px; }
+.cf-comfy-status .cf-dir-notice > div { flex: 1; }
+.cf-comfy-log { max-height: 220px; overflow: auto; white-space: pre-wrap; font-size: 12px; background: rgba(0, 0, 0, 0.3);
+  padding: 8px; border-radius: 6px; }

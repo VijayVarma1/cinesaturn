@@ -12,6 +12,47 @@ from app.models import GenerationJob, Project
 router = APIRouter(prefix="/api/ai", tags=["AI Runtime"])
 
 
+# ------------------------------------------------------------------ ComfyUI lifecycle
+
+class ComfyUISettingsIn(BaseModel):
+    auto_start: bool | None = None
+    comfyui_dir: str | None = Field(default=None, max_length=400)
+    python: str | None = Field(default=None, max_length=400)
+    conda_env: str | None = Field(default=None, max_length=64)
+    startup_timeout_seconds: int | None = Field(default=None, ge=20, le=1800)
+
+
+@router.get("/comfyui")
+def comfyui_status():
+    """Starting / online / offline / failed, whether CineForge started it, and how it would be started."""
+    from app.ai import comfyui_runtime
+    return comfyui_runtime.status()
+
+
+@router.post("/comfyui/start", status_code=202)
+def comfyui_start():
+    from app.ai import comfyui_runtime
+    return comfyui_runtime.start()
+
+
+@router.post("/comfyui/stop")
+def comfyui_stop():
+    """Stops ComfyUI only when CineForge started it; an external ComfyUI is never stopped."""
+    from app.ai import comfyui_runtime
+    return {**comfyui_runtime.stop(), "status": comfyui_runtime.status()}
+
+
+@router.put("/comfyui/settings")
+def comfyui_settings(body: ComfyUISettingsIn):
+    from app.ai import comfyui_runtime
+    data = {k: v for k, v in body.model_dump().items() if v is not None or k in body.model_fields_set}
+    try:
+        comfyui_runtime.save_settings(data)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail={"message": str(exc)}) from exc
+    return comfyui_runtime.status()
+
+
 @router.get("/providers")
 def providers(check: bool = True):
     result = []

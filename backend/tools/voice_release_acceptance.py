@@ -58,7 +58,8 @@ def setup_env(out: Path, runtime: str, voice_dir: Path | None = None, fresh: boo
     os.environ.update({"CINEFORGE_DATABASE_URL": f"sqlite:///{(out / 'cineforge.db').as_posix()}",
                        "CINEFORGE_DATA_DIR": str(out / "data"), "CINEFORGE_BACKUP_DIR": str(out / "backups"),
                        "CINEFORGE_CONFIG_DIR": str(out / "config"), "CINEFORGE_VOICE_RUNTIME_DIR": runtime,
-                       "HF_HUB_OFFLINE": "1", "PYTHONUTF8": "1"})
+                       "HF_HUB_OFFLINE": "1", "PYTHONUTF8": "1",
+                       "CINEFORGE_COMFYUI_AUTOSTART": "0"})   # these stages manage ComfyUI themselves
     if voice_dir:
         os.environ["CINEFORGE_VOICE_DATA_DIR"] = str(voice_dir)
     if TEST_ENGINE:

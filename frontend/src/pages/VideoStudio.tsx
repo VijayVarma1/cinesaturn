@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Check, Clapperboard, Cpu, Eye, LoaderCircle, Mic, RefreshCw, ShieldAlert, Sparkles, X } from "lucide-react";
 
 import { api, API_URL } from "../api/client";
+import { ComfyUIStatusBar } from "../components/ComfyUIStatus";
 import type { DialogueCoverage, Project, VideoClip, VideoShot, VideoState } from "../types";
 
 type Props = {
@@ -227,10 +228,8 @@ export default function VideoStudio({ projects, projectsLoading, projectsError, 
 
           {!state ? <div className="cf-empty-state"><LoaderCircle className="cf-spinner" size={25} /></div> : (
             <div className="cf-dir-steps">
+              <ComfyUIStatusBar onOnline={() => { if (effectiveId !== null) void refresh(effectiveId); }} />
               <div className="cf-img-status">
-                <span className={`cf-brief-pill ${state.comfyui.status === "online" ? "complete" : "pending"}`}>
-                  ComfyUI {state.comfyui.status === "online" ? `online · ${state.comfyui.version ?? ""}` : "offline"}
-                </span>
                 <span className={`cf-brief-pill ${state.gpu.state === "recovery_required" ? "pending" : ""}`}>
                   <Cpu size={12} /> GPU: {state.gpu.state.replace("_", " ")}
                 </span>

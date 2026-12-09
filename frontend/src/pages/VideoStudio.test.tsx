@@ -8,7 +8,7 @@ import type { DialogueCoverage, VideoClip, VideoShot, VideoState } from "../type
 import VideoStudio from "./VideoStudio";
 
 vi.mock("../api/client", () => ({
-  api: { videoState: vi.fn(), reviewAsset: vi.fn(), generateClips: vi.fn(), lipSync: vi.fn(), lipSyncAll: vi.fn(),
+  api: { comfyuiStatus: vi.fn(async () => ({ state: "online", managed: true, detail: "ComfyUI is online", error: null, url: "http://127.0.0.1:8188", port: 8188, auto_start: true, startup_timeout_seconds: 240, comfyui_dir: "X", python: "P", python_source: "configured", log: "L" })), videoState: vi.fn(), reviewAsset: vi.fn(), generateClips: vi.fn(), lipSync: vi.fn(), lipSyncAll: vi.fn(),
          dialogueCoverage: vi.fn(), chooseDialogueShot: vi.fn() },
   API_URL: "",
 }));

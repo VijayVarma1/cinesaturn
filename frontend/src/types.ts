@@ -491,7 +491,7 @@ export type ImageShot = {
 
 export type ImageState = {
   project_id: number;
-  comfyui: { status: string; version?: string | null; detail?: string };
+  comfyui: { status: string; version?: string | null; detail?: string | null; managed?: boolean; log_tail?: string | null };
   gpu: GpuOwnership;
   stage_status: string | null;
   locked: boolean;
@@ -839,7 +839,7 @@ export type SpeechLine = {
 
 export type VideoState = {
   project_id: number;
-  comfyui: { status: string; version?: string | null; detail?: string };
+  comfyui: { status: string; version?: string | null; detail?: string | null; managed?: boolean; log_tail?: string | null };
   gpu: GpuOwnership;
   standard_mode: boolean;
   unavailable: { movement: string | null; lipsync: string | null };
@@ -875,3 +875,12 @@ export type DocumentSearchView = {
   results: { chunk_id: number; document_id: string; filename: string; page: number | null; text: string; score: number;
     matched_by: string[]; relevance?: number }[];
 };
+
+/** ComfyUI lifecycle (GET /api/ai/comfyui): CineForge starts ComfyUI itself and stops only what it started. */
+export type ComfyUIState = "starting" | "online" | "offline" | "failed";
+export interface ComfyUIStatus {
+  state: ComfyUIState; managed: boolean; detail: string | null; error: string | null; log_tail?: string | null;
+  version?: string | null; pid?: number | null; url: string; port: number; auto_start: boolean;
+  startup_timeout_seconds: number; comfyui_dir: string | null; python: string | null; python_source: string;
+  startup_seconds?: number; log: string;
+}

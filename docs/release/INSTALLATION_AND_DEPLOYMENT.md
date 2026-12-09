@@ -95,7 +95,9 @@ Settings → Storage locations shows every folder, its free space, and a warning
 Tested GPU: NVIDIA GeForce RTX 3060 12 GB. Image generation runs SDXL (Juggernaut XL) with IP-Adapter Plus and needs
 about 7 GB of VRAM; Maya 2 Native about 7.5 GB. Text, image/video and voice engines never share the GPU; the GPU
 coordinator switches between them and measures the release.
-CineForge never installs drivers, CUDA or PyTorch. ComfyUI brings its own runtime.
+CineForge never installs drivers, CUDA or PyTorch. ComfyUI brings its own runtime. CineForge starts and stops
+ComfyUI itself: in an installed or portable app choose the ComfyUI folder once in *Settings → Image engine*
+(see COMFYUI_LIFECYCLE.md).
 
 ## 6. Command-line reference (`backend\cineforge-backend.exe`)
 

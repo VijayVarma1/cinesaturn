@@ -312,9 +312,16 @@ def acquire(db: Session, engine: str, *, required_bytes: int = 0, sleep=time.sle
     if live == GPU_TEXT:
         r = _release_text(db, sleep, timeout)
     comfy = r["comfy"]
+    from app.ai import comfyui_runtime
+    if required_bytes and not comfy.get("online"):
+        if comfyui_runtime.ensure_ready():   # starting, or offline with auto-start on: wait for it
+            r = readings()
+            comfy = r["comfy"]
     if required_bytes and not comfy.get("online"):
         _set(db, GPU_IDLE, "ComfyUI is offline.", r)
-        raise GpuUnavailable("ComfyUI is not running. Start it and try again.", GPU_IDLE)
+        st = comfyui_runtime.status(check=False)
+        why = st.get("error") or "Start it (Settings -> Image engine) and try again."
+        raise GpuUnavailable(f"ComfyUI is not running. {why}", GPU_IDLE)
     if live == GPU_IMAGE:
         _set(db, GPU_IMAGE, "ComfyUI owns the GPU.", r)
         return r

@@ -1,4 +1,5 @@
 import type {
+  ComfyUIStatus,
   AIModel,
   AIProvider,
   AIRuntime,
@@ -436,6 +437,11 @@ export const api = {
   lfiRebuildPlan: (projectId: number) => request<unknown>(`/api/projects/${projectId}/lfi/plan/rebuild`, { method: "POST" }),
   lfiAudit: (projectId: number) => request<{ at: string; what: string; detail: string; by: string }[]>(`/api/projects/${projectId}/lfi/audit`),
   gpuState: () => request<GpuOwnership & { live: Record<string, unknown> }>("/api/ai/gpu"),
+  comfyuiStatus: () => request<ComfyUIStatus>("/api/ai/comfyui"),
+  comfyuiStart: () => request<ComfyUIStatus>("/api/ai/comfyui/start", { method: "POST" }),
+  comfyuiStop: () => request<{ stopped: boolean; reason?: string; status: ComfyUIStatus }>("/api/ai/comfyui/stop", { method: "POST" }),
+  comfyuiSettings: (body: { auto_start?: boolean; comfyui_dir?: string | null; python?: string | null; startup_timeout_seconds?: number }) =>
+    request<ComfyUIStatus>("/api/ai/comfyui/settings", { method: "PUT", body: JSON.stringify(body) }),
   gpuRelease: () => request<GpuOwnership>("/api/ai/gpu/release", { method: "POST" }),
   gpuRecover: () => request<GpuOwnership>("/api/ai/gpu/recover", { method: "POST" }),
   storyboardCsvUrl: (projectId: number, storyboardId: number) =>

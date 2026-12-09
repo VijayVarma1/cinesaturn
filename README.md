@@ -150,8 +150,10 @@ Open **Settings**:
   put it on PATH.
 - **Storage locations** — where data is kept (see section 19).
 - **Voice Studio → Model & Runtime** — set the voice runtime folder if you installed it.
-- Start Ollama and, for images and video, ComfyUI (`scripts\windows\start-comfyui.ps1` in a development checkout,
-  or your own ComfyUI on `127.0.0.1:8188`).
+- **Image engine (ComfyUI)** — CineForge starts ComfyUI automatically and stops it when it closes (only if it
+  started it; a ComfyUI you started yourself is reused and left running). In an installed or portable app choose the
+  ComfyUI folder once here. See [docs/release/COMFYUI_LIFECYCLE.md](docs/release/COMFYUI_LIFECYCLE.md).
+- Start Ollama (text and vision models).
 
 ## 18. Model installation
 Models are never inside the installer.

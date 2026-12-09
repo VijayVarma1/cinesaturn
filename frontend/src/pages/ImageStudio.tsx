@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Check, Cpu, Image as ImageIcon, LoaderCircle, RefreshCw, ShieldAlert, Sparkles, X } from "lucide-react";
 
 import { api, API_URL } from "../api/client";
+import { ComfyUIStatusBar } from "../components/ComfyUIStatus";
 import type { ImageState, Project } from "../types";
 
 type Props = {
@@ -107,10 +108,8 @@ export default function ImageStudio({ projects, projectsLoading, projectsError, 
 
           {!state ? <div className="cf-empty-state"><LoaderCircle className="cf-spinner" size={25} /></div> : (
             <div className="cf-dir-steps">
+              <ComfyUIStatusBar onOnline={() => { if (effectiveId !== null) void refresh(effectiveId); }} />
               <div className="cf-img-status">
-                <span className={`cf-brief-pill ${comfyOnline ? "complete" : "pending"}`}>
-                  ComfyUI {comfyOnline ? `online · ${state.comfyui.version ?? ""}` : "offline"}
-                </span>
                 <span className={`cf-brief-pill ${state.gpu.state === "recovery_required" ? "pending" : ""}`}>
                   <Cpu size={12} /> GPU: {state.gpu.state.replace("_", " ")}
                 </span>
@@ -119,10 +118,6 @@ export default function ImageStudio({ projects, projectsLoading, projectsError, 
               {state.gpu.state === "recovery_required" && (
                 <div className="cf-dir-notice small warn"><ShieldAlert size={16} />
                   <span>{state.gpu.detail} Use Settings → GPU → Recover once the cause is resolved.</span></div>
-              )}
-              {!comfyOnline && state.storyboard && (
-                <div className="cf-dir-notice small"><ShieldAlert size={16} />
-                  <span>Start ComfyUI (conda env cineforge-ai, <code>python main.py</code> in ai-engine\ComfyUI) to generate images.</span></div>
               )}
               {!state.storyboard ? (
                 <p className="cf-muted-note">Approve a storyboard in Storyboard Studio first.</p>
