@@ -94,7 +94,9 @@ on screen) and maintains canonical visual identities. Prompt assembly is pinned 
 its look.
 
 ## 9. AI Director and screenplay
-From the approved brief the Director proposes concepts and a stage-by-stage production plan. The screenplay engine
+From the approved brief the Director proposes concepts; each concept can be edited in full, improved with AI (the
+revision is a proposal you accept or reject), regenerated on its own, duplicated, compared with any earlier version
+and restored. You approve one exact version, and the stage-by-stage production plan is written from that version. The screenplay engine
 writes one scene per request with structured output, supports revision notes, and keeps every version.
 
 ## 10. Audio Studio

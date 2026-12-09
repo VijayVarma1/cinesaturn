@@ -114,7 +114,9 @@
             "Ollama must be running for the AI Director, screenplay and storyboard writing; Settings → Providers shows it Online.",
             "Then go to Workflow Library to choose the right workflow."
           ],
-          "example": ["For \"The Last Sunrise\" you need all four: Ollama (writing), ComfyUI (frames and clips), a voice engine (narration) and FFmpeg (rendering)."]
+          "example": [
+            "For \"The Last Sunrise\" you need all four: Ollama (writing), ComfyUI (frames and clips), a voice engine (narration) and FFmpeg (rendering)."
+          ]
         }
       ]
     },
@@ -183,7 +185,9 @@
             "\"Open\" opens a project's detail window. Active projects have a current stage; a finished project shows its final stage as done (100 %). Archived projects are read-only."
           ],
           "target": "nav-projects",
-          "example": ["Find \"The Last Sunrise\" (workflow Creative Storytelling, current stage Creative brief) and click Open."]
+          "example": [
+            "Find \"The Last Sunrise\" (workflow Creative Storytelling, current stage Creative brief) and click Open."
+          ]
         },
         {
           "title": "The project window: Pipeline",
@@ -229,9 +233,9 @@
       "id": "director",
       "nav": "ai-director",
       "number": 4,
-      "title": "AI Director — concept and production plan",
-      "minutes": 10,
-      "purpose": "Turn the approved brief into concept options, choose one, and approve a stage-by-stage production plan.",
+      "title": "AI Director — concepts, editing and the production plan",
+      "minutes": 14,
+      "purpose": "Turn the approved brief into concepts, make them yours (edit, improve with AI, regenerate, compare versions), approve one exact version, and approve the production plan made from it.",
       "steps": [
         {
           "title": "Open the AI Director",
@@ -249,22 +253,48 @@
             "Each concept shows its logline, structure, key scenes, visual style, the AI's own assessment of the fit with the brief, and risks and open questions.",
             "The workflow's rules are applied: Creative Storytelling asks for original stories, a simple arc, at most three main characters and content suited to the audience."
           ],
-          "example": ["Ask for 3 concepts. Direction: \"Keep it quiet and hopeful; most of the story is told by a narrator over images.\""],
+          "example": [
+            "Ask for 3 concepts. Direction: \"Keep it quiet and hopeful; most of the story is told by a narrator over images.\""
+          ],
           "target": "director-concepts"
         },
         {
-          "title": "Choose a concept",
+          "title": "Review and edit a concept",
           "body": [
-            "Read the options critically and click \"Select this concept\" on the one you want. This is your decision, not the AI's: an AI recommendation is only a proposal until a person selects and approves it.",
-            "If none fits, generate new concepts with a sharper direction. If the brief changes later, older concepts are marked stale and cannot be selected."
+            "Each concept card shows its current version (for example \"C1 · v2 · User-edited\") and the actions View, Edit, Improve with AI, Regenerate, Duplicate and Versions.",
+            "Edit opens a full-width editor for every field: title, short summary, the full narrative, tone, visual style, structure, key scenes, characters, risks and fit with the brief. Lists take one item per line.",
+            "\"Save as new version\" keeps the earlier versions; the original AI concept is always recoverable. If the concept changed since you opened the editor, the save is refused instead of overwriting."
+          ],
+          "example": [
+            "Open C1, rename it, rewrite the narrative in your own words, set the tone to quiet pride and warmth, and save: C1 becomes version 2 (User-edited)."
+          ],
+          "target": "director-concepts"
+        },
+        {
+          "title": "Improve with AI or regenerate one concept",
+          "body": [
+            "\"Improve with AI\" takes an instruction such as \"Make the ending more impactful\" or \"Rewrite the concept for a five-minute film\". The AI's answer arrives as a proposed version: nothing changes until you open Review, read the differences and accept or reject it. Rejected revisions stay in the history.",
+            "\"Regenerate\" replaces just that concept with a new AI version; the other concepts are untouched and the replaced one stays in its history. \"Duplicate\" starts a new concept (C4, C5…) from a version to try a variation."
+          ],
+          "example": [
+            "Ask the AI to make C1's ending more impactful, review the proposed version 3 and accept it. Regenerate C2 if you dislike it; C1 and C3 stay as they are."
           ]
+        },
+        {
+          "title": "Compare versions and approve one",
+          "body": [
+            "Versions lists every version with its number, date and time, source (AI-generated, User-edited, AI-refined, AI-regenerated, Restored, Duplicated), summary and status. Tick two to compare them word by word; Restore brings an older version back as a new version.",
+            "\"Select this concept (approve vN)\" approves that exact version. Only an approved version reaches the production plan; if you edit it afterwards, the card warns that the newer version is not approved and production keeps using the approved one until you approve again.",
+            "If none of the concepts fits, \"Generate new concepts\" with a sharper direction makes a new set. If the brief changes, the set becomes stale and read-only."
+          ],
+          "check": "The card shows \"Approved v3\" and the production plan section says it is for C1, approved version 3."
         },
         {
           "title": "Generate and approve the production plan",
           "body": [
-            "Click \"Generate plan\" (optionally with a direction). The plan lists scenes, characters, locations, audio direction, a stage-by-stage plan and risks.",
-            "Blocking problems must be fixed by regenerating; warnings can be acknowledged with the checkbox. Click \"Approve plan\".",
-            "Then, in the Pipeline, Submit the story stage for review and Approve it. Once approved, the direction is locked; reopen the stage to change it. Every generation is kept under History with its version."
+            "Click \"Generate plan\" (optionally with a direction). The plan is written from the approved version's full content — narrative, characters, key scenes, tone and visual direction — and records which version it was made from.",
+            "A plan made from another version is marked \"Not for the approved concept version\" and cannot be approved. Blocking problems must be fixed by regenerating; warnings can be acknowledged with the checkbox. Click \"Approve plan\".",
+            "Then, in the Pipeline, Submit the story stage for review and Approve it. Once approved, concepts and plan are locked; reopen the stage to change them. Every generation and version is kept."
           ],
           "check": "Story development shows Approved; Screenplay Studio shows the approved production plan."
         }
@@ -331,7 +361,9 @@
             "This is the Characters & locations stage: Start it in the Pipeline. When every identity is locked, click Mark complete (or use Production → Bring stages up to date)."
           ],
           "target": "storyboard-identities",
-          "example": ["Identities for the example: Mira (character), Cottage interior, Coastal path, Cliff top at dawn."]
+          "example": [
+            "Identities for the example: Mira (character), Cottage interior, Coastal path, Cliff top at dawn."
+          ]
         },
         {
           "title": "Reference images and locking",
@@ -348,7 +380,9 @@
             "Each shot carries an image-ready specification (the frozen prompt Image Studio uses). Downloads: \"Image specs (JSON)\" and \"Shot list (CSV)\"."
           ],
           "target": "storyboard-plan",
-          "example": ["Scene 3, shot 2: medium close-up, Mira's face lit by the first sun, slow push-in, 5 s."]
+          "example": [
+            "Scene 3, shot 2: medium close-up, Mira's face lit by the first sun, slow push-in, 5 s."
+          ]
         },
         {
           "title": "Approve the storyboard",
@@ -394,7 +428,9 @@
             "Generate again for shots whose frames are not right; earlier variants stay in the Asset Library.",
             "A failed job is shown on its shot with the error; most failures are ComfyUI offline, not enough GPU memory (another engine holds it), or a missing model file."
           ],
-          "example": ["For \"The Last Sunrise\", check that Mira looks the same in the cottage and on the cliff, and that the dawn light matches the brief's cinematic realism."],
+          "example": [
+            "For \"The Last Sunrise\", check that Mira looks the same in the cottage and on the cliff, and that the dawn light matches the brief's cinematic realism."
+          ],
           "check": "Every shot has an approved frame; the Image generation stage can be completed."
         }
       ]
@@ -422,7 +458,9 @@
             "Choose the project and click \"Animate n shot(s)\", or tick selected shots. Each shot has a Motion description you can edit before generating.",
             "Each clip takes several minutes on the GPU (about 4–6 min on an RTX 3060); text and image work wait meanwhile. Queue a batch and come back later."
           ],
-          "example": ["Animate only the cliff-top sunrise shots (waves, wind in Mira's hair). Keep the cottage scenes as stills."],
+          "example": [
+            "Animate only the cliff-top sunrise shots (waves, wind in Mira's hair). Keep the cottage scenes as stills."
+          ],
           "target": "video-animate"
         },
         {
@@ -458,7 +496,9 @@
             "If you want a studio voice (for example your own narrator voice), prepare it in Voice Studio first (next lesson) and come back."
           ],
           "target": "audio-voices",
-          "example": ["NARRATOR → voice-studio, profile \"Narrator\"; MIRA → a female SAPI or Piper voice, or a second authorised profile."]
+          "example": [
+            "NARRATOR → voice-studio, profile \"Narrator\"; MIRA → a female SAPI or Piper voice, or a second authorised profile."
+          ]
         },
         {
           "title": "Speech lines from the screenplay",
@@ -473,7 +513,9 @@
             "Under \"Music, ambience & effects\", choose a file, its category and the licence basis, and record its source. Import only audio you have the right to use; the licence is stored with the file and cannot be skipped.",
             "Approve the imports you want to use."
           ],
-          "example": ["Import a self-composed or licensed light orchestral piece as Music; a sea-and-wind ambience as Ambience."]
+          "example": [
+            "Import a self-composed or licensed light orchestral piece as Music; a sea-and-wind ambience as Ambience."
+          ]
         },
         {
           "title": "The mix (after the timeline exists)",
@@ -509,7 +551,9 @@
             "Click \"Record consent\": who agreed, what they agreed to (cloning, generation), which languages and uses. Uploading a recording alone never counts as consent; without an active consent, preparing a reference and generating are refused.",
             "\"Revoke\" ends the consent at once and blocks the voice; every consent, block, generation, export and deletion is logged (without audio or text)."
           ],
-          "example": ["Profile \"Narrator\" for your own voice, speaker: you, language English, consent recorded by you for cloning and generation in English."]
+          "example": [
+            "Profile \"Narrator\" for your own voice, speaker: you, language English, consent recorded by you for cloning and generation in English."
+          ]
         },
         {
           "title": "Quick clone or guided training",
@@ -533,7 +577,9 @@
             "The Audio Library lists every result: play, rename, Export (WAV or MP3 to a folder you choose) or \"Save to project\" to make it a project audio asset.",
             "For the film itself, the simplest path is to select the profile as the NARRATOR's voice in Audio Studio; the screenplay's narration lines are then spoken in that voice."
           ],
-          "example": ["Generate a test paragraph of Mira's narration, listen, then set NARRATOR → voice-studio / Narrator in Audio Studio."],
+          "example": [
+            "Generate a test paragraph of Mira's narration, listen, then set NARRATOR → voice-studio / Narrator in Audio Studio."
+          ],
           "check": "Narration takes in Audio Studio are made with the Voice Studio profile."
         }
       ]
@@ -604,7 +650,9 @@
             "Images, video clips, speech takes and imported audio of a project all appear here; Voice Studio results become project assets when you save them to a project or use a studio voice in Audio Studio."
           ],
           "target": "nav-assets",
-          "example": ["Choose \"The Last Sunrise\" to see its frames, sunrise clips and narration takes."]
+          "example": [
+            "Choose \"The Last Sunrise\" to see its frames, sunrise clips and narration takes."
+          ]
         },
         {
           "title": "Provenance and integrity",
@@ -654,7 +702,9 @@
             "A project is complete when every stage, including Quality review and Render & export, is approved or completed (progress 100 %)."
           ],
           "target": "production-export",
-          "example": ["Export \"The Last Sunrise\" package as your archive copy and keep the MP4 for viewing."],
+          "example": [
+            "Export \"The Last Sunrise\" package as your archive copy and keep the MP4 for viewing."
+          ],
           "check": "Progress 100 %; the film and the package are on your disk."
         }
       ]
@@ -743,37 +793,197 @@
     }
   ],
   "workflow_guidance": {
-    "ai_filmmaking": {"choose": "Original fiction with a protagonist, conflict and a distinctive look; dialogue-driven or cinematic films.", "special": "Small cast (usually at most four main characters); no real people or existing franchises.", "output": "A finished short film."},
-    "corporate_films": {"choose": "Company overviews, leadership messages, culture, change and recruitment.", "special": "Key messaging stage; only the approved key messages and facts; no real executives depicted; subtitles required.", "output": "A professional internal or external company film."},
-    "creative_storytelling": {"choose": "Narrated original stories: fables, fairy tales, bedtime and short stories, myths retold, poem films.", "special": "Original or public-domain stories; content suited to the audience; at most three main characters; narrator-led.", "output": "A narrated story film over illustrated or animated scenes."},
-    "documentaries": {"choose": "Factual films that answer a question using listed sources.", "special": "Only facts the sources support; no invented quotes; AI imagery labelled as illustration; subtitles required.", "output": "A sourced factual film."},
-    "education_training": {"choose": "Instruction with explicit learning objectives and knowledge checks.", "special": "Learning design stage; only approved source material; plain language; subtitles burned in.", "output": "A training film with recaps and knowledge checks."},
-    "industrial_safety_lfi": {"choose": "Learning From Incidents films from an incident investigation report.", "special": "Requires the report; extraction, discrepancy review and human evidence verification before any creative work; factual review; no blame of individuals.", "output": "An evidence-traceable safety learning film."},
-    "marketing_promotional": {"choose": "Campaign and social films with one message and a call to action.", "special": "Key messaging; only approved claims; mandatory disclaimers on screen; vertical 9:16 and burned subtitles by default.", "output": "A short campaign film."},
-    "product_explainer": {"choose": "Explaining a product's features and benefits.", "special": "Needs product images; only features and claims in the brief; problem → product → features → benefits → call to action.", "output": "A short explainer in the brand's identity."}
+    "ai_filmmaking": {
+      "choose": "Original fiction with a protagonist, conflict and a distinctive look; dialogue-driven or cinematic films.",
+      "special": "Small cast (usually at most four main characters); no real people or existing franchises.",
+      "output": "A finished short film."
+    },
+    "corporate_films": {
+      "choose": "Company overviews, leadership messages, culture, change and recruitment.",
+      "special": "Key messaging stage; only the approved key messages and facts; no real executives depicted; subtitles required.",
+      "output": "A professional internal or external company film."
+    },
+    "creative_storytelling": {
+      "choose": "Narrated original stories: fables, fairy tales, bedtime and short stories, myths retold, poem films.",
+      "special": "Original or public-domain stories; content suited to the audience; at most three main characters; narrator-led.",
+      "output": "A narrated story film over illustrated or animated scenes."
+    },
+    "documentaries": {
+      "choose": "Factual films that answer a question using listed sources.",
+      "special": "Only facts the sources support; no invented quotes; AI imagery labelled as illustration; subtitles required.",
+      "output": "A sourced factual film."
+    },
+    "education_training": {
+      "choose": "Instruction with explicit learning objectives and knowledge checks.",
+      "special": "Learning design stage; only approved source material; plain language; subtitles burned in.",
+      "output": "A training film with recaps and knowledge checks."
+    },
+    "industrial_safety_lfi": {
+      "choose": "Learning From Incidents films from an incident investigation report.",
+      "special": "Requires the report; extraction, discrepancy review and human evidence verification before any creative work; factual review; no blame of individuals.",
+      "output": "An evidence-traceable safety learning film."
+    },
+    "marketing_promotional": {
+      "choose": "Campaign and social films with one message and a call to action.",
+      "special": "Key messaging; only approved claims; mandatory disclaimers on screen; vertical 9:16 and burned subtitles by default.",
+      "output": "A short campaign film."
+    },
+    "product_explainer": {
+      "choose": "Explaining a product's features and benefits.",
+      "special": "Needs product images; only features and claims in the brief; problem → product → features → benefits → call to action.",
+      "output": "A short explainer in the brand's identity."
+    }
   },
   "faq": [
-    {"q": "How do I create a project?", "lesson": "workflows", "step": 3, "keywords": "new project start create workflow"},
-    {"q": "Which workflow should I choose?", "lesson": "workflows", "step": 2, "keywords": "workflow choose compare documentary training marketing explainer lfi"},
-    {"q": "How do I fill in and approve the creative brief?", "lesson": "projects", "step": 2, "keywords": "brief approve pipeline submit review"},
-    {"q": "What do the Pipeline buttons mean?", "lesson": "projects", "step": 1, "keywords": "pipeline stage start submit approve reopen skip mark complete"},
-    {"q": "Why is the AI Director empty or locked?", "lesson": "director", "step": 0, "keywords": "director brief approved locked concept"},
-    {"q": "How do I approve a storyboard?", "lesson": "storyboard", "step": 3, "keywords": "storyboard approve shots"},
-    {"q": "Why is Image Studio unavailable?", "lesson": "images", "step": 0, "keywords": "image studio unavailable comfyui offline failed gpu storyboard"},
-    {"q": "How do I generate images?", "lesson": "images", "step": 1, "keywords": "generate images frames missing"},
-    {"q": "How do I generate a video?", "lesson": "video", "step": 1, "keywords": "video animate clip motion"},
-    {"q": "How do I make a character speak (lip sync)?", "lesson": "video", "step": 2, "keywords": "lip sync speak dialogue"},
-    {"q": "How do I clone my voice?", "lesson": "voice", "step": 2, "keywords": "clone voice record consent reference"},
-    {"q": "Which languages can Voice Studio speak?", "lesson": "voice", "step": 3, "keywords": "language hindi gujarati english voice"},
-    {"q": "How do I add music?", "lesson": "audio", "step": 2, "keywords": "music import licence effects ambience"},
-    {"q": "Why can't I generate the audio mix?", "lesson": "audio", "step": 3, "keywords": "mix timeline audio generate"},
-    {"q": "How do I render a film?", "lesson": "editing", "step": 3, "keywords": "render final film mp4 export"},
-    {"q": "How do I download the finished film?", "lesson": "editing", "step": 4, "keywords": "download mp4 export film"},
-    {"q": "Where are my generated files stored?", "lesson": "settings", "step": 2, "keywords": "files stored folder storage data location"},
-    {"q": "How do I back up my projects?", "lesson": "settings", "step": 4, "keywords": "backup restore verify"},
-    {"q": "How do I archive or duplicate a project?", "lesson": "production", "step": 2, "keywords": "archive duplicate restore"},
-    {"q": "What does GPU recovery required mean?", "lesson": "images", "step": 0, "keywords": "gpu recovery required recover memory"},
-    {"q": "Why is FFmpeg unavailable?", "lesson": "settings", "step": 3, "keywords": "ffmpeg renderer unavailable"},
-    {"q": "How do I check where an image came from?", "lesson": "assets", "step": 1, "keywords": "provenance prompt seed asset integrity"}
+    {
+      "q": "How do I create a project?",
+      "lesson": "workflows",
+      "step": 3,
+      "keywords": "new project start create workflow"
+    },
+    {
+      "q": "Which workflow should I choose?",
+      "lesson": "workflows",
+      "step": 2,
+      "keywords": "workflow choose compare documentary training marketing explainer lfi"
+    },
+    {
+      "q": "How do I fill in and approve the creative brief?",
+      "lesson": "projects",
+      "step": 2,
+      "keywords": "brief approve pipeline submit review"
+    },
+    {
+      "q": "What do the Pipeline buttons mean?",
+      "lesson": "projects",
+      "step": 1,
+      "keywords": "pipeline stage start submit approve reopen skip mark complete"
+    },
+    {
+      "q": "Why is the AI Director empty or locked?",
+      "lesson": "director",
+      "step": 0,
+      "keywords": "director brief approved locked concept"
+    },
+    {
+      "q": "How do I edit an AI concept?",
+      "lesson": "director",
+      "step": 2,
+      "keywords": "edit concept narrative title tone version"
+    },
+    {
+      "q": "How do I ask the AI to improve a concept?",
+      "lesson": "director",
+      "step": 3,
+      "keywords": "improve refine ai concept revision accept reject regenerate"
+    },
+    {
+      "q": "How do I compare concept versions?",
+      "lesson": "director",
+      "step": 4,
+      "keywords": "compare versions history restore approve concept"
+    },
+    {
+      "q": "How do I approve a storyboard?",
+      "lesson": "storyboard",
+      "step": 3,
+      "keywords": "storyboard approve shots"
+    },
+    {
+      "q": "Why is Image Studio unavailable?",
+      "lesson": "images",
+      "step": 0,
+      "keywords": "image studio unavailable comfyui offline failed gpu storyboard"
+    },
+    {
+      "q": "How do I generate images?",
+      "lesson": "images",
+      "step": 1,
+      "keywords": "generate images frames missing"
+    },
+    {
+      "q": "How do I generate a video?",
+      "lesson": "video",
+      "step": 1,
+      "keywords": "video animate clip motion"
+    },
+    {
+      "q": "How do I make a character speak (lip sync)?",
+      "lesson": "video",
+      "step": 2,
+      "keywords": "lip sync speak dialogue"
+    },
+    {
+      "q": "How do I clone my voice?",
+      "lesson": "voice",
+      "step": 2,
+      "keywords": "clone voice record consent reference"
+    },
+    {
+      "q": "Which languages can Voice Studio speak?",
+      "lesson": "voice",
+      "step": 3,
+      "keywords": "language hindi gujarati english voice"
+    },
+    {
+      "q": "How do I add music?",
+      "lesson": "audio",
+      "step": 2,
+      "keywords": "music import licence effects ambience"
+    },
+    {
+      "q": "Why can't I generate the audio mix?",
+      "lesson": "audio",
+      "step": 3,
+      "keywords": "mix timeline audio generate"
+    },
+    {
+      "q": "How do I render a film?",
+      "lesson": "editing",
+      "step": 3,
+      "keywords": "render final film mp4 export"
+    },
+    {
+      "q": "How do I download the finished film?",
+      "lesson": "editing",
+      "step": 4,
+      "keywords": "download mp4 export film"
+    },
+    {
+      "q": "Where are my generated files stored?",
+      "lesson": "settings",
+      "step": 2,
+      "keywords": "files stored folder storage data location"
+    },
+    {
+      "q": "How do I back up my projects?",
+      "lesson": "settings",
+      "step": 4,
+      "keywords": "backup restore verify"
+    },
+    {
+      "q": "How do I archive or duplicate a project?",
+      "lesson": "production",
+      "step": 2,
+      "keywords": "archive duplicate restore"
+    },
+    {
+      "q": "What does GPU recovery required mean?",
+      "lesson": "images",
+      "step": 0,
+      "keywords": "gpu recovery required recover memory"
+    },
+    {
+      "q": "Why is FFmpeg unavailable?",
+      "lesson": "settings",
+      "step": 3,
+      "keywords": "ffmpeg renderer unavailable"
+    },
+    {
+      "q": "How do I check where an image came from?",
+      "lesson": "assets",
+      "step": 1,
+      "keywords": "provenance prompt seed asset integrity"
+    }
   ]
 }

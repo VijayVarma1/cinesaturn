@@ -28,7 +28,7 @@ on changed work.
 |---|---|---|---|---|
 | 1 | Workflow Library | Choose Creative Storytelling → *Start project*; title "The Last Sunrise" | — | — |
 | 2 | My Projects → project → Creative brief | Fill the brief, *Save new version* | project | Pipeline: Creative brief → *Submit for review* → *Approve* (gate) |
-| 3 | AI Director | *Generate concepts* → *Select this concept* → *Generate plan* → *Approve plan* | approved brief | Pipeline: Story development (gate) |
+| 3 | AI Director | *Generate concepts* → review → *Edit* / *Improve with AI* (accept or reject the proposal) / *Regenerate* one concept → compare *Versions* → *Select this concept (approve vN)* → *Generate plan* (made from that exact version) → *Approve plan* | approved brief | the exact concept version; Pipeline: Story development (gate) |
 | 4 | Screenplay Studio | *Write screenplay*, revise, *Approve screenplay* | approved plan | Pipeline: Screenplay (gate) |
 | 5 | Storyboards | *Propose identities*, references, lock; *Plan shots*; *Approve storyboard* | approved plan (identities), approved screenplay (shots) | Characters & locations: *Mark complete* once every identity is locked; Pipeline: Storyboard & shot plan (gate) |
 | 6 | Image Studio | *Generate n missing*; approve one frame per shot | approved storyboard, ComfyUI online, GPU Production Mode | per image; Image generation stage |

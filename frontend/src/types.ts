@@ -205,6 +205,47 @@ export type DirectorConcept = {
   key_scenes: string[];
   brief_alignment: { brief_field: string; how_addressed: string }[];
   risks: string[];
+  characters?: ConceptCharacter[];
+  /** Present on the approved concept: which exact version was approved. */
+  version?: number;
+  version_id?: number | null;
+};
+
+export type ConceptCharacter = { name: string; description: string };
+
+/** The editable fields of a concept (a version's content). */
+export type ConceptContent = Omit<DirectorConcept, "id" | "version" | "version_id">;
+
+export type ConceptVersionSource =
+  | "ai_generated" | "user_edited" | "ai_refined" | "ai_regenerated" | "duplicated" | "restored";
+
+export type ConceptVersion = {
+  id: number;
+  concept_id: string;
+  version: number;
+  source: ConceptVersionSource;
+  status: "proposed" | "saved" | "rejected";
+  summary: string;
+  instruction: string;
+  based_on_version_id: number | null;
+  model_id: string | null;
+  created_at: string;
+  saved_at: string | null;
+  decided_at: string | null;
+  approved_at: string | null;
+  /** This version is the one approved for production. */
+  approved: boolean;
+  /** This version is the concept's current (most recently saved) version. */
+  current: boolean;
+  content: ConceptContent;
+};
+
+export type ConceptItem = {
+  concept_id: string;
+  current: ConceptVersion | null;
+  proposal: ConceptVersion | null;
+  approved_version_id: number | null;
+  versions: ConceptVersion[];
 };
 
 export type PlanContent = {
@@ -226,7 +267,7 @@ export type PlanContent = {
   stage_plan: { stage_key: string; objective: string; deliverables: string[] }[];
   audio: { narration_style: string; music_direction: string };
   risks: string[];
-  concept: { id: string; title: string; logline: string };
+  concept: { id: string; title: string; logline: string; version?: number; version_id?: number | null };
   validation: { errors?: string[]; warnings: string[]; scene_total_seconds: number; target_seconds: number | null };
   approval?: { warnings_acknowledged: string[]; acknowledged_at: string | null };
 };
@@ -261,6 +302,9 @@ export type DirectorState = {
   last_job: GenerationJob | null;
   concepts: DirectorOutput<{ concepts: DirectorConcept[] }> | null;
   selected: { output_id: number; concept: DirectorConcept } | null;
+  /** Every concept of the latest set with its versions (current, pending AI proposal, approved, history). */
+  concept_versions?: ConceptItem[];
+  active_concept_job?: { job_id: string; kind: string | null; concept_id: string | null; status: string } | null;
   plan: DirectorOutput<PlanContent> | null;
   approved_plan_id: number | null;
   history: {

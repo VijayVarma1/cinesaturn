@@ -92,7 +92,7 @@ nomic-embed-text. Locality is enforced: a `local` provider must use a loopback a
 `allow_remote_providers` and are refused in offline mode.
 
 ## 5. Database
-SQLite through SQLAlchemy 2; schema owned by Alembic migrations `0001`–`0014` (additive only). The desktop service
+SQLite through SQLAlchemy 2; schema owned by Alembic migrations `0001`–`0015` (additive only). The desktop service
 upgrades a database only through the safe procedure in `app/core/migrations.py`: free-space check → verified backup →
 marker → migrate → validate (revision, integrity, row counts) → automatic restore on failure; an upgrade report is
 written. A new storage root starts with an empty database created by the same migrations.
@@ -110,6 +110,7 @@ written. A new storage root starts with an empty database created by the same mi
 | 0010 | `lfi_evidence`, `lfi_discrepancies`, `lfi_outputs` |
 | 0013 | `document_chunks` + FTS5 index `document_chunks_fts` |
 | 0014 | `voice_studio_profiles`, `_consents`, `_recordings`, `_references`, `_profile_versions`, `_assets`, `_audit` |
+| 0015 | `director_concept_versions` + `director_outputs.selected_concept_version_id` (existing concepts backfilled as version 1) |
 
 ## 6. Workflow registry
 `app/workflows/definitions/*.json` defines eight workflows (id, name, category, brief fields, required inputs,
@@ -129,6 +130,17 @@ replaces story development with a learning narrative, and adds a factual review 
 ## 7. AI Director
 `app/director/` — from the approved brief, structured-output requests produce concept options and a stage-by-stage
 production plan (`director_outputs`, versioned). The workflow definition sets the director's genre and emphasis.
+
+Concepts are edited as immutable versions (`app/director/concepts.py`, table `director_concept_versions`). The concept
+set keeps the model's original output untouched; each concept starts as version 1 (`ai_generated`). Saving an edit adds
+a `user_edited` version (refused if the concept changed since the editor opened); *Improve with AI* adds a `proposed`
+`ai_refined` version that a person accepts (it becomes current) or rejects (kept, `rejected`); *Regenerate* adds an
+`ai_regenerated` version to one concept only; *Restore* and *Duplicate* copy a version. The current version is the
+most recently saved one. Approving stores the exact version (`selected_concept_version_id`); `selected_concept()`
+returns that version's content to every consumer (plan, screenplay, storyboard, stage conditions). The plan request
+carries the whole approved version and the plan records `concept.version_id`; a plan made from any other version is
+neither current nor approvable. Traceability: brief version → concept set → concept versions (`based_on_version_id`,
+source, instruction, model) → approved version → plan.
 
 ## 8. Screenplay engine
 `app/screenplay/` — one scene per request (bounded JSON), revision with notes, every change a new version; a failed

@@ -14,9 +14,13 @@ First stop for any engine problem: **Settings → Diagnostics** (engines, GPU, d
 |---|---|---|---|
 | A Pipeline stage has no *Start* button | Earlier stages are not finished (approved, completed or skipped) | Finish the earlier stages in order | 3.2 |
 | AI Director: "Complete the brief and approve the Creative brief stage first" | The brief is not approved | Creative brief tab → *Save new version*; Pipeline → *Submit for review* → *Approve* | 3.3 |
-| AI Director buttons are locked | The story stage is in review or approved | Reopen the stage in the Pipeline to change direction | 4.4 |
-| Concept cannot be selected (stale) | The brief changed after the concept was made | *Generate new concepts* | 4.3 |
-| Screenplay Studio cannot write | No approved production plan | AI Director → *Approve plan* | 4.4 |
+| AI Director buttons are locked | The story stage is in review or approved | Reopen the stage in the Pipeline to change direction | 4.6 |
+| Concept cannot be selected or edited (stale) | The brief changed after the concepts were made | *Generate new concepts* | 4.5 |
+| "Accept or reject the pending AI revision of this concept first" | An *Improve with AI* proposal is waiting | Open *Review* on the card; accept or reject it | 4.4 |
+| "… changed since you opened it" when saving an edit | The concept got a newer version meanwhile (another save, an accepted revision, a regeneration) | Copy your text, reopen *Edit* and apply it again — nothing was overwritten | 4.3 |
+| Card says "Approved: vN. The current vM is newer and not approved" | You edited the concept after approving it | Production keeps using vN; approve vM if you want the change, then generate a new plan | 4.5 |
+| Plan shows "Not for the approved concept version" | The plan was made from another version | *Generate plan* again for the approved version | 4.6 |
+| Screenplay Studio cannot write | No approved production plan | AI Director → *Approve plan* | 4.6 |
 | Storyboards: shot planning disabled | Screenplay not approved, or identities not proposed/locked | Approve the screenplay; lock every identity | 6.1–6.3 |
 | Image Studio: "Approve a storyboard in Storyboard Studio first" | No approved storyboard | Storyboards → *Approve storyboard* | 6.4 |
 | Image Studio: "ComfyUI: Starting" | CineForge is starting ComfyUI (can take a few minutes the first time) | Wait; other studios keep working | 7.1 |

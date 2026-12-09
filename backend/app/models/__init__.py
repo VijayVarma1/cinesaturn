@@ -3,7 +3,7 @@ from app.models.production import ProjectStage
 from app.models.brief import ProjectBrief
 from app.models.document import DocumentChunk, ProjectDocument
 from app.models.ai_job import GenerationJob
-from app.models.director import DirectorOutput
+from app.models.director import DirectorConceptVersion, DirectorOutput
 from app.models.screenplay import Screenplay, ScreenplayScene
 from app.models.storyboard import Storyboard, StoryboardScene, VisualIdentity
 from app.models.gpu_asset import Asset, GpuState
@@ -13,4 +13,4 @@ from app.models.lfi import Discrepancy, EvidenceItem, LfiOutput
 from app.models.voice_studio import (VoiceStudioAsset, VoiceStudioAudit, VoiceStudioConsent, VoiceStudioProfile,
                                      VoiceStudioProfileVersion, VoiceStudioRecording, VoiceStudioReference)
 
-__all__ = ["Project", "ProjectStage", "ProjectBrief", "ProjectDocument", "DocumentChunk", "GenerationJob", "DirectorOutput", "Screenplay", "ScreenplayScene", "Storyboard", "StoryboardScene", "VisualIdentity", "Asset", "GpuState", "Timeline", "RenderJob", "AudioMix", "VoiceProfile", "DialogueAssignment", "EvidenceItem", "Discrepancy", "LfiOutput", "VoiceStudioProfile", "VoiceStudioConsent", "VoiceStudioRecording", "VoiceStudioReference", "VoiceStudioProfileVersion", "VoiceStudioAsset", "VoiceStudioAudit"]
+__all__ = ["Project", "ProjectStage", "ProjectBrief", "ProjectDocument", "DocumentChunk", "GenerationJob", "DirectorOutput", "DirectorConceptVersion", "Screenplay", "ScreenplayScene", "Storyboard", "StoryboardScene", "VisualIdentity", "Asset", "GpuState", "Timeline", "RenderJob", "AudioMix", "VoiceProfile", "DialogueAssignment", "EvidenceItem", "Discrepancy", "LfiOutput", "VoiceStudioProfile", "VoiceStudioConsent", "VoiceStudioRecording", "VoiceStudioReference", "VoiceStudioProfileVersion", "VoiceStudioAsset", "VoiceStudioAudit"]

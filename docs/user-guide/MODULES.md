@@ -2,7 +2,7 @@
 
 <!-- Generated from frontend/src/tutorial/content.json by scripts/release/export_tutorial_docs.py. Do not edit by hand. -->
 
-This is the written form of the in-app **Help & Tutorial** (the *Tutorial* button at the top right of every screen). Both come from the same lesson registry, so they always match. 16 lessons, about 147 minutes.
+This is the written form of the in-app **Help & Tutorial** (the *Tutorial* button at the top right of every screen). Both come from the same lesson registry, so they always match. 16 lessons, about 151 minutes.
 
 ## The example project: The Last Sunrise
 
@@ -26,7 +26,7 @@ This is the written form of the in-app **Help & Tutorial** (the *Tutorial* butto
 1. [Dashboard](#lesson-1) — about 4 min
 2. [Workflow Library — choose the right workflow](#lesson-2) — about 8 min
 3. [My Projects — the project, its pipeline and its brief](#lesson-3) — about 10 min
-4. [AI Director — concept and production plan](#lesson-4) — about 10 min
+4. [AI Director — concepts, editing and the production plan](#lesson-4) — about 14 min
 5. [Screenplay Studio — scenes, narration and dialogue](#lesson-5) — about 10 min
 6. [Storyboards — visual identities and shot planning](#lesson-6) — about 12 min
 7. [Image Studio — frames for every shot](#lesson-7) — about 12 min
@@ -239,9 +239,9 @@ Archiving and duplicating are in Production ("Archive", "Duplicate setup"). Arch
 
 <a id="lesson-4"></a>
 
-## 4. AI Director — concept and production plan
+## 4. AI Director — concepts, editing and the production plan
 
-*About 10 minutes.* Turn the approved brief into concept options, choose one, and approve a stage-by-stage production plan.
+*About 14 minutes.* Turn the approved brief into concepts, make them yours (edit, improve with AI, regenerate, compare versions), approve one exact version, and approve the production plan made from it.
 
 ### 4.1 Open the AI Director
 
@@ -262,19 +262,43 @@ The workflow's rules are applied: Creative Storytelling asks for original storie
 > **In "The Last Sunrise":**
 > Ask for 3 concepts. Direction: "Keep it quiet and hopeful; most of the story is told by a narrator over images."
 
-### 4.3 Choose a concept
+### 4.3 Review and edit a concept
 
-Read the options critically and click "Select this concept" on the one you want. This is your decision, not the AI's: an AI recommendation is only a proposal until a person selects and approves it.
+Each concept card shows its current version (for example "C1 · v2 · User-edited") and the actions View, Edit, Improve with AI, Regenerate, Duplicate and Versions.
 
-If none fits, generate new concepts with a sharper direction. If the brief changes later, older concepts are marked stale and cannot be selected.
+Edit opens a full-width editor for every field: title, short summary, the full narrative, tone, visual style, structure, key scenes, characters, risks and fit with the brief. Lists take one item per line.
 
-### 4.4 Generate and approve the production plan
+"Save as new version" keeps the earlier versions; the original AI concept is always recoverable. If the concept changed since you opened the editor, the save is refused instead of overwriting.
 
-Click "Generate plan" (optionally with a direction). The plan lists scenes, characters, locations, audio direction, a stage-by-stage plan and risks.
+> **In "The Last Sunrise":**
+> Open C1, rename it, rewrite the narrative in your own words, set the tone to quiet pride and warmth, and save: C1 becomes version 2 (User-edited).
 
-Blocking problems must be fixed by regenerating; warnings can be acknowledged with the checkbox. Click "Approve plan".
+### 4.4 Improve with AI or regenerate one concept
 
-Then, in the Pipeline, Submit the story stage for review and Approve it. Once approved, the direction is locked; reopen the stage to change it. Every generation is kept under History with its version.
+"Improve with AI" takes an instruction such as "Make the ending more impactful" or "Rewrite the concept for a five-minute film". The AI's answer arrives as a proposed version: nothing changes until you open Review, read the differences and accept or reject it. Rejected revisions stay in the history.
+
+"Regenerate" replaces just that concept with a new AI version; the other concepts are untouched and the replaced one stays in its history. "Duplicate" starts a new concept (C4, C5…) from a version to try a variation.
+
+> **In "The Last Sunrise":**
+> Ask the AI to make C1's ending more impactful, review the proposed version 3 and accept it. Regenerate C2 if you dislike it; C1 and C3 stay as they are.
+
+### 4.5 Compare versions and approve one
+
+Versions lists every version with its number, date and time, source (AI-generated, User-edited, AI-refined, AI-regenerated, Restored, Duplicated), summary and status. Tick two to compare them word by word; Restore brings an older version back as a new version.
+
+"Select this concept (approve vN)" approves that exact version. Only an approved version reaches the production plan; if you edit it afterwards, the card warns that the newer version is not approved and production keeps using the approved one until you approve again.
+
+If none of the concepts fits, "Generate new concepts" with a sharper direction makes a new set. If the brief changes, the set becomes stale and read-only.
+
+**You should see:** The card shows "Approved v3" and the production plan section says it is for C1, approved version 3.
+
+### 4.6 Generate and approve the production plan
+
+Click "Generate plan" (optionally with a direction). The plan is written from the approved version's full content — narrative, characters, key scenes, tone and visual direction — and records which version it was made from.
+
+A plan made from another version is marked "Not for the approved concept version" and cannot be approved. Blocking problems must be fixed by regenerating; warnings can be acknowledged with the checkbox. Click "Approve plan".
+
+Then, in the Pipeline, Submit the story stage for review and Approve it. Once approved, concepts and plan are locked; reopen the stage to change them. Every generation and version is kept.
 
 **You should see:** Story development shows Approved; Screenplay Studio shows the approved production plan.
 
@@ -699,7 +723,10 @@ The same path produces a film in any of the eight workflows; only the brief, rul
 - **Which workflow should I choose?** → lesson 2.3, [Workflow Library — choose the right workflow — Why the choice matters](#lesson-2)
 - **How do I fill in and approve the creative brief?** → lesson 3.3, [My Projects — the project, its pipeline and its brief — Write the Creative brief](#lesson-3)
 - **What do the Pipeline buttons mean?** → lesson 3.2, [My Projects — the project, its pipeline and its brief — The project window: Pipeline](#lesson-3)
-- **Why is the AI Director empty or locked?** → lesson 4.1, [AI Director — concept and production plan — Open the AI Director](#lesson-4)
+- **Why is the AI Director empty or locked?** → lesson 4.1, [AI Director — concepts, editing and the production plan — Open the AI Director](#lesson-4)
+- **How do I edit an AI concept?** → lesson 4.3, [AI Director — concepts, editing and the production plan — Review and edit a concept](#lesson-4)
+- **How do I ask the AI to improve a concept?** → lesson 4.4, [AI Director — concepts, editing and the production plan — Improve with AI or regenerate one concept](#lesson-4)
+- **How do I compare concept versions?** → lesson 4.5, [AI Director — concepts, editing and the production plan — Compare versions and approve one](#lesson-4)
 - **How do I approve a storyboard?** → lesson 6.4, [Storyboards — visual identities and shot planning — Approve the storyboard](#lesson-6)
 - **Why is Image Studio unavailable?** → lesson 7.1, [Image Studio — frames for every shot — ComfyUI starts by itself](#lesson-7)
 - **How do I generate images?** → lesson 7.2, [Image Studio — frames for every shot — Generate frames](#lesson-7)

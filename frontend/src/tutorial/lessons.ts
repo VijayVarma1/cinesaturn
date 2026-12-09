@@ -84,7 +84,7 @@ export const NAV_LABELS: Record<string, string> = {
 export const LIFECYCLE: { page: string | null; label: string; note: string }[] = [
   { page: "workflows", label: "Workflow Library", note: "Choose the workflow; start the project" },
   { page: "projects", label: "My Projects", note: "Pipeline and approved creative brief" },
-  { page: "ai-director", label: "AI Director", note: "Concept selected, production plan approved" },
+  { page: "ai-director", label: "AI Director", note: "Concepts edited and refined; one version approved; plan approved" },
   { page: "screenplay", label: "Screenplay Studio", note: "Screenplay approved" },
   { page: "storyboard", label: "Storyboards", note: "Identities locked, storyboard approved" },
   { page: "images", label: "Image Studio", note: "One approved frame per shot" },

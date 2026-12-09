@@ -15,7 +15,20 @@ import {
 } from "lucide-react";
 
 import { api } from "./api/client";
-import type { DirectorConcept, DirectorState, GenerationJob, Project } from "./types";
+import "./styles/concepts.css";
+import {
+  ConceptCard,
+  ConceptEditor,
+  ConceptViewer,
+  ProposalReview,
+  RefinePanel,
+  VersionHistory,
+} from "./director/ConceptPanels";
+import type { ConceptVersion, DirectorState, GenerationJob, Project } from "./types";
+
+type ConceptPanel =
+  | { kind: "view"; version: ConceptVersion }
+  | { kind: "edit" | "refine" | "review" | "history"; conceptId: string };
 
 type Props = {
   projects: Project[];
@@ -65,61 +78,6 @@ function Elapsed({ since }: { since: string }) {
   return <>{seconds(Math.max(0, Math.round((now - new Date(since).getTime()) / 1000)))}</>;
 }
 
-function ConceptCard({
-  concept,
-  selected,
-  canSelect,
-  busy,
-  onSelect,
-}: {
-  concept: DirectorConcept;
-  selected: boolean;
-  canSelect: boolean;
-  busy: boolean;
-  onSelect: () => void;
-}) {
-  return (
-    <article className={`cf-concept ${selected ? "selected" : ""}`}>
-      <div className="cf-concept-top">
-        <span className="cf-concept-id">{concept.id}</span>
-        {selected && <span className="cf-brief-pill approved"><CheckCircle2 size={12} /> Selected</span>}
-      </div>
-      <h3>{concept.title}</h3>
-      <p className="cf-concept-logline">{concept.logline}</p>
-      <p>{concept.synopsis}</p>
-      <dl>
-        <dt>Tone</dt><dd>{concept.tone}</dd>
-        <dt>Visual style</dt><dd>{concept.visual_style}</dd>
-      </dl>
-      <h4>Structure</h4>
-      <ol>{concept.structure.map((beat, i) => <li key={i}>{beat}</li>)}</ol>
-      <h4>Key scenes</h4>
-      <ul>{concept.key_scenes.map((scene, i) => <li key={i}>{scene}</li>)}</ul>
-      {concept.brief_alignment.length > 0 && (
-        <>
-          <h4>Fit with the brief <small>(AI self-assessment)</small></h4>
-          <ul className="cf-alignment">
-            {concept.brief_alignment.map((a, i) => (
-              <li key={i}><strong>{a.brief_field}:</strong> {a.how_addressed}</li>
-            ))}
-          </ul>
-        </>
-      )}
-      {concept.risks.length > 0 && (
-        <>
-          <h4>Risks & open questions</h4>
-          <ul className="cf-risks">{concept.risks.map((r, i) => <li key={i}>{r}</li>)}</ul>
-        </>
-      )}
-      {canSelect && !selected && (
-        <button className="primary-button cf-concept-select" onClick={onSelect} disabled={busy}>
-          <CheckCircle2 size={16} /> Select this concept
-        </button>
-      )}
-    </article>
-  );
-}
-
 export default function AIDirector({ projects, projectsLoading, projectsError, onOpenProject, onCreateProject }: Props) {
   const activeProjects = useMemo(() => projects.filter((p) => !p.archived_at), [projects]);
   const [projectId, setProjectId] = useState<number | null>(null);
@@ -133,6 +91,8 @@ export default function AIDirector({ projects, projectsLoading, projectsError, o
   const [conceptDirection, setConceptDirection] = useState("");
   const [planDirection, setPlanDirection] = useState("");
   const [ackPlanId, setAckPlanId] = useState<number | null>(null);
+  const [panel, setPanel] = useState<ConceptPanel | null>(null);
+  const [panelError, setPanelError] = useState("");
   const timer = useRef<number | undefined>(undefined);
 
   const load = useCallback(async (id: number) => {
@@ -176,15 +136,42 @@ export default function AIDirector({ projects, projectsLoading, projectsError, o
     }
   }
 
+  /** Like act(), but keeps errors inside the open panel and closes the panel only on success. */
+  async function panelAct(action: () => Promise<unknown>, closeOnSuccess = true) {
+    if (effectiveId === null) return;
+    setBusy(true);
+    setPanelError("");
+    try {
+      await action();
+      await load(effectiveId);
+      if (closeOnSuccess) setPanel(null);
+    } catch (err) {
+      setPanelError(err instanceof Error ? err.message : "Action failed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const job = state?.last_job ?? null;
   const working = !!job && ACTIVE.includes(job.status);
   const canDirect = !!state && state.enabled && state.brief.approved && !state.locked && !working;
   const concepts = state?.concepts ?? null;
   const plan = state?.plan ?? null;
   const planContent = plan?.content ?? null;
+  const conceptItems = state?.concept_versions ?? [];
+  const conceptJob = state?.active_concept_job ?? null;
+  const canEditConcepts = canDirect && !!concepts && !concepts.stale && concepts.status !== "superseded";
+  const panelItem = panel && panel.kind !== "view" ? conceptItems.find((c) => c.concept_id === panel.conceptId) ?? null : null;
+  const selectedConcept = state?.selected?.concept ?? null;
+  const planVersionMatches = (() => {
+    if (!plan || !selectedConcept) return false;
+    const made = plan.content.concept;
+    if (made.version_id === undefined || made.version_id === null) return (selectedConcept.version ?? 1) === 1;
+    return made.version_id === selectedConcept.version_id;
+  })();
   const planIsCurrent =
     !!plan && !!state?.selected && plan.based_on_output_id === state.selected.output_id &&
-    plan.content.concept.id === state.selected.concept.id && plan.status !== "superseded";
+    plan.content.concept.id === state.selected.concept.id && plan.status !== "superseded" && planVersionMatches;
 
   return (
     <div className="ai-director">
@@ -272,7 +259,9 @@ export default function AIDirector({ projects, projectsLoading, projectsError, o
                     <>
                       <LoaderCircle className="cf-spinner" size={18} />
                       <span>
-                        {job.task === "creative_concept" ? "Developing concepts" : "Writing the production plan"} with{" "}
+                        {conceptJob?.kind === "concept_refine" ? `Revising ${conceptJob.concept_id} with AI`
+                          : conceptJob?.kind === "concept_regenerate" ? `Writing a replacement for ${conceptJob.concept_id}`
+                            : job.task === "creative_concept" ? "Developing concepts" : "Writing the production plan"} with{" "}
                         {job.model_id}… <Elapsed since={job.created_at} />
                         {job.status === "queued" && " (waiting for the GPU)"}
                       </span>
@@ -334,15 +323,28 @@ export default function AIDirector({ projects, projectsLoading, projectsError, o
                         <span>These concepts were made from brief version {concepts.brief_version}. The brief has changed since; generate new concepts.</span>
                       </div>
                     )}
+                    <p className="cf-muted-note">
+                      Review each concept, then edit it, improve it with AI, regenerate it or duplicate it. Every change
+                      is saved as a new version; approve the exact version that should go into the production plan.
+                    </p>
                     <div className="cf-concept-grid">
-                      {concepts.content.concepts.map((c) => (
+                      {conceptItems.map((item) => (
                         <ConceptCard
-                          key={c.id}
-                          concept={c}
-                          selected={state.selected?.output_id === concepts.id && state.selected.concept.id === c.id}
-                          canSelect={canDirect && !concepts.stale && concepts.status !== "superseded"}
+                          key={item.concept_id}
+                          item={item}
+                          canEdit={canEditConcepts}
+                          canApprove={canEditConcepts}
                           busy={busy}
-                          onSelect={() => act(() => api.selectConcept(effectiveId!, concepts.id, c.id))}
+                          working={conceptJob?.concept_id === item.concept_id
+                            ? (conceptJob.kind === "concept_refine" ? "refine" : "regenerate") : null}
+                          onView={() => item.current && setPanel({ kind: "view", version: item.current })}
+                          onEdit={() => { setPanelError(""); setPanel({ kind: "edit", conceptId: item.concept_id }); }}
+                          onRefine={() => { setPanelError(""); setPanel({ kind: "refine", conceptId: item.concept_id }); }}
+                          onRegenerate={(direction) => act(() => api.regenerateConcept(effectiveId!, concepts.id, item.concept_id, direction))}
+                          onDuplicate={() => item.current && act(() => api.duplicateConcept(effectiveId!, concepts.id, item.current!.id))}
+                          onHistory={() => { setPanelError(""); setPanel({ kind: "history", conceptId: item.concept_id }); }}
+                          onReview={() => { setPanelError(""); setPanel({ kind: "review", conceptId: item.concept_id }); }}
+                          onApprove={() => item.current && act(() => api.selectConcept(effectiveId!, concepts.id, item.concept_id, item.current!.id))}
                         />
                       ))}
                     </div>
@@ -357,10 +359,13 @@ export default function AIDirector({ projects, projectsLoading, projectsError, o
                   <h2>Production plan</h2>
                 </header>
                 {!state.selected ? (
-                  <p className="cf-muted-note">Select a concept to plan the production.</p>
+                  <p className="cf-muted-note">Approve a concept version to plan the production.</p>
                 ) : (
                   <div className="cf-dir-controls">
-                    <span className="cf-muted">For: <strong>{state.selected.concept.title}</strong></span>
+                    <span className="cf-muted">
+                      For: <strong>{state.selected.concept.title}</strong> ({state.selected.concept.id} · approved version{" "}
+                      {state.selected.concept.version ?? 1})
+                    </span>
                     <input
                       placeholder="Optional direction for the plan"
                       value={planDirection}
@@ -384,13 +389,14 @@ export default function AIDirector({ projects, projectsLoading, projectsError, o
                       <div>
                         <h3>{planContent.title}</h3>
                         <small>
-                          Version {plan.version} · for {planContent.concept.title} · {plan.model_id}
+                          Version {plan.version} · for {planContent.concept.title} ({planContent.concept.id} v
+                          {planContent.concept.version ?? 1}) · {plan.model_id}
                         </small>
                       </div>
                       {plan.status === "approved" && state.approved_plan_id === plan.id ? (
                         <span className="cf-brief-pill approved"><CheckCircle2 size={12} /> Approved</span>
                       ) : plan.status === "superseded" || !planIsCurrent ? (
-                        <span className="cf-brief-pill">Not for the selected concept</span>
+                        <span className="cf-brief-pill">Not for the approved concept version</span>
                       ) : (
                         <button
                           className="primary-button"
@@ -522,6 +528,54 @@ export default function AIDirector({ projects, projectsLoading, projectsError, o
             </div>
           )}
         </>
+      )}
+
+      {panel?.kind === "view" && <ConceptViewer version={panel.version} onClose={() => setPanel(null)} />}
+      {panel?.kind === "edit" && panelItem?.current && concepts && (
+        <ConceptEditor
+          version={panelItem.current}
+          busy={busy}
+          error={panelError}
+          onClose={() => setPanel(null)}
+          onSave={(content, summary) => panelAct(() =>
+            api.editConcept(effectiveId!, concepts.id, panelItem.concept_id, content, summary, panelItem.current!.id))}
+        />
+      )}
+      {panel?.kind === "refine" && panelItem?.current && concepts && (
+        <RefinePanel
+          version={panelItem.current}
+          busy={busy}
+          error={panelError}
+          onClose={() => setPanel(null)}
+          onSubmit={(instruction) => panelAct(() =>
+            api.refineConcept(effectiveId!, concepts.id, panelItem.concept_id, instruction))}
+        />
+      )}
+      {panel?.kind === "review" && panelItem?.current && panelItem.proposal && concepts && (
+        <ProposalReview
+          current={panelItem.current}
+          proposal={panelItem.proposal}
+          busy={busy || !canEditConcepts}
+          onClose={() => setPanel(null)}
+          onDecide={(accept) => panelAct(() =>
+            api.decideConceptRevision(effectiveId!, concepts.id, panelItem.proposal!.id, accept))}
+        />
+      )}
+      {panel?.kind === "history" && panelItem && concepts && (
+        <VersionHistory
+          item={panelItem}
+          canEdit={canEditConcepts}
+          canApprove={canEditConcepts}
+          busy={busy}
+          onClose={() => setPanel(null)}
+          onView={(v) => setPanel({ kind: "view", version: v })}
+          onRestore={(v) => panelAct(() => api.restoreConceptVersion(effectiveId!, concepts.id, v.id), false)}
+          onApprove={(v) => panelAct(() => api.selectConcept(effectiveId!, concepts.id, v.concept_id, v.id), false)}
+          onDuplicate={(v) => panelAct(() => api.duplicateConcept(effectiveId!, concepts.id, v.id))}
+        />
+      )}
+      {panel && panel.kind !== "view" && panelError && panel.kind === "history" && (
+        <div className="cf-alert cf-cv-float-error" role="alert"><span>{panelError}</span></div>
       )}
     </div>
   );

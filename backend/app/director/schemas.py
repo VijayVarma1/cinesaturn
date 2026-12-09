@@ -22,21 +22,42 @@ class BriefAlignment(BaseModel):
     how_addressed: str = Field(max_length=400)
 
 
+class ConceptCharacter(BaseModel):
+    name: str = Field(min_length=1, max_length=80)
+    description: str = Field(default="", max_length=600)
+
+
+# Bounds for concepts. Generation asks the model for the short forms (synopsis <= 1500 characters); a person editing a
+# concept may write a much longer narrative, so the stored limit is larger.
+SYNOPSIS_MAX = 8000
+
+
 class Concept(BaseModel):
     title: str = Field(min_length=1, max_length=120)
-    logline: str = Field(min_length=1, max_length=400)
-    synopsis: str = Field(min_length=1, max_length=1500)
-    tone: str = Field(max_length=200)
-    visual_style: str = Field(max_length=300)
-    structure: list[str] = Field(min_length=1, max_length=8)
-    key_scenes: list[str] = Field(min_length=1, max_length=8)
+    logline: str = Field(min_length=1, max_length=600)
+    synopsis: str = Field(min_length=1, max_length=SYNOPSIS_MAX)
+    tone: str = Field(default="", max_length=400)
+    visual_style: str = Field(default="", max_length=600)
+    structure: list[str] = Field(min_length=1, max_length=12)
+    key_scenes: list[str] = Field(min_length=1, max_length=12)
+    characters: list[ConceptCharacter] = Field(default_factory=list, max_length=8)
     brief_alignment: list[BriefAlignment] = Field(default_factory=list, max_length=12)
-    risks: list[str] = Field(default_factory=list, max_length=6)
+    risks: list[str] = Field(default_factory=list, max_length=8)
 
     @field_validator("structure", "key_scenes", "risks")
     @classmethod
     def _trim(cls, items: list[str]) -> list[str]:
-        return [item.strip()[:400] for item in items if item and item.strip()]
+        return [item.strip()[:600] for item in items if item and item.strip()]
+
+    @field_validator("title", "logline", "synopsis", "tone", "visual_style")
+    @classmethod
+    def _strip(cls, value: str) -> str:
+        return value.strip()
+
+
+class RefinedConcept(Concept):
+    """A single concept returned by 'Improve with AI' or 'Regenerate', with a one-line account of what changed."""
+    revision_summary: str = Field(default="", max_length=400)
 
 
 class ConceptSet(BaseModel):
@@ -94,43 +115,59 @@ _STR = {"type": "string"}
 _STR_LIST = {"type": "array", "items": _STR}
 
 
+def _concept_item_schema(synopsis_max: int = 1500) -> dict:
+    return {
+        "type": "object",
+        "properties": {
+            "title": {"type": "string", "maxLength": 120},
+            "logline": {"type": "string", "maxLength": 400},
+            "synopsis": {"type": "string", "maxLength": synopsis_max},
+            "tone": {"type": "string", "maxLength": 200},
+            "visual_style": {"type": "string", "maxLength": 300},
+            "structure": _STR_LIST,
+            "key_scenes": _STR_LIST,
+            "characters": {
+                "type": "array",
+                "maxItems": 8,
+                "items": {
+                    "type": "object",
+                    "properties": {"name": {"type": "string", "maxLength": 80}, "description": {"type": "string", "maxLength": 600}},
+                    "required": ["name", "description"],
+                },
+            },
+            "brief_alignment": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {"brief_field": {"type": "string", "maxLength": 80}, "how_addressed": {"type": "string", "maxLength": 400}},
+                    "required": ["brief_field", "how_addressed"],
+                },
+            },
+            "risks": _STR_LIST,
+        },
+        "required": [
+            "title", "logline", "synopsis", "tone", "visual_style",
+            "structure", "key_scenes", "characters", "brief_alignment", "risks",
+        ],
+    }
+
+
 def concept_json_schema(count: int) -> dict:
     return {
         "type": "object",
         "properties": {
-            "concepts": {
-                "type": "array",
-                "minItems": count,
-                "maxItems": count,
-                "items": {
-                    "type": "object",
-                    "properties": {
-                        "title": {"type": "string", "maxLength": 120},
-                        "logline": {"type": "string", "maxLength": 400},
-                        "synopsis": {"type": "string", "maxLength": 1500},
-                        "tone": {"type": "string", "maxLength": 200},
-                        "visual_style": {"type": "string", "maxLength": 300},
-                        "structure": _STR_LIST,
-                        "key_scenes": _STR_LIST,
-                        "brief_alignment": {
-                            "type": "array",
-                            "items": {
-                                "type": "object",
-                                "properties": {"brief_field": {"type": "string", "maxLength": 80}, "how_addressed": {"type": "string", "maxLength": 400}},
-                                "required": ["brief_field", "how_addressed"],
-                            },
-                        },
-                        "risks": _STR_LIST,
-                    },
-                    "required": [
-                        "title", "logline", "synopsis", "tone", "visual_style",
-                        "structure", "key_scenes", "brief_alignment", "risks",
-                    ],
-                },
-            }
+            "concepts": {"type": "array", "minItems": count, "maxItems": count, "items": _concept_item_schema()},
         },
         "required": ["concepts"],
     }
+
+
+def single_concept_json_schema(synopsis_max: int = 3000) -> dict:
+    """One concept (Improve with AI / Regenerate) plus revision_summary."""
+    item = _concept_item_schema(synopsis_max)
+    item["properties"]["revision_summary"] = {"type": "string", "maxLength": 400}
+    item["required"] = [*item["required"], "revision_summary"]
+    return item
 
 
 def plan_json_schema(stage_keys: list[str]) -> dict:

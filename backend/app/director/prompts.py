@@ -61,8 +61,9 @@ def concepts_prompt(
         "the central situation, the protagonist's goal, the narrative structure or point of view, and the ending. "
         "Keep every concept faithful to the brief's story concept.\n"
         "For each concept give: title; one-sentence logline; synopsis (at most 120 words); tone; visual style; "
-        "structure (3 to 5 beats); key scenes (3 to 5 short items); brief_alignment (one entry per brief field "
-        "you addressed, naming the field and how); risks or open questions (up to 3)."
+        "structure (3 to 5 beats); key scenes (3 to 5 short items); characters (the main characters, at most 4, "
+        "each with a one-sentence description); brief_alignment (one entry per brief field you addressed, naming "
+        "the field and how); risks or open questions (up to 3)."
     )
     if direction.strip():
         prompt += f"\n\nAdditional direction from the producer: {direction.strip()}"
@@ -86,13 +87,9 @@ def plan_prompt(
     prompt = (
         f"Project: {project_title}\n\n"
         f"Approved creative brief:\n{_brief_lines(workflow, brief)}\n\n"
-        f"Selected concept:\n"
-        f"- Title: {concept.get('title')}\n"
-        f"- Logline: {concept.get('logline')}\n"
-        f"- Synopsis: {concept.get('synopsis')}\n"
-        f"- Tone: {concept.get('tone')}\n"
-        f"- Visual style: {concept.get('visual_style')}\n"
-        f"- Structure: {'; '.join(concept.get('structure', []))}\n\n"
+        f"Approved concept (version {concept.get('version', 1)}; follow it faithfully - its story, characters, "
+        f"key scenes, tone and visual direction were approved by the producer):\n"
+        f"{concept_text(concept)}\n\n"
         f"Create a production plan for this concept.\n"
         f"Target running time: {duration}. Scene durations must add up to this, and total_duration_seconds "
         f"must equal the sum of the scene durations.\n"
@@ -100,6 +97,60 @@ def plan_prompt(
         f"List every character who appears in a scene under 'characters'.\n"
         f"In 'stage_plan', give the objective and deliverables for these production stages, using exactly "
         f"these stage keys:\n{stage_lines}"
+    )
+    if direction.strip():
+        prompt += f"\n\nAdditional direction from the producer: {direction.strip()}"
+    return prompt
+
+
+def concept_text(concept: dict) -> str:
+    """The full concept as the model should read it (every field a person may have edited)."""
+    lines = [
+        f"- Title: {concept.get('title', '')}",
+        f"- Logline: {concept.get('logline', '')}",
+        f"- Narrative: {concept.get('synopsis', '')}",
+        f"- Tone: {concept.get('tone', '')}",
+        f"- Visual style: {concept.get('visual_style', '')}",
+        f"- Structure: {'; '.join(concept.get('structure', []))}",
+        f"- Key scenes: {'; '.join(concept.get('key_scenes', []))}",
+    ]
+    characters = concept.get("characters") or []
+    if characters:
+        lines.append("- Characters: " + "; ".join(
+            f"{c.get('name', '')}: {c.get('description', '')}".strip(": ") for c in characters))
+    if concept.get("risks"):
+        lines.append(f"- Open questions: {'; '.join(concept['risks'])}")
+    return "\n".join(lines)
+
+
+def refine_prompt(workflow: WorkflowDefinition, project_title: str, brief: dict, concept: dict, instruction: str) -> str:
+    return (
+        f"Project: {project_title}\n\n"
+        f"Approved creative brief:\n{_brief_lines(workflow, brief)}\n\n"
+        f"Current concept:\n{concept_text(concept)}\n\n"
+        f"The producer asks you to revise this concept: {instruction.strip()}\n\n"
+        "Revise the concept accordingly. Keep everything the instruction does not ask you to change (title, "
+        "characters, scenes and style stay unless the instruction concerns them). Stay faithful to the brief. "
+        "Return the complete revised concept with every field filled, and in revision_summary say in one sentence "
+        "what you changed."
+    )
+
+
+def regenerate_prompt(
+    workflow: WorkflowDefinition, project_title: str, brief: dict, others: list[dict], replacing: dict, direction: str = ""
+) -> str:
+    other_lines = "\n".join(f"- {c.get('title', '')}: {c.get('logline', '')}" for c in others) or "- (none)"
+    prompt = (
+        f"Project: {project_title}\n\n"
+        f"Approved creative brief:\n{_brief_lines(workflow, brief)}\n\n"
+        f"The producer wants to replace this concept with a new one:\n- {replacing.get('title', '')}: "
+        f"{replacing.get('logline', '')}\n\n"
+        f"The other concepts, which stay as they are:\n{other_lines}\n\n"
+        "Develop one new concept that is faithful to the brief and genuinely different from the concept being "
+        "replaced and from the other concepts. Give: title; one-sentence logline; synopsis (at most 150 words); "
+        "tone; visual style; structure (3 to 5 beats); key scenes (3 to 5); characters (at most 4, one sentence "
+        "each); brief_alignment; risks or open questions (up to 3); and in revision_summary one sentence on how "
+        "it differs from the replaced concept."
     )
     if direction.strip():
         prompt += f"\n\nAdditional direction from the producer: {direction.strip()}"

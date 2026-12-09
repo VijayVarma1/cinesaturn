@@ -29,6 +29,11 @@ library, an empty Voice Studio and no generated media.
 - **Documents and search**: PDF/DOCX ingestion, keyword and meaning search with page citations.
 - **Production tools**: studio backup with SHA-256 manifest and verified restore, project export, diagnostics,
   storage clean-up to a recycle folder, operating modes (GPU Production / Standard), offline mode.
+- **AI Director concept editing**: every concept card offers View, Edit (full-width editor for title, summary,
+  narrative, tone, visual style, structure, key scenes, characters and risks), Improve with AI (the revision arrives
+  as a proposal to accept or reject), Regenerate (one concept only), Duplicate and Versions (history with source and
+  time, word-level comparison, restore). Approval approves one exact version; the production plan is written from it
+  and is invalid for any other version. Every version, including the original AI output, is kept.
 - **Help & Tutorial**: a *Tutorial* button at the top right of every screen opens an interactive guide inside the app —
   16 lessons covering all 14 modules through one example film ("The Last Sunrise", Creative Storytelling), the full
   production lifecycle, a searchable quick reference, highlights on the real controls, and progress saved on this

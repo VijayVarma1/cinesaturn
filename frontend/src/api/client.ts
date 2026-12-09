@@ -7,6 +7,7 @@ import type {
   Brief,
   BriefValue,
   BriefVersion,
+  ConceptContent,
   DirectorState,
   SceneContent,
   ScreenplayState,
@@ -190,10 +191,41 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ count, direction }),
     }),
-  selectConcept: (projectId: number, outputId: number, conceptId: string) =>
+  selectConcept: (projectId: number, outputId: number, conceptId: string, versionId?: number) =>
     request<DirectorState>(`/api/projects/${projectId}/director/concepts/${outputId}/select`, {
       method: "POST",
-      body: JSON.stringify({ concept_id: conceptId }),
+      body: JSON.stringify({ concept_id: conceptId, version_id: versionId ?? null }),
+    }),
+  editConcept: (projectId: number, outputId: number, conceptId: string, content: ConceptContent, summary: string,
+                baseVersionId: number | null) =>
+    request<DirectorState>(`/api/projects/${projectId}/director/concepts/${outputId}/${conceptId}`, {
+      method: "PUT",
+      body: JSON.stringify({ content, summary, base_version_id: baseVersionId }),
+    }),
+  refineConcept: (projectId: number, outputId: number, conceptId: string, instruction: string) =>
+    request<GenerationJob>(`/api/projects/${projectId}/director/concepts/${outputId}/${conceptId}/refine`, {
+      method: "POST",
+      body: JSON.stringify({ instruction }),
+    }),
+  regenerateConcept: (projectId: number, outputId: number, conceptId: string, direction: string) =>
+    request<GenerationJob>(`/api/projects/${projectId}/director/concepts/${outputId}/${conceptId}/regenerate`, {
+      method: "POST",
+      body: JSON.stringify({ direction }),
+    }),
+  decideConceptRevision: (projectId: number, outputId: number, versionId: number, accept: boolean) =>
+    request<DirectorState>(
+      `/api/projects/${projectId}/director/concepts/${outputId}/revisions/${versionId}/${accept ? "accept" : "reject"}`,
+      { method: "POST" },
+    ),
+  restoreConceptVersion: (projectId: number, outputId: number, versionId: number) =>
+    request<DirectorState>(`/api/projects/${projectId}/director/concepts/${outputId}/restore`, {
+      method: "POST",
+      body: JSON.stringify({ version_id: versionId }),
+    }),
+  duplicateConcept: (projectId: number, outputId: number, versionId: number) =>
+    request<DirectorState>(`/api/projects/${projectId}/director/concepts/${outputId}/duplicate`, {
+      method: "POST",
+      body: JSON.stringify({ version_id: versionId }),
     }),
   generatePlan: (projectId: number, direction: string) =>
     request<GenerationJob>(`/api/projects/${projectId}/director/plan`, {
