@@ -117,8 +117,8 @@ frontend **40 passed** (6 new); tsc clean; eslint 0 errors.
 
 | Not tested | Status |
 |---|---|
-| The packaged desktop window (Tauri) starting ComfyUI and Image Studio showing it, then closing | NOT TESTED in the window (owner declined the window test); the same backend was tested packaged, and the Tauri shell only starts/stops that backend |
-| The installed application with the new build | NOT TESTED — the installed copy is the earlier 1.0.0 build until it is reinstalled |
+| Installed application reinstalled with the new build (owner-approved), ComfyUI folder set | PASS — installer exit 0, checksum matches, data kept (1 project), service healthy 1.0.0, ComfyUI started automatically (managed, 7.9 s, `cineforge-ai` environment); Image Studio window shows "ComfyUI: Online · 0.46.0 · started by CineForge" |
+| Closing the desktop window stops its ComfyUI | NOT TESTED in the window (owner declined the window close/restart test); the same packaged backend's shutdown, restart and killed-service cases passed above, and the Tauri shell only stops that backend |
 
 ## 7. Not tested / limitations
 | Item | Status |
