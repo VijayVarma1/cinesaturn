@@ -8,7 +8,10 @@ $env:RUSTUP_HOME = Join-Path $Toolchains 'rustup'
 $env:CARGO_HOME = Join-Path $Toolchains 'cargo'
 $cargoBin = Join-Path $env:CARGO_HOME 'bin'
 if (($env:PATH -split ';') -notcontains $cargoBin) { $env:PATH = "$cargoBin;$env:PATH" }
-$Version = (Get-Content (Join-Path $Root 'frontend\src-tauri\tauri.conf.json') -Raw | ConvertFrom-Json).version
+# The product version has one source: the repository VERSION file (scripts\release\set_version.py propagates it).
+$Version = (Get-Content (Join-Path $Root 'VERSION') -Raw).Trim()
+$tauriVersion = (Get-Content (Join-Path $Root 'frontend\src-tauri\tauri.conf.json') -Raw | ConvertFrom-Json).version
+if ($tauriVersion -ne $Version) { throw "VERSION is $Version but tauri.conf.json says $tauriVersion. Run: python scripts\release\set_version.py" }
 
 function Assert-Command([string]$Name, [string]$Hint) {
     if (-not (Get-Command $Name -ErrorAction SilentlyContinue)) { throw "$Name was not found. $Hint" }

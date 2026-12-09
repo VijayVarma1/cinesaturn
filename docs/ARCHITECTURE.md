@@ -1,200 +1,255 @@
 # CineForge AI Studio — Architecture
 
-Version 0.15.0 · Reviewed 2026-11-28 against commit `cb463d1` and the current code · Audience: developers, IT, reviewers
-
-This document describes how CineForge is built and why. For setup see the [README](../README.md); for the history
-of each decision see the phase reports in `docs/`.
+Version 1.0.0 · Describes the implementation in this repository (checked against the source on 2026-12-09) ·
+Audience: developers, IT and reviewers. Setup and use: [README](../README.md).
 
 ---
 
-## 1. Principles
-
-| Principle | What it means in the code |
-|---|---|
-| **General-purpose studio** | Workflows are configuration over shared engines. No engine is duplicated per workflow; domain logic (LFI) is kept out of the shared engines. |
-| **Local-first** | Every runtime runs on the user's computer. Remote providers are refused unless configured and explicitly allowed; offline mode refuses them even then. |
-| **Human in charge** | Creative stages end with an approval gate. The software proposes; a person decides. |
-| **Nothing is lost** | Screenplays, storyboards and timelines are versioned; migrations are additive; upgrades are preceded by a verified backup; clean-up moves to a recycle folder and never deletes. |
-| **Honest automation** | QA and consistency checks are advisory evidence for the reviewer, never a substitute for approval. |
-| **One GPU owner** | Text models and image models never hold the GPU at the same time. |
-
-## 2. System overview
+## 1. System architecture
 
 ```mermaid
 flowchart LR
-    subgraph Desktop["Desktop app (Windows)"]
-        UI["React + TypeScript UI<br/>Tauri 2 window (WebView2)"]
+    subgraph Desktop["Desktop application (Windows)"]
+        UI["React 19 + TypeScript UI<br/>Tauri 2 window (WebView2)"]
         Shell["Tauri shell (Rust)<br/>starts / stops the service"]
     end
-    subgraph Service["Local service: cineforge-backend (FastAPI)<br/>127.0.0.1:38100-38149 (dev: :8000)"]
-        API["HTTP API, 122 routes<br/>request IDs, host allow-list, CORS"]
-        Engines["Shared engines (section 3)"]
-        LFI["LFI domain module (section 3.1)"]
-        DB[("SQLite<br/>cineforge.db")]
-        Media[("Media folders<br/>images, audio, renders, documents, logs")]
+    subgraph Service["cineforge-backend — FastAPI on 127.0.0.1:38100-38149 (dev :8000)"]
+        API["HTTP API (180 routes)"]
+        Eng["Shared engines<br/>director · screenplay · storyboard · images · video<br/>voice · audio · editing · render · quality · search"]
+        WF["Workflow registry + stage engine"]
+        LFI["Industrial Safety LFI module"]
+        GPU["GPU coordinator + job runner"]
+        DB[("SQLite<br/>database/cineforge.db")]
+        FS[("Storage root<br/>data · backups · config")]
     end
-    subgraph Runtimes["Optional local runtimes (not bundled)"]
-        Ollama["Ollama :11434<br/>qwen3:14b, qwen2.5vl:7b"]
-        Comfy["ComfyUI :8188<br/>Juggernaut XL (SDXL) + IP-Adapter Plus"]
-        Speech["Windows SAPI / Piper"]
-        FFmpeg["FFmpeg (approved copy)"]
+    subgraph RT["Local runtimes (installed separately)"]
+        OL["Ollama :11434"]
+        CU["ComfyUI :8188"]
+        VW["Voice Studio worker<br/>(isolated env, 127.0.0.1:random)"]
+        FF["FFmpeg / ffprobe"]
+        SP["Windows SAPI / Piper"]
     end
-    Shell -- "spawn, stdin 'shutdown', parent-PID watch" --> Service
-    UI -- "HTTP (loopback)" --> API
-    API --> Engines
-    API --> LFI
-    LFI --> Engines
-    Engines --> DB
-    Engines --> Media
-    Engines --> Ollama
-    Engines --> Comfy
-    Engines --> Speech
-    Engines --> FFmpeg
+    Shell -- "spawn · stdin shutdown · parent-PID watch" --> Service
+    UI -- "HTTP on loopback" --> API
+    API --> WF --> Eng
+    API --> Eng
+    WF -. "named hooks" .-> LFI
+    Eng --> GPU
+    GPU --> OL & CU & VW
+    Eng --> FF & SP
+    Eng --> DB & FS
 ```
 
-In development the same UI runs in a browser (Vite, port 5174) against `uvicorn main:app` on port 8000. The engines
-are identical; only the way the service is started differs.
+Principles visible in the code: one set of shared engines for all workflows; local-only runtimes; every creative
+stage ends with a human approval; generated material is versioned and fingerprinted; one GPU owner at a time;
+automatic checks are evidence for a reviewer and never approve anything.
 
-## 3. Shared engines
+## 2. Frontend
+`frontend/` — React 19, TypeScript, Vite 8; tests with Vitest, Testing Library and jsdom.
 
-| Engine | Code | Responsibility |
-|---|---|---|
-| Project management | `app/services/project_service.py`, `app/api/projects.py`, `app/production/` | Projects, archive, duplicate, history, export, studio backups |
-| Workflow registry and orchestration | `app/workflows/` (`registry`, `stages`, `conditions`, `hooks`, `service`) | Loads `definitions/*.json`; stage state machine, exit conditions, approval gates, stage sync, domain hooks |
-| Creative brief | `app/creative_briefs/`, `app/api/briefs.py` | Brief fields per workflow, format and aspect ratio |
-| Documents | `app/services/document_ingestion.py`, `app/api/project_documents.py` | PDF/DOCX ingestion with signature checks (shared, used by LFI and other workflows) |
-| AI Director | `app/director/` | Concept options from the brief (structured JSON) |
-| Screenplay | `app/screenplay/` | Scene-by-scene generation, revision notes, versions |
-| Storyboard and shot planning | `app/storyboard/` | Scenes, shots, visual identities (character / location / prop); image-spec assembly pinned per storyboard (`legacy`, 1.2 native, 1.3 style-led) |
-| Character and location consistency | `app/images/references.py`, `app/images/drift.py` | Reference images, IP-Adapter conditioning, advisory drift check with the vision model |
-| Asset library | `app/models/gpu_asset.py` (`assets`), `app/api/images.py` | Every generated or imported asset, with SHA-256, status (candidate / approved / rejected), spec and generation record |
-| Image generation | `app/images/service.py`, `app/images/text_cards.py`, `app/ai/providers/comfyui.py` | ComfyUI workflows, variants, text cards at native frame size |
-| Video generation | — | Optional stage, `skipped` until a local video provider exists (B-15) |
-| Audio and narration | `app/audio/service.py`, `app/audio/mix.py` | Narration takes per screenplay line, imports with licence basis, mixdown |
-| Editing and assembly | `app/editing/timeline.py` | Versioned timelines from approved assets only, validation |
-| Rendering | `app/editing/render.py`, `final.py`, `ffmpeg.py` | Previews and final renders; cards, labels, subtitles; FFmpeg behind a renderer interface |
-| QA and approvals | `app/editing/final.py` (`production_qa`), workflow approval gates | Black frames, freezes, silence, loudness, duration, frame rate, "text fits the frame", then human approval |
-| Model and runtime management | `app/ai/` (`registry`, `jobs`, `gpu`, `runtime`, `providers/`) | Provider registry, task routing, job runner, GPU coordinator, output limits |
-| System | `app/production/environment.py`, `diagnostics.py`, `cleanup.py`, `app/api/system.py` | Operating mode, storage report, network policy, diagnostics, storage clean-up |
-
-### 3.1 Industrial Safety LFI domain module
-
-| Part | Code |
+| Area | Files |
 |---|---|
-| LFI service, evidence register, discrepancy analysis, document register, extraction orchestration | `app/lfi/` (`service`, `extraction`, `discrepancies`, `documents`) |
-| LFI extraction engines used by `app/lfi/` | `app/services/incident_report_parser.py`, `incident_report_pipeline.py`, `incident_fields.py`, `incident_findings.py`, `discrepancy_engine.py`, `structured_findings.py` (v0.2.0, preserved) |
-| Schemas | `app/schemas/incident.py`, `app/schemas/evidence.py` |
-| API | `app/api/lfi.py`; legacy upload route `POST /api/incidents/upload` (`app/api/incident_documents.py`) |
-| UI | `frontend/src/pages/LfiWorkspace.tsx` |
-| Workflow | `industrial_safety_lfi.json` (15 stages) |
+| Shell and navigation | `src/App.tsx` (sidebar, project view, About line from `__APP_VERSION__`, defined from the repository `VERSION` file in `vite.config.ts`) |
+| API client | `src/api/client.ts` (+ `api/voice.ts`); base URL = `window.__CINEFORGE_API__` in the desktop app, `VITE_API_URL` or `http://localhost:8000` in development |
+| Studios | `src/pages/`: MyProjects, WorkflowLibrary, ScreenplayStudio, StoryboardStudio, ImageStudio, VideoStudio, AudioStudio, VoiceStudio, EditingStudio, AssetLibrary, Production, LfiWorkspace, Settings; `src/AIDirector.tsx` |
+| Shared components | `src/components/`: StagePipeline (stages and approval gates), BriefEditor, DocumentPanel, DocumentSearch, FinalRenderPanel, ContactSheet, ProjectTabs, StudioPanels (diagnostics, backups, clean-up, mode, storage, network, renderer) |
+| Styles | `src/styles/`, bundled fonts (`@fontsource`); no external resources |
 
-**Separation.** The workflow layer calls LFI code only through named hooks and exit conditions
-(`app/workflows/hooks.py`, `conditions.py`). These are imported lazily, and only when a workflow definition asks for
-them. The shared engines (director, screenplay, storyboard, images, audio, editing) never import LFI code. Two shared
-paths touch it:
+## 3. Backend
+`backend/` — Python 3.12, FastAPI, SQLAlchemy 2, Alembic, Pydantic. Entry points: `main.py` (development,
+`uvicorn main:app`) and `cineforge_desktop.py` (packaged service `cineforge-backend.exe`: `serve`, `paths`, `check`,
+`relocate`, `restore`, `version`).
 
-- Project-document upload (`app/api/project_documents.py`) calls the LFI document register after saving a file. The
-  import is lazy, and the upload never fails because of it.
-- The shared upload helpers (chunk size, upload folder, file-signature check) live in the LFI-named
-  `app/api/incident_documents.py`.
+| Package | Responsibility |
+|---|---|
+| `app/api/` | Routers: projects, workflows, briefs, director, screenplay, storyboard, images, video, audio, voice, editing, quality, lfi, project_documents, incident_documents, production, system, ai |
+| `app/core/` | configuration and paths (`config.py`), database engine, safe migrations (`migrations.py`), logging, uploads, `version.py` |
+| `app/models/`, `app/schemas/` | ORM tables, request/response schemas |
+| `app/workflows/` | registry, stage state machine, exit conditions, hooks |
+| `app/ai/` | provider registry and task routing, providers (Ollama, ComfyUI, OpenAI-compatible local servers, SAPI/Piper, Voice Studio), job runner, GPU coordinator, embeddings |
+| `app/creative_briefs/`, `app/director/`, `app/screenplay/`, `app/storyboard/` | creative engines |
+| `app/images/`, `app/video/`, `app/voice/`, `app/audio/`, `app/editing/` | media engines |
+| `app/quality/`, `app/search/` | deterministic quality checks on AI text; document search |
+| `app/lfi/`, `app/services/` (incident parser, findings, `structured_findings.py` v0.2.0) | Industrial Safety LFI domain |
+| `app/production/` | environment and operating mode, diagnostics, studio backup/export, storage clean-up |
+| `app/tools/restore_backup.py` | verified restore |
 
-The LFI extraction engines physically live in `app/services/`, which is history from the original v0.2 incident
-tool. Section 13 proposes the tidy-up.
+## 4. AI engine
+| Runtime | Used for | Integration |
+|---|---|---|
+| Ollama | text (Qwen3 14B), vision (Qwen2.5-VL 7B), embeddings (nomic-embed-text, optional) | `providers/ollama.py`; every request bounded by `num_predict`; structured output with bounded JSON schemas |
+| ComfyUI | images (Juggernaut XL SDXL, IP-Adapter Plus/Plus-Face, CLIP-ViT-H), video (Wan 2.2 TI2V 5B, S2V 14B fp8 + lightx2v LoRA, umt5-xxl, Wan VAEs) | `providers/comfyui.py` builds API workflows; models in `ai-engine/models` via `extra_model_paths.yaml` |
+| Voice Studio worker | Maya 2 Native (speech), Qwen3-TTS (evaluated, manual only), faster-whisper (transcripts), SpeechBrain ECAPA (speaker check) | separate process in an isolated conda environment (section 12) |
+| Windows SAPI / Piper | basic narration | `providers/tts.py` |
+| LM Studio / llama.cpp | optional OpenAI-compatible local text | `providers/openai_compatible.py` (disabled by default) |
 
-## 4. Workflow model
+Task routing (`config/ai_providers.json` → `tasks`): `creative_concept`, `production_plan`, `screenplay`,
+`storyboard`, `visual_identity`, `lfi_evidence`, `lfi_narrative`, `search_rerank`, `diagnostic` → qwen3-14b;
+`image_understanding`, `document_understanding` → qwen2.5vl-7b; `storyboard_image` → juggernaut-xl; `shot_video` →
+wan22-ti2v-5b; `shot_lipsync` → wan22-s2v-14b; `speech` → SAPI with Piper fallback; `text_embedding` →
+nomic-embed-text. Locality is enforced: a `local` provider must use a loopback address; remote providers need
+`allow_remote_providers` and are refused in offline mode.
 
-```mermaid
-flowchart LR
-    B[Creative brief] --> SD["Story development /<br/>key messaging /<br/>learning design"] --> S[Screenplay] --> C[Characters and locations]
-    C --> SB[Storyboard] --> I[Image generation] --> V["Video generation<br/>(optional, skipped)"] --> A[Audio production]
-    A --> E[Editing] --> Q[Quality review] --> X[Final export]
-```
-
-- **Standard workflows (11 stages).** Approval gates: creative brief, story development / key messaging / learning
-  design, screenplay, storyboard, quality review. The other stages complete when their exit conditions are met,
-  and those conditions depend on approved assets. For example, every shot needs an approved image, and every
-  narration line needs an approved take.
-- **Industrial Safety LFI (15 stages).** Report ingestion, incident extraction, discrepancy review ✓, evidence
-  verification ✓, creative brief ✓, learning narrative ✓, screenplay ✓, storyboard ✓, image generation, video generation
-  (optional), audio production, editing, factual review ✓, quality review ✓, final export (✓ = approval gate).
-- **Status model:** `not_started → in_progress → in_review → approved` (or `completed` for stages without a gate,
-  `skipped` for optional ones). Reopening a stage marks the later stages that have started as `needs_revision`.
-- A stage starts only when all earlier stages are done. Exit conditions are computed from real artefacts and shown
-  as a checklist.
-
-## 5. Data model and storage
-
-**Database.** SQLite via SQLAlchemy 2. Schema managed by Alembic migrations `0001`–`0011`, additive only.
+## 5. Database
+SQLite through SQLAlchemy 2; schema owned by Alembic migrations `0001`–`0014` (additive only). The desktop service
+upgrades a database only through the safe procedure in `app/core/migrations.py`: free-space check → verified backup →
+marker → migrate → validate (revision, integrity, row counts) → automatic restore on failure; an upgrade report is
+written. A new storage root starts with an empty database created by the same migrations.
 
 | Migration | Tables |
 |---|---|
-| 0001 baseline, 0002 workflows | `projects`, `project_stages` |
-| 0003 briefs, documents, jobs | `project_briefs`, `project_documents`, `generation_jobs` |
-| 0004 director | `director_outputs` |
-| 0005 screenplays | `screenplays`, `screenplay_scenes` |
-| 0006 storyboards (+ 0011 `spec_assembly`) | `storyboards`, `storyboard_scenes`, `visual_identities` |
-| 0007 GPU and assets | `gpu_state`, `assets` |
-| 0008 timelines and renders | `timelines`, `render_jobs` |
-| 0009 audio | `voice_profiles`, `audio_mixes` |
-| 0010 LFI | `lfi_evidence`, `lfi_discrepancies`, `lfi_outputs` (+ document fingerprints) |
+| 0001–0002 | `projects`, `project_stages` |
+| 0003 | `project_briefs`, `project_documents`, `generation_jobs` |
+| 0004 | `director_outputs` |
+| 0005 | `screenplays`, `screenplay_scenes` |
+| 0006, 0011 | `storyboards`, `storyboard_scenes`, `visual_identities` (+ pinned `spec_assembly`) |
+| 0007 | `gpu_state`, `assets` |
+| 0008 | `timelines`, `render_jobs` |
+| 0009, 0012 | `voice_profiles` (character voices), `audio_mixes`, dialogue fields |
+| 0010 | `lfi_evidence`, `lfi_discrepancies`, `lfi_outputs` |
+| 0013 | `document_chunks` + FTS5 index `document_chunks_fts` |
+| 0014 | `voice_studio_profiles`, `_consents`, `_recordings`, `_references`, `_profile_versions`, `_assets`, `_audit` |
 
-**Files.** Media are stored under the data folder and referenced by relative path plus SHA-256. A render never uses a
-file that has changed since it was approved.
+## 6. Workflow registry
+`app/workflows/definitions/*.json` defines eight workflows (id, name, category, brief fields, required inputs,
+stages, director settings). `registry.py` loads and validates them; `stages.py` runs the state machine
+(`not_started → in_progress → in_review → approved | completed | skipped`; reopening marks later started stages
+`needs_revision`); `conditions.py` computes exit conditions from real artefacts (for example "every shot has an
+approved image"); `hooks.py` connects domain modules by name, imported lazily.
 
-**Desktop storage root.** All data lives under one root, resolved in this order: `--home` → `CINEFORGE_HOME` →
-portable (`portable.flag`) → saved location → `%LOCALAPPDATA%\CineForgeStudio`.
-
+```mermaid
+flowchart LR
+    B[Brief] --> D[Story development] --> S[Screenplay] --> C[Characters & locations] --> SB[Storyboard]
+    SB --> I[Images] --> V["Video (optional)"] --> A[Audio] --> E[Editing] --> Q[Quality review] --> X[Export]
 ```
-<root>\
-  database\cineforge.db     SQLite
-  data\                     images, audio, renders, documents; logs\cineforge.log
-  backups\                  pre-upgrade backups, studio backups, upgrade_reports\
-  config\                   ai_providers.json, render.json (FFmpeg path), audio.json   (user-editable; never overwritten)
-  temp\                     the app's own temporary files (older than 24 h removed at start)
-  runtime\                  backend.lock (one service per root), runtime.json (port, pid)
-  settings.json             mode (auto | standard | gpu), offline, preferred port, models folder
+Industrial Safety LFI prepends report ingestion, incident extraction, discrepancy review and evidence verification,
+replaces story development with a learning narrative, and adds a factual review before quality review.
+
+## 7. AI Director
+`app/director/` — from the approved brief, structured-output requests produce concept options and a stage-by-stage
+production plan (`director_outputs`, versioned). The workflow definition sets the director's genre and emphasis.
+
+## 8. Screenplay engine
+`app/screenplay/` — one scene per request (bounded JSON), revision with notes, every change a new version; a failed
+revision keeps the previous version. Dialogue lines carry speakers used later by Audio Studio and lip sync.
+
+## 9. Storyboard engine
+`app/storyboard/` — visual identities (character, location, prop) and shots per scene (framing, lens, movement,
+duration, characters, text on screen). Image-spec assembly is pinned per storyboard (`spec_assembly`), so existing
+storyboards keep their look when prompt rules change. `app/quality/checks.py` flags shots an image model cannot draw
+(for example transitions).
+
+## 10. Asset Library
+Table `assets`: every generated or imported image, clip and audio file with kind, relative path, SHA-256, status
+(candidate / approved / rejected), the exact generation spec and job. Renders refuse a file whose hash changed after
+approval. UI: `pages/AssetLibrary.tsx`; API `GET /api/assets`, `/api/assets/{id}` and the per-studio project routes.
+
+## 11. Image and video generation
+- **Images** (`app/images/`): per-shot frames from ComfyUI with reference conditioning from approved identity images
+  (IP-Adapter; face adapter for characters), variants with reproducible seeds, text cards drawn at native frame size
+  (`text_cards.py`), advisory consistency check with the vision model (`drift.py`).
+- **Video** (`app/video/`): movement clips (Wan 2.2 TI2V 5B) from approved frames and lip-synced dialogue (Wan 2.2
+  S2V 14B) from an approved frame plus an approved speech take. Each clip is a job and a candidate asset storing the
+  hashes of its inputs. `review.py` checks three frames per clip with the vision model and rejects clips with an
+  unplanned person or a changed face (a person can reinstate them); it also checks voice pitch against the character
+  and reviews lip-synced moments of the rendered film. Video runs as the GPU's image owner under the GPU lock.
+
+## 12. Voice Studio
+```mermaid
+flowchart LR
+    subgraph BE["backend (conda env cineforge; no torch)"]
+        V["app/voice/<br/>profiles · consent · recordings · references<br/>generation · segment · library · trainer · transcripts"]
+        R["app/voice/runtime.py"]
+        G["app/ai/gpu.py (owner: voice)"]
+    end
+    subgraph VR["voice runtime folder (optional, configurable)"]
+        W["voice_runtime/worker.py<br/>127.0.0.1, random port, per-start token"]
+        M["envs/maya → Maya 2 Native"]
+        Q["envs/qwen → Qwen3-TTS"]
+        T["envs/tools → faster-whisper, ECAPA (CPU)"]
+    end
+    V --> R -- "start / HTTP JSON / stop" --> W --> M & Q & T
+    R --> G
 ```
+- Consent gate (`consent.py`): preparing references and generating require an active consent covering the action and
+  the language; revocation blocks immediately; every consent, block, generation, export and deletion goes to
+  `voice_studio_audit` (no audio, no text).
+- Engines and languages come from `config/voice_engines.json` (measured matrix; only *supported*/*experimental*
+  languages are offered, and only when an engine validated for them is installed). Routing: Maya 2 Native for
+  en/hi/gu; Qwen3-TTS English experimental, manual only.
+- Files live in the voice data folder (default `<data>/voice_studio`, configurable; paths resolved against it only):
+  originals untouched and hashed, working copies, prepared references, versions, generated takes. Models are pinned
+  in `<runtime>/models/manifest.json` and SHA-256 verified at install.
+- Long text is split at sentence/paragraph ends (`segment.py`), generated in order and stitched; a single segment can
+  be regenerated. The worker unloads after 10 idle minutes and stops with the backend (parent-PID watchdog).
+- `provider.py` exposes studio voices to Audio Studio as the speech model `voice-studio`.
 
-`cineforge-backend relocate --to <folder>` copies every file, verifies its SHA-256, switches the saved location and
-keeps the old folder. In development the same settings come from environment variables and default to `backend\`.
+## 13. Audio Studio
+`app/audio/service.py` — lines from the approved screenplay; takes from SAPI, Piper or Voice Studio; one approved take
+per line; character voices; imported music and effects with their licence basis; outdated-voice flag for Voice Studio
+takes. `mix.py` builds the mix (positions from the timeline, ducking, loudness), rendered and approved like any other
+asset.
 
-## 6. AI runtime and GPU coordinator
+## 14. Editing Studio
+`app/editing/timeline.py` — timelines generated only from approved assets of the current approved storyboard; clips
+with duration 0.5–60 s, transitions, motion; every edit is a new version. Validation: approved, present and unchanged
+files; fades that fit; audio positions inside the film.
 
-**Configuration** (`config/ai_providers.json`):
+## 15. Rendering
+`app/editing/render.py`, `final.py`, `ffmpeg.py`, `media.py`, `contact_sheet.py`:
+1. validate the timeline and mix; 2. build the FFmpeg graph (fit and motion per clip, `xfade` with a fixed timebase,
+font-measured cards and labels, soft or burned subtitles, the approved mix); 3. encode with libx264 on the CPU by
+default (libx265, NVENC optional); 4. QA (black frames, freezes, silence, loudness, duration, frame rate, text fit);
+5. contact sheet; 6. a person approves, and the file hash is recorded. FFmpeg is found from Settings → Renderer
+(`render.json`) or PATH; it is not bundled.
 
-- **Providers.** `ollama` and `comfyui` are on. `windows_sapi` and `piper` handle speech. `lmstudio` and `llamacpp`
-  (OpenAI-compatible) are present but off.
-- **Models.** `qwen3-14b` (text, structured output), `qwen2.5vl-7b` (vision), `juggernaut-xl` (SDXL image, with the
-  IP-Adapter reference settings), `sapi` and `piper`.
-- **Task routing.** `creative_concept`, `production_plan`, `screenplay`, `storyboard`, `visual_identity`,
-  `lfi_evidence`, `lfi_narrative` and `diagnostic` go to qwen3-14b. `image_understanding` and
-  `document_understanding` go to qwen2.5vl-7b. `storyboard_image` goes to juggernaut-xl, and `speech` to SAPI.
+## 16. GPU coordination
+`app/ai/gpu.py` keeps one owner state in `gpu_state`: `idle`, `text`, `image`, `voice`, `releasing`,
+`recovery_required`. Before a GPU job the coordinator releases the current owner (Ollama: unload models; ComfyUI:
+`/free`; voice: stop the worker process) and measures VRAM with `nvidia-smi` and the runtimes' own reports. A failed
+release sets `recovery_required`, resolved in Settings. `GPU_LOCK` in `app/ai/jobs.py` serialises GPU jobs, so a
+queued job waits. Operating mode (`app/production/environment.py`): GPU Production Mode needs an NVIDIA GPU with
+≥ 8000 MiB; otherwise Standard Mode refuses image and video generation with a reason.
 
-**Rules:**
+## 17. Model registry
+`config/ai_providers.json` (providers, models with measured VRAM and default options, task routing) is copied to the
+storage root's `config\` on first start and is user-editable; unedited defaults are refreshed on later versions (the
+previous file is kept). `config/voice_engines.json` holds the voice engines and measured language matrix (override file
+`voice_engines.override.json`). `GET /api/ai/...` reports providers, models and health.
 
-- **Locality.** A `local` provider must point at a loopback address. A `remote` provider needs
-  `allow_remote_providers`, and offline mode refuses it even then.
-- **Bounded generation.** Every Ollama request carries `num_predict` (from the config, else `num_ctx`). Structured
-  outputs use schemas whose arrays have a `maxItems` limit. Together these prevent runaway generations.
-- **Job runner** (`app/ai/jobs.py`). Jobs run in the background with fallbacks for unavailable providers. Outcomes are
-  logged with safe error codes, and interrupted jobs are recovered at start-up.
-- **GPU coordinator** (`app/ai/gpu.py`). There is one owner state: `idle`, `text`, `image`, `releasing` or
-  `recovery_required`. It is stored in `gpu_state` and reconciled from live readings: Ollama's loaded models,
-  ComfyUI's system stats, and `nvidia-smi`. Before switching owner the coordinator releases the other engine. If a
-  release fails, the state becomes `recovery_required`, which the operator resolves in Settings. FFmpeg encodes on the
-  CPU (libx264) by default, so it never competes with the GPU engines.
+## 18. Storage
+```
+<storage root>\
+  database\cineforge.db
+  data\       assets, audio, renders, incident_documents, voice_studio, logs\cineforge.log
+  backups\    studio\, pre-upgrade database copies, upgrade_reports\
+  config\     ai_providers.json, render.json, audio.json, voice_studio.json
+  temp\       the app's own temporary files (removed after a day)
+  runtime\    backend.lock (one service per root), runtime.json
+  settings.json  mode, offline, port, models_dir
+```
+Root resolution (`cineforge_desktop.resolve_root`): `--home` → `CINEFORGE_HOME` → `portable.flag` beside the program
+(`CineForgeData`) → the location saved by `relocate` (`%LOCALAPPDATA%\CineForgeStudio\location.json`) →
+`%LOCALAPPDATA%\CineForgeStudio`. `relocate` copies every file, verifies SHA-256 and keeps the old folder. No drive
+letter is assumed. Development uses environment variables and defaults under `backend\`.
 
-## 7. Operating modes
+## 19. Backup and restore
+Studio backup (`app/production/service.py`): zip of the database (consistent copy), media and the voice data folder
+(also when it is outside the data folder) with a SHA-256 manifest; verify on demand. Restore
+(`app/tools/restore_backup.py`, `cineforge-backend restore <zip> [--apply]`): verifies every hash, keeps the replaced
+database and data as `*_before_restore_*`, moves voice data to the configured voice folder. Project export writes a
+single project with its assets.
 
-| Mode | When | Behaviour |
-|---|---|---|
-| **GPU Production Mode** | An NVIDIA GPU with ≥ 8000 MiB VRAM is detected (`auto` or `gpu`) | All features, including image generation through ComfyUI |
-| **Standard Mode** | No suitable GPU, or `mode: standard` | Image generation is refused with a clear message. Text features work wherever Ollama runs (CPU is fine). Text cards, narration, editing, rendering, QA, export and backups always work. |
-
-If `gpu` is requested but no suitable GPU is present, the app falls back to Standard Mode and gives the reason.
-`GET /api/system/mode` returns the capability list that the Settings page shows.
-
-## 8. Desktop runtime
+## 20. Desktop packaging
+- Backend frozen with PyInstaller (onedir, no UPX; `backend/packaging/cineforge-backend.spec`); the build checks that
+  bundled DLLs match the packaging environment and smoke-tests the service. The voice worker sources and
+  `voice_engines.json` are bundled; voice environments and models are not.
+- Tauri 2 shell (`frontend/src-tauri`, Rust) with `tauri-plugin-single-instance`; NSIS installer, per user
+  (`installMode: currentUser`), WebView2 not downloaded (`skip`). Portable zip with `portable.flag`.
+- Version: `VERSION` → `scripts/release/set_version.py` → `version.py`, `tauri.conf.json`, `Cargo.toml/.lock`,
+  `package.json`; a backend test fails if they differ. Build scripts: `scripts/windows/build/build-backend.ps1`,
+  `build-desktop.ps1` → `release\<version>\` (setup.exe, portable.zip, SHA256SUMS.txt, RELEASE_MANIFEST.json,
+  notices).
 
 ```mermaid
 sequenceDiagram
@@ -202,110 +257,71 @@ sequenceDiagram
     participant T as Tauri shell
     participant B as cineforge-backend
     U->>T: start CineForge AI Studio
-    T->>T: splash window (starting.html)
-    T->>B: serve --watch-stdin --parent-pid <pid>   (no console window)
-    B->>B: resolve storage root, take instance lock, bind 127.0.0.1:38100-38149
+    T->>B: serve --watch-stdin --parent-pid <pid> (no console)
+    B->>B: resolve storage root, instance lock, bind 127.0.0.1:38100-38149
     B->>B: safe migrations, recover interrupted jobs
-    B-->>T: CINEFORGE_READY {"url": "http://127.0.0.1:38100", ...}
-    T->>T: main window, window.__CINEFORGE_API__ = url
-    U->>T: close the window
-    T->>B: stdin "shutdown" (up to 15 s, then kill)
-    B->>B: graceful stop, remove runtime.json, release lock
+    B-->>T: CINEFORGE_READY {"url": ...}
+    T->>T: main window with window.__CINEFORGE_API__
+    U->>T: close window
+    T->>B: stdin "shutdown" (15 s, then kill)
 ```
 
-- **Packaging.** The backend is frozen with PyInstaller (onedir, no UPX). The build fails if any bundled DLL differs
-  from the packaging environment's copy. The Tauri app carries the frozen service as the resource `backend\`. The NSIS
-  installer installs per user (`installMode: currentUser`). The portable zip includes `portable.flag`, so its data is
-  kept beside the program.
-- **Failure path.** The service prints `CINEFORGE_FAILED {code, message}`, with a code such as `already_running`,
-  `no_port`, `import_failed` or `startup_failed`. The shell then shows `startup-error.html` with the message and the
-  log location.
-- **Single instance.** A second launch focuses the existing window (single-instance plugin). The service also holds an
-  OS file lock per storage root.
-- **System footprint.** No Windows services, drivers or registry entries beyond the installer's own uninstall record.
-  WebView2 comes with Windows 11, so the installer does not download it (`webviewInstallMode: skip`).
+## 21. Local networking
+| Connection | Address |
+|---|---|
+| UI → service | `127.0.0.1:38100-38149` (desktop), `127.0.0.1:8000` (development) |
+| service → Ollama / ComfyUI | `127.0.0.1:11434` / `127.0.0.1:8188` |
+| service → Voice Studio worker | `127.0.0.1:<random>` with a per-start token |
+| LM Studio / llama.cpp | `127.0.0.1:1234` / `:8080`, disabled |
+The app makes no outbound internet connections. Downloads happen only in the separate model installer scripts.
 
-## 9. Security and privacy
-
+## 22. Security and privacy
 | Control | Implementation |
 |---|---|
-| Network exposure | Binds `127.0.0.1` only, with `SO_EXCLUSIVEADDRUSE` on Windows; port range 38100–38149 |
-| DNS rebinding | `TrustedHostMiddleware` accepts only the `127.0.0.1` and `localhost` Host headers (desktop build) |
-| Cross-origin | CORS limited to the desktop origin (`http://tauri.localhost`) and the development ports |
-| Content Security Policy | `default-src 'self'`; connections and media only to `127.0.0.1`; no frames, objects or form posts |
-| External resources | None. Fonts are bundled (`@fontsource`, OFL); there is no telemetry and no update check. |
-| Logs | `data\logs\cineforge.log`, rotating 5 MB × 5. Requests are logged by path only and jobs by safe error codes. No prompts, scripts, document text or incident narratives are logged. |
-| Uploads | Streamed with size limits. PDF and DOCX are checked by signature, images by decoding (40-megapixel limit), audio by ffprobe |
-| Paths | Media resolved under the data folder only; served files are checked against it |
-| Upgrades | Space check → verified backup → marker file → migrate → validate (revision, integrity, row counts) → automatic restore on failure. The failed database is kept, and an upgrade report is written. |
-| Clean-up | Candidates recomputed on the server; typed confirmation; files moved to the recycle folder with a manifest |
+| Exposure | binds `127.0.0.1` only (`SO_EXCLUSIVEADDRUSE` on Windows) |
+| DNS rebinding | `TrustedHostMiddleware`: only `127.0.0.1` / `localhost` Host headers in the desktop build |
+| CORS / CSP | desktop origin and development ports only; CSP `default-src 'self'`, media and connections to `127.0.0.1` only |
+| Logs | rotating `cineforge.log`; paths and safe error codes only — no prompts, scripts, document text, audio or transcripts |
+| Uploads | size limits; PDF/DOCX by signature, images by decoding, audio by ffprobe |
+| Paths | media and voice files resolved inside their folders; traversal refused; exports refuse the program folder |
+| Consent | Voice Studio consent gate and audit (section 12) |
+| Known limitation | other local processes can reach the loopback port (as with Ollama and ComfyUI); no per-session token yet |
 
-**Known limitation.** Other processes on the same computer can reach the loopback port, as they can for Ollama and
-ComfyUI. A per-session API token is in the proposed backlog.
+## 23. Data flow
+```mermaid
+flowchart LR
+    Brief --> Director --> Screenplay --> Storyboard
+    Storyboard -- "approved shots + identities" --> Images
+    Images -- "approved frames" --> Video
+    Screenplay -- "lines" --> Audio
+    VoiceStudio -- "authorised voices" --> Audio
+    Video & Images & Audio -- "approved assets" --> Timeline --> Mix --> Render --> QA --> Approval --> Export
+    Documents --> Search
+    Documents -- "LFI" --> Evidence --> Narrative --> Screenplay
+```
 
-## 10. Rendering and QA pipeline
-
-1. Validate the timeline: approved assets only, files unchanged (SHA-256), durations, fades that fit their shots.
-2. Build the FFmpeg graph: per-clip fit and motion, `xfade` transitions with a fixed timebase after each join,
-   font-measured cards and labels (one `drawtext` per line), soft or burned subtitles, and the audio mix.
-3. Encode with libx264 on the CPU by default. libx265 and NVENC are available as options.
-4. Run the QA checks. Critical failures block approval; warnings are shown to the reviewer.
-5. A human approves the final render, and its file hash is recorded.
-
-## 11. Frontend
-
-React 19 + TypeScript + Vite 8. A single `api/client.ts` talks to the service. In the desktop app its address comes
-from `window.__CINEFORGE_API__`; in development it is `VITE_API_URL` or `http://localhost:8000`.
-
-| Area | Files |
+## 24. Component dependencies
+| Component | Depends on |
 |---|---|
-| Studios | `pages/`: MyProjects, WorkflowLibrary, ScreenplayStudio, StoryboardStudio, ImageStudio, AudioStudio, EditingStudio, AssetLibrary, Production, LfiWorkspace, Settings; `AIDirector.tsx` |
-| Shared components | `components/`: StagePipeline (approval gates), BriefEditor, DocumentPanel, FinalRenderPanel, ProjectTabs, StudioPanels (diagnostics, backups, clean-up, mode, storage, network, renderer) |
-| Desktop shell | `src-tauri/` (Rust): splash, start-up error page, service lifecycle, CSP |
+| Director, screenplay, storyboard, LFI extraction, search re-rank | Ollama (text) |
+| Images, video | ComfyUI + GPU Production Mode; approved storyboard |
+| Clip review, document vision | Ollama (vision) |
+| Voice Studio generation | voice runtime + NVIDIA GPU (Maya) |
+| Narration | SAPI (built into Windows) or Piper or Voice Studio |
+| Editing, rendering, QA, contact sheet, media checks | FFmpeg/ffprobe |
+| Everything | SQLite + storage root |
+The application starts and is usable (projects, briefs, documents, editing of drafts, backups) when the optional
+runtimes are missing; features that need them report why they are unavailable.
 
-## 12. Testing
+## 25. Deployment architecture
+```
+%LOCALAPPDATA%\CineForge AI Studio\        program (per-user NSIS): cineforge-desktop.exe, backend\ (frozen service)
+<storage root>                             data (section 18); default %LOCALAPPDATA%\CineForgeStudio or a saved location
+Ollama, ComfyUI, voice runtime, FFmpeg     installed separately; models on a data drive
+```
+No Windows service, driver, scheduled task or firewall rule; only the installer's uninstall entry and shortcuts.
 
-| Layer | Tooling | Scope |
-|---|---|---|
-| Backend | pytest, `backend/tests/` (26 files, 245 tests) | Engines, API, safe migrations, workflows and gates, LFI, real FFmpeg rendering, launcher as a real subprocess |
-| Frontend | Vitest + Testing Library + jsdom (15 tests) | Approval gates, Image Studio review, Settings panels |
-| Acceptance | `backend/tools/acceptance/` | Real engines end to end on `[ACCEPTANCE]` projects; machine verification and human acceptance recorded separately |
-| Windows | `scripts/windows/run-tests.ps1` (`-RenderOnly`, `-Frontend`), packaged-service smoke test | FFmpeg 8.1, Windows fonts and SAPI, packaged start/stop |
-
-Tests run against a temporary database, data folder and settings folder that are removed afterwards.
-
-## 13. Known limitations and technical debt (review 2026-11-28)
-
-| Item | Impact | Proposal |
-|---|---|---|
-| LFI extraction engines live in `app/services/`, alongside the shared document ingestion | Naming only; the shared engines do not import them | Move them to `app/lfi/engines/` in a dedicated refactor with the LFI tests as the safety net (preserve `structured_findings` v0.2.0) |
-| Shared upload helpers live in `app/api/incident_documents.py`; every project-document upload calls the LFI document register | LFI code runs for uploads in every workflow (harmless: lazy and failure-tolerant) | Move the helpers to `app/core/uploads.py`; call the register only from an LFI workflow hook |
-| Four backup copies of `structured_findings.py` (`.backup`, `.bak`) are tracked in git | Clutter; they are not imported | Remove them from the repository (git history keeps them) |
-| Root `package.json` and `index.js` are an IDE template ("Happy developing") | Confusing; not used by the app | Remove them, or replace with workspace scripts |
-| `.idea/` is partly tracked (`vcs.xml` shows local changes) | IDE noise in commits | Ignore `.idea/` entirely |
-| `app/agents/` is an empty package | None | Remove, or use it when agents are introduced |
-| Loopback API without a token | Other local processes can call the API | Per-session token (backlog) |
-| Video generation | The stage is always skipped | Waits for a local image-to-video engine |
-| Installer is not code-signed | SmartScreen and application control may warn or block | Sign with the organisation's certificate |
-| Phase 9 acceptance | Install, upgrade, backup/restore, uninstall and clean-machine tests are not yet recorded | Run and record them before closing Phase 9 |
-| No licence for CineForge itself | Distribution terms are undefined | The owner chooses a licence |
-
-## 14. Architecture decisions
-
-| ID | Decision |
-|---|---|
-| AD-1 | Rendering is provider-independent; timelines reference assets, never ComfyUI |
-| AD-2 | Timelines accept only approved assets of the current approved storyboard |
-| AD-3 | Every content edit creates a new version; history is kept |
-| AD-4 | FFmpeg encodes on the CPU by default so it never competes with the GPU engines |
-| 7.2 | Prompt assembly is pinned per storyboard (`spec_assembly`), so existing projects keep their look |
-| 9 | Tauri 2 + PyInstaller onedir; per-user NSIS; one storage root, relocatable with verification; FFmpeg, ComfyUI (GPL-3.0), IP-Adapter node and model weights are not bundled |
-
-## 15. Extending CineForge
-
-- **New workflow:** add a JSON definition in `app/workflows/definitions/`. If it needs domain logic, add a module
-  (like `app/lfi/`) and connect it through workflow hooks. Never copy a shared engine.
-- **New model or provider:** add it to `config/ai_providers.json` (local by default). For a new kind, add a provider
-  class in `app/ai/providers/`. Remote providers need explicit approval.
-- **Schema change:** add an additive Alembic migration. The safe-upgrade procedure handles backup, validation and
-  rollback.
+## 26. Extending
+New workflow: a JSON definition (plus a domain module connected through hooks if needed). New model or provider:
+an entry in `ai_providers.json` (and a provider class for a new kind). New voice engine: an engine module and an entry
+in `voice_engines.json` with a measured language matrix. Schema change: an additive Alembic migration.

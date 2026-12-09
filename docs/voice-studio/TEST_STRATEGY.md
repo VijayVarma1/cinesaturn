@@ -14,5 +14,6 @@ runs on the workstation (never mocks). Unit tests use a fake engine and say so i
 | Human listening | owner | the only acceptance of naturalness, identity and pronunciation; recorded as NOT TESTED until the owner listens |
 
 ## Acceptance evidence
-Kept (not committed) under `backend/data/test_output/voice/`: probe.json, step logs, `bench/` (references, WAVs,
-results.json, scores.json, summary.json). Summaries go into `MODEL_EVALUATION.md` and the final report.
+Runs write their evidence (never committed) under `backend/data/test_output/voice/`: probe.json, step logs, `bench/`
+(references, WAVs, results.json, scores.json, summary.json). Summaries go into `MODEL_EVALUATION.md` and
+`docs/release/ACCEPTANCE_REPORT.md`.

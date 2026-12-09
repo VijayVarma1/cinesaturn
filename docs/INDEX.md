@@ -1,0 +1,24 @@
+# CineForge AI Studio 1.0.0 — documentation index
+
+| Document | Audience | Content |
+|---|---|---|
+| [../README.md](../README.md) | everyone | product overview, workflows, installation, configuration, testing, development |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | developers, IT, reviewers | how the system is built (components, data, GPU, storage, packaging, security) |
+| **Using CineForge** | | |
+| [release/USER_GUIDE.md](release/USER_GUIDE.md) | users | first start, projects, stages, studios |
+| [voice-studio/USER_GUIDE.md](voice-studio/USER_GUIDE.md), [VOICE_TRAINER_GUIDE.md](voice-studio/VOICE_TRAINER_GUIDE.md) | users | Voice Studio |
+| [release/TROUBLESHOOTING.md](release/TROUBLESHOOTING.md), [voice-studio/TROUBLESHOOTING.md](voice-studio/TROUBLESHOOTING.md) | users, IT | common problems |
+| **Installing and operating** | | |
+| [release/INSTALLATION_AND_DEPLOYMENT.md](release/INSTALLATION_AND_DEPLOYMENT.md) | users, IT | requirements, installer, portable, storage, modes, command line |
+| [voice-studio/INSTALLATION.md](voice-studio/INSTALLATION.md) | users, IT | optional voice runtime |
+| [release/BACKUP_AND_RESTORE.md](release/BACKUP_AND_RESTORE.md) | users, IT | automatic protection, studio backups, restore |
+| [release/CLEAN_MACHINE_ACCEPTANCE.md](release/CLEAN_MACHINE_ACCEPTANCE.md) | IT | standard-user test procedure |
+| **Privacy, security, licences** | | |
+| [release/SECURITY_AND_PRIVACY.md](release/SECURITY_AND_PRIVACY.md) | IT, users | network connections, data handling |
+| [voice-studio/PRIVACY_AND_CONSENT.md](voice-studio/PRIVACY_AND_CONSENT.md) | users | consent rules for voices |
+| [release/THIRD_PARTY_NOTICES.md](release/THIRD_PARTY_NOTICES.md), [release/LICENSING_REVIEW.md](release/LICENSING_REVIEW.md) | IT, legal | components and licences |
+| **Release** | | |
+| [release/RELEASE_NOTES.md](release/RELEASE_NOTES.md) | everyone | what 1.0.0 contains; known limitations |
+| [release/ACCEPTANCE_REPORT.md](release/ACCEPTANCE_REPORT.md) | reviewers | 1.0.0 acceptance (PASS / FAIL / PARTIAL / NOT TESTED) |
+| [voice-studio/MODEL_EVALUATION.md](voice-studio/MODEL_EVALUATION.md), [DECISIONS.md](voice-studio/DECISIONS.md), [TEST_STRATEGY.md](voice-studio/TEST_STRATEGY.md) | developers | voice engine evaluation and decisions |
+| [cleanup/V1_CLEAN_SLATE_INVENTORY.md](cleanup/V1_CLEAN_SLATE_INVENTORY.md), [cleanup/V1_CLEAN_SLATE_VERIFICATION.md](cleanup/V1_CLEAN_SLATE_VERIFICATION.md) | reviewers | the 1.0.0 clean slate: what was removed and kept, and its verification |

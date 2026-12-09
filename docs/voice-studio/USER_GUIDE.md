@@ -30,7 +30,7 @@ VOICE_TRAINER_GUIDE.md.
 
 ## Listening acceptance
 CineForge never approves a voice by itself. Before using studio voices for real productions, a listener (for
-Gujarati, a Gujarati speaker) should go through the human acceptance package (README.md, samples, FEEDBACK.csv) and
+Gujarati, a Gujarati speaker) should go through a human acceptance package (built with `backend/tools/voice_listening_pack.py`: README.md, samples, FEEDBACK.csv) and
 record their decision in LANGUAGE_DECISIONS.md.
 
 ## 4. Text-to-Voice

@@ -1,252 +1,217 @@
 # CineForge AI Studio
 
-A local-first AI filmmaking and video production studio for Windows.
+**Version 1.0.0** · Windows desktop application · local-first AI film studio
 
-CineForge takes a project from a creative brief to a finished, quality-checked film. Every step runs on your own
-computer: concept, screenplay, storyboard, images, narration and music, editing, and rendering. A person approves the
-work at each gate. Nothing is uploaded, there is no telemetry, and no cloud account is required.
+CineForge AI Studio turns an idea, a brief or a source document into a finished film on your own computer. Local AI
+models draft the concept, screenplay, storyboard, images, motion, speech and edit; a person reviews and approves
+every creative step. Nothing is sent to a cloud service.
 
-It is a **general-purpose** studio. Industrial Safety LFI (learning from incidents) is one specialised workflow among
-eight, not the purpose of the product.
-
-**Version 0.16.1** (release candidate 2): Phases 0–9 are complete (Windows desktop deployment closed on the development workstation; the clean-machine test is still to be done). Phase 10, end-to-end production acceptance, is in progress.
-See [Project status](#project-status).
+- [Documentation index](docs/INDEX.md) · [Architecture](docs/ARCHITECTURE.md) · [Release notes](docs/release/RELEASE_NOTES.md)
 
 ---
 
-## Contents
+## 1. Product introduction
+CineForge is a studio, not a single generator. One shared set of engines (AI Director, screenplay, storyboard, image,
+video, voice, audio, editing, rendering, quality checks) serves eight production workflows. Each workflow is a
+configuration of stages with approval gates. Every generated item is stored with its fingerprint and provenance, and
+only approved material reaches the final film.
 
-- [What it does](#what-it-does)
-- [Workflows](#workflows)
-- [How it fits together](#how-it-fits-together)
-- [Project status](#project-status)
-- [Requirements](#requirements)
-- [Running for development](#running-for-development)
-- [Building the Windows desktop app](#building-the-windows-desktop-app)
-- [Installing and using the desktop app](#installing-and-using-the-desktop-app)
-- [Tests](#tests)
-- [Repository layout](#repository-layout)
-- [Privacy and security](#privacy-and-security)
-- [Documentation](#documentation)
-- [Licensing](#licensing)
+## 2. Product vision
+Professional-quality explainer, training, marketing and story films made by one person or a small team, on one
+workstation, with the people in charge of every decision and the material never leaving the building.
 
----
-
-## What it does
-
-| Stage | What happens | Engine (all local) |
-|---|---|---|
-| Creative brief | Goals, audience, tone, format (16:9, 9:16, 1:1) and source documents | built in |
-| Story development / key messaging / learning design | AI Director proposes concepts from the brief; the user chooses one | Ollama (qwen3:14b) |
-| Screenplay | Scene-by-scene script, versioned, reviewed and approved | Ollama |
-| Characters & locations | Visual identities for characters, locations and props, with optional reference images | Ollama + reference images |
-| Storyboard | Shot list with camera, lens, movement and duration | Ollama |
-| Image generation | One frame per shot, with variants; reference images keep identities consistent; text cards drawn at exact frame size | ComfyUI (SDXL + IP-Adapter Plus), Pillow |
-| Consistency check | Advisory comparison of each frame with its references | Ollama (qwen2.5vl:7b) |
-| Video generation | Optional stage, skipped until a local video engine exists | — |
-| Audio production | Narration takes per line, imported music and sound with licence records, mixdown | Windows SAPI, Piper or Voice Studio voices, FFmpeg |
-| Voice Studio (shared, all workflows) | Authorised voice profiles with recorded consent, quick clone, guided recording, text-to-voice in English, Hindi and Gujarati (experimental), library, WAV/MP3 export | Maya 2 Native (optional local voice runtime), FFmpeg |
-| Editing | Versioned timelines built only from approved assets, with validation and previews | FFmpeg |
-| Quality review | Final render (H.264/H.265, subtitles, intro/outro cards) plus automatic QA, then human approval | FFmpeg + built in |
-| Final export | Export package, studio backup | built in |
-
-**Human approval gates.** Stages marked for approval cannot be passed until a person approves them. The application
-never approves creative work by itself.
-
-## Workflows
-
-Eight active workflows, each defined as configuration in `backend/app/workflows/definitions/*.json`. They all share
-the same engines:
-
-| Workflow | Stages | Workflow-specific stages |
-|---|---|---|
-| AI Filmmaking | 11 | story development |
-| Corporate Films | 11 | key messaging |
-| Product Explainer | 11 | key messaging |
-| Marketing & Promotional | 11 | key messaging |
-| Education & Training | 11 | learning design |
-| Documentaries | 11 | story development |
-| Creative Storytelling | 11 | story development |
-| Industrial Safety LFI | 15 | report ingestion, incident extraction, discrepancy review, evidence verification, learning narrative, factual review |
-
-New workflows are added as configuration, plus a separate domain module where they need one. Shared engines are
-never copied per workflow.
-
-## How it fits together
-
-```
-React + TypeScript UI ──HTTP, 127.0.0.1 only──▶ FastAPI service ──▶ SQLite database + media folders
- (browser in development,                       │
-  Tauri window in the desktop app)              ├──▶ Ollama   (optional; local text and vision models)
-                                                ├──▶ ComfyUI  (optional; local image generation on the GPU)
-                                                ├──▶ Windows SAPI / Piper (speech)
-                                                └──▶ FFmpeg   (rendering and QA; an approved copy, not bundled)
-```
-
-A GPU coordinator makes sure the text models and the image models never hold the GPU at the same time.
-Full details are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
-
-## Project status
-
-| Phase | Status |
+## 3. Main capabilities
+| Area | What it does |
 |---|---|
-| 0–7 | Done: foundation, briefs, AI Director, screenplay, storyboard, images, audio, editing, final rendering and QA, project management, Industrial Safety LFI, workflow expansion to eight workflows |
-| 7.1–7.3 | Done: reference consistency, workflow acceptance testing, and human review. Six acceptance films were accepted by the operator on 2026-11-21. |
-| 8 Hardening | Done (v0.14.0): logging, start scripts, Windows tests, text-fit QA, storage clean-up, streamed uploads, output limits, frontend tests, diagnostics |
-| 9 Windows desktop deployment | **Final checks (v0.16.0 RC1).** Verified on the workstation: install, launch, backup, single instance, clean shutdown, uninstall keeps data, reinstall, in-place upgrade, portable. Pending: clean Windows 11 machine, packaged restore console check, licence and code-signing decisions. |
-| 10 End-to-end production acceptance | Not started |
+| Projects and workflows | Eight workflows, stage pipeline with approval gates, versions of every creative document |
+| AI Director | Concept options and a production plan from a creative brief |
+| Screenplay | Scene-by-scene screenplay with revision notes and versions |
+| Storyboard and shot planning | Shots with camera, lens, movement and duration; canonical characters, locations and props |
+| Image generation | Storyboard frames (SDXL) with character and location reference conditioning; text cards |
+| Video generation | Movement clips and lip-synced dialogue clips from approved frames (Wan 2.2) |
+| Voice Studio | Speech in the voice of an authorised speaker; consent recorded before any cloning |
+| Audio Studio | Narration and dialogue takes, music and effects with licence basis, mixdown |
+| Editing Studio | Versioned timelines built from approved assets only |
+| Final film | H.264/H.265 render, subtitles, cards, automatic QA, contact sheet, human approval |
+| Documents and search | PDF/DOCX ingestion, keyword + meaning search with page citations |
+| Production | Project export, studio backup and verified restore, diagnostics, storage clean-up |
 
-The phase-by-phase register, with acceptance criteria and evidence, is in
-[docs/PHASE_EXECUTION_REGISTER.md](docs/PHASE_EXECUTION_REGISTER.md).
-
-## Requirements
-
-**End users (desktop app)**
-
-- Windows 11, which includes the WebView2 runtime. No administrator rights are needed.
-- No Python, Node.js, conda or Git.
-- **FFmpeg**: an approved copy, not bundled. Set its path in *Settings → Renderer (FFmpeg)*.
-- Optional: **Ollama**, for AI Director, screenplay, storyboard and LFI extraction.
-- Optional: **ComfyUI** on an NVIDIA GPU with about 8 GB of VRAM or more, for image generation.
-
-Without a suitable GPU the app runs in **Standard Mode**. Projects, documents, editing, narration, rendering, export
-and backups all still work. *Settings → Operating mode* lists which features need an optional runtime.
-
-**Development**
-
-- conda environments `cineforge` (backend, Python 3.12) and `cineforge-ai` (ComfyUI)
-- Node.js 22.13 or newer
-- FFmpeg
-
-The development workstation uses an RTX 3060 12 GB, FFmpeg 8.1 and Ollama with `qwen3:14b` and `qwen2.5vl:7b`.
-
-## Running for development
-
-```powershell
-.\scripts\windows\start-backend.ps1 -Dev     # FastAPI on port 8000 (reloads on code changes)
-.\scripts\windows\start-frontend.ps1         # Vite on port 5174 -> open http://localhost:5174
-.\scripts\windows\start-comfyui.ps1          # optional image engine on port 8188
-.\scripts\windows\check-health.ps1           # service, engines, GPU, disk, recent failures
-```
-
-Avoid editing backend `.py` files while a long job (generation or rendering) is running. The `-Dev` reload restarts the
-service and stops background work.
-
-## Building the Windows desktop app
-
-These scripts run on the **build machine** only. Toolchains go to `G:\toolchains`, and nothing is installed
-system-wide.
-
-```powershell
-.\scripts\windows\build\setup-build-tools.ps1   # once: Rust (rustup) + a separate packaging environment (PyInstaller)
-.\scripts\windows\build\build-backend.ps1       # packaged service, DLL check, smoke test
-.\scripts\windows\build\build-desktop.ps1       # stop the Vite dev server first; installer + portable zip
-```
-
-The output goes to `release\<version>\`, which git ignores:
-
-- `CineForge-AI-Studio_<version>_x64-setup.exe`: per-user installer
-- `CineForge-AI-Studio_<version>_x64-portable.zip`: unzip anywhere; the data stays beside the program
-- `SHA256SUMS.txt`
-
-## Installing and using the desktop app
-
-1. Run `CineForge-AI-Studio_<version>_x64-setup.exe`. It installs for the current user, with no administrator prompt.
-2. Start **CineForge AI Studio**. A start-up window appears while the local service starts.
-3. Data is kept in `%LOCALAPPDATA%\CineForgeStudio`, in the folders `database`, `data`, `backups`, `config`, `temp` and
-   `runtime`. To move it to another drive, close the app and run
-   `cineforge-backend relocate --to D:\CineForgeData`. The program is in the `backend` folder of the installation.
-   Every file is copied and verified, and the old folder is kept.
-4. Uninstalling removes the program only. **Projects and data are never deleted.**
-
-## Tests
-
-```powershell
-.\scripts\windows\run-tests.ps1               # backend suite with real FFmpeg, Windows fonts and SAPI
-.\scripts\windows\run-tests.ps1 -RenderOnly   # rendering tests (cards, labels, subtitles; 16:9, 9:16, 1:1)
-.\scripts\windows\run-tests.ps1 -Frontend     # frontend component tests (Vitest)
-```
-
-Results on 2026-11-28:
-- Backend: 245 passed across 26 test files.
-- Frontend: TypeScript clean, 15 Vitest tests passed, ESLint 0 errors and 1 pre-existing warning.
-
-The tests use a temporary folder for the database, media and settings. They never touch your projects.
-
-## Repository layout
-
-```
-backend/
-  main.py                   FastAPI application: routers, request IDs, host and CORS checks, start-up
-  cineforge_desktop.py      launcher for the packaged desktop service
-  app/
-    core/                   configuration, database, safe migrations, logging, uploads, version
-    workflows/              workflow registry, stages, approval conditions, hooks, definitions/*.json
-    ai/                     provider registry, Ollama / ComfyUI / speech providers, job runner, GPU coordinator
-    creative_briefs/ director/ screenplay/ storyboard/ images/ audio/ editing/   shared engines
-    production/             storage, backups, clean-up, diagnostics, operating mode, network policy
-    lfi/                    Industrial Safety LFI domain module
-    services/               document ingestion (shared) and the LFI extraction engines (incident parser,
-                            findings, discrepancy engine, structured_findings v0.2.0)
-    api/                    HTTP routers (122 routes)
-    models/ schemas/ tools/
-  migrations/               Alembic migrations 0001–0011 (additive only)
-  config/ai_providers.json  providers, models, task routing, output limits
-  packaging/                PyInstaller spec
-  tests/                    pytest suite
-  tools/acceptance/         acceptance-test runner and scenarios
-frontend/
-  src/pages/                Projects, Workflows, Screenplay, Storyboard, Image, Audio, Editing, Asset Library,
-                            Production, LFI workspace, Settings (the AI Director is src/AIDirector.tsx)
-  src/components/           stage pipeline, brief editor, documents, final render, Settings panels
-  src-tauri/                Tauri 2 desktop shell (Rust)
-scripts/windows/            start, health and test scripts; build/ for packaging
-scripts/release/            third-party notices generator
-docs/                       architecture, phase reports, execution register, release documents
-ai-engine/                  ComfyUI, custom nodes and models (git-ignored; large files stay on G:)
-```
-
-## Privacy and security
-
-- **Local by default.** AI runtimes run on this computer. A remote provider must be configured and explicitly
-  allowed, and offline mode refuses one even then.
-- **No telemetry, no update checks, no external fonts or scripts.** *Settings → Network and privacy* lists every
-  connection.
-- **Loopback only.** The service listens on `127.0.0.1`. The desktop build also rejects foreign Host headers
-  (protection against DNS rebinding).
-- **Logs contain no content.** There are no prompts, scripts, incident narratives or document text: only request IDs,
-  paths and safe error codes.
-- **Safe upgrades.** The database is backed up and the backup verified before any schema change. A failed or
-  interrupted upgrade is rolled back automatically, and nothing is deleted.
-- **Uploads** are streamed to disk with size limits and checked by their content, not their extension.
-
-## Documentation
-
-| Document | Contents |
+## 4. The eight workflows
+| Workflow | Typical use |
 |---|---|
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | System architecture, engines, data model, desktop runtime, known technical debt |
-| [docs/PHASE_EXECUTION_REGISTER.md](docs/PHASE_EXECUTION_REGISTER.md) | Phase 9 onward: implementation, acceptance criteria, evidence |
-| [docs/PROJECT_COMPLETION_MASTER.md](docs/PROJECT_COMPLETION_MASTER.md) | Phase history, backlog, architecture decisions, test record |
-| [docs/PROJECT_COMPLETION_BACKLOG.md](docs/PROJECT_COMPLETION_BACKLOG.md) | Backlog and human decisions |
-| [docs/PHASE_8_HARDENING.md](docs/PHASE_8_HARDENING.md), [docs/PHASE_8_TEST_REPORT.md](docs/PHASE_8_TEST_REPORT.md) | Hardening and its Windows results |
-| [docs/release/INSTALLATION_AND_DEPLOYMENT.md](docs/release/INSTALLATION_AND_DEPLOYMENT.md) | Install, upgrade, uninstall, portable, IT deployment, storage, GPU modes, command line |
-| [docs/release/USER_GUIDE.md](docs/release/USER_GUIDE.md) | Working through a project, stage by stage |
-| [docs/release/BACKUP_RESTORE_UPGRADE.md](docs/release/BACKUP_RESTORE_UPGRADE.md) | Automatic protection, studio backups, restore, rollback |
-| [docs/release/SECURITY_AND_PRIVACY.md](docs/release/SECURITY_AND_PRIVACY.md) | Every network connection, offline mode, local-service protection, logs |
-| [docs/release/TROUBLESHOOTING.md](docs/release/TROUBLESHOOTING.md) | Symptoms, causes and fixes |
-| [docs/release/RELEASE_NOTES.md](docs/release/RELEASE_NOTES.md) | Release notes and known limitations |
-| [docs/voice-studio/README.md](docs/voice-studio/README.md) | Voice Studio: user guide, consent and privacy, installation, model evaluation, architecture |
-| [docs/release/CLEAN_MACHINE_ACCEPTANCE.md](docs/release/CLEAN_MACHINE_ACCEPTANCE.md) | Clean Windows 11 test procedure |
-| [docs/release/LICENSING_REVIEW.md](docs/release/LICENSING_REVIEW.md) | What is and is not redistributed, and why |
-| [docs/release/THIRD_PARTY_NOTICES.md](docs/release/THIRD_PARTY_NOTICES.md) | Licences of the bundled components |
-| [docs/PHASE_9_TEST_REPORT.md](docs/PHASE_9_TEST_REPORT.md) | Windows build and installed-app test results |
-| `docs/PHASE_*`, `docs/SPRINT_*`, `docs/phase_7_3_human_review/` | Earlier phase, sprint and review records |
+| AI Filmmaking | Short films and narrative pieces |
+| Corporate Films | Internal communication, announcements |
+| Product Explainer | How a product works and why it matters |
+| Marketing & Promotional | Campaign and social videos |
+| Education & Training | Learning modules with a learning design stage |
+| Documentaries | Non-fiction built from sources |
+| Creative Storytelling | Open-ended stories, animation-style pieces |
+| Industrial Safety LFI | Learning-from-incident films built from an investigation report, with evidence verification and factual review |
 
-## Licensing
+Standard workflows have 11 stages (brief → story development → screenplay → characters & locations → storyboard →
+images → video → audio → editing → quality review → export). Industrial Safety LFI has 15 stages and adds report
+ingestion, incident extraction, discrepancy review, evidence verification and factual review.
 
-- **Third-party components:** see [docs/release/THIRD_PARTY_NOTICES.md](docs/release/THIRD_PARTY_NOTICES.md).
-- **Not bundled:** FFmpeg (GPL builds), ComfyUI and ComfyUI_IPAdapter_plus (GPL-3.0), Ollama, and all AI model weights.
-  Each is installed separately under its own licence.
-- **CineForge itself:** proprietary, all rights reserved. No open-source licence is granted (owner decision,
-  2026-11-28). The owner distributes it for use inside and outside the organisation. Third-party notices are
-  included with every copy, as their licences require.
+## 5. Shared AI engines
+All workflows use the same engines and the same local runtimes:
+
+| Task | Default local model | Runtime |
+|---|---|---|
+| Director, screenplay, storyboard, LFI extraction, re-ranking | Qwen3 14B | Ollama |
+| Image and document understanding, clip review | Qwen2.5-VL 7B | Ollama |
+| Document search (meaning) | nomic-embed-text (optional) | Ollama |
+| Storyboard frames | Juggernaut XL (SDXL) + IP-Adapter Plus / Plus-Face | ComfyUI |
+| Movement clips | Wan 2.2 TI2V 5B | ComfyUI |
+| Lip-synced dialogue | Wan 2.2 S2V 14B fp8 + lightx2v LoRA | ComfyUI |
+| Speech in an authorised voice | Maya 2 Native | Voice Studio runtime |
+| Basic narration | Windows SAPI; Piper (optional) | local process |
+| Rendering and QA | FFmpeg (libx264 on the CPU by default) | local process |
+
+Models and routing are configured in `config/ai_providers.json`; remote providers are refused unless explicitly
+allowed.
+
+## 6. Voice Studio
+Voice profiles for authorised speakers only. Uploading audio is never treated as permission: cloning and generation
+are blocked until the speaker's consent (who, scope, languages, uses) is recorded, and revoking it blocks the voice at
+once. Quick Voice Clone, a Guided Voice Trainer with microphone recording and quality checks, Text-to-Voice for long
+scripts with per-segment regeneration, an Audio Library, WAV/MP3 export, and use of studio voices for project
+speakers in Audio Studio.
+
+Language status measured by CineForge (no other languages are offered): **English** and **Hindi** supported,
+**Gujarati experimental** until a Gujarati-speaking listener has validated it. Human listening validation of all three
+languages is still pending. See [docs/voice-studio](docs/voice-studio/README.md).
+
+## 7. Image and video generation
+Frames are generated per storyboard shot with the project's visual identities as references, offered as variants,
+and approved one per shot. Approved frames can be animated (movement) or lip-synced to an approved speech take. An
+automatic clip check flags new people or changed faces; it never approves anything. Shots without an approved clip
+are rendered as stills with camera motion.
+
+## 8. Storyboard and shot planning
+The storyboard engine writes shots per scene (framing, lens, camera movement, duration, characters, location, text
+on screen) and maintains canonical visual identities. Prompt assembly is pinned per storyboard so a project keeps
+its look.
+
+## 9. AI Director and screenplay
+From the approved brief the Director proposes concepts and a stage-by-stage production plan. The screenplay engine
+writes one scene per request with structured output, supports revision notes, and keeps every version.
+
+## 10. Audio Studio
+Narration and dialogue lines from the screenplay, each with takes from SAPI, Piper or a Voice Studio voice; character
+voices; imported music and effects with their licence basis; mixdown with loudness control. Takes made with a voice
+that has since changed are flagged, never regenerated automatically.
+
+## 11. Editing Studio
+Timelines are generated from approved images, clips and audio, then adjusted (order, durations, transitions, motion).
+Every edit creates a new version. Validation refuses missing, unapproved or changed files.
+
+## 12. Final film rendering
+FFmpeg renders previews and the final film (H.264 or H.265, 16:9, 9:16 or 1:1), with cards, labels and soft or
+burned-in subtitles. Automatic QA checks black frames, freezes, silence, loudness, duration, frame rate and text fit;
+a contact sheet shows one frame per second with the moments worth a look marked. A person approves the final film.
+
+## 13. Local-first architecture
+A Tauri desktop window talks to a FastAPI service on `127.0.0.1`, which uses SQLite and a media folder and calls
+local runtimes (Ollama, ComfyUI, the Voice Studio worker, FFmpeg). No telemetry, no accounts, no update checks, no
+uploads. See [ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## 14. GPU and CPU operating modes
+| Mode | When | Available |
+|---|---|---|
+| GPU Production Mode | NVIDIA GPU with ≥ 8000 MiB VRAM (`mode: auto` or `gpu`) | Everything |
+| Standard Mode | No suitable GPU, or `mode: standard` | Everything except image and video generation; text features need Ollama (CPU works, slower). Voice Studio's Maya engine needs an NVIDIA GPU in any mode |
+
+One GPU owner at a time: a coordinator moves the GPU between text (Ollama), image/video (ComfyUI) and voice, and
+measures that memory was released.
+
+## 15. Supported Windows environment
+| | |
+|---|---|
+| Operating system | Windows 11 x64 (tested). Windows 10 22H2 x64 is untested. |
+| Rights | Standard user; no administrator rights needed |
+| WebView2 | Part of Windows 11 (not downloaded by the installer) |
+| GPU (optional) | NVIDIA, ≥ 8 GB VRAM; tested on GeForce RTX 3060 12 GB, driver 610.88 |
+| Disk | ~80 MB for the program; projects need tens of GB; models ~70 GB on a data drive |
+
+## 16. Installation
+1. Check the installer against `SHA256SUMS.txt` (`Get-FileHash .\CineForge-AI-Studio_1.0.0_x64-setup.exe`).
+2. Run `CineForge-AI-Studio_1.0.0_x64-setup.exe` as the user (no UAC prompt; the installer is not code-signed, so
+   SmartScreen may ask once).
+3. Start **CineForge AI Studio** from the Start menu.
+
+A portable build is also provided: unzip `CineForge-AI-Studio_1.0.0_x64-portable.zip` anywhere and run
+`CineForge AI Studio.exe`; its data stays in `CineForgeData` beside the program. Details:
+[docs/release/INSTALLATION_AND_DEPLOYMENT.md](docs/release/INSTALLATION_AND_DEPLOYMENT.md).
+
+## 17. First-run configuration
+Open **Settings**:
+- **Operating mode** — shows GPU Production Mode or Standard Mode and what each feature needs.
+- **Renderer (FFmpeg)** — must say *Ready*. FFmpeg is not bundled: install an approved build and set its path, or
+  put it on PATH.
+- **Storage locations** — where data is kept (see section 19).
+- **Voice Studio → Model & Runtime** — set the voice runtime folder if you installed it.
+- Start Ollama and, for images and video, ComfyUI (`scripts\windows\start-comfyui.ps1` in a development checkout,
+  or your own ComfyUI on `127.0.0.1:8188`).
+
+## 18. Model installation
+Models are never inside the installer.
+| Component | How |
+|---|---|
+| Ollama models | `ollama pull qwen3:14b`, `ollama pull qwen2.5vl:7b`, optional `ollama pull nomic-embed-text` |
+| ComfyUI + image/video models | ComfyUI with `ComfyUI_IPAdapter_plus`; models in its model folders (see `extra_model_paths.yaml`); `scripts\windows\download-face-adapter.ps1`, `download-video-models.ps1` |
+| Voice Studio runtime | `scripts\windows\voice\install-voice-runtime.ps1` (~35 GB, pinned, SHA-256 verified; refuses the system drive by default) — [installation](docs/voice-studio/INSTALLATION.md) |
+| Image encoder for search/review (optional) | `scripts\windows\install-image-encoder.ps1` |
+
+## 19. Data and storage configuration
+All data lives under one storage root: `database\cineforge.db`, `data\` (media, documents, logs, voice data),
+`backups\`, `config\`, `temp\`, `runtime\`, `settings.json`. The root is chosen in this order: `--home`,
+`CINEFORGE_HOME`, a `portable.flag` beside the program, the location saved by `relocate`, then
+`%LOCALAPPDATA%\CineForgeStudio`. To use another drive (recommended), close CineForge and run
+`cineforge-backend.exe relocate --to D:\CineForgeData` (verified copy, old folder kept) or set `CINEFORGE_HOME`.
+Nothing is tied to a particular drive letter.
+
+## 20. Backup and restore
+*Settings → Backups → Back up now* writes a zip of the database, media and Voice Studio data with a SHA-256 for every
+file; *Verify* re-checks it. `cineforge-backend.exe restore <zip>` checks a backup; `--apply` restores it and keeps the
+replaced state. Database upgrades are preceded by an automatic verified backup and roll back on failure.
+
+## 21. Privacy and consent
+Local-only processing; no telemetry; logs never contain prompts, scripts, document text, audio or transcripts.
+Voice cloning requires recorded consent and is audited. Generated speech is never marked as human-approved
+automatically. Use synthetic material for training and testing of the Industrial Safety workflow. See
+[SECURITY_AND_PRIVACY.md](docs/release/SECURITY_AND_PRIVACY.md) and
+[PRIVACY_AND_CONSENT.md](docs/voice-studio/PRIVACY_AND_CONSENT.md).
+
+## 22. Troubleshooting
+*Settings → Diagnostics* lists engines, GPU state, disk and recent failures; the log is
+`<storage root>\data\logs\cineforge.log`. Common cases: [TROUBLESHOOTING.md](docs/release/TROUBLESHOOTING.md),
+[Voice Studio troubleshooting](docs/voice-studio/TROUBLESHOOTING.md).
+
+## 23. Testing
+| Suite | Command | Scope |
+|---|---|---|
+| Backend | `scripts\windows\run-tests.ps1` (or `python -m pytest` in `backend\`) | engines, API, migrations, workflows and gates, LFI, real FFmpeg rendering, GPU coordination (faked engines), Voice Studio, packaged launcher |
+| Frontend | `scripts\windows\run-tests.ps1 -Frontend` (or `npm test` in `frontend\`) | Vitest + Testing Library |
+| Acceptance | `backend\tools\acceptance\`, `backend\tools\voice_*` | real engines end to end on dedicated test projects |
+
+Tests use a temporary database and data folder.
+
+## 24. Development setup
+```powershell
+conda create -n cineforge python=3.12 ; conda activate cineforge
+pip install -r backend\requirements.txt
+.\scripts\windows\start-backend.ps1          # FastAPI on http://127.0.0.1:8000 (uvicorn main:app)
+cd frontend ; npm ci ; cd ..
+.\scripts\windows\start-frontend.ps1         # Vite on http://localhost:5174
+# desktop build (PyInstaller + Tauri/NSIS): scripts\windows\build\build-backend.ps1, build-desktop.ps1
+```
+The product version lives in the `VERSION` file; `python scripts\release\set_version.py` propagates it.
+
+## 25. Version and release information
+| | |
+|---|---|
+| Version | 1.0.0 — first official clean installation |
+| Database schema | `0014_voice_studio` (Alembic, additive migrations) |
+| Distribution | `release\1.0.0\`: setup.exe, portable.zip, SHA256SUMS.txt, RELEASE_MANIFEST.json, notices, release notes |
+| Third-party components | [THIRD_PARTY_NOTICES.md](docs/release/THIRD_PARTY_NOTICES.md), [LICENSING_REVIEW.md](docs/release/LICENSING_REVIEW.md) |
+| Known limitations | [Release notes](docs/release/RELEASE_NOTES.md#known-limitations) |

@@ -1,8 +1,9 @@
 # Voice Studio
 
-Voice Studio (CineForge 0.20.0) gives every workflow, Audio Studio and Editing Studio the voices of **authorised**
-speakers — your own voice and voices of people who gave you their consent — in English, Hindi, Gujarati and the
-other languages that passed CineForge's own tests. Everything runs on this computer.
+Voice Studio gives every workflow, Audio Studio and Editing Studio the voices of **authorised**
+speakers — your own voice and voices of people who gave you their consent — in the languages that passed
+CineForge's own tests: English and Hindi (supported) and Gujarati (experimental until validated by a Gujarati
+speaker). Everything runs on this computer.
 
 | Document | For |
 |---|---|
@@ -12,8 +13,8 @@ other languages that passed CineForge's own tests. Everything runs on this compu
 | [INSTALLATION.md](INSTALLATION.md) | installing / removing the optional voice runtime |
 | [TROUBLESHOOTING.md](TROUBLESHOOTING.md) | common problems |
 | [MODEL_EVALUATION.md](MODEL_EVALUATION.md) | the benchmark: engines, measurements, language matrix |
-| [ACCEPTANCE_REPORT.md](ACCEPTANCE_REPORT.md) | what was validated on Windows, with PASS / PARTIAL / NOT TESTED |
-| [ARCHITECTURE.md](ARCHITECTURE.md) · [DECISIONS.md](DECISIONS.md) · [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) · [TEST_STRATEGY.md](TEST_STRATEGY.md) | engineering |
+| [../release/ACCEPTANCE_REPORT.md](../release/ACCEPTANCE_REPORT.md) | 1.0.0 acceptance on Windows, with PASS / FAIL / PARTIAL / NOT TESTED |
+| [../ARCHITECTURE.md](../ARCHITECTURE.md#12-voice-studio) · [DECISIONS.md](DECISIONS.md) · [TEST_STRATEGY.md](TEST_STRATEGY.md) | engineering |
 
 **What "cloning" means here:** the engine listens to a short prepared reference clip of the speaker each time it
 speaks (reference conditioning). No model is trained or fine-tuned on your recordings, and Voice Studio never claims

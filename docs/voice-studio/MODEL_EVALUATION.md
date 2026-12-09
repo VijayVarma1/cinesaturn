@@ -1,8 +1,9 @@
 # Voice Studio — model evaluation
 
 Measured 2026-12-09 on the reference workstation: RTX 3060 12 GB (driver 610.88), i9-12900K, 64 GB RAM, Windows 11,
-PowerShell 5.1. Every number below comes from real inference on that machine (logs and audio are kept, not
-committed, in `backend/data/test_output/voice/bench/`). Tools: `backend/voice_runtime/benchmark.py`,
+PowerShell 5.1. Every number below comes from real inference on that machine. The benchmark audio and logs were
+removed with the other generated test material in the 1.0.0 clean slate; the numbers are recorded here and the
+benchmark can be re-run. Tools: `backend/voice_runtime/benchmark.py`,
 `evaluate.py`, `scripts/windows/voice/run-voice-benchmark.ps1`.
 
 ## 1. Candidates
@@ -90,13 +91,13 @@ slower than real time — offered only as a manual, experimental choice.
 
 ## 6. Not measured / open
 * **Human listening** (naturalness, identity, pronunciation) — the acceptance criterion; not done by CineForge and
-  never marked approved automatically. The human acceptance package is in
-  `backend/data/test_output/voice/human_acceptance_package/` (README.md: every clip with its text, language, profile,
-  reference, engine revision and settings and what to listen for; FEEDBACK.csv; LANGUAGE_DECISIONS.md). Status:
+  never marked approved automatically. `backend/tools/voice_listening_pack.py` builds a human acceptance package
+  (every clip with its text, language, profile, reference, engine revision and settings and what to listen for;
+  FEEDBACK.csv; LANGUAGE_DECISIONS.md). Status:
   English and Hindi *supported, human validation pending*; Gujarati *experimental* until a Gujarati-speaking listener
   validates naturalness, pronunciation and long-form output.
 * **The owner's own voice** — no human recording was used; record one through Quick Voice Clone or the Guided Trainer.
-* Release hardening (0.20.0): real ComfyUI ↔ Maya handover with an SDXL image (see ACCEPTANCE_REPORT); Maya speech in
-  a rendered film; Maya through the packaged (PyInstaller) backend.
+* Integration on the workstation (real ComfyUI ↔ Maya handover, Maya speech in a rendered film, Maya through the
+  packaged backend): see [../release/ACCEPTANCE_REPORT.md](../release/ACCEPTANCE_REPORT.md).
 * Peak system RAM and exact disk use of the environments (models: 13.1 GB, verified).
 * Other Maya languages; Indic Parler-TTS.
