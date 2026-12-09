@@ -29,8 +29,23 @@ A shared capability for every workflow: speech in the voice of an **authorised**
 - **Backups** include the voice data folder, also when it is on another drive. Database revision **0014** (additive,
   seven new tables). The speech provider list gains `voice_studio` (unedited `ai_providers.json` files are updated).
 
+Release hardening (acceptance record: docs/voice-studio/ACCEPTANCE_REPORT.md, "0.20.0 release hardening"):
+- Measured end to end on the workstation: studio voices → Audio Studio → Editing timeline → rendered film; studio
+  backup → restore into an isolated environment (hashes, consents, usable profile); GPU handover Maya → ComfyUI (real
+  SDXL image) → Maya and Maya ↔ Ollama with VRAM measured at each step; Voice Studio inside the packaged backend and
+  the unpacked portable build (runtime folder, model discovery, relocation, stop/restart).
+- Fixed: languages were offered for generation when no engine was installed; the portable zip step of the desktop
+  build failed on Windows PowerShell 5.1; the guided trainer recorder now explains refused/missing/busy microphones,
+  refreshes on device changes and keeps a take when its upload fails; trainer button to prepare a reference.
+- Human acceptance package for listeners (samples, texts, settings, feedback form). Generated speech is never marked
+  human-approved by CineForge.
+- Dev-only npm advisory (cross-spawn, build tooling; production dependencies: 0 vulnerabilities) left unchanged.
+
+Not tested in 0.20.0: real microphone recording on the workstation, human listening (EN/HI/GU), running the NSIS
+installer over an existing installation, a clean standard-user machine.
+
 Known limitations: human listening validation is pending (owner); no recording of a real person has been used yet;
-Gujarati long text and English-Gujarati mixing need a Gujarati listener; no CPU mode for Maya (Qwen English on the CPU
+Gujarati stays experimental until a Gujarati-speaking listener validates it; for an installed (non-portable) app the voice data folder defaults to the app data folder on C: (movable in Model & Runtime); no CPU mode for Maya (Qwen English on the CPU
 is ~7× slower than real time); speed/emotion controls are unavailable with this engine; the runtime is installed by
 script, not from inside the app; the desktop build needs the runtime folder set in Voice Studio → Model & Runtime.
 

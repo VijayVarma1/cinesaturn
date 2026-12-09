@@ -37,3 +37,69 @@ used. Statuses: PASS / FAIL / PARTIAL / NOT TESTED.
 | Backend tests | PASS | Linux 334 passed / 1 skipped; **Windows (PS 5.1, conda cineforge, FFmpeg 8.1) 334 passed / 1 skipped** |
 | Frontend tests | PASS | Vitest 31 passed (Linux and Windows); tsc, eslint (0 errors), vite build |
 | Standard user / no admin | PARTIAL | nothing needs elevation; a clean standard-user machine was **not** tested |
+
+## 0.20.0 release hardening (2026-12-09)
+
+Evidence (kept, not committed) in `backend/data/test_output/voice/`: `release/film|backup|gpu|packaged|portable/`
+(`*.json`, logs, `gpu_log.json`, `gpu_test_image.png`, `voice_acceptance_film.mp4`), `human_acceptance_package/`,
+`windows_tests_*.log`. Tools: `backend/tools/voice_release_acceptance.py`, `voice_packaged_check.py`,
+`voice_listening_pack.py`; launchers `scripts/windows/voice/run-release-acceptance.ps1`, `test-packaged-voice.ps1`.
+Every run used its own throw-away database and data folder; no existing project, film, recording, database or backup
+was opened for writing.
+
+### Final matrix
+| Area | Item | Status | Evidence / note |
+|---|---|---|---|
+| Human acceptance | Package (index, 16 samples, texts, language, profile, reference, engine revision, settings, what to listen for, FEEDBACK.csv, LANGUAGE_DECISIONS.md) | PASS | `human_acceptance_package/README.md` |
+| | English — human listening | NOT TESTED | engine status *supported*; human validation pending |
+| | Hindi — human listening | NOT TESTED | engine status *supported*; human validation pending |
+| | Gujarati — human listening | NOT TESTED | stays **experimental** until a Gujarati-speaking listener validates naturalness, pronunciation and long-form output |
+| | Generated voices marked human-approved automatically | PASS (never) | no code path sets approval; documented in PRIVACY_AND_CONSENT |
+| Guided trainer | Microphone enumeration, permission refused, no device, device busy, record, pause/resume, stop, playback, re-record, use take, upload-failure recovery | PASS (automated, stubbed browser media) | `Recorder.test.tsx` (3 tests); fixes in commit 2337588 |
+| | Transcript correction, reference preparation from trainer takes | PASS (API + UI unit) | trainer button + reference endpoint tests |
+| | **Real microphone hardware** on the workstation (WebView2 permission prompt, real device, real takes) | NOT TESTED | needs the owner at the microphone |
+| Filmmaking | Speakers → studio voices; speech takes in real Maya voices (6/6 lines) | PASS | `release/film.json` |
+| | Narration and dialogue tracks; positioning (scene order, no overlap) | PASS | 6 clips, no validation errors |
+| | Timeline lengthened for real speech (new timeline version) | PASS | 120.0 s → 156.7 s for 133.1 s of speech; found by this test (first run failed: last line after film end) |
+| | Segment replacement (one line re-voiced) | PASS | take 12 → 17 |
+| | Voice Studio library audio on the narration track | PASS | |
+| | Mix render + approval; final film render; audio integrity | PASS | mix 156.69 s, film 158.75 s, mean volume −27.6 dB, QA errors none |
+| | Timeline and mix persist after restart | PASS | |
+| | Story and storyboard images in this run | note | test fixtures (deterministic text/images); real ComfyUI is covered by the GPU run below |
+| Backup/restore | Full studio backup with voice folder on another folder | PASS | 20 files, verified |
+| | Restore into an isolated environment (own database and voice folder) | PASS | schema 0014, app 0.20.0 |
+| | Profiles, recordings, references, generated audio, consent records, project asset — hashes | PASS | 3 profiles, 3 recordings, 3 references, 1 generated, 1 asset, 0 mismatches, 3 consents |
+| | Restored profile usable (real Gujarati generation) | PASS | |
+| | Existing database / working backup untouched | PASS | restore targeted `release/backup/restored` only |
+| GPU (RTX 3060 12 GB) | Maya voice 1 | PASS | 2031 → 9712 MiB |
+| | Release voice, VRAM measured | PASS | 9712 → 2060 MiB, owner idle |
+| | Load ComfyUI, real SDXL image (Juggernaut XL, 832×480, 20 steps) | PASS | 63 s, 8952 MiB, `gpu_test_image.png` |
+| | Release ComfyUI | PASS | 8952 → 2307 MiB, owner idle |
+| | Maya again, second segment | PASS | 49.5 s incl. engine start, 9861 MiB |
+| | Ollama handover voice → text → voice | PASS | qwen3:14b loaded only while text owned the GPU; unloaded before voice |
+| | Queue: voice job waits for the GPU lock | PASS | waited 8.8 s |
+| | Failures | none | |
+| Runtime / installer | Backend build (PyInstaller, DLL check, smoke) | PASS | health ok, schema 0014, 8 workflows |
+| | Desktop build: setup.exe, portable.zip, SHA256SUMS | PASS | `release/0.20.0/` (not committed); zip step fixed (commit ecd6525) |
+| | Packaged backend: app usable without runtime | PASS | after fix 963ad22 (first run FAIL: languages offered with no engine) |
+| | Runtime folder configuration, health check, model discovery (pinned revisions) | PASS | packaged and portable |
+| | Real generation through the packaged backend | PASS | 3.6 s audio |
+| | Storage relocation | PASS | voice data folder on a new location; audio stored there |
+| | Stop / restart / recovery | PASS | engine stops with the service (0 workers left); settings, profiles, audio persist; generation after restart |
+| | Unpacked portable.zip (new folder `G:\CineForge-portable-test\0.20.0-20261209-135307`) | PASS | same checks |
+| | No administrator dependency | PASS | all checks ran unelevated |
+| | Model weights not packaged | PASS | installer 30 MB, portable 41 MB; no weights inside |
+| | Model downloads off C: by default | PASS | `install-voice-runtime.ps1` refuses the system drive unless `-AllowSystemDrive` |
+| | Voice data off C: by default | PARTIAL | voice data follows the CineForge data folder; for an installed (non-portable) app that is `%LOCALAPPDATA%` on C:. Model & Runtime warns "on the system drive" and the folder can be moved (tested). Portable builds keep data beside the program. Default not changed in 0.20.0 to avoid moving existing data |
+| | Running the NSIS installer | NOT TESTED | would upgrade the owner's installed app; not done |
+| | Clean standard-user machine | NOT TESTED | no clean machine available |
+| Regression | Backend suite, Windows (PS 5.1, conda `cineforge`, FFmpeg 8.1) | PASS | 335 passed, 1 skipped (`windows_tests_backend.log`); covers the 8 workflows, AI Director/screenplay, storyboard/image (GPU coordination), Audio Studio, Editing, Final Film, backup/restore, CPU Standard / GPU Production mode, local-only operation, Voice Studio |
+| | Frontend suite, Windows | PASS | Vitest 34 passed (7 files); tsc clean; eslint 0 errors (1 pre-existing warning) |
+| | Real LLM/ComfyUI runs of all 8 workflows end to end | NOT TESTED | the suite uses deterministic engines; real engines were exercised in the GPU and voice runs above |
+| | Tests weakened to pass | none | the only test change adds a check (no generation without an installed engine) |
+
+### Verdict
+0.20.0 is a **release candidate, not production-ready**. All automated and machine-measured criteria pass, but
+critical human criteria remain open: human listening for English, Hindi and Gujarati, and real-microphone use of the
+guided trainer. Gujarati remains **experimental**. Not run: the NSIS installer over an existing installation and a
+clean standard-user machine.

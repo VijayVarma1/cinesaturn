@@ -38,6 +38,12 @@ written to `envs\<name>.packages.json`. Re-running the installer resumes and re-
 
 Then in CineForge: **Voice Studio → Model & Runtime** shows the engines, revisions and the measured language list.
 The desktop build has no default runtime folder: set it there (Runtime folder) to the folder you installed into.
+Until it is set, Voice Studio stays usable (profiles, consent, recordings, library) and offers no generation; the
+language table shows "engine not installed". Verified with the packaged backend and the unpacked portable build:
+setting the folder discovers the engines and their pinned model revisions, and generation works without
+administrator rights. **Voice data**: for an installed app it defaults to the CineForge data folder under
+`%LOCALAPPDATA%` (C:); move it to a data drive in Model & Runtime → Storage *before* creating the first profile
+(afterwards, move it with a backup and restore).
 
 ## Offline use
 After installation nothing needs the network: the worker runs with `HF_HUB_OFFLINE=1` and only listens on
