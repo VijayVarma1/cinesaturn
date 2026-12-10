@@ -90,6 +90,29 @@ def progress_percent(stages: list[ProjectStage]) -> int:
     return round(100 * done / len(stages))
 
 
+PROJECT_COMPLETED = "Completed"
+PROJECT_IN_PRODUCTION = "In production"
+
+
+def refresh_project_status(project: Project, stages: list[ProjectStage]) -> None:
+    """The project's status label follows its pipeline: "Completed" when every stage is done, back to
+    "In production" if a stage of a completed project is reopened. Other labels are left as they are."""
+    if not stages:
+        return
+    if progress_percent(stages) == 100:
+        project.status = PROJECT_COMPLETED
+    elif project.status == PROJECT_COMPLETED:
+        project.status = PROJECT_IN_PRODUCTION
+
+
+def refresh_all_project_statuses(db: Session) -> None:
+    """Start-up pass (projects completed before the status followed the pipeline)."""
+    from sqlalchemy import select
+    for project in db.scalars(select(Project)):
+        refresh_project_status(project, list(project.stages))
+    db.commit()
+
+
 def current_stage(stages: list[ProjectStage]) -> ProjectStage | None:
     for stage in sorted(stages, key=lambda s: s.sequence):
         if stage.status not in DONE_STATUSES:
@@ -180,6 +203,8 @@ def transition_stage(
     if notes is not None:
         stage.notes = notes.strip()
     project.updated_at = now
+    db.flush()
+    refresh_project_status(project, list(project.stages))
 
     db.commit()
     db.refresh(stage)

@@ -219,6 +219,9 @@ def sync_stages(db: Session, project: Project) -> list[dict]:
             changes.append({"stage": st["key"], "result": f"stopped: {exc}"})
             break
         changes.append({"stage": st["key"], "result": path[-1]})
+    from app.workflows.service import refresh_project_status
+    db.flush()
+    refresh_project_status(project, list(project.stages))
     db.commit()
     return changes
 

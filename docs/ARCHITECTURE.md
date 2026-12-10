@@ -224,7 +224,7 @@ unavailable, plus the explicit statement). The approval record (`output.approval
 holds project, render id and version, file and SHA-256, time, reviewer (Windows account in the personal workspace —
 CineForge has no user accounts), QA result, both reviews and the timeline/mix provenance. A newer render supersedes
 the old approval (kept, `superseded_by`); `film_approved_reason` (stage 11's condition) requires the newest render to
-be approved. The spoken-line review (`app/video/review.py`) records `failed` on any error, reports a stale `running`
+be approved. The project status label follows the pipeline (`refresh_project_status`): "Completed" when every stage is done, "In production" again if a stage is reopened; checked on every stage change, stage sync and at start-up. The spoken-line review (`app/video/review.py`) records `failed` on any error, reports a stale `running`
 as `interrupted` (also at start-up) and can be re-run.
 
 ## 16. GPU coordination

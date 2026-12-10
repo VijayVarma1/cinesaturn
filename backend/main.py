@@ -58,6 +58,8 @@ async def lifespan(_app: FastAPI):
         recover_interrupted_storyboards(db)
         from app.editing.render import recover_interrupted as recover_interrupted_renders
         recover_interrupted_renders(db)
+        from app.workflows.service import refresh_all_project_statuses
+        refresh_all_project_statuses(db)
         from app.voice.generation import recover_interrupted as recover_interrupted_voice
         recover_interrupted_voice(db)
         try:  # never trust the stored GPU owner after a restart

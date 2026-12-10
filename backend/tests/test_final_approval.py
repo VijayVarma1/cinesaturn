@@ -167,6 +167,10 @@ def test_stage_11_completes_and_project_reaches_100(client, make_project, engine
     assert stages["progress"] == 100
     final_stage = next(s for s in stages["stages"] if s["key"] == "final_export")
     assert final_stage["status"] == "completed"
+    assert client.get(f"/api/projects/{pid}").json()["status"] == "Completed"
+    # reopening the stage takes the project out of "Completed" (the pipeline's other rules stay in force)
+    assert client.patch(f"/api/projects/{pid}/stages/final_export", json={"status": "in_progress"}).status_code == 200
+    assert client.get(f"/api/projects/{pid}").json()["status"] == "In production"
 
 
 def test_new_render_needs_its_own_review_and_approval(client, make_project, engines, speech):  # noqa: F811
