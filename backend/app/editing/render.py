@@ -172,17 +172,30 @@ def _render(db: Session, job: RenderJob) -> None:
     db.commit()
 
 
-def serialize(job: RenderJob) -> dict:
-    return {"id": job.id, "timeline_id": job.timeline_id, "kind": job.kind, "scene": job.scene,
+def serialize(job: RenderJob, db: Session | None = None) -> dict:
+    output = {k: v for k, v in (job.output or {}).items() if k != "timing"}
+    view = {"id": job.id, "timeline_id": job.timeline_id, "kind": job.kind, "scene": job.scene,
             "status": job.status, "progress": job.progress, "settings": job.settings,
-            "output": {k: v for k, v in job.output.items() if k != "timing"}, "approved_at": job.output.get("approved_at"),
+            "output": output, "approved_at": output.get("approved_at"),
             "error": job.error, "has_file": bool(job.relative_path), "created_at": job.created_at,
             "started_at": job.started_at, "finished_at": job.finished_at}
+    if job.kind == "final":
+        from app.video.review import effective_review
+        if "review" in output:
+            output["review"] = effective_review(job)
+        if db is not None:
+            from app.editing.final import approval_state, latest_final, render_versions
+            from app.models import Project as _Project
+            latest = latest_final(db, db.get(_Project, job.project_id))
+            view["render_version"] = render_versions(db, job.project_id).get(job.id)
+            view["is_latest_final"] = latest is not None and latest.id == job.id
+            view["approval_state"] = approval_state(job, latest.id if latest else None)
+    return view
 
 
 def jobs(db: Session, project: Project, limit: int = 20) -> list[dict]:
-    return [serialize(j) for j in db.scalars(select(RenderJob).where(RenderJob.project_id == project.id)
-                                             .order_by(RenderJob.created_at.desc()).limit(limit))]
+    return [serialize(j, db) for j in db.scalars(select(RenderJob).where(RenderJob.project_id == project.id)
+                                                 .order_by(RenderJob.created_at.desc()).limit(limit))]
 
 
 def render_file(db: Session, job_id: str) -> Path:
@@ -198,6 +211,12 @@ def render_file(db: Session, job_id: str) -> Path:
 def recover_interrupted(db: Session) -> None:
     for job in db.scalars(select(RenderJob).where(RenderJob.status.in_(ACTIVE))):
         job.status, job.error, job.finished_at = "failed", "Interrupted by a backend restart. Render again.", utc_now()
+    # a film review that was "running" when the app stopped can never finish: record it as interrupted (re-runnable)
+    from app.video.review import REVIEW_INTERRUPTED
+    for job in db.scalars(select(RenderJob).where(RenderJob.kind == "final", RenderJob.status == "succeeded")):
+        review = (job.output or {}).get("review")
+        if review and review.get("status") == "running":
+            job.output = {**job.output, "review": {**review, "status": "interrupted", "error": REVIEW_INTERRUPTED}}
     db.commit()
 
 

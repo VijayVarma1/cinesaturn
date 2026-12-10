@@ -37,7 +37,7 @@ on changed work.
 | 9 | Audio Studio | Voices per speaker; *Generate missing lines*; approve takes; import licensed music | approved screenplay; a Voice Studio profile if used | per take / import |
 | 10 | Editing Studio | *Generate timeline from storyboard*; arrange; preview; *Approve timeline* | approved frames (and clips) | timeline |
 | 11 | Audio Studio | *Generate mix from approved lines*; add music; *Render mix*; *Approve mix* | edit timeline, approved takes | mix; Audio production stage |
-| 12 | Editing Studio → Final film | *Render final film*; Production QA; contact sheet; *I watched it — approve final film* | approved timeline **and** approved mix, FFmpeg | final film |
+| 12 | Editing Studio → Final film | *Render final film*; Production QA; 1. contact-sheet review; 2. full-film review (play the whole film, confirm); 3. *Approve Final Film*; *Complete Render & export stage* | approved timeline **and** approved mix, FFmpeg | the exact render (a newer render needs its own review and approval) |
 | 13 | Pipeline / Production | Quality review → *Submit for review* → *Approve* (gate); Render & export; *Bring stages up to date* | approved final film | project at 100 % |
 | 14 | Editing Studio / Production | *Download MP4*; *Export package* | — | — |
 | — | Asset Library | Check any file's provenance, *Verify file integrity* | — | (review decisions are made in the studios) |

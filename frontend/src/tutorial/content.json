@@ -625,13 +625,14 @@
           "target": "final-film"
         },
         {
-          "title": "Watch, check and approve",
+          "title": "Review and approve the final film",
           "body": [
-            "Open the \"Contact sheet\" (one frame per second with moments worth a look marked) and look through the film; the approve button asks you to confirm you did.",
-            "Click \"I watched it — approve final film\" (acknowledge findings if there are any). \"Download MP4\" saves the film; \"QA report\" downloads the checks.",
-            "Then complete Quality review (Submit for review → Approve) and Render & export in the Pipeline."
+            "Each final render is numbered (render v1, v2 …) and shows its state: Render completed — awaiting full-film review, Ready for approval, Final Film Approved, QA failed, or Approval invalidated because a newer render exists.",
+            "Three separate steps, none of which counts for another: 1. Contact-sheet review — open the contact sheet (one frame per second, marked moments) and tick that you looked through it. 2. Full-film review — play the complete film in the player; CineForge follows how much has actually played (skipping ahead does not count) and, at 95 % or more, lets you confirm \"I have watched the complete final film and reviewed it for visual quality, audio, continuity and content.\" 3. Approve Final Film — the button below the player approves this exact render and records the render, its file fingerprint, the time, the reviewer and the QA result.",
+            "Critical QA problems block approval. QA warnings and spoken-line findings must be acknowledged. If the spoken-line check did not finish, \"Run the check again\" re-runs it. Then \"Complete Render & export stage\" completes stage 11; \"Download MP4\" saves the film.",
+            "A new render always needs its own full-film review and approval; the earlier approval stays in the history but no longer counts."
           ],
-          "check": "The final film is approved and downloadable."
+          "check": "\"Final Film Approved\" with the render version and time; stage 11 completed and progress at 100 % when every other stage is done."
         }
       ]
     },
@@ -984,6 +985,12 @@
       "lesson": "assets",
       "step": 1,
       "keywords": "provenance prompt seed asset integrity"
+    },
+    {
+      "q": "Why can't I approve the final film?",
+      "lesson": "editing",
+      "step": 4,
+      "keywords": "approve final film missing button full film review contact sheet stage 11 render export"
     }
   ]
 }

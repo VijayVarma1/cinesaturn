@@ -63,12 +63,19 @@ def test_voice_pitch_is_measured_from_the_audio(tmp_path, hz, heard):
 
 
 def test_film_review_findings_must_be_acknowledged():
+    from app.video import review as rv
     from app.video.review import clip_flags, review_problem
-    assert review_problem(NS(output={})) is None                          # still films: no review
-    assert "still running" in review_problem(NS(output={"review": {"status": "running"}}))
-    found = NS(output={"review": {"status": "done", "findings": ["L1: no one is seen speaking at 4.2 s"]}})
+    assert review_problem(NS(id="r0", output={})) is None                          # still films: no review
+    rv._ACTIVE_FILM_REVIEWS.add("r1")
+    try:
+        assert "still running" in review_problem(NS(id="r1", output={"review": {"status": "running"}}))
+    finally:
+        rv._ACTIVE_FILM_REVIEWS.discard("r1")
+    # "running" in the database but not running in this process: interrupted, can be acknowledged or re-run
+    assert "did not finish" in review_problem(NS(id="r2", output={"review": {"status": "running"}}))
+    found = NS(id="r3", output={"review": {"status": "done", "findings": ["L1: no one is seen speaking at 4.2 s"]}})
     assert "no one is seen speaking" in review_problem(found)
-    assert review_problem(NS(output={"review": {"status": "done", "findings": []}})) is None
+    assert review_problem(NS(id="r4", output={"review": {"status": "done", "findings": []}})) is None
     reject, notes = clip_flags({"people_start": 2, "people_middle": 2, "people_end": 2, "new_person_appears": False,
                                 "same_faces": False}, planned=1)
     assert reject == ["a face changes during the clip"] and notes == ["the frame shows 2 people, the shot plans 1"]

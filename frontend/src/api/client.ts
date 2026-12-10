@@ -379,6 +379,16 @@ export const api = {
     request<RenderJobView>(`/api/projects/${projectId}/timeline/${timelineId}/final`, { method: "POST", body: JSON.stringify(settings) }),
   retryRender: (projectId: number, jobId: string) =>
     request<RenderJobView>(`/api/projects/${projectId}/renders/${jobId}/retry`, { method: "POST" }),
+  fullReview: (projectId: number, jobId: string, watchedSeconds: number, tracking: "player" | "unavailable", note = "") =>
+    request<RenderJobView>(`/api/projects/${projectId}/renders/${jobId}/full-review`, {
+      method: "POST", body: JSON.stringify({ confirmed: true, watched_seconds: watchedSeconds, tracking, note }),
+    }),
+  contactSheetReview: (projectId: number, jobId: string, reviewed: boolean, note = "") =>
+    request<RenderJobView>(`/api/projects/${projectId}/renders/${jobId}/contact-sheet-review`, {
+      method: "POST", body: JSON.stringify({ reviewed, note }),
+    }),
+  rerunFilmReview: (projectId: number, jobId: string) =>
+    request<RenderJobView>(`/api/projects/${projectId}/renders/${jobId}/film-review`, { method: "POST" }),
   approveFilm: (projectId: number, jobId: string, acknowledge: boolean, contactSheetReviewed = false) =>
     request<RenderJobView>(`/api/projects/${projectId}/renders/${jobId}/approve`, {
       method: "POST", body: JSON.stringify({ acknowledge_warnings: acknowledge, contact_sheet_reviewed: contactSheetReviewed }),

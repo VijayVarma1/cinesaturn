@@ -630,7 +630,12 @@ export type RenderJobView = {
         intentional_hold_seconds: number; unexplained_frozen_seconds: number; animated_share: number;
         frozen: { from: number; to: number }[] } };
     // Phase 11 rework: frames of the rendered film at every spoken line, checked against speaker and voice
-    review?: { status: "running" | "done"; findings?: string[];
+    full_review?: { confirmed_at: string; reviewer: ReviewerIdentity | null; statement: string; tracking: "player" | "unavailable";
+      watched_seconds: number; film_seconds: number; coverage: number; note: string };
+    contact_sheet_review?: { reviewed_at: string; reviewer: ReviewerIdentity | null; note: string };
+    approval?: FilmApproval;
+    approval_history?: FilmApproval[];
+    review?: { status: "running" | "done" | "interrupted" | "failed"; error?: string; findings?: string[];
       lines?: { line_key: string; speaker: string; at: number; expected_presentation: string | null; voice: string | null;
         pitch_hz: number | null; voice_heard: string; flags: string[]; frames?: { relative_path: string }[] }[] };
   };
@@ -638,6 +643,22 @@ export type RenderJobView = {
   error: string | null;
   has_file: boolean;
   created_at: string;
+  /** Final renders: 1, 2, 3 ... in the order they were started. */
+  render_version?: number;
+  is_latest_final?: boolean;
+  /** rendering | render_failed | qa_failed | superseded | approval_invalidated | film_review_running |
+   *  awaiting_full_review | ready_for_approval | approved */
+  approval_state?: string;
+};
+
+export type ReviewerIdentity = { account: string; workspace: string };
+
+export type FilmApproval = {
+  project_id: number; render_id: string; render_version: number; file: string; sha256: string | null;
+  approved_at: string; reviewer: ReviewerIdentity | null; superseded_at?: string; superseded_by?: string; legacy?: boolean;
+  qa: { passed: boolean; critical: number; warnings: string[] };
+  provenance: { timeline_id: number; timeline_version: number | null; audio_mix_version: number | null; profile: string | null;
+    codec: string | null; subtitles: string | null; rendered_at: string | null };
 };
 
 export type EditingState = {

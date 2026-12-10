@@ -246,7 +246,50 @@ def approval_problem(clip: Asset) -> str | None:
 
 # ---------------------------------------------------------------- the rendered film
 
+# Film reviews running in this process. A review marked "running" in the database that is not in this set was cut off
+# (the app closed, or the process crashed) and is reported as interrupted so it can be run again.
+_ACTIVE_FILM_REVIEWS: set[str] = set()
+
+REVIEW_INTERRUPTED = ("The film review (frames at every spoken line) stopped before it finished - the app was closed "
+                      "or the check failed. Run it again, or watch every spoken line yourself and confirm.")
+
+
+def effective_review(job) -> dict | None:
+    """The render's film-review record, with a stale "running" reported as "interrupted"."""
+    review = (job.output or {}).get("review")
+    if review and review.get("status") == "running" and getattr(job, "id", None) not in _ACTIVE_FILM_REVIEWS:
+        return {**review, "status": "interrupted", "error": review.get("error") or REVIEW_INTERRUPTED}
+    return review
+
+
+def mark_review_running(job) -> None:
+    _ACTIVE_FILM_REVIEWS.add(job.id)
+    job.output = {**(job.output or {}), "review": {"status": "running", "started_at": utc_now().isoformat()}}
+
+
 def film_review(render_id: str, session_factory=SessionLocal) -> None:
+    """Check the rendered film at every lip-synced line (see _film_review). Never leaves the review stuck at
+    "running": any failure is stored as status "failed" with the reason, so the person can run it again or confirm
+    the spoken lines themselves."""
+    _ACTIVE_FILM_REVIEWS.add(render_id)
+    try:
+        _film_review(render_id, session_factory)
+    except Exception as exc:  # noqa: BLE001 - recorded on the render, never swallowed silently
+        import logging
+        logging.getLogger("cineforge.jobs").exception("film review failed for render %s", render_id)
+        from app.models import RenderJob
+        with session_factory() as db:
+            job = db.get(RenderJob, render_id)
+            if job is not None:
+                job.output = {**(job.output or {}), "review": {
+                    "status": "failed", "error": f"{type(exc).__name__}: {str(exc)[:300]}",
+                    "checked_at": utc_now().isoformat()}}
+                db.commit()
+    finally:
+        _ACTIVE_FILM_REVIEWS.discard(render_id)
+
+
+def _film_review(render_id: str, session_factory=SessionLocal) -> None:
     """Check the rendered film at every lip-synced line: someone visibly speaking, of the right presentation, with a
     voice in the right range. Stores the findings on the render; approving then needs them acknowledged."""
     from app.audio.service import character_for
@@ -319,11 +362,14 @@ def needs_review(db: Session, project) -> bool:
 
 
 def review_problem(job) -> str | None:
-    review = (job.output or {}).get("review")
+    review = effective_review(job)
     if review is None:
         return None
-    if review.get("status") != "done":
+    if review.get("status") == "running":
         return "The film review (frames at every spoken line) is still running."
+    if review.get("status") in ("interrupted", "failed"):
+        return (f"The film review (frames at every spoken line) did not finish ({review.get('error') or 'unknown reason'}). "
+                "Run it again, or watch every spoken line yourself and confirm.")
     if review.get("findings"):
         return "The film review found: " + "; ".join(review["findings"][:5]) + ". Watch those moments and confirm."
     return None

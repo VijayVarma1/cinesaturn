@@ -38,6 +38,10 @@ First stop for any engine problem: **Settings → Diagnostics** (engines, GPU, d
 | Editing Studio: "FFmpeg unavailable" | FFmpeg is not installed or not found | *Settings → Renderer (FFmpeg)* | 14.4 |
 | *Render final film* disabled | Timeline or mix not approved | Approve both | 11.3–11.4 |
 | Final film approval blocked | Production QA found a critical problem | Read the QA report and contact sheet; fix and render again | 11.5 |
+| *Approve Final Film* disabled: "Still needed: Full-film review" | The complete film has not been watched in the player and confirmed | Play the film to the end (at least 95 % must actually play), tick the statement, *Confirm full-film review* | 11.5 |
+| "Spoken-line check did not finish" | The frame check at every spoken line was interrupted (app closed) or failed | *Run the check again*, or watch every spoken line yourself and acknowledge it when approving | 11.5 |
+| Stage 11: "no final film approved after watching it" | The newest final render is not approved | Review and approve it in Editing Studio → Final film, then *Complete Render & export stage* | 11.5 |
+| "Approval invalidated because a newer render exists" | A render was made after the approval | Review and approve the newest render; the old approval stays in the history | 11.5 |
 | Dashboard tiles show 00 | Only *Total projects* is counted in 1.0.0 | Use Production for per-project counts | 1.2 |
 | The bell and search icons do nothing | Placeholders in 1.0.0 | Use the tutorial's search and each studio's own status | 1.4 |
 | Progress bar did not move after generating | Progress counts finished stages | Approve the work, then complete/approve the stage (or *Bring stages up to date*) | 1.3, 13.1 |

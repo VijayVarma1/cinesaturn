@@ -58,6 +58,8 @@ def test_cleanup_lists_only_provably_redundant_files_and_moves_on_confirmation(c
     client.post(f"/api/projects/{pid}/timeline/{tl['id']}/approve", json={"acknowledge_warnings": True})
     first = client.post(f"/api/projects/{pid}/timeline/{tl['id']}/final", json={"subtitles": "soft"}).json()["id"]
     second = client.post(f"/api/projects/{pid}/timeline/{tl['id']}/final", json={"subtitles": "soft"}).json()["id"]
+    assert client.post(f"/api/projects/{pid}/renders/{second}/full-review",
+                       json={"confirmed": True, "tracking": "unavailable"}).status_code == 200
     assert client.post(f"/api/projects/{pid}/renders/{second}/approve",
                        json={"acknowledge_warnings": True, "contact_sheet_reviewed": True}).status_code == 200
     comfy = tmp_path / "comfy_out"

@@ -31,3 +31,23 @@
 .cf-identity-reference .cf-variants { display: flex; gap: 6px; flex-wrap: wrap; }
 .cf-identity-reference .cf-variant { width: 110px; }
 .cf-identity-reference .cf-variant img { max-height: 110px; }
+
+/* ----- Visual identity cards: keep every control and image inside the card (1.0.0 layout fix) -----
+   Cause of the overflow: the action rows reuse .cf-sp-actions (a Screenplay row that never wraps) and .cf-stage-btn
+   is white-space: nowrap, so "Upload reference / Generate candidates / Remove reference" (~420 px) was wider than a
+   300 px card; grid and flex children kept their min-content width (min-width: auto) and spilled out. Candidate
+   tiles were a fixed 110 px with overflow: hidden, which clipped "Use as reference". */
+.cf-identity-grid { grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); }
+.cf-identity, .cf-identity > *, .cf-identity-reference > * { min-width: 0; max-width: 100%; }
+.cf-identity { box-sizing: border-box; overflow-wrap: anywhere; }
+.cf-identity .cf-sp-actions { flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.cf-identity .cf-stage-btn { max-width: 100%; white-space: normal; text-align: left; line-height: 1.25; }
+.cf-identity-reference img { width: auto; height: auto; }
+.cf-identity-reference .cf-variants { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+.cf-identity-reference .cf-variant { width: auto; min-width: 0; display: flex; flex-direction: column; overflow: visible; }
+.cf-identity-reference .cf-variant img { width: 100%; height: auto; max-height: 140px; object-fit: contain; align-self: stretch; border-radius: 6px 6px 0 0; }
+.cf-identity-reference .cf-variant .cf-stage-btn { margin: 6px; justify-content: center; text-align: center; }
+.cf-identity-who-edit { flex-wrap: wrap; }
+.cf-identity-who-edit label { min-width: 0; flex: 1 1 120px; }
+.cf-identity-who-edit input, .cf-identity-who-edit select { max-width: 100%; }
+.cf-identity .cf-form-actions { flex-wrap: wrap; }

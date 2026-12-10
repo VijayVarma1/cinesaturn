@@ -387,14 +387,18 @@ def run_final(job_id: str, session_factory=None) -> None:
     # spoken line go to the vision model (after the render lock, so previews are not held up)
     from app.core.database import SessionLocal as _Session
     from app.models import Project
-    from app.video.review import film_review, needs_review
+    from app.video.review import film_review, mark_review_running, needs_review
 
+    # Decide inside the session. (Reading the job after the session closed raised DetachedInstanceError: the review
+    # was left "running" for ever and the film could never be approved - found on the Sunrise project.)
+    start_review = False
     with (session_factory or _Session)() as db:
         job = db.get(RenderJob, job_id)
         if job is not None and job.status == "succeeded" and needs_review(db, db.get(Project, job.project_id)):
-            job.output = {**job.output, "review": {"status": "running"}}
+            mark_review_running(job)
             db.commit()
-    if job is not None and job.status == "succeeded" and (job.output or {}).get("review"):
+            start_review = True
+    if start_review:
         film_review(job_id, session_factory or _Session)
 
 
@@ -630,46 +634,198 @@ def _recommend(checks: list[dict]) -> list[str]:
 
 CONTACT_SHEET_NEEDED = ("Look through the contact sheet (one frame per second, with the moments worth a look marked) "
                         "and confirm you did before approving the film.")
+FULL_REVIEW_STATEMENT = ("I have watched the complete final film and reviewed it for visual quality, audio, continuity "
+                         "and content.")
+FULL_REVIEW_NEEDED = ("Watch the complete final film in the player and confirm the full-film review before approving. "
+                      "Opening the player, downloading the file or looking through the contact sheet does not count.")
+MIN_WATCHED_SHARE = 0.95   # share of the film the player must report as played
 
 
-def approve_film(db: Session, project: Project, job_id: str, acknowledge: bool,
-                 contact_sheet_reviewed: bool = False, note: str = "") -> RenderJob:
+def reviewer_identity() -> dict:
+    """CineForge has one local, personal workspace and no user accounts: the reviewer is recorded as the Windows
+    account that ran the app, in that workspace."""
+    import getpass
+    try:
+        account = getpass.getuser()
+    except Exception:  # noqa: BLE001
+        account = "unknown"
+    return {"account": account, "workspace": "Personal workspace"}
+
+
+def final_renders(db: Session, project_id: int) -> list[RenderJob]:
+    return list(db.scalars(select(RenderJob).where(RenderJob.project_id == project_id, RenderJob.kind == "final")
+                           .order_by(RenderJob.created_at)))
+
+
+def render_versions(db: Session, project_id: int) -> dict[str, int]:
+    """Final renders are numbered 1, 2, 3 ... in the order they were started (render version)."""
+    return {job.id: n for n, job in enumerate(final_renders(db, project_id), start=1)}
+
+
+def latest_final(db: Session, project: Project) -> RenderJob | None:
+    return db.scalars(select(RenderJob).where(RenderJob.project_id == project.id, RenderJob.kind == "final",
+                                              RenderJob.status == "succeeded")
+                      .order_by(RenderJob.finished_at.desc(), RenderJob.created_at.desc())).first()
+
+
+def approval_state(job: RenderJob, latest_id: str | None) -> str:
+    """rendering | render_failed | qa_failed | approved | approval_invalidated | superseded | film_review_running |
+    awaiting_full_review | ready_for_approval (the three review activities are reported separately)."""
+    from app.video.review import effective_review
+
+    out = job.output or {}
+    if job.status in ("queued", "running"):
+        return "rendering"
+    if job.status != "succeeded":
+        return "render_failed"
+    if not (out.get("qa") or {}).get("passed"):
+        return "qa_failed"
+    if out.get("approved_at"):
+        return "approved" if job.id == latest_id else "approval_invalidated"
+    if out.get("approval"):
+        return "approval_invalidated"
+    if job.id != latest_id:
+        return "superseded"
+    if (effective_review(job) or {}).get("status") == "running":
+        return "film_review_running"
+    if not out.get("full_review"):
+        return "awaiting_full_review"
+    return "ready_for_approval"
+
+
+def _final_for_review(db: Session, project: Project, job_id: str) -> RenderJob:
     job = db.get(RenderJob, job_id)
     if job is None or job.project_id != project.id or job.kind != "final":
         raise TimelineError("Final render not found.", 404)
     if job.status != "succeeded":
-        raise TimelineError("Only a finished render can be approved.")
-    _require_dialogue(db, project)
-    from app.video.review import review_problem
+        raise TimelineError("Only a finished render can be reviewed or approved.")
+    latest = latest_final(db, project)
+    if latest is not None and latest.id != job.id:
+        n = render_versions(db, project.id).get(latest.id)
+        raise TimelineError(f"A newer final render (render v{n}) exists. Review and approve that one; reviews and "
+                            "approvals never carry over from one render to another.", 409)
+    return job
 
-    problem = review_problem(job)
-    if problem and ("still running" in problem or not acknowledge):
-        raise TimelineError(problem, 409 if "still running" in problem else 428)
+
+def record_full_review(db: Session, project: Project, job_id: str, confirmed: bool, watched_seconds: float,
+                       tracking: str = "player", note: str = "") -> RenderJob:
+    """Full-film review: the person watched the whole film in the player and says so. It does not approve the film."""
+    job = _final_for_review(db, project, job_id)
+    if not confirmed:
+        raise TimelineError("Confirm that you watched the complete film: " + FULL_REVIEW_STATEMENT, 422)
+    film_seconds = float(job.output.get("duration") or job.output.get("expected_duration") or 0)
+    coverage = (min(watched_seconds, film_seconds) / film_seconds) if film_seconds else 0.0
+    if tracking == "player" and coverage < MIN_WATCHED_SHARE:
+        raise TimelineError(f"The player has played {coverage:.0%} of the film. Watch the complete film "
+                            f"(at least {MIN_WATCHED_SHARE:.0%}) before confirming.", 422)
+    if tracking not in ("player", "unavailable"):
+        raise TimelineError("Unknown playback tracking mode.", 422)
+    job.output = {**job.output, "full_review": {
+        "confirmed_at": utc_now().isoformat(), "reviewer": reviewer_identity(), "statement": FULL_REVIEW_STATEMENT,
+        "tracking": tracking, "watched_seconds": round(watched_seconds, 2), "film_seconds": round(film_seconds, 2),
+        "coverage": round(coverage, 3), "note": note.strip()[:1000], "sha256": job.output.get("sha256")}}
+    db.commit()
+    db.refresh(job)
+    return job
+
+
+def record_contact_sheet_review(db: Session, project: Project, job_id: str, reviewed: bool, note: str = "") -> RenderJob:
+    """Contact-sheet review (sampled frames and marked seconds): separate from the full-film review and approval."""
+    job = _final_for_review(db, project, job_id)
+    out = dict(job.output)
+    if reviewed:
+        out["contact_sheet_review"] = {"reviewed_at": utc_now().isoformat(), "reviewer": reviewer_identity(),
+                                       "note": note.strip()[:1000]}
+    elif not out.get("approved_at"):
+        out.pop("contact_sheet_review", None)
+    job.output = out
+    db.commit()
+    db.refresh(job)
+    return job
+
+
+def restart_film_review(db: Session, project: Project, job_id: str) -> RenderJob:
+    """Run the spoken-line film review again (after it was interrupted or failed)."""
+    from app.video.review import effective_review, mark_review_running, needs_review
+
+    job = _final_for_review(db, project, job_id)
+    if (effective_review(job) or {}).get("status") == "running":
+        raise TimelineError("The film review is already running.")
+    if not needs_review(db, project):
+        raise TimelineError("This film has no animated spoken lines to review.", 422)
+    mark_review_running(job)
+    db.commit()
+    db.refresh(job)
+    return job
+
+
+def approve_film(db: Session, project: Project, job_id: str, acknowledge: bool,
+                 contact_sheet_reviewed: bool = False, note: str = "") -> RenderJob:
+    """Final-film approval: formal acceptance of this exact render, after QA, the contact-sheet review and the
+    full-film review. Records who approved what, when, and from which timeline and mix."""
+    job = _final_for_review(db, project, job_id)
+    _require_dialogue(db, project)
+    from app.video.review import effective_review, review_problem
+
     qa = job.output.get("qa", {})
+    if not qa:
+        raise TimelineError("This render has no Production QA result. Render it again.")
     if qa.get("critical"):
         raise TimelineError("Production QA found critical problems: " + " ".join(qa["critical"][:3]))
     path = DATA_DIR / job.relative_path
     if not path.exists() or _sha256(path) != job.output.get("sha256"):
         raise TimelineError("The rendered file is missing or changed since QA.")
+    problem = review_problem(job)
+    if problem and ("still running" in problem or not acknowledge):
+        raise TimelineError(problem, 409 if "still running" in problem else 428)
     if qa.get("warnings") and not acknowledge:
         raise TimelineError(f"QA reported {len(qa['warnings'])} warning(s). Watch the film and confirm.", 428)
-    if not contact_sheet_reviewed:   # Phase 11.8: machine checks prove the pipeline ran, not that the film is watchable
-        raise TimelineError(CONTACT_SHEET_NEEDED, 428)
-    for other in db.scalars(select(RenderJob).where(RenderJob.project_id == project.id, RenderJob.kind == "final")):
-        if other.output.get("approved_at") and other.id != job.id:
-            other.output = {**other.output, "approved_at": None, "superseded_at": utc_now().isoformat()}
-    job.output = {**job.output, "approved_at": utc_now().isoformat(), "warnings_acknowledged": qa.get("warnings", []),
-                  "contact_sheet_reviewed_at": utc_now().isoformat(), "contact_sheet_note": note.strip()[:1000]}
+    if not job.output.get("contact_sheet_review"):
+        if not contact_sheet_reviewed:   # Phase 11.8: machine checks prove the pipeline ran, not that the film is watchable
+            raise TimelineError(CONTACT_SHEET_NEEDED, 428)
+        job = record_contact_sheet_review(db, project, job.id, True, note)
+    if not job.output.get("full_review"):
+        raise TimelineError(FULL_REVIEW_NEEDED, 428)
+
+    now = utc_now().isoformat()
+    for other in final_renders(db, project.id):
+        if other.id != job.id and other.output.get("approved_at"):
+            previous = other.output.get("approval") or {"approved_at": other.output["approved_at"], "legacy": True}
+            other.output = {**other.output, "approved_at": None, "superseded_at": now,
+                            "approval": {**previous, "superseded_at": now, "superseded_by": job.id}}
+    review = effective_review(job) or {}
+    s = job.settings
+    approval = {
+        "project_id": project.id, "render_id": job.id, "render_version": render_versions(db, project.id)[job.id],
+        "file": job.relative_path, "sha256": job.output.get("sha256"), "approved_at": now,
+        "reviewer": reviewer_identity(),
+        "qa": {"passed": qa.get("passed"), "critical": len(qa.get("critical", [])), "warnings": qa.get("warnings", [])},
+        "film_review": {"status": review.get("status"), "findings": review.get("findings", [])} if review else None,
+        "warnings_acknowledged": qa.get("warnings", []),
+        "findings_acknowledged": review.get("findings", []) if review else [],
+        "contact_sheet_review": job.output.get("contact_sheet_review"),
+        "full_review": job.output.get("full_review"),
+        "provenance": {"timeline_id": job.timeline_id, "timeline_version": s.get("timeline_version"),
+                       "audio_mix_version": s.get("audio_mix_version"), "profile": s.get("profile"),
+                       "codec": s.get("codec"), "subtitles": s.get("subtitles"),
+                       "rendered_at": job.finished_at.isoformat() if job.finished_at else None},
+        "note": note.strip()[:1000],
+    }
+    job.output = {**job.output, "approved_at": now, "approval": approval,
+                  "approval_history": [*job.output.get("approval_history", []), approval],
+                  "warnings_acknowledged": qa.get("warnings", []),
+                  "contact_sheet_reviewed_at": job.output["contact_sheet_review"]["reviewed_at"],
+                  "contact_sheet_note": job.output["contact_sheet_review"].get("note", "")}
     db.commit()
     db.refresh(job)
     return job
 
 
 def approved_film(db: Session, project: Project) -> RenderJob | None:
-    for job in db.scalars(select(RenderJob).where(RenderJob.project_id == project.id, RenderJob.kind == "final",
-                                                  RenderJob.status == "succeeded").order_by(RenderJob.finished_at.desc())):
-        if job.output.get("approved_at"):
-            return job
+    """The approved final film: only if it is the latest finished render (a newer render needs its own approval)."""
+    latest = latest_final(db, project)
+    if latest is not None and latest.output.get("approved_at"):
+        return latest
     return None
 
 
@@ -684,6 +840,11 @@ def qa_passed_reason(db: Session, project: Project) -> str | None:
 def film_approved_reason(db: Session, project: Project) -> str | None:
     job = approved_film(db, project)
     if job is None:
+        latest = latest_final(db, project)
+        if latest is not None and any(r.output.get("approval") for r in final_renders(db, project.id)
+                                      if r.id != latest.id):
+            n = render_versions(db, project.id).get(latest.id)
+            return f"the newest final render (render v{n}) has not been approved; earlier approvals do not carry over"
         return "no final film approved after watching it"
     path = DATA_DIR / job.relative_path
     if not path.exists() or _sha256(path) != job.output.get("sha256"):

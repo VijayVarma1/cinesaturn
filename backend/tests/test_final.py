@@ -68,8 +68,14 @@ def test_final_render_qa_and_human_approval(client, make_project, engines, speec
     report = client.get(f"/api/renders/{job['id']}/qa.md").text
     assert "Production QA report" in report and "never approves" in report
 
-    # automated QA never approves; a person does (warnings acknowledged)
+    # automated QA never approves; a person does (warnings acknowledged) after watching the whole film
     assert job["approved_at"] is None
+    r = client.post(f"/api/projects/{pid}/renders/{job['id']}/approve",
+                    json={"acknowledge_warnings": True, "contact_sheet_reviewed": True})
+    assert r.status_code == 428 and "complete final film" in r.json()["detail"]
+    full = client.post(f"/api/projects/{pid}/renders/{job['id']}/full-review",
+                       json={"confirmed": True, "watched_seconds": job["output"]["duration"]})
+    assert full.status_code == 200, full.text
     r = client.post(f"/api/projects/{pid}/renders/{job['id']}/approve", json={"contact_sheet_reviewed": True})
     if qa["warnings"]:
         assert r.status_code == 428

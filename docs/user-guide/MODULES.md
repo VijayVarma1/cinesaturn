@@ -583,15 +583,17 @@ In the Final film panel (bottom of Editing Studio), choose the Profile (resoluti
 
 Production QA checks black frames, freezes, silence, loudness, duration, frame rate and text fit; critical problems block approval. A failed render can be retried; the error says why (missing FFmpeg, a changed or missing file).
 
-### 11.5 Watch, check and approve
+### 11.5 Review and approve the final film
 
-Open the "Contact sheet" (one frame per second with moments worth a look marked) and look through the film; the approve button asks you to confirm you did.
+Each final render is numbered (render v1, v2 …) and shows its state: Render completed — awaiting full-film review, Ready for approval, Final Film Approved, QA failed, or Approval invalidated because a newer render exists.
 
-Click "I watched it — approve final film" (acknowledge findings if there are any). "Download MP4" saves the film; "QA report" downloads the checks.
+Three separate steps, none of which counts for another: 1. Contact-sheet review — open the contact sheet (one frame per second, marked moments) and tick that you looked through it. 2. Full-film review — play the complete film in the player; CineForge follows how much has actually played (skipping ahead does not count) and, at 95 % or more, lets you confirm "I have watched the complete final film and reviewed it for visual quality, audio, continuity and content." 3. Approve Final Film — the button below the player approves this exact render and records the render, its file fingerprint, the time, the reviewer and the QA result.
 
-Then complete Quality review (Submit for review → Approve) and Render & export in the Pipeline.
+Critical QA problems block approval. QA warnings and spoken-line findings must be acknowledged. If the spoken-line check did not finish, "Run the check again" re-runs it. Then "Complete Render & export stage" completes stage 11; "Download MP4" saves the film.
 
-**You should see:** The final film is approved and downloadable.
+A new render always needs its own full-film review and approval; the earlier approval stays in the history but no longer counts.
+
+**You should see:** "Final Film Approved" with the render version and time; stage 11 completed and progress at 100 % when every other stage is done.
 
 <a id="lesson-12"></a>
 
@@ -737,10 +739,11 @@ The same path produces a film in any of the eight workflows; only the brief, rul
 - **How do I add music?** → lesson 9.3, [Audio Studio — voices, speech, music and the mix — Music, ambience and effects](#lesson-9)
 - **Why can't I generate the audio mix?** → lesson 9.4, [Audio Studio — voices, speech, music and the mix — The mix (after the timeline exists)](#lesson-9)
 - **How do I render a film?** → lesson 11.4, [Editing Studio — timeline, preview and the final film — Render the final film](#lesson-11)
-- **How do I download the finished film?** → lesson 11.5, [Editing Studio — timeline, preview and the final film — Watch, check and approve](#lesson-11)
+- **How do I download the finished film?** → lesson 11.5, [Editing Studio — timeline, preview and the final film — Review and approve the final film](#lesson-11)
 - **Where are my generated files stored?** → lesson 14.3, [Settings — engines, storage, backups and diagnostics — Storage locations and privacy](#lesson-14)
 - **How do I back up my projects?** → lesson 14.5, [Settings — engines, storage, backups and diagnostics — Backups and clean-up](#lesson-14)
 - **How do I archive or duplicate a project?** → lesson 13.3, [Production — overview, completion and export — Export and finish](#lesson-13)
 - **What does GPU recovery required mean?** → lesson 7.1, [Image Studio — frames for every shot — ComfyUI starts by itself](#lesson-7)
 - **Why is FFmpeg unavailable?** → lesson 14.4, [Settings — engines, storage, backups and diagnostics — Image engine and renderer](#lesson-14)
 - **How do I check where an image came from?** → lesson 12.2, [Asset Library — every file and where it came from — Provenance and integrity](#lesson-12)
+- **Why can't I approve the final film?** → lesson 11.5, [Editing Studio — timeline, preview and the final film — Review and approve the final film](#lesson-11)

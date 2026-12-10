@@ -49,6 +49,8 @@ def test_contact_sheet_and_approval_gate(client, make_project, engines, speech):
     # approval needs the contact sheet looked through, as well as the warnings acknowledged
     r = client.post(f"/api/projects/{pid}/renders/{job['id']}/approve", json={"acknowledge_warnings": True})
     assert r.status_code == 428 and "contact sheet" in r.json()["detail"]
+    assert client.post(f"/api/projects/{pid}/renders/{job['id']}/full-review",
+                       json={"confirmed": True, "watched_seconds": job["output"]["duration"]}).status_code == 200
     r = client.post(f"/api/projects/{pid}/renders/{job['id']}/approve",
                     json={"acknowledge_warnings": True, "contact_sheet_reviewed": True, "note": "Looked through"})
     assert r.status_code == 200 and r.json()["approved_at"]

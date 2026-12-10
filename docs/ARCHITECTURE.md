@@ -216,6 +216,17 @@ default (libx265, NVENC optional); 4. QA (black frames, freezes, silence, loudne
 5. contact sheet; 6. a person approves, and the file hash is recorded. FFmpeg is found from Settings → Renderer
 (`render.json`) or PATH; it is not bundled.
 
+Final-film approval (`app/editing/final.py`): each final render is numbered (`render_versions`) and has an
+`approval_state`. Approval of the newest render only (`_final_for_review`) needs QA without critical problems, the
+spoken-line film review done or acknowledged, a recorded contact-sheet review (`output.contact_sheet_review`) and a
+recorded full-film review (`output.full_review`: player-reported played seconds ≥ 95 % of the film, or tracking
+unavailable, plus the explicit statement). The approval record (`output.approval`, appended to `approval_history`)
+holds project, render id and version, file and SHA-256, time, reviewer (Windows account in the personal workspace —
+CineForge has no user accounts), QA result, both reviews and the timeline/mix provenance. A newer render supersedes
+the old approval (kept, `superseded_by`); `film_approved_reason` (stage 11's condition) requires the newest render to
+be approved. The spoken-line review (`app/video/review.py`) records `failed` on any error, reports a stale `running`
+as `interrupted` (also at start-up) and can be re-run.
+
 ## 16. GPU coordination
 `app/ai/gpu.py` keeps one owner state in `gpu_state`: `idle`, `text`, `image`, `voice`, `releasing`,
 `recovery_required`. Before a GPU job the coordinator releases the current owner (Ollama: unload models; ComfyUI:

@@ -28,6 +28,18 @@ class Approve(BaseModel):
     note: str = Field(default="", max_length=1000)
 
 
+class FullReview(BaseModel):
+    confirmed: bool = False
+    watched_seconds: float = Field(default=0, ge=0)
+    tracking: str = Field(default="player", pattern="^(player|unavailable)$")
+    note: str = Field(default="", max_length=1000)
+
+
+class ContactSheetReview(BaseModel):
+    reviewed: bool = True
+    note: str = Field(default="", max_length=1000)
+
+
 class RenderRequest(BaseModel):
     kind: str = Field(default="preview", pattern="^(preview|final)$")
     scene: int | None = Field(default=None, ge=1)
@@ -164,7 +176,37 @@ def approve_film(project_id: int, job_id: str, body: Approve, db: Session = Depe
 
     project = _project(db, project_id, writable=True)
     return render.serialize(_call(final.approve_film, db, project, job_id, body.acknowledge_warnings,
-                                  body.contact_sheet_reviewed, body.note))
+                                  body.contact_sheet_reviewed, body.note), db)
+
+
+@router.post("/api/projects/{project_id}/renders/{job_id}/full-review")
+def full_review(project_id: int, job_id: str, body: FullReview, db: Session = Depends(get_db)):
+    """Full-film review: the person watched the complete film in the player. Does not approve it."""
+    from app.editing import final
+
+    project = _project(db, project_id, writable=True)
+    return render.serialize(_call(final.record_full_review, db, project, job_id, body.confirmed, body.watched_seconds,
+                                  body.tracking, body.note), db)
+
+
+@router.post("/api/projects/{project_id}/renders/{job_id}/contact-sheet-review")
+def contact_sheet_review(project_id: int, job_id: str, body: ContactSheetReview, db: Session = Depends(get_db)):
+    from app.editing import final
+
+    project = _project(db, project_id, writable=True)
+    return render.serialize(_call(final.record_contact_sheet_review, db, project, job_id, body.reviewed, body.note), db)
+
+
+@router.post("/api/projects/{project_id}/renders/{job_id}/film-review", status_code=202)
+def rerun_film_review(project_id: int, job_id: str, background: BackgroundTasks, db: Session = Depends(get_db)):
+    """Run the spoken-line film review again after it was interrupted or failed."""
+    from app.editing import final
+    from app.video.review import film_review
+
+    project = _project(db, project_id, writable=True)
+    job = _call(final.restart_film_review, db, project, job_id)
+    background.add_task(film_review, job.id)
+    return render.serialize(job, db)
 
 
 @router.get("/api/projects/{project_id}/renders/{job_id}/contact-sheet")

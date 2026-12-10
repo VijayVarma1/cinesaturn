@@ -34,6 +34,14 @@ library, an empty Voice Studio and no generated media.
   as a proposal to accept or reject), Regenerate (one concept only), Duplicate and Versions (history with source and
   time, word-level comparison, restore). Approval approves one exact version; the production plan is written from it
   and is invalid for any other version. Every version, including the original AI output, is kept.
+- **Final-film review and approval**: each final render is numbered and shows its state. Three separate, recorded
+  activities — contact-sheet review, full-film review (playback tracked by the player: at least 95 % actually played,
+  then an explicit statement) and *Approve Final Film* for that exact render (render id and version, file SHA-256,
+  time, reviewer, QA result, timeline/mix provenance). A newer render never inherits an approval; earlier approvals
+  stay in the history. *Complete Render & export stage* completes stage 11. Fixed: for animated films the spoken-line
+  film review crashed at its start and stayed "running", which hid the approval; an interrupted or failed check is
+  now reported and can be run again.
+- **Storyboard Studio**: visual identity cards keep all buttons and images inside the card at every window width.
 - **Help & Tutorial**: a *Tutorial* button at the top right of every screen opens an interactive guide inside the app —
   16 lessons covering all 14 modules through one example film ("The Last Sunrise", Creative Storytelling), the full
   production lifecycle, a searchable quick reference, highlights on the real controls, and progress saved on this

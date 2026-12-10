@@ -13,7 +13,8 @@ type Props = {
 
 const fmtTime = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, "0")}`;
 const label = (v: string) => v.replaceAll("_", " ");
-const activeRender = (s: EditingState | null) => !!s?.renders.some((r) => r.status === "queued" || r.status === "running");
+const activeRender = (s: EditingState | null) =>
+  !!s?.renders.some((r) => r.status === "queued" || r.status === "running" || r.output.review?.status === "running");
 
 function totalDuration(c: TimelineContent) {
   return c.clips.reduce((t, clip, i) => t + clip.duration - (i < c.clips.length - 1 && clip.transition !== "cut" ? clip.transition_duration : 0), 0);

@@ -615,6 +615,16 @@ class Runner:
                 self.report["film_rejected"] = d.get("note")
                 raise GateReached(f"The reviewer did not accept the film: {d.get('note')}")
         seen_by = "the reviewer" if self.reviewer is not None else "the acceptance operator (not a person watching)"
+
+        def full_review():
+            # the full-film review is its own record; the runner states honestly who confirmed it and that it could
+            # not track playback (tracking "unavailable")
+            r = self.c.post(self.p(f"/renders/{job['id']}/full-review"),
+                            json={"confirmed": True, "tracking": "unavailable",
+                                  "note": f"Full-film review confirmed by {seen_by}."})
+            if r.status_code != 200:
+                raise RuntimeError(f"full-film review: HTTP {r.status_code} {r.text[:300]}")
+        self.approve("final film (full-film review)", full_review)
         self.approve("final film", lambda: self.ack(self.p(f"/renders/{job['id']}/approve"), "final film",
                                                     {"contact_sheet_reviewed": True,
                                                      "note": f"Contact sheet reviewed by {seen_by}."}))
