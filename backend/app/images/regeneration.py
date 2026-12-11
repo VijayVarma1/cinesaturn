@@ -68,3 +68,47 @@ def plan(reason: str, settings: dict, references: list[dict], identity: str | No
     else:
         notes.append("New seed only.")
     return settings, refs, notes
+
+
+def carry_references(source, current: list[dict]) -> tuple[list[dict], list[str]]:
+    """Keep the source image's reference weights for identities whose approved reference is unchanged.
+
+    The references themselves are always the identities' current approved references; a reference replaced since
+    the source image was made is used as it is now, and the change is noted."""
+    old = {r.get("identity_id"): r for r in ((source.spec or {}).get("references") or []) if r.get("identity_id")}
+    out, notes = [], []
+    for r in current:
+        r = dict(r)
+        prev = old.get(r.get("identity_id"))
+        if prev is None:
+            out.append(r)
+            continue
+        if prev.get("asset_id") == r.get("asset_id"):
+            for k in ("weight", "start_at", "end_at"):
+                if k in prev:
+                    r[k] = prev[k]
+        else:
+            notes.append(f"{r['name']}: its approved reference changed since v{source.variant}; the current one is used.")
+        out.append(r)
+    if out:
+        notes.insert(0, "References kept: " + ", ".join(f"{r['name']} ({r.get('kind', '?')}) {r['weight']}" for r in out) + ".")
+    return out, notes
+
+
+def model_notes(source, key: str, record: dict, settings: dict) -> list[str]:
+    """What happens to the sampling settings when the model changes (they are model-specific, never copied)."""
+    gen = source.generation or {}
+    old_key = gen.get("model_key") or gen.get("checkpoint")
+    new_name = record.get("display_name") or key
+    s = {k: settings.get(k) for k in ("sampler", "scheduler", "steps", "cfg")}
+    desc = f"{s['steps']} steps, CFG {s['cfg']}, {s['sampler']} {s['scheduler']}"
+    if old_key and old_key != key:
+        old = gen.get("model_display_name") or old_key
+        o = gen.get("settings") or {}
+        return [f"Model: {old} → {new_name}.",
+                f"Sampling uses {new_name}'s own validated settings ({desc}); {old}'s settings "
+                f"({o.get('steps')} steps, CFG {o.get('cfg')}, {o.get('sampler')}) are not transferred because they "
+                "are calibrated for that checkpoint.",
+                "Reference images and weights are carried over: both are SDXL models using the same IPAdapter "
+                "Plus reference models."]
+    return [f"Model kept: {new_name} ({desc})."]

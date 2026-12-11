@@ -25,8 +25,12 @@ os.environ["CINEFORGE_EMBEDDING_DIR"] = str(_TMP / "no_image_encoder")
 (_TMP / "config").mkdir()
 shutil.copy2(Path(__file__).resolve().parents[1] / "config" / "ai_providers.json", _TMP / "config" / "ai_providers.json")
 os.environ["CINEFORGE_CONFIG_DIR"] = str(_TMP / "config")
+# Image-model discovery never reads this workstation's real model folders: tests build their own.
+(_TMP / "image_models").mkdir()
+os.environ["CINEFORGE_IMAGE_MODEL_ROOT"] = str(_TMP / "image_models")
 # Never launch the real ComfyUI from the test suite; lifecycle tests drive the runtime explicitly.
 os.environ["CINEFORGE_COMFYUI_AUTOSTART"] = "0"
+os.environ["CINEFORGE_IMAGE_MODEL_WATCH"] = "0"
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BACKEND_DIR))

@@ -66,3 +66,21 @@
 .cf-comfy-status .cf-dir-notice > div { flex: 1; }
 .cf-comfy-log { max-height: 220px; overflow: auto; white-space: pre-wrap; font-size: 12px; background: rgba(0, 0, 0, 0.3);
   padding: 8px; border-radius: 6px; }
+
+/* Multi-model image generation */
+.cf-shot-gen { display: flex; flex-direction: column; gap: 4px; padding: 8px; border: 1px solid #262230; border-radius: 8px; background: #121019; }
+.cf-shot-gen-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
+.cf-shot-gen-row label { display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: #8e879a; min-width: 0; flex: 1 1 140px; }
+.cf-shot-gen-row select { font-size: 12px; max-width: 100%; }
+.cf-shot-gen small { font-size: 11px; overflow-wrap: anywhere; }
+.cf-img-field { display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: #8e879a; }
+.cf-img-models { display: grid; gap: 10px; }
+.cf-img-model { display: flex; flex-direction: column; gap: 4px; padding: 10px; border: 1px solid #262230; border-radius: 8px; background: #121019; }
+.cf-img-model-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cf-img-model-status { font-size: 11px; padding: 1px 8px; border-radius: 999px; background: #1d1a27; color: #b9b2c7; }
+.cf-img-model-status.ok { background: #16304a; color: #9fd0ff; }
+.cf-img-model-status.pending { background: #2e2814; color: #f1d58a; }
+.cf-img-model-status.bad { background: #3a1820; color: #ff9aa8; }
+.cf-img-model-details { display: grid; grid-template-columns: 110px 1fr; gap: 3px 10px; margin: 4px 0 0; font-size: 12px; }
+.cf-img-model-details dt { color: #756e83; }
+.cf-img-model-details dd { margin: 0; overflow-wrap: anywhere; }

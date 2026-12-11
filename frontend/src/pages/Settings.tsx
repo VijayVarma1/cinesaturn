@@ -13,6 +13,7 @@ import {
 
 import { api } from "../api/client";
 import { ComfyUIPanel } from "../components/ComfyUIStatus";
+import ImageModelsPanel from "../components/ImageModelsPanel";
 import { BackupsPanel, CleanupPanel, DiagnosticsPanel, NetworkPolicyPanel, OperatingModePanel, RendererPanel, StorageLocationsPanel } from "../components/StudioPanels";
 import type { AIModel, AIProvider, AIRuntime, AITask, GenerationJob, GpuOwnership } from "../types";
 
@@ -272,6 +273,7 @@ export default function Settings() {
             <OperatingModePanel />
             <StorageLocationsPanel />
             <ComfyUIPanel />
+            <ImageModelsPanel />
             <RendererPanel />
             <NetworkPolicyPanel />
             <BackupsPanel />

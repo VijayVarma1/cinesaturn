@@ -8,7 +8,7 @@ import type { ImageAsset, ImageReview } from "../types";
 import ImageStudio from "./ImageStudio";
 
 vi.mock("../api/client", () => ({
-  api: { comfyuiStatus: vi.fn(async () => ({ state: "online", managed: true, detail: "ComfyUI is online", error: null, url: "http://127.0.0.1:8188", port: 8188, auto_start: true, startup_timeout_seconds: 240, comfyui_dir: "X", python: "P", python_source: "configured", log: "L" })), imageState: vi.fn(), reviewAsset: vi.fn(), regenerateAsset: vi.fn(), imageProfiles: vi.fn(async () => [{ key: "gpu_production", label: "GPU Production (default)", description: "30 steps", default: true }, { key: "high_quality", label: "High Quality (slower)", description: "refine", default: false }]), generateImages: vi.fn(), renderTextCards: vi.fn(), checkConsistency: vi.fn() },
+  api: { comfyuiStatus: vi.fn(async () => ({ state: "online", managed: true, detail: "ComfyUI is online", error: null, url: "http://127.0.0.1:8188", port: 8188, auto_start: true, startup_timeout_seconds: 240, comfyui_dir: "X", python: "P", python_source: "configured", log: "L" })), imageState: vi.fn(), reviewAsset: vi.fn(), regenerateAsset: vi.fn(), imageModels: vi.fn(async () => MODELS), setShotImageSettings: vi.fn(async () => ({ shot_id: "S1-01", model_key: null, quality_profile: null })), imageProfiles: vi.fn(async () => [{ key: "gpu_production", label: "GPU Production (default)", description: "30 steps", default: true }, { key: "high_quality", label: "High Quality (slower)", description: "refine", default: false }]), generateImages: vi.fn(), renderTextCards: vi.fn(), checkConsistency: vi.fn() },
   API_URL: "",
 }));
 const mocked = vi.mocked(api);
@@ -93,7 +93,7 @@ describe("Image Studio review", () => {
     await userEvent.selectOptions(screen.getByLabelText("Regeneration reason"), "identity");
     await userEvent.selectOptions(screen.getByLabelText("Which reference"), "Mara");
     await userEvent.click(screen.getAllByRole("button", { name: /Regenerate/ })[0]);
-    await waitFor(() => expect(mocked.regenerateAsset).toHaveBeenCalledWith(11, "identity", "Mara"));
+    await waitFor(() => expect(mocked.regenerateAsset).toHaveBeenCalledWith(11, "identity", "Mara", null, null));
   });
 
   it("labels approvals made before validation as kept, not rewritten", async () => {
@@ -103,16 +103,51 @@ describe("Image Studio review", () => {
   });
 });
 
-describe("Image Studio quality profiles", () => {
-  it("sends the chosen tested profile with the generation", async () => {
+describe("Image Studio models per shot", () => {
+  it("shows each shot's model and saves a change for that shot only", async () => {
     mocked.imageState.mockResolvedValue(imageState([]));
-    mocked.generateImages.mockResolvedValue({ queued: 1, job_ids: ["j"] });
     open();
-    await userEvent.selectOptions(await screen.findByLabelText("Image quality profile"), "high_quality");
-    await userEvent.click(screen.getByRole("button", { name: /Generate 1 missing/ }));
-    await waitFor(() => expect(mocked.generateImages).toHaveBeenCalledWith(7, "missing", undefined, "high_quality"));
+    const select = await screen.findByLabelText("Image model for S1-01");
+    expect(select).toHaveValue("");
+    expect(screen.getByRole("option", { name: "RealVisXL V5.0" })).toBeInTheDocument();
+    expect(screen.queryByRole("option", { name: /Untested XL/ })).not.toBeInTheDocument();   // not Ready
+    await userEvent.selectOptions(select, "RealVisXL_V5.0_fp16.safetensors");
+    await waitFor(() => expect(mocked.setShotImageSettings).toHaveBeenCalledWith(7, "S1-01", { model: "RealVisXL_V5.0_fp16.safetensors" }));
+    await userEvent.selectOptions(screen.getByLabelText("Quality profile for S1-01"), "high_quality");
+    await waitFor(() => expect(mocked.setShotImageSettings).toHaveBeenLastCalledWith(7, "S1-01", { profile: "high_quality" }));
+  });
+
+  it("loads the shot's saved model and shows the image's own model", async () => {
+    const st = imageState([{ ...asset(11, "candidate"), model_key: "juggernautXL_ragnarok.safetensors", model_name: "Juggernaut XL" }]);
+    st.shots[0].generation_settings = { model_key: "RealVisXL_V5.0_fp16.safetensors", quality_profile: null, effective_model: "RealVisXL_V5.0_fp16.safetensors", effective_profile: "gpu_production" };
+    mocked.imageState.mockResolvedValue(st);
+    open();
+    expect(await screen.findByLabelText("Image model for S1-01")).toHaveValue("RealVisXL_V5.0_fp16.safetensors");
+    expect(screen.getByText(/v1 · Juggernaut XL · seed 42/)).toBeInTheDocument();
+  });
+
+  it("regenerates with a different model", async () => {
+    mocked.imageState.mockResolvedValue(imageState([{ ...reviewed(11, {}), model_key: "juggernautXL_ragnarok.safetensors", model_name: "Juggernaut XL" }]));
+    mocked.regenerateAsset.mockResolvedValue({ queued: 1, job_ids: ["j"] });
+    open();
+    await userEvent.click(await screen.findByRole("button", { name: /^Regenerate$/ }));
+    const dialog = screen.getByRole("dialog", { name: "Regenerate image" });
+    expect(dialog).toHaveTextContent("Previous: v1 · Juggernaut XL");
+    await userEvent.selectOptions(screen.getByLabelText("Regeneration model"), "RealVisXL_V5.0_fp16.safetensors");
+    expect(dialog).toHaveTextContent("not transferred");
+    await userEvent.click(screen.getAllByRole("button", { name: /Regenerate/ })[0]);
+    await waitFor(() => expect(mocked.regenerateAsset).toHaveBeenCalledWith(11, "anatomy", null, "RealVisXL_V5.0_fp16.safetensors", null));
   });
 });
+
+const MODEL_BASE = { path: "G:/m", family: "SDXL", architecture: "sdxl", version: "x", file_bytes: 7e9, sha256: null, licence: "l", source: "s",
+  detail: "", dependencies: [], reference_conditioning: "SDXL IPAdapter", settings: {}, settings_source: "", recommended_resolution: "1344x768",
+  vram: "11.8 GB", validation: null };
+const MODELS = { default: "juggernautXL_ragnarok.safetensors", models: [
+  { ...MODEL_BASE, key: "juggernautXL_ragnarok.safetensors", file_name: "juggernautXL_ragnarok.safetensors", display_name: "Juggernaut XL", status: "ready" as const, status_label: "Ready", selectable: true, default: true },
+  { ...MODEL_BASE, key: "RealVisXL_V5.0_fp16.safetensors", file_name: "RealVisXL_V5.0_fp16.safetensors", display_name: "RealVisXL V5.0", status: "ready" as const, status_label: "Ready", selectable: true, default: false },
+  { ...MODEL_BASE, key: "untested.safetensors", file_name: "untested.safetensors", display_name: "Untested XL", status: "available" as const, status_label: "Available - not validated yet", selectable: false, default: false },
+] };
 
 function reviewed(id: number, review: Partial<ImageReview>): ImageAsset {
   return {

@@ -49,6 +49,12 @@ library, an empty Voice Studio and no generated media.
   file. Failure-aware *Regenerate* (say what is wrong; only related settings change), *Compare* and *Details* in Image
   Studio, and three GPU-tested quality profiles (Standard, GPU Production, High Quality). See
   `IMAGE_QUALITY_CALIBRATION.md`.
+- **Multi-model image generation**: RealVisXL V5.0 is installed beside Juggernaut XL (which stays the default).
+  Every storyboard shot has its own image model and quality profile, saved with the shot; *Regenerate* can switch
+  model, with the new model's own calibrated settings, and every version keeps the model that made it. Image models
+  are discovered automatically in ComfyUI's checkpoint folders (Settings → Image engine → Image models: Refresh,
+  Validate, Set as default); a model is selectable only after a real test generation on the GPU has passed. See
+  `MULTI_MODEL_IMAGE_GENERATION.md`.
 - **Help & Tutorial**: a *Tutorial* button at the top right of every screen opens an interactive guide inside the app —
   16 lessons covering all 14 modules through one example film ("The Last Sunrise", Creative Storytelling), the full
   production lifecycle, a searchable quick reference, highlights on the real controls, and progress saved on this

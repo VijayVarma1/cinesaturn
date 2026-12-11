@@ -36,3 +36,4 @@ frontend/src-tauri/gen/
 # Per-machine settings written by the app in development
 backend/config/comfyui.json
 backend/config/voice_studio.json
+backend/config/image_model_state.json

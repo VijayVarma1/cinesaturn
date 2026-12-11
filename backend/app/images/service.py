@@ -75,9 +75,13 @@ def _active_jobs(db: Session, project_id: int) -> list[GenerationJob]:
 
 
 def start_images(db: Session, project: Project, shot_ids: list[str] | None, mode: str = "missing",
-                 regenerate: dict | None = None, profile: str | None = None) -> list[str]:
+                 regenerate: dict | None = None, profile: str | None = None, model_key: str | None = None) -> list[str]:
     """regenerate: {"asset": Asset, "reason": str, "identity": str | None} - a failure-aware new version of one shot
-    (app.images.regeneration); the earlier image and every other shot are left exactly as they are."""
+    (app.images.regeneration); the earlier image and every other shot are left exactly as they are.
+
+    Multi-model: every shot is generated with its own image model and quality profile - `model_key`/`profile` when
+    given (a regeneration that switches model), otherwise the shot's saved choice (shot_image_settings), otherwise
+    the studio default. Each model brings its own validated settings (app.images.model_registry)."""
     stage = _stage(db, project.id, "image_generation")
     if stage is not None and stage.status in ("in_review", "approved", "completed"):
         raise ImageError("The Image generation stage is in review or approved. Reopen it to make changes.")
@@ -112,27 +116,43 @@ def start_images(db: Session, project: Project, shot_ids: list[str] | None, mode
         raise ImageError("Approve a reference portrait for every character first, so each person looks the same in "
                          "every shot: " + "; ".join(missing) + ". Storyboard Studio → the character → Generate "
                          "candidates → Use as reference.")
-    from app.images import profiles
+    from app.images import model_registry, profiles
 
     if regenerate is not None and profile is None:   # a regeneration keeps the source image's quality profile
         profile = ((regenerate["asset"].generation or {}).get("settings") or {}).get("quality_profile")
-    try:
-        settings, profile = profiles.apply({**model.default_options, **task.options}, profile)
-    except ValueError as exc:
-        raise ImageError(str(exc), 422) from exc
+    chosen = shot_settings_map(db, project.id)
+    default_key = model_registry.default_model() or model.model_name
     planned = []
+    configs: dict[str, tuple[dict, dict]] = {}
     for sid in targets:
+        saved = chosen.get(sid) or {}
+        key = model_key or saved.get("model_key") or default_key
+        if key not in configs:
+            try:
+                configs[key] = model_registry.generation_config(key)
+            except model_registry.RegistryError as exc:
+                raise ImageError(f"Shot {sid}: {exc.message}", exc.status_code) from exc
+        record, base = configs[key]
+        try:
+            settings, shot_profile = profiles.apply(base, profile or saved.get("quality_profile"))
+        except ValueError as exc:
+            raise ImageError(str(exc), 422) from exc
         refs = resolve_for_spec(db, specs[sid], settings)
-        planned.append((sid, refs))
-    if any(refs for _, refs in planned):
-        problem = get_provider(model.provider).reference_support(settings) \
-            if hasattr(get_provider(model.provider), "reference_support") else "This image provider cannot use reference images."
-        if problem:
-            raise ImageError(f"Some identities in these shots have reference images, but they cannot be applied: {problem} "
-                             "Remove the references in Storyboard Studio to generate without them.")
+        planned.append((sid, refs, key, record, settings))
+    if any(p[1] for p in planned):
+        provider = get_provider(model.provider)
+        for settings in {id(p[4]): p[4] for p in planned if p[1]}.values():
+            problem = provider.reference_support(settings) \
+                if hasattr(provider, "reference_support") else "This image provider cannot use reference images."
+            if problem:
+                raise ImageError(f"Some identities in these shots have reference images, but they cannot be applied: "
+                                 f"{problem} Remove the references in Storyboard Studio to generate without them.")
+    # one model after the other: each switch unloads the previous checkpoint first (ComfyUI provider)
+    order = {k: i for i, k in enumerate(dict.fromkeys(p[2] for p in planned))}
+    planned.sort(key=lambda p: order[p[2]])
 
     job_ids = []
-    for sid, refs in planned:
+    for sid, refs, key, record, settings in planned:
         highest = db.scalar(select(func.max(Asset.variant)).where(
             Asset.storyboard_id == sb.id, Asset.shot_id == sid))
         variant = 0 if highest is None else highest + 1  # (0 is a real variant, not "none")
@@ -147,22 +167,31 @@ def start_images(db: Session, project: Project, shot_ids: list[str] | None, mode
         if regenerate is not None:
             from app.images import regeneration
 
+            source = regenerate["asset"]
+            refs, carried = regeneration.carry_references(source, refs)
             try:
                 shot_settings, refs, notes = regeneration.plan(regenerate["reason"], settings, refs,
                                                                regenerate.get("identity"))
             except ValueError as exc:
                 raise ImageError(str(exc), 422) from exc
-            source = regenerate["asset"]
+            notes = regeneration.model_notes(source, key, record, settings) + carried + notes
             spec["regeneration"] = {"from_asset_id": source.id, "from_variant": source.variant,
+                                    "from_model": (source.generation or {}).get("model_key")
+                                    or (source.generation or {}).get("checkpoint"),
+                                    "to_model": key,
                                     "reason": regenerate["reason"], "identity": regenerate.get("identity"),
                                     "adjustments": notes}
         if refs:
             spec["references"] = refs
         job = GenerationJob(
             id=str(uuid.uuid4()), project_id=project.id, task=IMAGE_TASK, provider_id=model.provider,
-            model_id=model.id, status="queued",
+            model_id=model_registry.model_id(key, model), status="queued",
             request={"spec": spec, "storyboard_id": sb.id, "shot_id": sid, "variant": variant,
-                     "checkpoint": model.model_name, "settings": shot_settings,
+                     "checkpoint": key, "settings": shot_settings,
+                     "model": {"key": key, "display_name": record.get("display_name", key),
+                               "family": record.get("family"), "version": record.get("version"),
+                               "sha256": record.get("sha256"), "status": record.get("status"),
+                               "settings_source": record.get("settings_source")},
                      "vram_bytes": int((model.vram_gb or 8) * 1024**3)},
         )
         db.add(job)
@@ -233,6 +262,9 @@ def _run_one(db: Session, job: GenerationJob, sleep) -> None:
         sha256=hashlib.sha256(data).hexdigest(), width=width, height=height, job_id=job.id,
         spec=req["spec"],
         generation={"provider": job.provider_id, "model": job.model_id, "checkpoint": req["checkpoint"],
+                    "model_key": (req.get("model") or {}).get("key", req["checkpoint"]),
+                    "model_display_name": (req.get("model") or {}).get("display_name"),
+                    "model_record": req.get("model"),
                     "settings": req["settings"], "comfy_prompt_id": result["prompt_id"],
                     "duration_ms": result["duration_ms"],
                     # the exact ComfyUI workflow and whether its cache was reset first (image-quality root cause)
@@ -306,7 +338,58 @@ def review(db: Session, asset_id: int, decision: str, note: str = "", acknowledg
     return asset
 
 
-def regenerate_asset(db: Session, asset_id: int, reason: str, identity: str | None = None) -> list[str]:
+def _legacy_model_name(a: Asset) -> str | None:
+    """Display name for images made before the model registry: from their own recorded checkpoint, never guessed."""
+    ckpt = (a.generation or {}).get("checkpoint")
+    if not ckpt:
+        return None
+    from app.images import model_registry
+
+    entry = model_registry.catalog()["models"].get(ckpt.replace("\\", "/").split("/")[-1], {})
+    return entry.get("display_name") or ckpt
+
+
+def shot_settings_map(db: Session, project_id: int) -> dict[str, dict]:
+    from app.models import ShotImageSetting
+
+    return {r.shot_id: {"model_key": r.model_key, "quality_profile": r.quality_profile}
+            for r in db.scalars(select(ShotImageSetting).where(ShotImageSetting.project_id == project_id))}
+
+
+def set_shot_settings(db: Session, project: Project, shot_id: str, model_key: str | None = None,
+                      quality_profile: str | None = None, clear_model: bool = False) -> dict:
+    """Save the image model / quality profile chosen for one shot. Other shots are never touched."""
+    from app.images import model_registry, profiles
+    from app.models import ShotImageSetting
+
+    _, specs = _specs(db, project)
+    if shot_id not in specs:
+        raise ImageError("Unknown shot.", 404)
+    if model_key:
+        m = model_registry.get(model_key, refresh=True)
+        if m is None or not m["selectable"]:
+            label = m["status_label"] if m else "not found"
+            raise ImageError(f"That image model cannot be selected ({label}).", 409)
+    if quality_profile:
+        try:
+            profiles.apply({}, quality_profile)
+        except ValueError as exc:
+            raise ImageError(str(exc), 422) from exc
+    row = db.scalar(select(ShotImageSetting).where(ShotImageSetting.project_id == project.id,
+                                                   ShotImageSetting.shot_id == shot_id))
+    if row is None:
+        row = ShotImageSetting(project_id=project.id, shot_id=shot_id)
+        db.add(row)
+    if model_key or clear_model:
+        row.model_key = model_key or None
+    if quality_profile:
+        row.quality_profile = quality_profile
+    db.commit()
+    return {"shot_id": shot_id, "model_key": row.model_key, "quality_profile": row.quality_profile}
+
+
+def regenerate_asset(db: Session, asset_id: int, reason: str, identity: str | None = None,
+                     model_key: str | None = None, profile: str | None = None) -> list[str]:
     """A new version of this image's shot, adjusted for what the reviewer says is wrong with it."""
     asset = _asset(db, asset_id)
     if asset.kind != "image" or not asset.shot_id or asset.storyboard_id is None:
@@ -314,8 +397,16 @@ def regenerate_asset(db: Session, asset_id: int, reason: str, identity: str | No
     if (asset.generation or {}).get("provider") == "text_card":
         raise ImageError("Text cards are redrawn with Render text cards, not regenerated.", 422)
     project = db.get(Project, asset.project_id)
+    if model_key is None:      # keep the model that made this image (falls back to the shot's choice if it is gone)
+        from app.images import model_registry
+
+        own = (asset.generation or {}).get("model_key") or (asset.generation or {}).get("checkpoint")
+        m = model_registry.get(own) if own else None
+        if m is not None and (m["selectable"] or own == model_registry.configured_default_file()):
+            model_key = own
     return start_images(db, project, [asset.shot_id], "selected",
-                        regenerate={"asset": asset, "reason": reason, "identity": identity})
+                        regenerate={"asset": asset, "reason": reason, "identity": identity},
+                        profile=profile, model_key=model_key)
 
 
 def _validated_kind(asset: Asset) -> bool:
@@ -345,6 +436,8 @@ def serialize_asset(a: Asset) -> dict:
             "prompt": a.spec.get("prompt"), "disclosure_label": a.spec.get("disclosure_label"),
             "generation": a.generation, "review_note": a.review_note, "created_at": a.created_at,
             "reviewed_at": a.reviewed_at,
+            "model_key": (a.generation or {}).get("model_key") or (a.generation or {}).get("checkpoint"),
+            "model_name": (a.generation or {}).get("model_display_name") or _legacy_model_name(a),
             "reference_settings": [{"name": r.get("name"), "kind": r.get("kind"), "adapter": r.get("adapter"),
                                     "weight": r.get("weight")} for r in (a.spec or {}).get("references") or []],
             "regeneration": (a.spec or {}).get("regeneration")}
@@ -454,9 +547,14 @@ def state(db: Session, project: Project) -> dict:
     latest_job = {}
     for j in jobs:
         latest_job.setdefault(j.request.get("shot_id"), j)
+    from app.images import model_registry
+
+    saved = shot_settings_map(db, project.id)
+    default_key = model_registry.default_model()
     shots = []
     for s in specs:
         job = latest_job.get(s["shot_id"])
+        own = saved.get(s["shot_id"]) or {}
         shots.append({
             "shot_id": s["shot_id"], "scene": s["scene"], "shot": s["shot"], "prompt": s["prompt"],
             "disclosure_label": s["disclosure_label"], "width": s["width"], "height": s["height"],
@@ -466,6 +564,11 @@ def state(db: Session, project: Project) -> dict:
                                    and (a["review"]["technical"] or {}).get("status") != "failed"
                                    for a in by_shot.get(s["shot_id"], [])),
             "job": ({"id": job.id, "status": job.status, "error": job.error_message} if job else None),
+            "generation_settings": {"model_key": own.get("model_key"), "quality_profile": own.get("quality_profile"),
+                                    "effective_model": own.get("model_key") or default_key,
+                                    "effective_profile": own.get("quality_profile") or "gpu_production"},
+            "identity_refs": [{"name": r.get("name"), "kind": r.get("kind")} for r in s.get("identity_refs") or []],
+            "aspect_ratio": s.get("aspect_ratio"),
         })
     return {**base, "storyboard": {"id": sb.id, "version": sb.version}, "shots": shots,
             "active_jobs": sum(1 for j in jobs if j.status in ("queued", "running")),

@@ -28,6 +28,8 @@ export function imageState(assets: ImageAsset[], extra: Partial<ImageState> = {}
   const shot: ImageShot = {
     shot_id: "S1-01", scene: 1, prompt: "p", disclosure_label: null, width: 1024, height: 576, assets,
     approved_asset_id: assets.find((a) => a.status === "approved")?.id ?? null, job: null,
+    generation_settings: { model_key: null, quality_profile: null, effective_model: "juggernautXL_ragnarok.safetensors", effective_profile: "gpu_production" },
+    identity_refs: [{ name: "Mara", kind: "character" }], aspect_ratio: "16:9",
     shot: { shot_type: "wide", camera_angle: "eye", movement: "static", lens: "35mm", duration_seconds: 4, transition: "cut", description: "A quiet street" },
   };
   return {

@@ -1,3 +1,4 @@
+import os
 import re
 import time
 import uuid
@@ -44,6 +45,13 @@ from app.workflows.registry import get_workflow, list_workflows
 
 # APPLICATION LIFECYCLE
 @asynccontextmanager
+def _safe(fn):
+    try:
+        fn()
+    except Exception as exc:  # noqa: BLE001 - discovery must never stop the app from starting
+        log.warning("startup task %s failed: %s", getattr(fn, "__name__", fn), exc)
+
+
 async def lifespan(_app: FastAPI):
     configure_logging()
     log.info("starting %s %s", APP_NAME, APP_VERSION)
@@ -69,6 +77,13 @@ async def lifespan(_app: FastAPI):
             log.warning("GPU reconcile at startup failed", exc_info=True)
     from app.ai import comfyui_runtime
     comfyui_runtime.autostart()  # in the background: the app is usable while ComfyUI starts
+    # image models: discover once at startup (headers only, cached) and keep watching the model folders
+    import threading
+
+    from app.images import model_registry
+    threading.Thread(target=lambda: _safe(model_registry.scan), daemon=True, name="image-model-scan").start()
+    if os.environ.get("CINEFORGE_IMAGE_MODEL_WATCH", "1") != "0":
+        model_registry.start_watcher()
     log.info("ready (schema %s)", current_revision(engine))
     yield
     try:  # Voice Studio: never leave the voice engine process holding the GPU after the backend stops

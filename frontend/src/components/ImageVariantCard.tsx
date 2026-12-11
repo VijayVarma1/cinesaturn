@@ -2,7 +2,7 @@ import { useState } from "react";
 import { AlertTriangle, Check, ChevronDown, ChevronUp, Columns2, RotateCcw, ShieldCheck, ShieldX, X } from "lucide-react";
 
 import { API_URL } from "../api/client";
-import type { ConsistencyResult, ImageAsset, RegenerationReason } from "../types";
+import type { ConsistencyResult, ImageAsset, ImageModel, ImageProfile, RegenerationReason } from "../types";
 
 const STATE_LABEL: Record<string, string> = {
   generated: "Generated",
@@ -47,16 +47,20 @@ type Props = {
   compareSelected: boolean;
   onEnlarge: (id: number) => void;
   onReview: (decision: "approve" | "reject", acknowledge: boolean) => void;
-  onRegenerate: (reason: RegenerationReason, identity: string | null) => void;
+  onRegenerate: (reason: RegenerationReason, identity: string | null, model: string | null, profile: string | null) => void;
+  models?: ImageModel[];
+  profiles?: ImageProfile[];
   onToggleCompare: () => void;
 };
 
-export default function ImageVariantCard({ asset: a, locked, working, compareSelected, onEnlarge, onReview, onRegenerate, onToggleCompare }: Props) {
+export default function ImageVariantCard({ asset: a, locked, working, compareSelected, onEnlarge, onReview, onRegenerate, onToggleCompare, models = [], profiles = [] }: Props) {
   const [details, setDetails] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [regenOpen, setRegenOpen] = useState(false);
   const [reason, setReason] = useState<RegenerationReason>("anatomy");
   const [identity, setIdentity] = useState<string>("");
+  const [newModel, setNewModel] = useState<string>("");
+  const [newProfile, setNewProfile] = useState<string>("");
   const review = a.review;
   const tech = review?.technical ?? null;
   const gen = (a.generation ?? {}) as Generation;
@@ -74,7 +78,7 @@ export default function ImageVariantCard({ asset: a, locked, working, compareSel
     <figure className={`cf-variant ${a.status} ${review?.state === "technical_failed" ? "broken" : ""}`}>
       <img src={`${API_URL}/api/assets/${a.id}/file`} alt={`${a.shot_id} variant ${a.variant}`} loading="lazy" onClick={() => onEnlarge(a.id)} />
       <figcaption>
-        <span>v{a.variant} · seed {a.seed}{a.width ? ` · ${a.width}×${a.height}` : ""}</span>
+        <span>v{a.variant} · {a.model_name ?? "model not recorded"} · seed {a.seed}{a.width ? ` · ${a.width}×${a.height}` : ""}</span>
         <span className={`cf-brief-pill ${a.status === "approved" ? "approved" : a.status === "rejected" ? "pending" : ""}`}>{a.status}</span>
       </figcaption>
       {review && (
@@ -105,7 +109,7 @@ export default function ImageVariantCard({ asset: a, locked, working, compareSel
         <div className="cf-img-details" data-testid={`details-${a.id}`}>
           <dl>
             <dt>Shot</dt><dd>{a.shot_id} · version {a.variant}</dd>
-            <dt>Model</dt><dd>{gen.model ?? "—"}{gen.checkpoint ? ` (${gen.checkpoint})` : ""}</dd>
+            <dt>Model</dt><dd>{a.model_name ?? gen.model ?? "—"}{gen.checkpoint ? ` (${gen.checkpoint})` : ""}</dd>
             <dt>Sampling</dt><dd>{gen.settings ? `${gen.settings.steps} steps · CFG ${gen.settings.cfg} · ${gen.settings.sampler} ${gen.settings.scheduler ?? ""}` : "—"}</dd>
             <dt>Seed</dt><dd>{a.seed}</dd>
             <dt>Time</dt><dd>{gen.duration_ms ? `${(gen.duration_ms / 1000).toFixed(1)} s` : "—"}{gen.cache_reset ? " (incl. ComfyUI cache reset)" : ""}</dd>
@@ -114,7 +118,7 @@ export default function ImageVariantCard({ asset: a, locked, working, compareSel
               <div className="cf-muted">chroma noise {tech.metrics.chroma_hf} · edge share {tech.metrics.edgy_share} · contrast {tech.metrics.std}</div></dd></>}
             {review?.approval && <><dt>Approval</dt><dd>{review.approval.by} · {new Date(review.approval.at).toLocaleString()} · file {review.approval.sha256.slice(0, 12)}…
               {review.approval.acknowledged.length > 0 && <div className="cf-muted">Acknowledged: {review.approval.acknowledged.join(" ")}</div>}</dd></>}
-            {a.regeneration && <><dt>Regenerated</dt><dd>from v{a.regeneration.from_variant} — {a.regeneration.reason}{a.regeneration.adjustments.map((n) => <div key={n} className="cf-muted">{n}</div>)}</dd></>}
+            {a.regeneration && <><dt>Regenerated</dt><dd>from v{a.regeneration.from_variant} — {a.regeneration.reason}{a.regeneration.to_model && a.regeneration.from_model !== a.regeneration.to_model ? ` (model switched)` : ""}{a.regeneration.adjustments.map((n) => <div key={n} className="cf-muted">{n}</div>)}</dd></>}
             {a.review_note && <><dt>Note</dt><dd>{a.review_note}</dd></>}
           </dl>
         </div>
@@ -132,20 +136,48 @@ export default function ImageVariantCard({ asset: a, locked, working, compareSel
         </div>
       )}
       {regenOpen && (
-        <div className="cf-img-confirm">
-          <strong>What is wrong with this image?</strong>
-          <select aria-label="Regeneration reason" value={reason} onChange={(e) => setReason(e.target.value as RegenerationReason)}>
-            {REGENERATION_REASONS.map((r) => <option key={r.key} value={r.key}>{r.label}</option>)}
-          </select>
+        <div className="cf-img-confirm" role="dialog" aria-label="Regenerate image">
+          <strong>Regenerate image</strong>
+          <small>Previous: v{a.variant} · {a.model_name ?? "model not recorded"} · seed {a.seed}
+            {gen.settings ? ` · ${gen.settings.steps} steps, CFG ${gen.settings.cfg}, ${gen.settings.sampler}` : ""}</small>
+          <label className="cf-img-field"><span>What is wrong?</span>
+            <select aria-label="Regeneration reason" value={reason} onChange={(e) => setReason(e.target.value as RegenerationReason)}>
+              {REGENERATION_REASONS.map((r) => <option key={r.key} value={r.key}>{r.label}</option>)}
+            </select>
+          </label>
           {reason === "identity" && refs.length > 0 && (
             <select aria-label="Which reference" value={identity} onChange={(e) => setIdentity(e.target.value)}>
               <option value="">All references</option>
               {refs.map((r) => <option key={r.name} value={r.name}>{r.name}</option>)}
             </select>
           )}
-          <small className="cf-muted">Only the settings related to this problem change; this version stays in history.</small>
+          {models.length > 0 && (
+            <label className="cf-img-field"><span>Model</span>
+              <select aria-label="Regeneration model" value={newModel} onChange={(e) => setNewModel(e.target.value)}>
+                <option value="">Keep {a.model_name ?? "the same model"}</option>
+                {models.filter((m) => m.selectable && m.key !== a.model_key).map((m) => <option key={m.key} value={m.key}>Switch to {m.display_name}</option>)}
+              </select>
+            </label>
+          )}
+          {profiles.length > 0 && (
+            <label className="cf-img-field"><span>Quality</span>
+              <select aria-label="Regeneration quality profile" value={newProfile} onChange={(e) => setNewProfile(e.target.value)}>
+                <option value="">Keep the same profile</option>
+                {profiles.map((p) => <option key={p.key} value={p.key}>{p.label}</option>)}
+              </select>
+            </label>
+          )}
+          {refs.length > 0 && <small className="cf-muted">References kept: {refs.map((r) => `${r.name}${r.kind ? ` (${r.kind})` : ""}`).join(", ")}</small>}
+          <small className="cf-muted">
+            A new seed is chosen automatically; resolution follows the quality profile.
+            {newModel ? " Sampling settings come from the new model's own validated configuration — the previous model's are not transferred." : ""}
+            {" "}Only the settings related to the problem change; this version stays in history.
+          </small>
           <div className="cf-variant-actions">
-            <button className="cf-stage-btn primary" disabled={working} onClick={() => { setRegenOpen(false); onRegenerate(reason, reason === "identity" && identity ? identity : null); }}>
+            <button className="cf-stage-btn primary" disabled={working} onClick={() => {
+              setRegenOpen(false);
+              onRegenerate(reason, reason === "identity" && identity ? identity : null, newModel || null, newProfile || null);
+            }}>
               <RotateCcw size={12} /> Regenerate
             </button>
             <button className="cf-stage-btn" onClick={() => setRegenOpen(false)}>Cancel</button>

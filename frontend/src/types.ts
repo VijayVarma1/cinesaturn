@@ -519,7 +519,9 @@ export type ImageAsset = {
   consistency?: ConsistencyResult[];
   references?: { identity: string; asset_id: number }[];
   reference_settings?: { name: string; kind?: string; adapter?: string; weight?: number }[];
-  regeneration?: { from_asset_id: number; from_variant: number; reason: string; identity: string | null; adjustments: string[] } | null;
+  model_key?: string | null;
+  model_name?: string | null;
+  regeneration?: { from_asset_id: number; from_variant: number; from_model?: string | null; to_model?: string | null; reason: string; identity: string | null; adjustments: string[] } | null;
   review?: ImageReview;
 };
 
@@ -542,6 +544,40 @@ export type ImageReview = {
   approval: { sha256: string; at: string; by: string; acknowledged: string[] } | null;
 };
 
+export type ImageModelStatus = "ready" | "available" | "validating" | "missing_dependencies" | "unsupported_architecture"
+  | "incompatible_configuration" | "failed_to_load" | "temporarily_unavailable" | "missing";
+
+export type ImageModel = {
+  key: string;
+  file_name: string;
+  path: string;
+  display_name: string;
+  family: string;
+  architecture: string;
+  version: string;
+  file_bytes: number | null;
+  sha256: string | null;
+  expected_sha256?: string | null;
+  checksum_matches?: boolean | null;
+  licence: string;
+  source: string;
+  status: ImageModelStatus;
+  status_label: string;
+  detail: string;
+  selectable: boolean;
+  default: boolean;
+  dependencies: { kind: string; name: string; found: boolean }[];
+  reference_conditioning: string;
+  settings: { steps?: number; cfg?: number; sampler?: string; scheduler?: string; vae?: string | null };
+  settings_source: string;
+  recommended_resolution: string;
+  vram: string;
+  notes?: string;
+  validation: { ok: boolean; at: string; error?: string; plain_seconds?: number; reference_seconds?: number; checks?: Record<string, string> } | null;
+};
+
+export type ImageModelList = { models: ImageModel[]; default: string | null; validation_started?: string[]; folders?: string[] };
+
 export type ImageProfile = { key: string; label: string; description: string; default: boolean };
 
 export type RegenerationReason = "corrupted" | "anatomy" | "identity" | "composition" | "lighting" | "other";
@@ -558,6 +594,9 @@ export type ImageShot = {
   approved_asset_id: number | null;
   approved_usable?: boolean;
   job: { id: string; status: string; error: string | null } | null;
+  generation_settings?: { model_key: string | null; quality_profile: string | null; effective_model: string | null; effective_profile: string };
+  identity_refs?: { name: string; kind: string }[];
+  aspect_ratio?: string;
 };
 
 export type ImageState = {

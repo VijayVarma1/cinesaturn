@@ -4,7 +4,8 @@ import { Cpu, Image as ImageIcon, LoaderCircle, RefreshCw, ShieldAlert, Sparkles
 import { api, API_URL } from "../api/client";
 import { ComfyUIStatusBar } from "../components/ComfyUIStatus";
 import ImageVariantCard from "../components/ImageVariantCard";
-import type { ImageProfile, ImageState, Project } from "../types";
+import ShotGenerationSettings from "../components/ShotGenerationSettings";
+import type { ImageModel, ImageProfile, ImageState, Project } from "../types";
 
 type Props = {
   projects: Project[];
@@ -42,7 +43,32 @@ export default function ImageStudio({ projects, projectsLoading, projectsError, 
   const [enlarged, setEnlarged] = useState<number | null>(null);
   const [compare, setCompare] = useState<number[]>([]);
   const [profiles, setProfiles] = useState<ImageProfile[]>([]);
-  const [profile, setProfile] = useState<string>("");
+  const [models, setModels] = useState<ImageModel[]>([]);
+  const [modelError, setModelError] = useState("");
+
+  const loadModels = useCallback(async (refresh: boolean) => {
+    try {
+      // opening or refreshing the selector rescans the folders and tests never-validated compatible models
+      const r = await api.imageModels?.(refresh, true);
+      if (r && Array.isArray(r.models)) setModels(r.models);
+      setModelError("");
+    } catch (err) {
+      setModelError(err instanceof Error ? err.message : "Unable to list image models.");
+    }
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    Promise.resolve(api.imageModels?.(true, true))
+      .then((r) => { if (!cancelled && r && Array.isArray(r.models)) setModels(r.models); })
+      .catch((err) => { if (!cancelled) setModelError(err instanceof Error ? err.message : "Unable to list image models."); });
+    return () => { cancelled = true; };
+  }, []);
+  useEffect(() => {   // follow model validations started by the scan
+    if (!models.some((m) => m.status === "validating")) return;
+    const t = window.setTimeout(() => { void loadModels(false); }, 5000);
+    return () => window.clearTimeout(t);
+  }, [models, loadModels]);
 
   useEffect(() => {
     let cancelled = false;
@@ -130,6 +156,7 @@ export default function ImageStudio({ projects, projectsLoading, projectsError, 
                   <span className="cf-err-count">{(state.approved_count ?? 0) - state.approved_usable_count} approved image(s) failed the technical check and do not count — regenerate them</span>
                 )}
               </div>
+              {modelError && <div className="cf-dir-notice small warn"><ShieldAlert size={16} /><span>{modelError}</span></div>}
               {state.gpu.state === "recovery_required" && (
                 <div className="cf-dir-notice small warn"><ShieldAlert size={16} />
                   <span>{state.gpu.detail} Use Settings → GPU → Recover once the cause is resolved.</span></div>
@@ -140,20 +167,17 @@ export default function ImageStudio({ projects, projectsLoading, projectsError, 
                 <>
                   <div className="cf-dir-controls">
                     <button className="primary-button" disabled={!canGenerate || working || missing === 0} data-tutorial="image-generate"
-                      onClick={() => act(() => profile ? api.generateImages(effectiveId!, "missing", undefined, profile) : api.generateImages(effectiveId!, "missing"))}>
+                      onClick={() => act(() => api.generateImages(effectiveId!, "missing"))}>
                       <Sparkles size={16} /> Generate {missing} missing
                     </button>
                     <button className="cf-stage-btn" disabled={!canGenerate || working || selected.size === 0}
-                      onClick={() => act(async () => { await (profile ? api.generateImages(effectiveId!, "selected", [...selected], profile) : api.generateImages(effectiveId!, "selected", [...selected])); setSelected(new Set()); })}>
+                      onClick={() => act(async () => { await api.generateImages(effectiveId!, "selected", [...selected]); setSelected(new Set()); })}>
                       New variant for {selected.size} selected
                     </button>
-                    {profiles.length > 0 && (
-                      <select aria-label="Image quality profile" value={profile || profiles.find((p) => p.default)?.key || ""}
-                        title={profiles.find((p) => p.key === (profile || profiles.find((x) => x.default)?.key))?.description}
-                        onChange={(e) => setProfile(e.target.value)} disabled={!canGenerate || working}>
-                        {profiles.map((p) => <option key={p.key} value={p.key}>{p.label}</option>)}
-                      </select>
-                    )}
+                    <button className="cf-stage-btn" disabled={working} title="Look for new or changed image models in the ComfyUI model folders"
+                      onClick={() => act(() => loadModels(true))}>
+                      <RefreshCw size={13} /> Refresh models
+                    </button>
                     {cardShots > 0 && (
                       <button className="cf-stage-btn" disabled={!state.storyboard || working || state.locked}
                         title="Draws each text-card shot legibly at its native frame size, with the storyboard's exact words. Cards are candidates to review like any image."
@@ -186,6 +210,10 @@ export default function ImageStudio({ projects, projectsLoading, projectsError, 
                           <small>{shot.shot_id}</small>
                         </header>
                         <p className="cf-muted">{shot.shot.description}</p>
+                        <ShotGenerationSettings shot={shot} models={models} profiles={profiles}
+                          disabled={!canGenerate || working}
+                          onChange={(body) => act(() => api.setShotImageSettings(effectiveId!, shot.shot_id, body))}
+                          onGenerate={() => act(() => api.generateImages(effectiveId!, "selected", [shot.shot_id]))} />
                         {shot.disclosure_label && <div className="cf-disclosure"><ShieldAlert size={12} /> {shot.disclosure_label}</div>}
                         {shot.job && shot.job.status === "failed" && !shot.assets.length && <div className="cf-stage-error">{shot.job.error}</div>}
                         {shot.job && ["queued", "running"].includes(shot.job.status) && (
@@ -194,10 +222,11 @@ export default function ImageStudio({ projects, projectsLoading, projectsError, 
                         <div className="cf-variants">
                           {shot.assets.map((a) => (
                             <ImageVariantCard key={a.id} asset={a} locked={state.locked} working={working}
+                              models={models} profiles={profiles}
                               compareSelected={compare.includes(a.id)}
                               onEnlarge={setEnlarged}
                               onReview={(decision, ack) => act(() => ack ? api.reviewAsset(a.id, decision, "", true) : api.reviewAsset(a.id, decision))}
-                              onRegenerate={(reason, identity) => act(() => api.regenerateAsset(a.id, reason, identity))}
+                              onRegenerate={(reason, identity, model, prof) => act(() => api.regenerateAsset(a.id, reason, identity, model, prof))}
                               onToggleCompare={() => setCompare((prev) => prev.includes(a.id) ? prev.filter((x) => x !== a.id) : [...prev, a.id].slice(-2))} />
                           ))}
                         </div>
@@ -219,7 +248,12 @@ export default function ImageStudio({ projects, projectsLoading, projectsError, 
               return (
                 <figure key={id}>
                   <img src={`${API_URL}/api/assets/${id}/file`} alt={`Version ${a?.variant ?? ""}`} />
-                  <figcaption>{a?.shot_id} · v{a?.variant} · seed {a?.seed} · {a?.review?.technical?.status ?? "not checked"} · {a?.status}</figcaption>
+                  <figcaption>
+                    <strong>{a?.model_name ?? "model not recorded"}</strong> · {a?.shot_id} · v{a?.variant} · seed {a?.seed}
+                    {" "}· {a?.width}×{a?.height} · {String((a?.generation as { settings?: { quality_profile?: string } })?.settings?.quality_profile ?? "gpu_production").replace("_", " ")}
+                    {" "}· {(a?.generation as { duration_ms?: number })?.duration_ms ? `${(((a?.generation as { duration_ms?: number }).duration_ms ?? 0) / 1000).toFixed(1)} s` : "time —"}
+                    {" "}· technical {a?.review?.technical?.status ?? "not checked"} · {a?.status}
+                  </figcaption>
                 </figure>
               );
             })}

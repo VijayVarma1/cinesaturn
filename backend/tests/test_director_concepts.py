@@ -321,7 +321,7 @@ def test_migration_backfills_existing_concepts_and_keeps_approved_plans_valid(tm
 
     engine = build_engine(f"sqlite:///{db_path.as_posix()}")
     result = run_migrations(engine, backup_dir=tmp_path / "backups")
-    assert result["revision_after"] == "0015_concept_versions" and result["backup"]
+    assert result["revision_after"] == "0016_shot_image_settings" and result["backup"]
     with engine.connect() as conn:
         rows = conn.execute(text("SELECT concept_id, version, source, status, approved_at, created_at, content "
                                  "FROM director_concept_versions ORDER BY concept_id")).all()

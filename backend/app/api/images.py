@@ -75,6 +75,18 @@ def generate(project_id: int, body: GenerateRequest, background: BackgroundTasks
 class RegenerateRequest(BaseModel):
     reason: str = Field(pattern="^(corrupted|anatomy|identity|composition|lighting|other)$")
     identity: str | None = Field(default=None, max_length=200)
+    model: str | None = Field(default=None, max_length=300)        # switch model (None = keep the image's model)
+    profile: str | None = Field(default=None, pattern="^(standard|gpu_production|high_quality)$")
+
+
+class ShotSettingsRequest(BaseModel):
+    model: str | None = Field(default=None, max_length=300)
+    profile: str | None = Field(default=None, pattern="^(standard|gpu_production|high_quality)$")
+    use_default_model: bool = False
+
+
+class ModelKeyRequest(BaseModel):
+    key: str = Field(max_length=300)
 
 
 @router.post("/api/assets/{asset_id}/regenerate", status_code=202)
@@ -84,9 +96,72 @@ def regenerate(asset_id: int, body: RegenerateRequest, background: BackgroundTas
 
     if config.OPERATING_MODE == "standard":
         raise HTTPException(status_code=409, detail="Image generation needs GPU Production Mode.")
-    job_ids = _call(service.regenerate_asset, db, asset_id, body.reason, body.identity)
+    job_ids = _call(service.regenerate_asset, db, asset_id, body.reason, body.identity, body.model, body.profile)
     background.add_task(service.run_image_batch, job_ids)
     return {"queued": len(job_ids), "job_ids": job_ids}
+
+
+@router.put("/api/projects/{project_id}/images/shots/{shot_id}/settings")
+def shot_settings(project_id: int, shot_id: str, body: ShotSettingsRequest, db: Session = Depends(get_db)):
+    """Image model / quality profile for one shot only."""
+    project = _project(db, project_id, True)
+    return _call(service.set_shot_settings, db, project, shot_id, body.model, body.profile, body.use_default_model)
+
+
+def _registry_call(fn, *args):
+    from app.images.model_registry import RegistryError
+    try:
+        return fn(*args)
+    except RegistryError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
+
+
+@router.get("/api/images/models")
+def image_models(refresh: bool = False, auto_validate: bool = False):
+    """Discovered image models. refresh=true rescans the model folders (cheap: cached by size and date).
+    auto_validate=true starts the GPU test of compatible models that have never been validated."""
+    from app.images import model_registry as reg
+
+    items = reg.models(refresh=refresh)
+    started = []
+    if auto_validate:
+        from app.ai.comfyui_runtime import status as comfy_status
+        online = (comfy_status() or {}).get("state") == "online"
+        for m in items:
+            if online and m["status"] == reg.AVAILABLE and not m.get("validation"):
+                reg.validate_async(m["key"])
+                started.append(m["key"])
+        if started:
+            items = reg.models(refresh=True)
+            for m in items:
+                if m["key"] in started and m["status"] == reg.AVAILABLE:
+                    m["status"], m["status_label"] = reg.VALIDATING, reg.STATUS_LABELS[reg.VALIDATING]
+    return {"models": items, "default": reg.default_model(), "validation_started": started,
+            "folders": [str(p) for p in reg.folders("checkpoints")]}
+
+
+@router.post("/api/images/models/rescan")
+def rescan_models():
+    from app.images import model_registry as reg
+    return {"models": reg.scan(force=True), "default": reg.default_model()}
+
+
+@router.post("/api/images/models/validate", status_code=202)
+def validate_model(body: ModelKeyRequest):
+    from app.images import model_registry as reg
+    m = _registry_call(lambda: reg.get(body.key, refresh=True))
+    if m is None:
+        raise HTTPException(status_code=404, detail="That model was not found in the model folders.")
+    if m["status"] in (reg.UNSUPPORTED, reg.INCOMPATIBLE, reg.MISSING_DEPENDENCIES, reg.MISSING):
+        raise HTTPException(status_code=409, detail=f"{m['display_name']} cannot be validated: {m['detail']}")
+    reg.validate_async(body.key)
+    return {"started": body.key}
+
+
+@router.put("/api/images/models/default")
+def set_default_model(body: ModelKeyRequest):
+    from app.images import model_registry as reg
+    return _registry_call(reg.set_default, body.key)
 
 
 @router.get("/api/images/profiles")

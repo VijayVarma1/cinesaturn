@@ -16,6 +16,8 @@ import type {
   ImageAsset,
   RegenerationReason,
   ImageProfile,
+  ImageModel,
+  ImageModelList,
   ImageState,
   VideoState,
   DialogueCoverage,
@@ -346,10 +348,21 @@ export const api = {
     request<ImageAsset>(`/api/assets/${assetId}/${decision}`, {
       method: "POST", body: JSON.stringify({ note, ...(acknowledgeFlags ? { acknowledge_flags: true } : {}) }),
     }),
-  regenerateAsset: (assetId: number, reason: RegenerationReason, identity: string | null = null) =>
+  regenerateAsset: (assetId: number, reason: RegenerationReason, identity: string | null = null,
+    model: string | null = null, profile: string | null = null) =>
     request<{ queued: number; job_ids: string[] }>(`/api/assets/${assetId}/regenerate`, {
-      method: "POST", body: JSON.stringify({ reason, identity }),
+      method: "POST", body: JSON.stringify({ reason, identity, ...(model ? { model } : {}), ...(profile ? { profile } : {}) }),
     }),
+  imageModels: (refresh = false, autoValidate = false) =>
+    request<ImageModelList>(`/api/images/models?refresh=${refresh}&auto_validate=${autoValidate}`),
+  rescanImageModels: () => request<ImageModelList>("/api/images/models/rescan", { method: "POST" }),
+  validateImageModel: (key: string) =>
+    request<{ started: string }>("/api/images/models/validate", { method: "POST", body: JSON.stringify({ key }) }),
+  setDefaultImageModel: (key: string) =>
+    request<ImageModel>("/api/images/models/default", { method: "PUT", body: JSON.stringify({ key }) }),
+  setShotImageSettings: (projectId: number, shotId: string, body: { model?: string | null; profile?: string | null; use_default_model?: boolean }) =>
+    request<{ shot_id: string; model_key: string | null; quality_profile: string | null }>(
+      `/api/projects/${projectId}/images/shots/${encodeURIComponent(shotId)}/settings`, { method: "PUT", body: JSON.stringify(body) }),
   dialogueCoverage: (projectId: number) => request<DialogueCoverage>(`/api/projects/${projectId}/video/dialogue`),
   chooseDialogueShot: (projectId: number, lineKey: string, mode: "lipsync" | "voice_over" | "auto", shotId: string | null = null) =>
     request<DialogueCoverage>(`/api/projects/${projectId}/video/dialogue/${encodeURIComponent(lineKey)}`, {

@@ -94,18 +94,19 @@ class Runner:
         images = [(self.data_root / r["relative_path"]).read_bytes() for r in refs]
         before = {"comfy": comfy_mem(self.client), "nvidia": nvidia()}
         started = time.perf_counter()
-        error = None
+        error, reset = None, None
         try:
             result = self.provider.generate_image(spec, checkpoint, settings, f"cineforge_cal/{label}",
                                                   reference_images=images or None)
             data = result["image"]
+            reset = result.get("cache_reset")
         except Exception as exc:  # noqa: BLE001
             error, data = f"{type(exc).__name__}: {str(exc)[:300]}", None
         seconds = round(time.perf_counter() - started, 1)
         after = {"comfy": comfy_mem(self.client), "nvidia": nvidia()}
         row = {"step": label, "event": "generate", "refs": [r["name"] + ("(face)" if r.get("adapter") == "face" else "")
                                                              for r in refs],
-               "seed": seed, "seconds": seconds, "before": before, "after": after, "error": error}
+               "seed": seed, "seconds": seconds, "before": before, "after": after, "error": error, "cache_reset": reset}
         if data:
             path = self.out / f"{label}.png"
             path.write_bytes(data)
@@ -321,10 +322,154 @@ def suite(args, data_root: Path, out: Path) -> int:
     log(f"done: {out}")
     return 0
 
+# ------------------------------------------------------------------ multi-model (RealVisXL calibration, comparison)
+
+RV = "RealVisXL_V5.0_fp16.safetensors"
+JUG = "juggernautXL_ragnarok.safetensors"
+RV_CONFIGS = [
+    ("c1_2m_cfg4.5", {"steps": 30, "cfg": 4.5, "sampler": "dpmpp_2m", "scheduler": "karras"}),
+    ("c2_2m_cfg6", {"steps": 30, "cfg": 6.0, "sampler": "dpmpp_2m", "scheduler": "karras"}),
+    ("c3_sde_cfg5", {"steps": 30, "cfg": 5.0, "sampler": "dpmpp_sde", "scheduler": "karras"}),
+    ("c4_2m50_cfg5", {"steps": 50, "cfg": 5.0, "sampler": "dpmpp_2m", "scheduler": "karras"}),
+]
+
+
+def _suite_spec(test_id, refs_by_name, seed=None):
+    t = next(s for s in SUITE if s[0] == test_id)
+    return t, {"prompt": f"{t[2]}, {STYLE}", "negative_prompt": "low quality, blurry, deformed hands, extra limbs, "
+               "distorted face, text, watermark, logo, signature, jpeg artifacts, oversaturated, cartoon, illustration",
+               "width": 1344, "height": 768, "seed": seed or t[4],
+               "references": [dict(refs_by_name[n]) for n in t[3]]}
+
+
+def _gen(r, label, spec, ckpt, settings, extra=None):
+    with PeakVram() as peak:
+        row = r.generate(label, spec, ckpt, settings, True, spec["seed"])
+    row.update({"checkpoint": ckpt, "settings": {k: settings.get(k) for k in ("steps", "cfg", "sampler", "scheduler", "hires")},
+                "peak_vram_mib": peak.peak, **(extra or {})})
+    if row.get("file"):
+        from app.images.validation import technical_check
+        row["technical"] = technical_check((r.out / row["file"]).read_bytes())["status"]
+    log(f"   {label}: {row['seconds']}s peak {peak.peak} MiB technical {row.get('technical')} reset={bool(row.get('cache_reset'))}")
+    return row
+
+
+def rvcal(args, data_root: Path, out: Path) -> int:
+    """RealVisXL sampler/CFG calibration on three suite shots (portrait with face reference, combined, establishing)."""
+    from app.ai.registry import resolve_task
+    task, models_ = resolve_task("storyboard_image")
+    base = {**models_[0].default_options, **task.options}
+    refs = suite_references(data_root)
+    r = Runner(args.comfy, data_root, out)
+    stats = r.client.get("/system_stats").json()
+    unload_ollama()
+    r.free("start")
+    for test_id in ("A", "F", "G"):
+        _, spec = _suite_spec(test_id, refs)
+        for label, conf in RV_CONFIGS:
+            _gen(r, f"RV_{test_id}_{label}", spec, RV, {**base, **conf}, {"test": test_id, "config": label, "model": RV})
+        (out / "report.json").write_text(json.dumps({"comfy_system": stats["system"], "rows": r.rows}, indent=1,
+                                                    default=str), encoding="utf-8")
+    r.free("end")
+    log(f"done: {out}")
+    return 0
+
+
+def compare(args, data_root: Path, out: Path) -> int:
+    """Juggernaut XL vs RealVisXL on the suite shots, then alternating models shot after shot (memory, switch cost),
+    then GPU handover to Ollama and back, all through the provider used by the studio."""
+    from app.ai.registry import resolve_task
+    from app.images import model_registry
+    task, models_ = resolve_task("storyboard_image")
+    refs = suite_references(data_root)
+    cfg_by = {}
+    for ck in (JUG, RV):
+        cfg_by[ck] = model_registry.model_settings(ck)[0]   # validated status is not required for calibration runs
+    r = Runner(args.comfy, data_root, out)
+    stats = r.client.get("/system_stats").json()
+    log(f"compare: settings {json.dumps({k: {x: v.get(x) for x in ('steps', 'cfg', 'sampler', 'scheduler')} for k, v in cfg_by.items()})}")
+    unload_ollama()
+    r.free("start")
+    # 1. load times: first image of each model right after a free
+    for ck in (JUG, RV):
+        r.free(f"before_load_{ck[:4]}")
+        _, spec = _suite_spec("A", refs)
+        _gen(r, f"LOAD_{ck[:4]}_A", spec, ck, cfg_by[ck], {"test": "A", "model": ck, "phase": "load"})
+    # 2. same shots, both models (grouped by model = one switch)
+    for ck in (JUG, RV):
+        for test_id in "ABCDEFGHI":
+            _, spec = _suite_spec(test_id, refs)
+            _gen(r, f"CMP_{test_id}_{ck[:4]}", spec, ck, cfg_by[ck], {"test": test_id, "model": ck, "phase": "compare"})
+        (out / "report.json").write_text(json.dumps({"comfy_system": stats["system"], "rows": r.rows}, indent=1,
+                                                    default=str), encoding="utf-8")
+    # 3. alternating models shot after shot (worst case for switching), with references
+    seq = ["F", "H", "B", "I", "A", "F", "H", "B"]
+    for i, test_id in enumerate(seq):
+        ck = (JUG, RV)[i % 2]
+        _, spec = _suite_spec(test_id, refs, seed=3000 + i)
+        _gen(r, f"ALT{i}_{test_id}_{ck[:4]}", spec, ck, cfg_by[ck], {"test": test_id, "model": ck, "phase": "alternate"})
+    # 4. High Quality profile with RealVisXL (refining pass)
+    from app.images import profiles
+    hq, _ = profiles.apply(cfg_by[RV], "high_quality")
+    _, spec = _suite_spec("F", refs)
+    _gen(r, "HQ_F_Real", spec, RV, hq, {"test": "F", "model": RV, "phase": "hq"})
+    r.free("end_free")
+    row = {"step": "after_free", "event": "free", "comfy": comfy_mem(r.client), "nvidia": nvidia()}
+    r.rows.append(row)
+    (out / "report.json").write_text(json.dumps({"comfy_system": stats["system"], "settings": cfg_by, "rows": r.rows},
+                                                indent=1, default=str), encoding="utf-8")
+    log(f"done: {out}")
+    return 0
+
+
+def handover(args, data_root: Path, out: Path) -> int:
+    """GPU handover with the studio's coordinator: image (RealVisXL) -> Ollama -> voice engine -> image (Juggernaut)."""
+    from app.ai import gpu
+    from app.ai.jobs import GPU_LOCK
+    from app.core.database import SessionLocal
+    from app.images import model_registry
+    refs = suite_references(data_root)
+    r = Runner(args.comfy, data_root, out)
+    events = []
+
+    def note(label, reading=None):
+        e = {"step": label, "at": datetime.now().isoformat(timespec="seconds"), "nvidia": nvidia(), "comfy": comfy_mem(r.client)}
+        events.append(e)
+        log(f"{label}: nvidia {e['nvidia'].get('used_mib')} MiB, comfy torch {e['comfy'].get('torch_total_mib')} MiB")
+
+    with GPU_LOCK, SessionLocal() as db:
+        t0 = time.perf_counter(); gpu.acquire(db, "image", required_bytes=7 * 1024 ** 3); note("image_owner")
+        s = model_registry.model_settings(RV)[0]
+        _, spec = _suite_spec("F", refs, seed=4100)
+        _gen(r, "HO_1_Real", spec, RV, s, {"phase": "handover"}); note("after_realvis")
+        t0 = time.perf_counter(); gpu.acquire(db, "text"); events.append({"step": "to_ollama_s", "seconds": round(time.perf_counter() - t0, 1)}); note("text_owner")
+        try:
+            with httpx.Client(base_url="http://127.0.0.1:11434", timeout=300) as c:
+                names = [m["name"] for m in c.get("/api/tags").json().get("models", [])]
+                small = sorted(names, key=lambda n: ("embed" in n, n))[0] if names else None
+                if small:
+                    t1 = time.perf_counter()
+                    c.post("/api/generate", json={"model": small, "prompt": "Say OK.", "stream": False,
+                                                  "options": {"num_predict": 5}})
+                    events.append({"step": "ollama_generate", "model": small, "seconds": round(time.perf_counter() - t1, 1)})
+        except Exception as exc:  # noqa: BLE001
+            events.append({"step": "ollama_generate", "error": str(exc)[:200]})
+        note("ollama_loaded")
+        t0 = time.perf_counter(); gpu.acquire(db, "voice", required_bytes=4 * 1024 ** 3)
+        events.append({"step": "to_voice_s", "seconds": round(time.perf_counter() - t0, 1)}); note("voice_owner (GPU free for the voice engine)")
+        t0 = time.perf_counter(); gpu.acquire(db, "image", required_bytes=7 * 1024 ** 3)
+        events.append({"step": "back_to_image_s", "seconds": round(time.perf_counter() - t0, 1)}); note("image_owner_again")
+        s = model_registry.model_settings(JUG)[0]
+        _gen(r, "HO_2_Jugg", spec, JUG, s, {"phase": "handover"}); note("after_juggernaut")
+        gpu.release(db); note("released")
+    (out / "report.json").write_text(json.dumps({"events": events, "rows": r.rows}, indent=1, default=str), encoding="utf-8")
+    log(f"done: {out}")
+    return 0
+
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("phase", choices=["leak", "existing", "replay", "suite"])
+    ap.add_argument("phase", choices=["leak", "existing", "replay", "suite", "rvcal", "compare", "handover"])
     ap.add_argument("--only", default="", help="suite: comma-separated test ids or labels")
     ap.add_argument("--limit", type=int, default=40)
     ap.add_argument("--comfy", default="http://127.0.0.1:8188")
@@ -340,6 +485,8 @@ def main():
         return replay(args, data_root, out)
     if args.phase == "suite":
         return suite(args, data_root, out)
+    if args.phase in ("rvcal", "compare", "handover"):
+        return {"rvcal": rvcal, "compare": compare, "handover": handover}[args.phase](args, data_root, out)
     specs = json.loads((OUT_ROOT / "sunrise_specs.json").read_text(encoding="utf-8"))
     shot = specs["P1-SB1-S04-02"]
     r = Runner(args.comfy, data_root, out)

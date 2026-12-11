@@ -1,0 +1,46 @@
+{
+  "_about": "CineForge image-model catalogue. Models are discovered automatically in ComfyUI's checkpoint folders; this file only adds what a file cannot tell about itself (display name, licence, source, checksum) and the settings calibrated for it on the RTX 3060. A model that is not listed here uses its family's generic settings, labelled as not calibrated. Juggernaut XL keeps its settings in ai_providers.json.",
+  "families": {
+    "sdxl": {
+      "settings": {
+        "steps": 30,
+        "cfg": 5.0,
+        "sampler": "dpmpp_2m",
+        "scheduler": "karras"
+      }
+    }
+  },
+  "models": {
+    "juggernautXL_ragnarok.safetensors": {
+      "id": "juggernaut-xl",
+      "display_name": "Juggernaut XL",
+      "family": "SDXL",
+      "version": "Ragnarok",
+      "licence": "CreativeML Open RAIL++-M (SDXL base licence, use-based restrictions); commercial licensing of the checkpoint itself through RunDiffusion",
+      "source": "civitai.com/models/133005 (Juggernaut XL, RunDiffusion)",
+      "settings_from": "juggernaut-xl",
+      "resolution": "1344x768 (16:9); 2016x1152 with the High Quality refining pass",
+      "peak_vram_gb": 11.8,
+      "notes": "The studio's original image model. Settings unchanged from ai_providers.json."
+    },
+    "RealVisXL_V5.0_fp16.safetensors": {
+      "id": "realvisxl-v5",
+      "display_name": "RealVisXL V5.0",
+      "family": "SDXL",
+      "version": "V5.0 (fp16)",
+      "licence": "CreativeML Open RAIL++-M (openrail++), as published on the model's Hugging Face page",
+      "source": "huggingface.co/SG161222/RealVisXL_V5.0 (commit ac93e0dda1f6d448cae19bbfab8c5e720a5e48bc)",
+      "sha256": "6a35a7855770ae9820a3c931d4964c3817b6d9e3c6f9c4dabb5b3a94e5643b80",
+      "settings": {
+        "steps": 30,
+        "cfg": 5.0,
+        "sampler": "dpmpp_sde",
+        "scheduler": "karras"
+      },
+      "calibrated": "RTX 3060, 11 Dec 2026: DPM++ SDE Karras 30 steps CFG 5 chosen over DPM++ 2M (CFG 4.5/6, 30 and 50 steps): truest vest colour to the reference and most natural skin; about twice as slow",
+      "resolution": "1344x768 (16:9); 2016x1152 with the High Quality refining pass",
+      "notes": "Photorealistic SDXL fine-tune; VAE and text encoders are inside the checkpoint.",
+      "peak_vram_gb": 11.6
+    }
+  }
+}

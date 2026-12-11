@@ -15,13 +15,14 @@ from __future__ import annotations
 PROFILES: dict[str, dict] = {
     "standard": {
         "label": "Standard (faster)",
-        "description": "22 sampling steps at 1344x768 (instead of 30): a few seconds less per image, slightly softer fine detail.",
-        "overrides": {"steps": 22},
+        "description": "About 3/4 of the model's sampling steps (22 instead of 30 for Juggernaut XL) at 1344x768: a "
+                       "few seconds less per image, slightly softer fine detail.",
+        "overrides": {"steps_factor": 0.75},
         "tested": True,
     },
     "gpu_production": {
         "label": "GPU Production (default)",
-        "description": "30 sampling steps at 1344x768 - the calibrated default for every workflow.",
+        "description": "The model's own calibrated sampling settings at 1344x768 - the default for every workflow.",
         "overrides": {},
         "tested": True,
     },
@@ -47,4 +48,9 @@ def apply(settings: dict, profile: str | None) -> tuple[dict, str]:
     p = PROFILES.get(key)
     if p is None or not p["tested"]:
         raise ValueError(f"Unknown or untested image quality profile: {key}")
-    return {**settings, **p["overrides"], "quality_profile": key}, key
+    overrides = dict(p["overrides"])
+    factor = overrides.pop("steps_factor", None)
+    out = {**settings, **overrides, "quality_profile": key}
+    if factor and settings.get("steps"):
+        out["steps"] = int(int(settings["steps"]) * factor)   # per model: 30 -> 22
+    return out, key

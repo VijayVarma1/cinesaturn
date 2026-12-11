@@ -37,6 +37,9 @@ from app.ai.base import BaseProvider, ProviderError, ProviderTimeoutError, Provi
 
 # the reference part of the last graph sent to each ComfyUI (base_url -> signature); "" = a graph without references
 _LAST_REFERENCE_GRAPH: dict[str, str] = {}
+# the checkpoint of the last graph sent to each ComfyUI (multi-model: a different checkpoint is loaded only after the
+# previous one was unloaded, so two SDXL checkpoints never share the 12 GB card)
+_LAST_CHECKPOINT: dict[str, str] = {}
 _REFERENCE_LOCK = threading.Lock()
 RESET_SETTLE_S = 10.0
 RESET_MIN_WAIT_S = 1.0
@@ -60,6 +63,7 @@ def forget_reference_graphs() -> None:
     """ComfyUI was (re)started or freed elsewhere: the next reference graph resets the cache again."""
     with _REFERENCE_LOCK:
         _LAST_REFERENCE_GRAPH.clear()
+        _LAST_CHECKPOINT.clear()
 
 
 class ComfyUIProvider(BaseProvider):
@@ -137,6 +141,7 @@ class ComfyUIProvider(BaseProvider):
             pass  # offline holds nothing
         with _REFERENCE_LOCK:
             _LAST_REFERENCE_GRAPH[self.base_url] = ""   # cache cleared: the next graph starts from scratch
+            _LAST_CHECKPOINT.pop(self.base_url, None)    # models unloaded
 
     def reset_cache(self, sleep=time.sleep, settle: float = RESET_SETTLE_S) -> dict:
         """Clear ComfyUI's node cache and unload its models, and wait until ComfyUI has applied it.
@@ -176,13 +181,22 @@ class ComfyUIProvider(BaseProvider):
         """Reset ComfyUI's cache when this graph's reference part differs from the previous graph's (see module doc).
         Returns what the reset measured, or None when no reset was needed."""
         signature = reference_signature(graph)
+        checkpoint = ((graph.get("4") or {}).get("inputs") or {}).get("ckpt_name")
         with _REFERENCE_LOCK:
             previous = _LAST_REFERENCE_GRAPH.get(self.base_url)
             needed = bool(signature) and signature != previous
-            if needed:
+            # model switch: unload the previous checkpoint before the next one is loaded (also when no reference)
+            previous_checkpoint = _LAST_CHECKPOINT.get(self.base_url)
+            switch = bool(checkpoint) and previous_checkpoint is not None and checkpoint != previous_checkpoint
+            if needed or switch:
                 result = self.reset_cache(sleep=sleep)
+                result["reason"] = "model switch" if switch else "reference change"
+                if switch:
+                    result["previous_checkpoint"] = previous_checkpoint
             _LAST_REFERENCE_GRAPH[self.base_url] = signature
-        return result if needed else None
+            if checkpoint:
+                _LAST_CHECKPOINT[self.base_url] = checkpoint
+        return result if (needed or switch) else None
 
     def unload(self, model_name: str | None = None) -> list[str]:
         self.free()
