@@ -1,0 +1,11 @@
+%% Speech with Piper into the film — Piper runs on the CPU in its own process, never on the GPU. The result follows the same path as every other take.
+%% Generated from frontend/src/tutorial/content.json by scripts/release/export_tutorial_docs.py. Do not edit by hand.
+flowchart TD
+    TXT[Text in Voice Studio → Text-to-Voice → Piper] --> SEG[split at sentence ends<br/>order kept]
+    SEG --> P[Piper process · CPU · voice loaded once per batch]
+    P --> W[one WAV per segment, measured]
+    W --> ST[stitched in order with pauses]
+    ST --> LIB[Audio Library: play · export WAV/MP3]
+    LIB --> PRJ[Save to project → project audio asset]
+    PRJ --> AS[Audio Studio mix]
+    AS --> ED[Editing Studio timeline → final film]

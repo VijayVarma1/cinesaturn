@@ -1,0 +1,12 @@
+%% Custom theme lifecycle — Custom themes start from any theme. Contrast problems are reported with a suggested colour; the theme is never changed for you.
+%% Generated from frontend/src/tutorial/content.json by scripts/release/export_tutorial_docs.py. Do not edit by hand.
+flowchart TD
+    B[any theme → Customise] --> E[edit colours: picker or HEX]
+    E --> PV[live preview on the whole app]
+    PV --> AC{contrast check}
+    AC -- issues --> SUG[failing token + suggested colour<br/>Use suggestion is your choice]
+    SUG --> E
+    AC -- ok --> SV[Save / Save as new]
+    SV --> AP[Apply]
+    SV --> DUP[Duplicate · rename · delete]
+    AP --> DEF[Restore default any time]

@@ -2,7 +2,7 @@
 
 | Document | Audience | Content |
 |---|---|---|
-| [../README.md](../README.md) | everyone | product overview, the eight workflows, lifecycle, models, requirements, installation, privacy, troubleshooting |
+| [../README.md](../README.md) | everyone | product overview, the eight workflows, lifecycle, models, speech engines (Piper), themes, requirements, installation, privacy, troubleshooting, limitations |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | developers, IT, reviewers | how the system is built, with diagrams (components, workflows, images and models, GPU, database, API, storage, security, testing, packaging) |
 | **Using CineForge** | | |
 | [user-guide/README.md](user-guide/README.md) | users | the built-in Help & Tutorial and its written form: [tutorial lessons](tutorial/README.md), [diagrams](diagrams/README.md), [production lifecycle](user-guide/PROJECT_LIFECYCLE.md), [troubleshooting while producing](user-guide/TROUBLESHOOTING.md) |
@@ -12,7 +12,7 @@
 | **Installing and operating** | | |
 | [release/INSTALLATION_AND_DEPLOYMENT.md](release/INSTALLATION_AND_DEPLOYMENT.md) | users, IT | requirements, installer, portable, storage, modes, command line |
 | [voice-studio/INSTALLATION.md](voice-studio/INSTALLATION.md) | users, IT | optional voice runtime |
-| [technical/README.md](technical/README.md) | developers, IT | index of the technical documents |
+| [technical/README.md](technical/README.md) | developers, IT | index of the technical documents; [Piper](technical/PIPER.md), [themes](technical/THEMES.md) |
 | [release/MULTI_MODEL_IMAGE_GENERATION.md](release/MULTI_MODEL_IMAGE_GENERATION.md) | users, IT, developers | image models: per-shot selection, discovery, validation, measurements, licences |
 | [release/IMAGE_QUALITY_CALIBRATION.md](release/IMAGE_QUALITY_CALIBRATION.md) | developers, reviewers | image quality root cause, validation, profiles |
 | [release/COMFYUI_LIFECYCLE.md](release/COMFYUI_LIFECYCLE.md) | users, IT, developers | automatic start/stop of ComfyUI, settings, diagnostics |

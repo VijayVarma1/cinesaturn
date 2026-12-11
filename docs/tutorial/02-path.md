@@ -1,4 +1,4 @@
-# Learning path: make a film (modules 1–14)
+# Learning path: make a film (modules 1–19)
 
 <!-- Generated from frontend/src/tutorial/content.json by scripts/release/export_tutorial_docs.py. Do not edit by hand. -->
 
@@ -6,19 +6,64 @@ From the Workflow Library to the exported film, in production order.
 
 [← Tutorial contents](README.md)
 
-<a id="lesson-m01-workflows"></a>
+<a id="lesson-m01-start"></a>
 
-## 2. Module 1 — Workflow Library: choose the workflow
+## 2. Module 1 — Getting started: workspace, Dashboard, navigation and toolbar
 
-*About 4 minutes.* Module: **Workflow Library**. Every production starts from a workflow. Learn the eight workflows and pick the one whose rules fit your film.
+*About 5 minutes.* Module: **Dashboard**. Find your way around the CineForge window before the first project.
 
-### 2.1 Open the Workflow Library
+### 2.1 The window
+
+The left sidebar lists Dashboard, My Projects, Workflow Library, the studios in production order (AI Director, Screenplay Studio, Storyboards, Image Studio, Video Studio, Audio Studio, Voice Studio, Editing Studio), Asset Library and Production; "LFI workspace" appears when an Industrial Safety project exists. Settings is at the bottom, under the Studio storage card.
+
+The top toolbar holds the Theme palette (Theme & Colour Palette Studio), Tutorial, the Search and Notifications icons (no action in 1.0.0) and the profile badge ("Studio Creator · Personal workspace": CineForge has no user accounts).
+
+**The CineForge window**
+
+```mermaid
+flowchart TD
+    W[CineForge window] --> SB[Left sidebar<br/>Dashboard · My Projects · Workflow Library · studios · Asset Library · Production · Settings]
+    W --> TB[Top toolbar]
+    TB --> TH[Theme palette<br/>Theme & Colour Palette Studio]
+    TB --> TU[Tutorial<br/>Help & Tutorial]
+    TB --> SN[Search · Notifications icons<br/>no action in 1.0.0]
+    TB --> AV[Profile badge]
+    W --> MAIN[Main area: the open page or project]
+    TH -. opens beside .-> MAIN
+    TU -. opens beside .-> MAIN
+```
+
+*The left sidebar holds the studios in production order; the top toolbar holds the Theme & Colour Palette Studio and the Tutorial, which open beside your work without leaving it.*
+
+*Next:* open **Dashboard** in the app.
+
+### 2.2 Dashboard and storage
+
+The Dashboard shows recent projects with their production progress, and "Total projects". The other tiles show 00 in 1.0.0. The Studio storage card shows how much of the data drive is used.
+
+Settings → Storage locations tells you where everything is kept.
+
+*Next:* open **Settings** in the app.
+
+### 2.3 Work is never lost by opening panels
+
+The Tutorial and the Theme Studio open beside the page you are on and never navigate away or discard edits. "Open …" buttons in lessons switch the main screen like the sidebar does — save an open edit first.
+
+*Next:* read [Module 19 — Tutorial and Help](02-path.md#lesson-m19-help); read [Module 18 — Theme & Colour Palette Studio](02-path.md#lesson-m18-theme).
+
+<a id="lesson-m02-workflows"></a>
+
+## 3. Module 2 — Workflow Library: choose the workflow
+
+*About 5 minutes.* Module: **Workflow Library**. Every production starts from a workflow. Learn the eight workflows and pick the one whose rules fit your film.
+
+### 3.1 Open the Workflow Library
 
 Click Workflow Library in the left sidebar. Each card shows the workflow's name, category, description, number of stages and any required inputs ("Needs: …"). "Stages" expands the stage list; a shield marks an approval gate.
 
 *Next:* open **Workflow Library** in the app.
 
-### 2.2 The eight workflows
+### 3.2 The eight workflows
 
 The table is read from this installation. Seven workflows share the standard 11 stages; Industrial Safety LFI has 15 stages and starts from an incident report.
 
@@ -33,7 +78,7 @@ The table is read from this installation. Seven workflows share the standard 11 
 | Marketing & Promotional | Campaign and social films with one message and a call to action. | Key messaging; only approved claims; mandatory disclaimers on screen; vertical 9:16 and burned subtitles by default. | A short campaign film. |
 | Product Explainer | Explaining a product's features and benefits. | Needs product images; only features and claims in the brief; problem → product → features → benefits → call to action. | A short explainer in the brand's identity. |
 
-### 2.3 Choose by purpose
+### 3.3 Choose by purpose
 
 A workflow fixes the brief's questions, the AI's rules and the approval gates for the whole project. A project cannot be switched to another workflow later.
 
@@ -41,19 +86,19 @@ The tutorial's example, "The Last Sunrise", is a narrated emotional short story:
 
 *Next:* read [Workflow Library — choose the right workflow](03-pane.md#lesson-workflows).
 
-<a id="lesson-m02-project"></a>
+<a id="lesson-m03-projects"></a>
 
-## 3. Module 2 — Create the project
+## 4. Module 3 — My Projects: create and manage the project
 
-*About 3 minutes.* Module: **Workflow Library**. Create the project from the workflow card, give it a name and understand its status and progress.
+*About 4 minutes.* Module: **Workflow Library**. Create the project from the workflow card, give it a name and understand its status and progress.
 
-### 3.1 Start project
+### 4.1 Start project
 
 On the workflow's card click "Start project". The "Create a film project" window opens with the workflow selected and its default genre. Enter the Project title (and optionally a description) and create it.
 
 **You should see:** The project opens at its Pipeline; it appears on the Dashboard and in My Projects at 0 %.
 
-### 3.2 Project status and progress
+### 4.2 Project status and progress
 
 "Production progress" is the share of the workflow's stages that are done. It moves only when stages are completed or approved in the Pipeline, not when you merely generate something.
 
@@ -61,19 +106,19 @@ The status label follows the pipeline: "In production" while work remains, "Comp
 
 *Next:* open **My Projects** in the app; read [My Projects — the project, its pipeline and its brief](03-pane.md#lesson-projects).
 
-<a id="lesson-m03-brief"></a>
+<a id="lesson-m04-brief"></a>
 
-## 4. Module 3 — Creative Brief
+## 5. Module 4 — Creative Brief
 
-*About 3 minutes.* Module: **My Projects**. Write and approve the brief that every later AI step depends on.
+*About 4 minutes.* Module: **My Projects**. Write and approve the brief that every later AI step depends on.
 
-### 4.1 Fill in the brief
+### 5.1 Fill in the brief
 
 In the project window click Start on Creative brief in the Pipeline, then open the Creative brief tab. The questions come from the workflow (for example story idea, audience, duration, tone, visual style, aspect ratio); required ones must be filled.
 
 Supporting documents (PDF, DOCX) go into the Documents tab. Documentaries and Education & Training use them as the only allowed sources; Industrial Safety LFI starts from the incident report there.
 
-### 4.2 Save and approve
+### 5.2 Save and approve
 
 Click "Save new version" (each save is kept in History). Back in the Pipeline click "Submit for review", then "Approve". The AI Director works only from an approved brief.
 
@@ -81,13 +126,13 @@ Click "Save new version" (each save is kept in History). Back in the Pipeline cl
 
 *Next:* read [My Projects — the project, its pipeline and its brief](03-pane.md#lesson-projects).
 
-<a id="lesson-m04-director"></a>
+<a id="lesson-m05-director"></a>
 
-## 5. Module 4 — AI Director: concepts
+## 6. Module 5 — AI Director: concepts
 
-*About 4 minutes.* Module: **AI Director**. Generate concepts from the approved brief, make one yours and approve one exact version.
+*About 5 minutes.* Module: **AI Director**. Generate concepts from the approved brief, make one yours and approve one exact version.
 
-### 5.1 Generate concepts
+### 6.1 Generate concepts
 
 Open AI Director and choose the project. Start the Story development stage in the Pipeline (Key messaging or Learning design in some workflows). Under Concepts choose how many to propose (three by default) and an optional direction, then generate.
 
@@ -113,31 +158,31 @@ flowchart TD
 
 *Next:* open **AI Director** in the app.
 
-### 5.2 Review, edit, refine
+### 6.2 Review, edit, refine
 
 Each concept card offers View, Edit, Improve with AI, Regenerate, Duplicate and Versions. Every change is a new version; the original AI concept is always recoverable. "Improve with AI" returns a proposal you Accept or Reject.
 
 *Next:* read [AI Director — concepts, editing and the production plan](03-pane.md#lesson-director).
 
-### 5.3 Approve one version
+### 6.3 Approve one version
 
 "Select this concept (approve vN)" approves that exact version. Editing it later creates a newer version that is not approved until you approve it again.
 
 **You should see:** The concept card shows "Approved vN".
 
-<a id="lesson-m05-plan"></a>
+<a id="lesson-m06-plan"></a>
 
-## 6. Module 5 — Production Plan
+## 7. Module 6 — Production Plan
 
-*About 3 minutes.* Module: **AI Director**. Turn the approved concept version into a stage-by-stage production plan and approve the story stage.
+*About 4 minutes.* Module: **AI Director**. Turn the approved concept version into a stage-by-stage production plan and approve the story stage.
 
-### 6.1 Generate and approve the plan
+### 7.1 Generate and approve the plan
 
 Under Production plan click Generate plan (optionally with a direction). The plan is written from the approved concept version and records which version it came from; a plan for any other version cannot be approved.
 
 Blocking problems must be fixed by regenerating; warnings can be acknowledged. Click "Approve plan".
 
-### 6.2 Close the stage
+### 7.2 Close the stage
 
 In the Pipeline, Submit Story development for review and Approve it. Concepts and plan are then locked; reopen the stage to change them. Stages can only start when the stages before them are done.
 
@@ -164,19 +209,19 @@ flowchart TD
 
 **You should see:** Screenplay Studio shows the approved production plan.
 
-<a id="lesson-m06-screenplay"></a>
+<a id="lesson-m07-screenplay"></a>
 
-## 7. Module 6 — Screenplay Studio
+## 8. Module 7 — Screenplay Studio
 
-*About 3 minutes.* Module: **Screenplay Studio**. Write the screenplay scene by scene from the approved plan, revise it and approve it.
+*About 4 minutes.* Module: **Screenplay Studio**. Write the screenplay scene by scene from the approved plan, revise it and approve it.
 
-### 7.1 Write
+### 8.1 Write
 
 Open Screenplay Studio, Start the Screenplay stage and click the write button. The local model writes one scene at a time; a failed scene can be retried on its own.
 
 *Next:* open **Screenplay Studio** in the app.
 
-### 7.2 Revise and approve
+### 8.2 Revise and approve
 
 "Revise with notes" asks the AI to rewrite one scene; "Edit" lets you change the text yourself. Every change is a new version. Speaker names matter: Audio Studio gives each speaker a voice.
 
@@ -200,13 +245,13 @@ flowchart TD
 
 *Next:* read [Screenplay Studio — scenes, narration and dialogue](03-pane.md#lesson-screenplay).
 
-<a id="lesson-m07-storyboard"></a>
+<a id="lesson-m08-storyboard"></a>
 
-## 8. Module 7 — Storyboard Studio
+## 9. Module 8 — Storyboards: shots, identities and references
 
-*About 3 minutes.* Module: **Storyboards**. Lock how characters, locations and props look, give them reference images, then plan and approve every shot.
+*About 4 minutes.* Module: **Storyboards**. Lock how characters, locations and props look, give them reference images, then plan and approve every shot.
 
-### 8.1 Identities and references
+### 9.1 Identities and references
 
 In Storyboards click "Propose identities". For each character, location and prop: edit the description, upload a reference image or generate candidates and choose "Use as reference" ("Remove reference" takes it away). Lock each identity when it is right.
 
@@ -229,7 +274,7 @@ flowchart TD
 
 *Next:* open **Storyboards** in the app.
 
-### 8.2 Plan shots and approve
+### 9.2 Plan shots and approve
 
 Start the Storyboard stage and plan shots: shot type, lens, camera movement, duration, characters, location and on-screen text per scene. Re-plan a scene with notes if needed. Approve the storyboard, then Submit for review → Approve the stage.
 
@@ -237,13 +282,13 @@ Start the Storyboard stage and plan shots: shot type, lens, camera movement, dur
 
 *Next:* read [Storyboards — visual identities and shot planning](03-pane.md#lesson-storyboard).
 
-<a id="lesson-m08-images"></a>
+<a id="lesson-m09-images"></a>
 
-## 9. Module 8 — Image Studio: models, generation and approval
+## 10. Module 9 — Image Studio: models, generation and approval
 
-*About 11 minutes.* Module: **Image Studio**. Generate one approved frame per shot, choosing the image model and quality for each shot, and approve only images you have looked at.
+*About 9 minutes.* Module: **Image Studio**. Generate one approved frame per shot, choosing the image model and quality for each shot, and approve only images you have looked at.
 
-### 9.1 The model selector
+### 10.1 The model selector
 
 Every shot card has its own Model and Quality selectors and a "Generate this shot" button. The line below shows the model's status, the aspect ratio and resolution, the measured or estimated GPU memory, and the shot's characters, locations and props.
 
@@ -273,7 +318,7 @@ flowchart TD
 
 *Next:* open **Image Studio** in the app.
 
-### 9.2 Quality profiles
+### 10.2 Quality profiles
 
 Standard (about ¾ of the model's steps), GPU Production (the model's calibrated settings, the default) and High Quality (a second refining pass at 2016×1152, slower). Profiles change how finely a shot is rendered, not what it shows.
 
@@ -294,7 +339,7 @@ Standard (about ¾ of the model's steps), GPU Production (the model's calibrated
 *Conditions:* RTX 3060; Standard 22 steps, GPU Production 30 steps, High Quality 30 steps + 20-step refining pass at 2016×1152. Standard ran first in every test and includes the cache reset.  
 *Measured data:* `backend/data/test_output/imagecal/suite_20261211_105708 (11 Dec 2026)`
 
-### 9.3 Generate
+### 10.3 Generate
 
 "Generate n missing" makes a frame for every shot without one, each with its own model and profile (shots are grouped by model so the GPU switches model as rarely as possible). "Generate this shot" makes a new version of one shot. Prompts come from the approved storyboard; you do not type them.
 
@@ -317,7 +362,7 @@ Juggernaut XL and RealVisXL measured on the RTX 3060:
 *Conditions:* RTX 3060 12 GB, 1344×768, GPU Production profile, same prompts, seeds and Sunrise reference images; each image preceded by a ComfyUI cache reset because its reference set differs from the previous one.  
 *Measured data:* `backend/data/test_output/imagecal/compare_20261211_143202 (11 Dec 2026)`
 
-### 9.4 Read a version
+### 10.4 Read a version
 
 Each version shows its number, model, seed and size, a state badge (Generated, Technically validated, Awaiting your review, Approved, Rejected, Technical check failed), "Technical: passed / warning / failed", the references used and the reference consistency results (advisory).
 
@@ -343,7 +388,7 @@ stateDiagram-v2
 
 *States as Image Studio shows them. A failed technical check blocks approval; reference problems must be acknowledged by the person approving; approval binds to the exact file.*
 
-### 9.5 Regenerate and switch models
+### 10.5 Regenerate and switch models
 
 "Regenerate" asks "What is wrong?" (corrupted, distorted face or hands, doesn't match a reference, framing, lighting, something else) and lets you keep the model or "Switch to" another Ready model and change quality.
 
@@ -368,7 +413,7 @@ flowchart TD
 
 *A regeneration always creates a new version with a new seed. The reviewer's reason decides which settings change; switching model loads the new model's own settings.*
 
-### 9.6 Compare, approve, reject
+### 10.6 Compare, approve, reject
 
 Tick Compare on two versions to see them side by side with model, seed, size, quality, time and checks. Approve one per shot; if the image has warnings or unfinished checks you confirm "I looked at it — approve". A failed technical check cannot be approved: regenerate instead. Reject keeps the version in history.
 
@@ -378,13 +423,13 @@ Technically valid does not mean cinematically good: the checks only prove the fi
 
 *Next:* read [Image Studio — frames, models and approval](03-pane.md#lesson-images).
 
-<a id="lesson-m09-video"></a>
+<a id="lesson-m10-video"></a>
 
-## 10. Module 9 — Video Studio
+## 11. Module 10 — Video Studio
 
-*About 3 minutes.* Module: **Video Studio**. Optionally animate approved frames and lip-sync speaking shots; approve only clips you have watched.
+*About 4 minutes.* Module: **Video Studio**. Optionally animate approved frames and lip-sync speaking shots; approve only clips you have watched.
 
-### 10.1 Movement and lip sync
+### 11.1 Movement and lip sync
 
 Edit a shot's motion description, then animate it (Wan 2.2 TI2V 5B, about 4–6 minutes per clip on an RTX 3060). For speaking shots "Lip-sync clip" makes the character in the approved frame speak an approved speech take (Wan 2.2 S2V 14B), so approve speech in Audio Studio first.
 
@@ -407,7 +452,7 @@ flowchart TD
 
 *Next:* open **Video Studio** in the app.
 
-### 10.2 Review and limits
+### 11.2 Review and limits
 
 An automatic check compares start, middle and end frames for an extra person or a changed face and rejects such clips with the reason; you can still watch and approve ("I watched it — approve").
 
@@ -415,13 +460,13 @@ Clips are a few seconds long; faces can drift and lip sync is approximate. Video
 
 *Next:* read [Video Studio — animated shots and lip sync](03-pane.md#lesson-video).
 
-<a id="lesson-m10-voice"></a>
+<a id="lesson-m11-voice"></a>
 
-## 11. Module 10 — Voice Studio
+## 12. Module 11 — Voice Studio: voice profiles, Piper and engines
 
-*About 3 minutes.* Module: **Voice Studio**. Create speech in the voice of an authorised speaker, with recorded consent.
+*About 6 minutes.* Module: **Voice Studio**. Make speech: in an authorised person's voice with a consent-gated profile (Maya 2 Native), or with Piper's standard voices on the CPU.
 
-### 11.1 Profile and consent
+### 12.1 Profile and consent
 
 Voice Profiles → create a profile, then "Record consent" (who, scope, languages, uses). Uploading audio is never consent; without an active consent, preparing references and generating are refused. Revoke blocks the voice at once.
 
@@ -446,7 +491,7 @@ flowchart TD
 
 *Next:* open **Voice Studio** in the app.
 
-### 11.2 Clone, train, generate
+### 12.2 Clone, train, generate
 
 Quick Voice Clone: one clear 3–15 s clip with its exact transcript. Guided Voice Trainer: read prompts into the microphone and use the good takes. Then prepare the reference and use Text-to-Voice.
 
@@ -456,31 +501,76 @@ The Audio Library lists everything generated: export WAV/MP3 or save to a projec
 
 *Next:* read [Voice Studio — authorised voices and narration](03-pane.md#lesson-voice).
 
-<a id="lesson-m11-audio"></a>
+### 12.3 Piper: standard voices, not cloning
 
-## 12. Module 11 — Audio Studio
+Text-to-Voice → choose "Piper". Pick a validated Piper voice (its language and licence are shown), type the text, adjust speed, variation, rhythm variation and volume, and Generate with Piper. Long text is split at sentence ends and stitched in order.
 
-*About 2 minutes.* Module: **Audio Studio**. Give every speaker a voice, generate and approve speech, add licensed music and approve the mix.
+Piper does not imitate anyone and needs no consent record; it cannot speak in a person's voice. Check the voice's licence before commercial use (some are non-commercial).
 
-### 12.1 Speech
+**Which speech engine?**
 
-Set up a voice for each speaker (Windows speech, Piper if installed, or an authorised Voice Studio profile), then "Generate missing lines". Approve or Reject each take; "New take" makes another.
+```mermaid
+flowchart TD
+    Q{What do you need?} -->|a particular person's voice| MAYA[Voice Studio profile<br/>Maya 2 Native · consent required<br/>NVIDIA GPU · en / hi · gu experimental]
+    Q -->|good offline narration, many languages| PIPER[Piper<br/>pre-trained voices · CPU · offline after install<br/>licence per voice]
+    Q -->|nothing to install| SAPI[Windows SAPI<br/>voices built into Windows · CPU]
+    MAYA --> VS[Voice Studio Text-to-Voice]
+    PIPER --> VS
+    PIPER --> AU[Audio Studio speaker voice]
+    SAPI --> AU
+    MAYA --> AU
+    VS --> LIB[Audio Library → Save to project → Audio Studio / Editing]
+```
+
+*Piper and Windows SAPI are conventional text-to-speech with ready-made voices. Only Maya 2 Native, in a consent-gated Voice Studio profile, speaks in a particular person's voice.*
+
+*Next:* open **Voice Studio** in the app; read [Piper text-to-speech: install, voices, licences](04-system.md#lesson-sys-piper).
+
+### 12.4 Into the film
+
+Every take lands in the Audio Library: play it, export WAV or MP3, or Save to project. A saved take is a project audio asset that Audio Studio's mix and Editing Studio's timeline use.
+
+**Speech with Piper into the film**
+
+```mermaid
+flowchart TD
+    TXT[Text in Voice Studio → Text-to-Voice → Piper] --> SEG[split at sentence ends<br/>order kept]
+    SEG --> P[Piper process · CPU · voice loaded once per batch]
+    P --> W[one WAV per segment, measured]
+    W --> ST[stitched in order with pauses]
+    ST --> LIB[Audio Library: play · export WAV/MP3]
+    LIB --> PRJ[Save to project → project audio asset]
+    PRJ --> AS[Audio Studio mix]
+    AS --> ED[Editing Studio timeline → final film]
+```
+
+*Piper runs on the CPU in its own process, never on the GPU. The result follows the same path as every other take.*
+
+<a id="lesson-m12-audio"></a>
+
+## 13. Module 12 — Audio Studio
+
+*About 4 minutes.* Module: **Audio Studio**. Give every speaker a voice, generate and approve speech, add licensed music and approve the mix.
+
+### 13.1 Speech
+
+Set up a voice for each speaker: Windows speech (SAPI), Piper (validated voices, CPU) or an authorised Voice Studio profile; then "Generate missing lines". Approve or Reject each take; "New take" makes another.
 
 *Next:* open **Audio Studio** in the app.
 
-### 12.2 Music and the mix
+### 13.2 Music and the mix
 
-Import music and effects with their licence basis (Import). The mix is placed on the edit timeline, so build it after Module 12's timeline: generate the mix, adjust, Save as version, Render mix, listen and approve.
+Import music and effects with their licence basis (Import). The mix is placed on the edit timeline, so build it after Module 13's timeline: generate the mix, adjust, Save as version, Render mix, listen and approve.
 
 *Next:* read [Audio Studio — voices, speech, music and the mix](03-pane.md#lesson-audio).
 
-<a id="lesson-m12-editing"></a>
+<a id="lesson-m13-editing"></a>
 
-## 13. Module 12 — Editing Studio
+## 14. Module 13 — Editing Studio
 
-*About 3 minutes.* Module: **Editing Studio**. Assemble approved images and clips into a timed edit, preview it and approve the timeline.
+*About 4 minutes.* Module: **Editing Studio**. Assemble approved images and clips into a timed edit, preview it and approve the timeline.
 
-### 13.1 Timeline
+### 14.1 Timeline
 
 Start Editing & assembly, choose the format and generate the timeline from the storyboard: only approved, unchanged files of the current approved storyboard are used. Adjust order, duration, motion, focus and transitions; Save as version.
 
@@ -502,25 +592,25 @@ flowchart TD
 
 *Next:* open **Editing Studio** in the app.
 
-### 13.2 Preview and approve
+### 14.2 Preview and approve
 
-"Render preview (640 px)" for a quick check, then "Approve timeline". Next build and approve the mix in Audio Studio (Module 11).
+"Render preview (640 px)" for a quick check, then "Approve timeline". Next build and approve the mix in Audio Studio (Module 12).
 
 *Next:* read [Editing Studio — timeline, preview and the final film](03-pane.md#lesson-editing).
 
-<a id="lesson-m13-final"></a>
+<a id="lesson-m14-final"></a>
 
-## 14. Module 13 — Final Film: render, QA, review and approval
+## 15. Module 14 — Final Film: render, QA, review, approval and export
 
-*About 3 minutes.* Module: **Editing Studio**. Render the final film, read Production QA, watch the whole film and approve that exact render.
+*About 5 minutes.* Module: **Editing Studio**. Render the final film, read Production QA, watch the whole film and approve that exact render.
 
-### 14.1 Render and QA
+### 15.1 Render and QA
 
 In Editing Studio's Final film panel choose profile, codec (H.264 or H.265) and subtitles, then render. Production QA checks black frames, freezes, silence, loudness, duration, frame rate and text fit; critical problems block approval.
 
 *Next:* open **Editing Studio** in the app.
 
-### 14.2 Three reviews, then approval
+### 15.2 Three reviews, then approval
 
 1. Contact-sheet review. 2. Full-film review: play the complete film; at least 95 % must actually play before you can confirm. 3. The spoken-line check must be done or acknowledged. Then approve the Final Film.
 
@@ -545,19 +635,45 @@ flowchart TD
 
 **You should see:** "Final Film Approved" with the render version and time.
 
-<a id="lesson-m14-export"></a>
+### 15.3 Complete and download
 
-## 15. Module 14 — Export and archive
+"Complete Render & export stage" completes the last stage; "Download MP4" saves the film. QA passed, contact-sheet review, full-film review and final-film approval are four different things: only the last one completes the film, and only after the other three.
 
-*About 3 minutes.* Module: **Production**. Complete the last stage, download the film and the project package, back up and archive.
+*Next:* open **Production** in the app.
 
-### 15.1 Complete and download
+<a id="lesson-m15-assets"></a>
+
+## 16. Module 15 — Asset Library
+
+*About 4 minutes.* Module: **Asset Library**. Find every image, clip and audio file of a project, with where it came from.
+
+### 16.1 What is listed
+
+Every generated or imported image, video clip and audio file (including Voice Studio and Piper takes saved to the project), with status (candidate, approved, rejected), its SHA-256 fingerprint and the exact settings that made it.
+
+Documents are not here: they live in the project's Documents tab.
+
+*Next:* open **Asset Library** in the app.
+
+### 16.2 Reuse and storage
+
+Review and approval happen in the studios, not here. Files stay in the studio's data folder; do not edit them by hand — a changed file no longer matches its fingerprint and is refused at render time.
+
+*Next:* read [Asset Library — every file and where it came from](03-pane.md#lesson-assets).
+
+<a id="lesson-m16-production"></a>
+
+## 17. Module 16 — Production: status, deliverables and archive
+
+*About 4 minutes.* Module: **Production**. Complete the last stage, download the film and the project package, back up and archive.
+
+### 17.1 Complete and download
 
 "Complete Render & export stage" completes the last stage; "Download MP4" saves the film. In Production, "Export package" downloads the project with its media ("Manifest only" without media).
 
 *Next:* open **Production** in the app.
 
-### 15.2 Project completion, backup, archive
+### 17.2 Project completion, backup, archive
 
 The project shows Completed and 100 % when every stage is done. Settings → Backups → "Back up now" protects the whole studio; copy backups to another drive. "Archive" makes a project read-only; nothing is deleted.
 
@@ -578,3 +694,170 @@ flowchart TD
 *Backups are verified zips; a restore keeps what it replaces. Database upgrades are always preceded by an automatic verified backup.*
 
 *Next:* read [Production — overview, completion and export](03-pane.md#lesson-production); read [Backup and restore](04-system.md#lesson-sys-backup).
+
+<a id="lesson-m17-settings"></a>
+
+## 18. Module 17 — Settings and AI Runtime
+
+*About 6 minutes.* Module: **Settings**. Check the engines, the GPU, the models and storage, and install optional components such as Piper.
+
+### 18.1 Engines and health
+
+Settings → Providers lists every engine with its health: Ollama (writing and vision), ComfyUI (images and video, started and stopped by CineForge), Windows SAPI and Piper (speech), the Voice Studio runtime (Maya 2 Native). Optional providers stay offline until installed.
+
+*Next:* open **Settings** in the app.
+
+### 18.2 GPU and resource coordination
+
+One engine owns the GPU at a time; CineForge hands it over and measures that memory came back. Piper and Windows SAPI run on the CPU and never take the GPU. If a release fails: GPU → Recover GPU.
+
+**GPU orchestration and runtime handover**
+
+```mermaid
+flowchart TD
+    JOB[GPU job requested<br/>text · image · voice] --> LOCK[GPU_LOCK: one job at a time<br/>others wait in order]
+    LOCK --> REC{State recovery_required?}
+    REC -- yes --> ERR[Refused: Settings → GPU → Recover GPU]
+    REC -- no --> OWN{Current owner}
+    OWN -- voice --> RV[stop the voice worker]
+    OWN -- text --> RT[unload Ollama models]
+    OWN -- image --> RI[ComfyUI /free]
+    RV & RT & RI --> MEAS{VRAM released?<br/>nvidia-smi + runtime reports}
+    OWN -- same engine / idle --> SET
+    MEAS -- yes --> SET[New owner recorded in gpu_state]
+    MEAS -- no --> RR[recovery_required]
+    SET --> RUN[Run the job]
+```
+
+*One GPU owner at a time. Every handover releases the previous owner and measures that the memory came back.*
+
+### 18.3 Image models, storage, diagnostics
+
+Image models: validate before use, set the default. Storage locations and Storage clean-up show where data is and what can be freed. Diagnostics and Backups protect the studio.
+
+*Next:* read [Image models: discovery, validation and the default](04-system.md#lesson-sys-models); read [Storage locations and clean-up](04-system.md#lesson-sys-storage); read [Backup and restore](04-system.md#lesson-sys-backup).
+
+### 18.4 Piper text-to-speech
+
+Install Piper and its voices in Settings → Piper text-to-speech (only when you press Install). See the Piper lesson for licences and limits.
+
+*Next:* read [Piper text-to-speech: install, voices, licences](04-system.md#lesson-sys-piper).
+
+<a id="lesson-m18-theme"></a>
+
+## 19. Module 18 — Theme & Colour Palette Studio
+
+*About 6 minutes.* Change the whole application's colours: 200+ themes, Dark, Light and AMOLED, your own themes, and accessibility checks.
+
+### 19.1 Open and browse
+
+Click the palette icon beside Tutorial in the top toolbar. 200 built-in themes in 20 categories plus the default CineForge Violet; each card shows the theme's real backgrounds, surfaces, text, buttons, status and chart colours. Search by name, category, colour ("gold", "ocean") or mode; filter Dark / Light / AMOLED; Recommended, Favourites, Recently used and Custom collections.
+
+**Choosing a theme**
+
+```mermaid
+flowchart TD
+    O[Palette icon in the toolbar] --> B[browse 200+ themes<br/>search · category · Dark / Light / AMOLED]
+    B --> P[Preview: the whole app changes]
+    P -->|Apply| A[active theme saved on this computer]
+    P -->|Cancel preview| R[back to the active theme]
+    B --> SH[Shuffle: preview a random theme]
+    B --> FAV[star favourites · compare up to 4]
+    A --> RS[Restore previous · Restore default]
+    A --> RESTART[still active after restart]
+```
+
+*Preview changes the whole application immediately; nothing is saved until you press Apply. Cancel preview returns to the active theme.*
+
+*Next:* open **Theme Studio** in the app.
+
+### 19.2 Preview, apply, restore
+
+Preview changes the whole application at once — sidebar, toolbar, cards, buttons, inputs, tables, charts, dialogs and diagrams — without saving. Apply keeps it on this computer, also after a restart. Cancel preview, Restore previous and Restore default undo. Shuffle previews a random theme without applying it.
+
+Status colours keep their meaning in every theme (green success, amber warning, red error, blue information), and statuses are also shown with words and icons.
+
+**How themes colour the application**
+
+```mermaid
+flowchart TD
+    TH[Theme: one value per token] --> T[semantic tokens --cf-*<br/>backgrounds · text · accents · status · borders · charts]
+    T --> CSS[every stylesheet colour:<br/>var token, original colour]
+    T --> SVG[tutorial charts and diagrams]
+    T --> CAN[voice waveform]
+    STAT[status hues fixed:<br/>green success · amber warning · red error · blue info] --> T
+    A11Y[WCAG 2.2 AA check of text and controls] -.-> TH
+```
+
+*Every colour in the interface is a named token. A theme is one value per token; the default theme leaves the original CineForge Violet colours in place.*
+
+### 19.3 Compare and customise
+
+Add up to four themes to Compare to see them side by side with their contrast ratios. Customise copies any theme into the builder: change colours with the picker or HEX, see the live preview, Save, Save as new, Duplicate or Delete your themes (built-in themes cannot be deleted).
+
+**Custom theme lifecycle**
+
+```mermaid
+flowchart TD
+    B[any theme → Customise] --> E[edit colours: picker or HEX]
+    E --> PV[live preview on the whole app]
+    PV --> AC{contrast check}
+    AC -- issues --> SUG[failing token + suggested colour<br/>Use suggestion is your choice]
+    SUG --> E
+    AC -- ok --> SV[Save / Save as new]
+    SV --> AP[Apply]
+    SV --> DUP[Duplicate · rename · delete]
+    AP --> DEF[Restore default any time]
+```
+
+*Custom themes start from any theme. Contrast problems are reported with a suggested colour; the theme is never changed for you.*
+
+### 19.4 Accessibility
+
+Every built-in theme meets WCAG 2.2 AA (4.5:1) for the checked text and control colours. For a custom theme the builder lists each failing pair with its ratio and a suggested colour; nothing is changed until you choose "Use suggestion".
+
+**Themes: lowest contrast of muted text, per category** (contrast ratio (WCAG; 4.5 = AA for body text))
+
+| | lowest ratio |
+|---|---|
+| Premium Dark | 4.62 |
+| Modern Light | 5.84 |
+| Luxury | 5.18 |
+| Minimalist | 5.23 |
+| Professional Corporate | 5.23 |
+| Cinematic | 5.19 |
+| Futuristic | 5.27 |
+| Neon | 5.47 |
+| AMOLED Black | 5.84 |
+| Nature Inspired | 5.17 |
+| Ocean & Coastal | 5.21 |
+| Earth & Organic | 5.15 |
+| Warm & Sunset | 5.15 |
+| Cool & Arctic | 5.18 |
+| Royal & Elegant | 5.19 |
+| Monochromatic | 5.2 |
+| Pastel | 5.97 |
+| Vibrant | 5.2 |
+| Industrial | 5.2 |
+| Creative Studio | 5.18 |
+
+*Conditions:* For each category, the lowest ratio of the muted and hint text colours against card surfaces among its themes. Every built-in theme passes 4.5:1.  
+*Measured data:* `backend/data/test_output/frontend/src/theme/themes.json (generated by scripts/release/make_themes.py; computed contrast)`
+
+**You should see:** The palette icon shows the studio; Apply changes the whole window and survives a restart.
+
+<a id="lesson-m19-help"></a>
+
+## 20. Module 19 — Tutorial and Help
+
+*About 4 minutes.* Use the tutorial as a reference while you work.
+
+### 20.1 Find answers
+
+Search the tutorial (for example "How do I render a film?") or use Quick reference. Browse modules shows the five groups: Start here, the learning path (modules 1–19), the left-pane reference, Settings & system and Troubleshooting.
+
+### 20.2 Progress and navigation
+
+Previous and Next move through a lesson; Mark complete records it. Continue returns to where you stopped. Progress is kept on this computer only and never changes a project, a stage or an approval. Restart the tutorial or Reset progress… start again.
+
+"Show me" outlines the real control on screen; "Open …" buttons switch to the right page; "Read: …" opens a related lesson.

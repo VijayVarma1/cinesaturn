@@ -1,0 +1,17 @@
+%% Piper: installation and voices — Downloads happen only when you press Install or Refresh. Every file is checked before use; a voice becomes selectable only after a real test phrase.
+%% Generated from frontend/src/tutorial/content.json by scripts/release/export_tutorial_docs.py. Do not edit by hand.
+flowchart TD
+    S[Settings → Piper text-to-speech] --> I[Install Piper]
+    I --> D1[download Python 3.12.10 embeddable + piper-tts 1.9.0 wheels<br/>python.org · PyPI]
+    D1 --> H{SHA-256 matches the published value?}
+    H -- no --> X[discarded · error shown]
+    H -- yes --> RT[runtime in data\piper\runtime<br/>self-test: piper-tts, onnxruntime CPU]
+    S --> RC[Refresh catalogue<br/>official voices.json]
+    RC --> CAT[search · language · quality]
+    CAT --> IV[Install one voice]
+    IV --> V{size + MD5 match the catalogue?}
+    V -- no --> X
+    V -- yes --> CFG[config parsed · licence read from MODEL_CARD · SHA-256 recorded]
+    CFG --> T[test phrase synthesised]
+    T -- sound --> READY[Ready · selectable]
+    T -- silence / error --> F[Validation failed · not selectable]

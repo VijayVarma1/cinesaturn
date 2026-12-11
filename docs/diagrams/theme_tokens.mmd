@@ -1,0 +1,9 @@
+%% How themes colour the application — Every colour in the interface is a named token. A theme is one value per token; the default theme leaves the original CineForge Violet colours in place.
+%% Generated from frontend/src/tutorial/content.json by scripts/release/export_tutorial_docs.py. Do not edit by hand.
+flowchart TD
+    TH[Theme: one value per token] --> T[semantic tokens --cf-*<br/>backgrounds · text · accents · status · borders · charts]
+    T --> CSS[every stylesheet colour:<br/>var token, original colour]
+    T --> SVG[tutorial charts and diagrams]
+    T --> CAN[voice waveform]
+    STAT[status hues fixed:<br/>green success · amber warning · red error · blue info] --> T
+    A11Y[WCAG 2.2 AA check of text and controls] -.-> TH

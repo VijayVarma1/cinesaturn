@@ -30,14 +30,14 @@ def test_every_sidebar_item_has_a_reference_lesson_in_sidebar_order():
 
 def test_learning_path_follows_the_production_lifecycle():
     path = [l for l in _content()["modules"] if l["group"] == "path"]
-    assert len(path) == 14
-    assert [l["title"].split(" —")[0] for l in path] == [f"Module {i}" for i in range(1, 15)]
-    assert [l["nav"] for l in path][:2] == ["workflows", "workflows"]
+    assert len(path) == 19
+    assert [l["title"].split(" —")[0] for l in path] == [f"Module {i}" for i in range(1, 20)]
+    assert [l["nav"] for l in path][:3] == ["dashboard", "workflows", "workflows"]
 
 
 def test_diagrams_charts_and_links_are_real():
     content = _content()
-    pages = set(NAV)
+    pages = set(NAV) | {"theme"}   # "theme" opens the Theme & Colour Palette Studio
     for l in content["modules"]:
         for s in l["steps"]:
             assert s.get("diagram") is None or s["diagram"] in content["diagrams"]

@@ -263,7 +263,14 @@ def main():
             secs = w.getnframes() / float(w.getframerate())
         out.append({"out": item["out"], "seconds": round(secs, 3), "wall_s": round(time.monotonic() - t1, 3)})
     print(json.dumps({"ok": True, "load_s": round(load_s, 3), "sample_rate": voice.config.sample_rate, "results": out,
-                      "cpu_s": round(time.process_time(), 3), "peak_ram_mb": _peak_ram_mb()}))
+                      "cpu_s": round(time.process_time(), 3), "peak_ram_mb": _safe_peak()}))
+
+
+def _safe_peak():
+    try:
+        return _peak_ram_mb()
+    except Exception:
+        return None
 
 
 def _peak_ram_mb():
@@ -284,6 +291,8 @@ def _peak_ram_mb():
     k32 = ctypes.WinDLL("kernel32")
     psapi = ctypes.WinDLL("psapi")
     k32.GetCurrentProcess.restype = wt.HANDLE
+    psapi.GetProcessMemoryInfo.argtypes = [wt.HANDLE, ctypes.POINTER(PMC), wt.DWORD]
+    psapi.GetProcessMemoryInfo.restype = wt.BOOL
     if psapi.GetProcessMemoryInfo(k32.GetCurrentProcess(), ctypes.byref(pmc), pmc.cb):
         return round(pmc.PeakWorkingSetSize / 2**20, 1)
     return None
@@ -295,6 +304,16 @@ if __name__ == "__main__":
         print(json.dumps({"ok": False, "error": f"{type(exc).__name__}: {exc}"[:800]}))
         sys.exit(1)
 '''
+
+
+def _ensure_worker() -> None:
+    """The worker script ships with CineForge: refresh it in an installed runtime when this version's differs."""
+    w = runtime_dir() / "worker.py"
+    try:
+        if runtime_dir().exists() and (not w.exists() or w.read_text(encoding="utf-8") != WORKER):
+            w.write_text(WORKER, encoding="utf-8")
+    except OSError:
+        pass
 
 
 def _manifest_path() -> Path:
@@ -417,6 +436,7 @@ def _selftest(py: Path, worker: Path) -> dict:
 def validate_runtime() -> dict:
     if not python_exe().exists():
         raise PiperError("The Piper runtime is not installed.", 409, "not_installed")
+    _ensure_worker()
     probe = _selftest(python_exe(), runtime_dir() / "worker.py")
     m = runtime_manifest()
     m["validation"] = {"at": time.strftime("%Y-%m-%dT%H:%M:%S"), **probe}
@@ -501,6 +521,9 @@ def classify_licence(card: str) -> dict:
     low = text.lower()
     for pat, lid, commercial, attribution, sa, note in _LICENCES:
         if re.search(pat, low):
+            sa = sa or bool(re.search(r"by-nc-sa|-sa\b|sharealike|share-alike", low))
+            if lid.startswith("CC BY-NC") and sa:
+                lid = "CC BY-NC-SA (non-commercial, share-alike)"
             out.update({"id": lid, "commercial_use": commercial, "attribution_required": attribution,
                         "share_alike": sa, "redistribution": "allowed under the same licence" if commercial or sa
                         else "restricted - see the licence", "status": "recognised", "note": note})
@@ -782,6 +805,7 @@ def synthesize_items(key: str, items: list[dict], settings: dict, timeout: int =
     if not python_exe().exists():
         raise PiperError("The Piper runtime is not installed. Install it in Settings -> Piper text-to-speech.", 409,
                          "not_installed")
+    _ensure_worker()
     folder = voices_dir() / key
     req = {"model": str(folder / v["model_file"]), "config": str(folder / v["config_file"]),
            "settings": clean_settings(v, settings), "items": items}

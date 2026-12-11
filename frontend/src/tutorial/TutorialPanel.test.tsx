@@ -48,11 +48,14 @@ function setup(extra: Partial<Parameters<typeof TutorialPanel>[0]> = {}) {
 beforeEach(() => window.localStorage.clear());
 
 describe("lesson registry", () => {
-  it("covers every sidebar item in sidebar order, the 14-module learning path, settings and troubleshooting", () => {
+  it("covers every sidebar item in sidebar order, the 19-module learning path, settings and troubleshooting", () => {
     expect(LESSONS.filter((l) => l.group === "pane").map((l) => l.nav)).toEqual(NAV_ORDER);
     const path = LESSONS.filter((l) => l.group === "path");
-    expect(path).toHaveLength(14);
-    expect(path[0].nav).toBe("workflows");
+    expect(path).toHaveLength(19);
+    expect(path[0].nav).toBe("dashboard");
+    expect(path[1].nav).toBe("workflows");
+    expect(path.some((l) => l.title.includes("Theme & Colour Palette Studio"))).toBe(true);
+    expect(LESSONS.some((l) => l.id === "sys-piper")).toBe(true);
     expect(path.map((l) => l.title)).toEqual(path.map((_, i) => expect.stringContaining(`Module ${i + 1} —`)));
     expect(LESSONS[0].id).toBe("welcome");
     expect(TUTORIAL.groups.map((g) => g.id)).toEqual(["start", "path", "pane", "system", "trouble"]);
@@ -205,7 +208,7 @@ describe("TutorialPanel", () => {
   it("shows the eight-workflow guidance with live workflow data", async () => {
     const { user } = setup();
     await user.click(screen.getByRole("button", { name: /Browse modules/ }));
-    await user.click(screen.getByTestId("tutorial-lesson-m01-workflows"));
+    await user.click(screen.getByTestId("tutorial-lesson-m02-workflows"));
     await user.click(screen.getByRole("button", { name: /^Next/ }));
     const table = screen.getByTestId("tutorial-workflow-table");
     expect(within(table).getByText("Industrial Safety LFI")).toBeInTheDocument();
@@ -278,13 +281,13 @@ describe("TutorialPanel", () => {
     expect(within(screen.getByTestId("tutorial-path")).getAllByRole("button")).toHaveLength(5);
     await user.click(screen.getByRole("button", { name: /Browse modules/ }));
     for (const g of TUTORIAL.groups) expect(screen.getByTestId(`tutorial-group-${g.id}`)).toBeInTheDocument();
-    expect(within(screen.getByTestId("tutorial-group-path")).getAllByRole("listitem")).toHaveLength(14);
+    expect(within(screen.getByTestId("tutorial-group-path")).getAllByRole("listitem")).toHaveLength(19);
   });
 
   it("draws a lesson's Mermaid diagram offline with its caption, and can enlarge it", async () => {
     const { user } = setup();
     await user.click(screen.getByRole("button", { name: /Browse modules/ }));
-    await user.click(screen.getByTestId("tutorial-lesson-m08-images"));
+    await user.click(screen.getByTestId("tutorial-lesson-m09-images"));
     const fig = await screen.findByTestId("tutorial-diagram-multimodel");
     expect(await within(fig).findByTestId("mermaid-svg")).toBeInTheDocument();
     expect(fig).toHaveTextContent(/Each shot uses its own saved model/);
@@ -295,7 +298,7 @@ describe("TutorialPanel", () => {
   it("shows measured charts with unit, conditions, source and the values", async () => {
     const { user } = setup();
     await user.click(screen.getByRole("button", { name: /Browse modules/ }));
-    await user.click(screen.getByTestId("tutorial-lesson-m08-images"));
+    await user.click(screen.getByTestId("tutorial-lesson-m09-images"));
     await user.click(screen.getByRole("button", { name: /Step 3: Generate/ }));
     const chart = screen.getByTestId("tutorial-chart-model_time");
     expect(chart).toHaveTextContent(/seconds per image/);
@@ -310,7 +313,7 @@ describe("TutorialPanel", () => {
     await user.click(screen.getByRole("button", { name: /Open Settings/ }));
     expect(props.onNavigate).toHaveBeenCalledWith("settings");
     await user.click(screen.getByRole("button", { name: /Modules/ }));
-    await user.click(screen.getByTestId("tutorial-lesson-m08-images"));
+    await user.click(screen.getByTestId("tutorial-lesson-m09-images"));
     await user.click(screen.getByRole("button", { name: /Step 6: Compare/ }));
     await user.click(screen.getByRole("button", { name: /Read: Image Studio/ }));
     expect(screen.getByRole("heading", { level: 2, name: /Image Studio — frames, models and approval/ })).toBeInTheDocument();

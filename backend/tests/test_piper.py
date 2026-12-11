@@ -84,6 +84,7 @@ def _make_runnable(monkeypatch):
     if exe.exists() or exe.is_symlink():
         exe.unlink()
     os.symlink(sys.executable, exe)
+    monkeypatch.setattr(piper, "WORKER", FAKE_WORKER)
     (piper.runtime_dir() / "worker.py").write_text(FAKE_WORKER, encoding="utf-8")
     m = piper.runtime_manifest()
     m["validation"] = {"ok": True, "piper": "1.9.0", "at": "now"}
@@ -130,7 +131,8 @@ def _voice_fixtures(tmp: Path, monkeypatch, card="* License: https://creativecom
 
 @pytest.mark.parametrize("card,lid,commercial", [
     ("* License: https://creativecommons.org/licenses/by/4.0/", "CC BY", True),
-    ("* License: CC BY-NC-SA 4.0", "CC BY-NC (non-commercial)", False),
+    ("* License: CC BY-NC-SA 4.0", "CC BY-NC-SA (non-commercial, share-alike)", False),
+    ("* License: https://creativecommons.org/licenses/by-nc/4.0/", "CC BY-NC (non-commercial)", False),
     ("* License: https://www.cstr.ed.ac.uk/projects/blizzard/2011/lessac_blizzard2011/license.html", "Blizzard Challenge licence (research only)", False),
     ("* License: CC0 (public domain)", "CC0 / public domain", True),
     ("* License: https://creativecommons.org/licenses/by-sa/4.0/", "CC BY-SA", True),
@@ -357,3 +359,16 @@ def test_api_status_and_validation_errors(client, proot):
             break
         time.sleep(0.05)
     assert t["state"] == "failed" and "catalogue" in t["error"]
+
+
+def test_worker_script_is_refreshed_in_an_installed_runtime(proot, tmp_path, monkeypatch):
+    _install_runtime(tmp_path, monkeypatch)
+    (piper.runtime_dir() / "worker.py").write_text("old", encoding="utf-8")
+    piper._ensure_worker()
+    assert (piper.runtime_dir() / "worker.py").read_text(encoding="utf-8") == piper.WORKER
+
+
+def test_real_worker_script_is_valid_python():
+    import ast
+    monkey_free = piper.__dict__["WORKER"] if "FAKE" not in piper.WORKER else None
+    ast.parse(monkey_free or "")

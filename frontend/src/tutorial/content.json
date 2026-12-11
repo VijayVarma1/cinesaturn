@@ -10,7 +10,7 @@
   },
   {
    "id": "path",
-   "title": "Learning path: make a film (modules 1–14)",
+   "title": "Learning path: make a film (modules 1–19)",
    "description": "From the Workflow Library to the exported film, in production order."
   },
   {
@@ -54,7 +54,7 @@
    "nav": null,
    "number": 0,
    "title": "Welcome: what CineForge is and how to learn it",
-   "minutes": 6,
+   "minutes": 7,
    "purpose": "CineForge AI Studio is a local-first studio for making complete films on your own Windows PC: one shared production engine, eight workflows, and a person who approves every creative step.",
    "steps": [
     {
@@ -90,7 +90,7 @@
     {
      "title": "Recommended learning path",
      "body": [
-      "1. Learning path (modules 1–14): make one complete film in production order, from the Workflow Library to the exported film. Start here if you are new.",
+      "1. Learning path (modules 1–19): make one complete film in production order, from the Workflow Library to the exported film. Start here if you are new.",
       "2. Left-pane reference: one lesson for every item in the sidebar, in its order — what it shows, what you can do there, common mistakes and where to go next.",
       "3. Settings & system: image models, engines, storage, GPU, backups — and which settings to leave alone.",
       "4. Troubleshooting: what to do when something is offline, refused or fails."
@@ -114,7 +114,7 @@
    "nav": null,
    "number": 1,
    "title": "The complete production lifecycle",
-   "minutes": 3,
+   "minutes": 4,
    "purpose": "How the modules connect, in order, with the approval gates that hold the film together.",
    "steps": [
     {
@@ -144,12 +144,61 @@
    ]
   },
   {
-   "id": "m01-workflows",
+   "id": "m01-start",
+   "group": "path",
+   "nav": "dashboard",
+   "title": "Module 1 — Getting started: workspace, Dashboard, navigation and toolbar",
+   "purpose": "Find your way around the CineForge window before the first project.",
+   "steps": [
+    {
+     "title": "The window",
+     "body": [
+      "The left sidebar lists Dashboard, My Projects, Workflow Library, the studios in production order (AI Director, Screenplay Studio, Storyboards, Image Studio, Video Studio, Audio Studio, Voice Studio, Editing Studio), Asset Library and Production; \"LFI workspace\" appears when an Industrial Safety project exists. Settings is at the bottom, under the Studio storage card.",
+      "The top toolbar holds the Theme palette (Theme & Colour Palette Studio), Tutorial, the Search and Notifications icons (no action in 1.0.0) and the profile badge (\"Studio Creator · Personal workspace\": CineForge has no user accounts)."
+     ],
+     "diagram": "toolbar",
+     "target": "nav-dashboard",
+     "links": [
+      {
+       "page": "dashboard",
+       "label": "Open Dashboard"
+      }
+     ]
+    },
+    {
+     "title": "Dashboard and storage",
+     "body": [
+      "The Dashboard shows recent projects with their production progress, and \"Total projects\". The other tiles show 00 in 1.0.0. The Studio storage card shows how much of the data drive is used.",
+      "Settings → Storage locations tells you where everything is kept."
+     ],
+     "links": [
+      {
+       "page": "settings",
+       "label": "Open Settings"
+      }
+     ]
+    },
+    {
+     "title": "Work is never lost by opening panels",
+     "body": [
+      "The Tutorial and the Theme Studio open beside the page you are on and never navigate away or discard edits. \"Open …\" buttons in lessons switch the main screen like the sidebar does — save an open edit first."
+     ],
+     "see": [
+      "m19-help",
+      "m18-theme"
+     ]
+    }
+   ],
+   "minutes": 5,
+   "number": 2
+  },
+  {
+   "id": "m02-workflows",
    "group": "path",
    "nav": "workflows",
-   "number": 2,
-   "title": "Module 1 — Workflow Library: choose the workflow",
-   "minutes": 4,
+   "number": 3,
+   "title": "Module 2 — Workflow Library: choose the workflow",
+   "minutes": 5,
    "purpose": "Every production starts from a workflow. Learn the eight workflows and pick the one whose rules fit your film.",
    "steps": [
     {
@@ -185,12 +234,12 @@
    ]
   },
   {
-   "id": "m02-project",
+   "id": "m03-projects",
    "group": "path",
    "nav": "workflows",
-   "number": 3,
-   "title": "Module 2 — Create the project",
-   "minutes": 3,
+   "number": 4,
+   "title": "Module 3 — My Projects: create and manage the project",
+   "minutes": 4,
    "purpose": "Create the project from the workflow card, give it a name and understand its status and progress.",
    "steps": [
     {
@@ -220,12 +269,12 @@
    ]
   },
   {
-   "id": "m03-brief",
+   "id": "m04-brief",
    "group": "path",
    "nav": "projects",
-   "number": 4,
-   "title": "Module 3 — Creative Brief",
-   "minutes": 3,
+   "number": 5,
+   "title": "Module 4 — Creative Brief",
+   "minutes": 4,
    "purpose": "Write and approve the brief that every later AI step depends on.",
    "steps": [
     {
@@ -249,12 +298,12 @@
    ]
   },
   {
-   "id": "m04-director",
+   "id": "m05-director",
    "group": "path",
    "nav": "ai-director",
-   "number": 5,
-   "title": "Module 4 — AI Director: concepts",
-   "minutes": 4,
+   "number": 6,
+   "title": "Module 5 — AI Director: concepts",
+   "minutes": 5,
    "purpose": "Generate concepts from the approved brief, make one yours and approve one exact version.",
    "steps": [
     {
@@ -290,12 +339,12 @@
    ]
   },
   {
-   "id": "m05-plan",
+   "id": "m06-plan",
    "group": "path",
    "nav": "ai-director",
-   "number": 6,
-   "title": "Module 5 — Production Plan",
-   "minutes": 3,
+   "number": 7,
+   "title": "Module 6 — Production Plan",
+   "minutes": 4,
    "purpose": "Turn the approved concept version into a stage-by-stage production plan and approve the story stage.",
    "steps": [
     {
@@ -316,12 +365,12 @@
    ]
   },
   {
-   "id": "m06-screenplay",
+   "id": "m07-screenplay",
    "group": "path",
    "nav": "screenplay",
-   "number": 7,
-   "title": "Module 6 — Screenplay Studio",
-   "minutes": 3,
+   "number": 8,
+   "title": "Module 7 — Screenplay Studio",
+   "minutes": 4,
    "purpose": "Write the screenplay scene by scene from the approved plan, revise it and approve it.",
    "steps": [
     {
@@ -351,12 +400,12 @@
    ]
   },
   {
-   "id": "m07-storyboard",
+   "id": "m08-storyboard",
    "group": "path",
    "nav": "storyboard",
-   "number": 8,
-   "title": "Module 7 — Storyboard Studio",
-   "minutes": 3,
+   "number": 9,
+   "title": "Module 8 — Storyboards: shots, identities and references",
+   "minutes": 4,
    "purpose": "Lock how characters, locations and props look, give them reference images, then plan and approve every shot.",
    "steps": [
     {
@@ -388,12 +437,12 @@
    ]
   },
   {
-   "id": "m08-images",
+   "id": "m09-images",
    "group": "path",
    "nav": "images",
-   "number": 9,
-   "title": "Module 8 — Image Studio: models, generation and approval",
-   "minutes": 11,
+   "number": 10,
+   "title": "Module 9 — Image Studio: models, generation and approval",
+   "minutes": 9,
    "purpose": "Generate one approved frame per shot, choosing the image model and quality for each shot, and approve only images you have looked at.",
    "steps": [
     {
@@ -457,12 +506,12 @@
    ]
   },
   {
-   "id": "m09-video",
+   "id": "m10-video",
    "group": "path",
    "nav": "video",
-   "number": 10,
-   "title": "Module 9 — Video Studio",
-   "minutes": 3,
+   "number": 11,
+   "title": "Module 10 — Video Studio",
+   "minutes": 4,
    "purpose": "Optionally animate approved frames and lip-sync speaking shots; approve only clips you have watched.",
    "steps": [
     {
@@ -492,13 +541,13 @@
    ]
   },
   {
-   "id": "m10-voice",
+   "id": "m11-voice",
    "group": "path",
    "nav": "voice",
-   "number": 11,
-   "title": "Module 10 — Voice Studio",
-   "minutes": 3,
-   "purpose": "Create speech in the voice of an authorised speaker, with recorded consent.",
+   "number": 12,
+   "title": "Module 11 — Voice Studio: voice profiles, Piper and engines",
+   "minutes": 6,
+   "purpose": "Make speech: in an authorised person's voice with a consent-gated profile (Maya 2 Native), or with Piper's standard voices on the CPU.",
    "steps": [
     {
      "title": "Profile and consent",
@@ -524,22 +573,46 @@
      "see": [
       "voice"
      ]
+    },
+    {
+     "title": "Piper: standard voices, not cloning",
+     "body": [
+      "Text-to-Voice → choose \"Piper\". Pick a validated Piper voice (its language and licence are shown), type the text, adjust speed, variation, rhythm variation and volume, and Generate with Piper. Long text is split at sentence ends and stitched in order.",
+      "Piper does not imitate anyone and needs no consent record; it cannot speak in a person's voice. Check the voice's licence before commercial use (some are non-commercial)."
+     ],
+     "diagram": "voice_engines",
+     "links": [
+      {
+       "page": "voice",
+       "label": "Open Voice Studio"
+      }
+     ],
+     "see": [
+      "sys-piper"
+     ]
+    },
+    {
+     "title": "Into the film",
+     "body": [
+      "Every take lands in the Audio Library: play it, export WAV or MP3, or Save to project. A saved take is a project audio asset that Audio Studio's mix and Editing Studio's timeline use."
+     ],
+     "diagram": "piper_speech"
     }
    ]
   },
   {
-   "id": "m11-audio",
+   "id": "m12-audio",
    "group": "path",
    "nav": "audio",
-   "number": 12,
-   "title": "Module 11 — Audio Studio",
-   "minutes": 2,
+   "number": 13,
+   "title": "Module 12 — Audio Studio",
+   "minutes": 4,
    "purpose": "Give every speaker a voice, generate and approve speech, add licensed music and approve the mix.",
    "steps": [
     {
      "title": "Speech",
      "body": [
-      "Set up a voice for each speaker (Windows speech, Piper if installed, or an authorised Voice Studio profile), then \"Generate missing lines\". Approve or Reject each take; \"New take\" makes another."
+      "Set up a voice for each speaker: Windows speech (SAPI), Piper (validated voices, CPU) or an authorised Voice Studio profile; then \"Generate missing lines\". Approve or Reject each take; \"New take\" makes another."
      ],
      "target": "audio-voices",
      "links": [
@@ -552,7 +625,7 @@
     {
      "title": "Music and the mix",
      "body": [
-      "Import music and effects with their licence basis (Import). The mix is placed on the edit timeline, so build it after Module 12's timeline: generate the mix, adjust, Save as version, Render mix, listen and approve."
+      "Import music and effects with their licence basis (Import). The mix is placed on the edit timeline, so build it after Module 13's timeline: generate the mix, adjust, Save as version, Render mix, listen and approve."
      ],
      "see": [
       "audio"
@@ -561,12 +634,12 @@
    ]
   },
   {
-   "id": "m12-editing",
+   "id": "m13-editing",
    "group": "path",
    "nav": "editing",
-   "number": 13,
-   "title": "Module 12 — Editing Studio",
-   "minutes": 3,
+   "number": 14,
+   "title": "Module 13 — Editing Studio",
+   "minutes": 4,
    "purpose": "Assemble approved images and clips into a timed edit, preview it and approve the timeline.",
    "steps": [
     {
@@ -586,7 +659,7 @@
     {
      "title": "Preview and approve",
      "body": [
-      "\"Render preview (640 px)\" for a quick check, then \"Approve timeline\". Next build and approve the mix in Audio Studio (Module 11)."
+      "\"Render preview (640 px)\" for a quick check, then \"Approve timeline\". Next build and approve the mix in Audio Studio (Module 12)."
      ],
      "see": [
       "editing"
@@ -595,12 +668,12 @@
    ]
   },
   {
-   "id": "m13-final",
+   "id": "m14-final",
    "group": "path",
    "nav": "editing",
-   "number": 14,
-   "title": "Module 13 — Final Film: render, QA, review and approval",
-   "minutes": 3,
+   "number": 15,
+   "title": "Module 14 — Final Film: render, QA, review, approval and export",
+   "minutes": 5,
    "purpose": "Render the final film, read Production QA, watch the whole film and approve that exact render.",
    "steps": [
     {
@@ -624,16 +697,62 @@
      ],
      "diagram": "final_film",
      "check": "\"Final Film Approved\" with the render version and time."
+    },
+    {
+     "title": "Complete and download",
+     "body": [
+      "\"Complete Render & export stage\" completes the last stage; \"Download MP4\" saves the film. QA passed, contact-sheet review, full-film review and final-film approval are four different things: only the last one completes the film, and only after the other three."
+     ],
+     "links": [
+      {
+       "page": "production",
+       "label": "Open Production"
+      }
+     ]
     }
    ]
   },
   {
-   "id": "m14-export",
+   "id": "m15-assets",
+   "group": "path",
+   "nav": "assets",
+   "title": "Module 15 — Asset Library",
+   "purpose": "Find every image, clip and audio file of a project, with where it came from.",
+   "steps": [
+    {
+     "title": "What is listed",
+     "body": [
+      "Every generated or imported image, video clip and audio file (including Voice Studio and Piper takes saved to the project), with status (candidate, approved, rejected), its SHA-256 fingerprint and the exact settings that made it.",
+      "Documents are not here: they live in the project's Documents tab."
+     ],
+     "target": "nav-assets",
+     "links": [
+      {
+       "page": "assets",
+       "label": "Open Asset Library"
+      }
+     ]
+    },
+    {
+     "title": "Reuse and storage",
+     "body": [
+      "Review and approval happen in the studios, not here. Files stay in the studio's data folder; do not edit them by hand — a changed file no longer matches its fingerprint and is refused at render time."
+     ],
+     "see": [
+      "assets"
+     ]
+    }
+   ],
+   "minutes": 4,
+   "number": 16
+  },
+  {
+   "id": "m16-production",
    "group": "path",
    "nav": "production",
-   "number": 15,
-   "title": "Module 14 — Export and archive",
-   "minutes": 3,
+   "number": 17,
+   "title": "Module 16 — Production: status, deliverables and archive",
+   "minutes": 4,
    "purpose": "Complete the last stage, download the film and the project package, back up and archive.",
    "steps": [
     {
@@ -663,12 +782,136 @@
    ]
   },
   {
+   "id": "m17-settings",
+   "group": "path",
+   "nav": "settings",
+   "title": "Module 17 — Settings and AI Runtime",
+   "purpose": "Check the engines, the GPU, the models and storage, and install optional components such as Piper.",
+   "steps": [
+    {
+     "title": "Engines and health",
+     "body": [
+      "Settings → Providers lists every engine with its health: Ollama (writing and vision), ComfyUI (images and video, started and stopped by CineForge), Windows SAPI and Piper (speech), the Voice Studio runtime (Maya 2 Native). Optional providers stay offline until installed."
+     ],
+     "target": "nav-settings",
+     "links": [
+      {
+       "page": "settings",
+       "label": "Open Settings"
+      }
+     ]
+    },
+    {
+     "title": "GPU and resource coordination",
+     "body": [
+      "One engine owns the GPU at a time; CineForge hands it over and measures that memory came back. Piper and Windows SAPI run on the CPU and never take the GPU. If a release fails: GPU → Recover GPU."
+     ],
+     "diagram": "gpu"
+    },
+    {
+     "title": "Image models, storage, diagnostics",
+     "body": [
+      "Image models: validate before use, set the default. Storage locations and Storage clean-up show where data is and what can be freed. Diagnostics and Backups protect the studio."
+     ],
+     "see": [
+      "sys-models",
+      "sys-storage",
+      "sys-backup"
+     ]
+    },
+    {
+     "title": "Piper text-to-speech",
+     "body": [
+      "Install Piper and its voices in Settings → Piper text-to-speech (only when you press Install). See the Piper lesson for licences and limits."
+     ],
+     "see": [
+      "sys-piper"
+     ]
+    }
+   ],
+   "minutes": 6,
+   "number": 18
+  },
+  {
+   "id": "m18-theme",
+   "group": "path",
+   "nav": null,
+   "title": "Module 18 — Theme & Colour Palette Studio",
+   "purpose": "Change the whole application's colours: 200+ themes, Dark, Light and AMOLED, your own themes, and accessibility checks.",
+   "steps": [
+    {
+     "title": "Open and browse",
+     "body": [
+      "Click the palette icon beside Tutorial in the top toolbar. 200 built-in themes in 20 categories plus the default CineForge Violet; each card shows the theme's real backgrounds, surfaces, text, buttons, status and chart colours. Search by name, category, colour (\"gold\", \"ocean\") or mode; filter Dark / Light / AMOLED; Recommended, Favourites, Recently used and Custom collections."
+     ],
+     "target": "header-theme",
+     "links": [
+      {
+       "page": "theme",
+       "label": "Open Theme Studio"
+      }
+     ],
+     "diagram": "theme_flow"
+    },
+    {
+     "title": "Preview, apply, restore",
+     "body": [
+      "Preview changes the whole application at once — sidebar, toolbar, cards, buttons, inputs, tables, charts, dialogs and diagrams — without saving. Apply keeps it on this computer, also after a restart. Cancel preview, Restore previous and Restore default undo. Shuffle previews a random theme without applying it.",
+      "Status colours keep their meaning in every theme (green success, amber warning, red error, blue information), and statuses are also shown with words and icons."
+     ],
+     "diagram": "theme_tokens"
+    },
+    {
+     "title": "Compare and customise",
+     "body": [
+      "Add up to four themes to Compare to see them side by side with their contrast ratios. Customise copies any theme into the builder: change colours with the picker or HEX, see the live preview, Save, Save as new, Duplicate or Delete your themes (built-in themes cannot be deleted)."
+     ],
+     "diagram": "custom_theme"
+    },
+    {
+     "title": "Accessibility",
+     "body": [
+      "Every built-in theme meets WCAG 2.2 AA (4.5:1) for the checked text and control colours. For a custom theme the builder lists each failing pair with its ratio and a suggested colour; nothing is changed until you choose \"Use suggestion\"."
+     ],
+     "chart": "theme_contrast",
+     "check": "The palette icon shows the studio; Apply changes the whole window and survives a restart."
+    }
+   ],
+   "minutes": 6,
+   "number": 19
+  },
+  {
+   "id": "m19-help",
+   "group": "path",
+   "nav": null,
+   "title": "Module 19 — Tutorial and Help",
+   "purpose": "Use the tutorial as a reference while you work.",
+   "steps": [
+    {
+     "title": "Find answers",
+     "body": [
+      "Search the tutorial (for example \"How do I render a film?\") or use Quick reference. Browse modules shows the five groups: Start here, the learning path (modules 1–19), the left-pane reference, Settings & system and Troubleshooting."
+     ],
+     "target": "header-tutorial"
+    },
+    {
+     "title": "Progress and navigation",
+     "body": [
+      "Previous and Next move through a lesson; Mark complete records it. Continue returns to where you stopped. Progress is kept on this computer only and never changes a project, a stage or an approval. Restart the tutorial or Reset progress… start again.",
+      "\"Show me\" outlines the real control on screen; \"Open …\" buttons switch to the right page; \"Read: …\" opens a related lesson."
+     ]
+    }
+   ],
+   "minutes": 4,
+   "number": 20
+  },
+  {
    "id": "dashboard",
    "group": "pane",
    "nav": "dashboard",
-   "number": 16,
+   "number": 21,
    "title": "Dashboard",
-   "minutes": 4,
+   "minutes": 6,
    "purpose": "Your starting screen: a quick view of the workspace, recent projects and storage, and the fastest way to create a project.",
    "steps": [
     {
@@ -727,9 +970,9 @@
    "id": "projects",
    "group": "pane",
    "nav": "projects",
-   "number": 17,
+   "number": 22,
    "title": "My Projects — the project, its pipeline and its brief",
-   "minutes": 5,
+   "minutes": 7,
    "purpose": "Find, open and resume projects; work through the project's Pipeline and write the Creative brief that every later stage depends on.",
    "steps": [
     {
@@ -795,9 +1038,9 @@
    "id": "workflows",
    "group": "pane",
    "nav": "workflows",
-   "number": 18,
+   "number": 23,
    "title": "Workflow Library — choose the right workflow",
-   "minutes": 4,
+   "minutes": 6,
    "purpose": "The starting point of every production. Pick the workflow whose rules fit your film, then start the project from it.",
    "steps": [
     {
@@ -851,9 +1094,9 @@
    "id": "director",
    "group": "pane",
    "nav": "ai-director",
-   "number": 19,
+   "number": 24,
    "title": "AI Director — concepts, editing and the production plan",
-   "minutes": 6,
+   "minutes": 9,
    "purpose": "Turn the approved brief into concepts, make them yours (edit, improve with AI, regenerate, compare versions), approve one exact version, and approve the production plan made from it.",
    "steps": [
     {
@@ -930,9 +1173,9 @@
    "id": "screenplay",
    "group": "pane",
    "nav": "screenplay",
-   "number": 20,
+   "number": 25,
    "title": "Screenplay Studio — scenes, narration and dialogue",
-   "minutes": 3,
+   "minutes": 5,
    "purpose": "Write the screenplay scene by scene from the approved plan, revise it, and approve it before any shot planning.",
    "steps": [
     {
@@ -984,9 +1227,9 @@
    "id": "storyboard",
    "group": "pane",
    "nav": "storyboard",
-   "number": 21,
+   "number": 26,
    "title": "Storyboards — visual identities and shot planning",
-   "minutes": 4,
+   "minutes": 5,
    "purpose": "Lock how characters and places look, then plan every shot (framing, camera, duration, text) and approve the storyboard that Image Studio draws from.",
    "steps": [
     {
@@ -1041,9 +1284,9 @@
    "id": "images",
    "group": "pane",
    "nav": "images",
-   "number": 22,
+   "number": 27,
    "title": "Image Studio — frames, models and approval",
-   "minutes": 3,
+   "minutes": 5,
    "purpose": "Generate a frame for each approved shot with the image model chosen for that shot, review versions with their checks and approve one per shot.",
    "steps": [
     {
@@ -1072,7 +1315,7 @@
      ],
      "check": "Every shot has an approved frame; the Image generation stage can be completed.",
      "see": [
-      "m08-images"
+      "m09-images"
      ]
     },
     {
@@ -1088,9 +1331,9 @@
    "id": "video",
    "group": "pane",
    "nav": "video",
-   "number": 23,
+   "number": 28,
    "title": "Video Studio — animated shots and lip sync",
-   "minutes": 4,
+   "minutes": 5,
    "purpose": "Optionally bring approved frames to life: movement clips, and lip-synced clips for shots where a character speaks.",
    "steps": [
     {
@@ -1141,9 +1384,9 @@
    "id": "audio",
    "group": "pane",
    "nav": "audio",
-   "number": 24,
+   "number": 29,
    "title": "Audio Studio — voices, speech, music and the mix",
-   "minutes": 4,
+   "minutes": 5,
    "purpose": "Give every speaker a voice, generate and approve the speech lines, import licensed music and effects, then build, render and approve the mix that the final film uses.",
    "steps": [
     {
@@ -1197,9 +1440,9 @@
    "id": "voice",
    "group": "pane",
    "nav": "voice",
-   "number": 25,
+   "number": 30,
    "title": "Voice Studio — authorised voices and narration",
-   "minutes": 5,
+   "minutes": 8,
    "purpose": "Create speech in the voice of an authorised speaker (yourself, or someone who gave consent), for narration in any workflow.",
    "steps": [
     {
@@ -1249,6 +1492,16 @@
      "check": "Narration takes in Audio Studio are made with the Voice Studio profile."
     },
     {
+     "title": "Engines in Voice Studio",
+     "body": [
+      "Text-to-Voice offers two engines: Voice profile (Maya 2 Native, consent required, GPU) and Piper (standard voices, CPU). Model & Runtime shows the voice runtime; Piper is managed in Settings → Piper text-to-speech."
+     ],
+     "diagram": "voice_engines",
+     "see": [
+      "sys-piper"
+     ]
+    },
+    {
      "title": "Common mistakes and where to go next",
      "body": [
       "Common mistakes: Treating an uploaded recording as consent; using Gujarati for final narration without listening checks.",
@@ -1261,9 +1514,9 @@
    "id": "editing",
    "group": "pane",
    "nav": "editing",
-   "number": 26,
+   "number": 31,
    "title": "Editing Studio — timeline, preview and the final film",
-   "minutes": 5,
+   "minutes": 8,
    "purpose": "Assemble approved images and clips into a timed edit, preview it, and render, check and approve the final film.",
    "steps": [
     {
@@ -1321,9 +1574,9 @@
    "id": "assets",
    "group": "pane",
    "nav": "assets",
-   "number": 27,
+   "number": 32,
    "title": "Asset Library — every file and where it came from",
-   "minutes": 3,
+   "minutes": 4,
    "purpose": "Browse every generated or imported image, clip and audio file across projects, with its exact provenance.",
    "steps": [
     {
@@ -1365,9 +1618,9 @@
    "id": "production",
    "group": "pane",
    "nav": "production",
-   "number": 28,
+   "number": 33,
    "title": "Production — overview, completion and export",
-   "minutes": 3,
+   "minutes": 4,
    "purpose": "See a project's whole state in one place, bring its stages up to date, and export or archive it.",
    "steps": [
     {
@@ -1411,9 +1664,9 @@
    "id": "lfi",
    "group": "pane",
    "nav": "lfi",
-   "number": 29,
+   "number": 34,
    "title": "LFI workspace — Industrial Safety incident evidence",
-   "minutes": 2,
+   "minutes": 3,
    "purpose": "The extra sidebar item that appears once an Industrial Safety LFI project exists: documents, evidence, discrepancies, the incident intelligence record, the learning narrative and the approval history.",
    "steps": [
     {
@@ -1448,9 +1701,9 @@
    "id": "settings",
    "group": "pane",
    "nav": "settings",
-   "number": 30,
+   "number": 35,
    "title": "Settings — engines, storage, backups and diagnostics",
-   "minutes": 4,
+   "minutes": 7,
    "purpose": "Every setting that affects production, all on this computer.",
    "steps": [
     {
@@ -1494,6 +1747,15 @@
      "target": "settings-backups"
     },
     {
+     "title": "Piper text-to-speech",
+     "body": [
+      "Install, validate, repair, update or uninstall the Piper runtime and manage Piper voices (catalogue, licences, test). Nothing is downloaded until you press a button."
+     ],
+     "see": [
+      "sys-piper"
+     ]
+    },
+    {
      "title": "Common mistakes and where to go next",
      "body": [
       "Common mistakes: changing ai_providers.json or the ComfyUI folder without need; keeping backups on the same drive as the data; expecting Voice Studio runtime settings here (they are in Voice Studio → Model & Runtime).",
@@ -1509,9 +1771,9 @@
    "id": "sys-models",
    "group": "system",
    "nav": "settings",
-   "number": 31,
+   "number": 36,
    "title": "Image models: discovery, validation and the default",
-   "minutes": 3,
+   "minutes": 4,
    "purpose": "Settings → Image engine → Image models lists every model CineForge found and lets you validate it and choose the default.",
    "steps": [
     {
@@ -1553,7 +1815,7 @@
    "id": "sys-comfyui",
    "group": "system",
    "nav": "settings",
-   "number": 32,
+   "number": 37,
    "title": "Image engine (ComfyUI) status and lifecycle",
    "minutes": 2,
    "purpose": "How CineForge starts, reuses and stops ComfyUI, and what you may change.",
@@ -1584,7 +1846,7 @@
    "id": "sys-ollama",
    "group": "system",
    "nav": "settings",
-   "number": 33,
+   "number": 38,
    "title": "Ollama and the AI providers",
    "minutes": 2,
    "purpose": "Text, vision and embedding models run in Ollama; Settings shows their state.",
@@ -1613,7 +1875,7 @@
    "id": "sys-voice",
    "group": "system",
    "nav": "voice",
-   "number": 34,
+   "number": 39,
    "title": "Voice runtime",
    "minutes": 2,
    "purpose": "Voice Studio's engine runs as a separate worker; its settings are in Voice Studio, not in Settings.",
@@ -1637,7 +1899,7 @@
    "id": "sys-storage",
    "group": "system",
    "nav": "settings",
-   "number": 35,
+   "number": 40,
    "title": "Storage locations and clean-up",
    "minutes": 2,
    "purpose": "Where everything is kept and how to free space safely.",
@@ -1666,7 +1928,7 @@
    "id": "sys-gpu",
    "group": "system",
    "nav": "settings",
-   "number": 36,
+   "number": 41,
    "title": "GPU and runtime health",
    "minutes": 2,
    "purpose": "One engine owns the GPU at a time; Settings shows who, and how to recover.",
@@ -1703,7 +1965,7 @@
    "id": "sys-backup",
    "group": "system",
    "nav": "settings",
-   "number": 37,
+   "number": 42,
    "title": "Backup and restore",
    "minutes": 2,
    "purpose": "Protect the whole studio and restore it if needed.",
@@ -1734,7 +1996,7 @@
    "id": "sys-about",
    "group": "system",
    "nav": "settings",
-   "number": 38,
+   "number": 43,
    "title": "Application information and what to leave alone",
    "minutes": 2,
    "purpose": "Version, privacy and the settings ordinary users should not change.",
@@ -1760,10 +2022,70 @@
    ]
   },
   {
+   "id": "sys-piper",
+   "group": "system",
+   "nav": "settings",
+   "title": "Piper text-to-speech: install, voices, licences",
+   "purpose": "Install Piper and voices from Settings, understand what Piper is and is not, and check licences.",
+   "steps": [
+    {
+     "title": "What Piper is",
+     "body": [
+      "Piper is optional, offline text-to-speech with pre-trained voices, running on the CPU (onnxruntime). It complements Maya 2 Native (consent-based voice cloning, GPU) and Windows SAPI (built into Windows). It is not voice cloning."
+     ],
+     "diagram": "voice_engines",
+     "target": "nav-settings",
+     "links": [
+      {
+       "page": "settings",
+       "label": "Open Settings"
+      }
+     ]
+    },
+    {
+     "title": "Install the runtime",
+     "body": [
+      "Settings → Piper text-to-speech → Install Piper. CineForge downloads the official Python 3.12.10 embeddable package (python.org) and piper-tts 1.9.0 with its packages (PyPI), checks every SHA-256 and installs them in the data folder (data\\piper) — no administrator rights. Validate, Repair, Update and Uninstall runtime are on the same card; uninstalling keeps the voices.",
+      "The engine (piper-tts) is GPL-3.0-or-later and is downloaded by you, not bundled."
+     ],
+     "diagram": "piper"
+    },
+    {
+     "title": "Voices",
+     "body": [
+      "Refresh catalogue downloads the official voice list once (cached for offline use). Search, filter by language and quality, and Install only the voices you want. CineForge checks size and MD5, records SHA-256, reads the voice's config and synthesises a test phrase; only then is the voice Ready. Test, Validate and Remove are on each voice.",
+      "Languages, regions, quality and speaker counts come from the catalogue and the voice's own configuration."
+     ]
+    },
+    {
+     "title": "Licences",
+     "body": [
+      "Each voice has its own dataset licence, read from its MODEL_CARD: commercial use, attribution, share-alike, redistribution and the licence URL are shown, with \"Not verified\" when CineForge does not recognise the terms. Some voices are non-commercial (for example CC BY-NC-SA or research-only datasets). CineForge does not give legal advice: read the licence before publishing."
+     ]
+    },
+    {
+     "title": "Speed and resources",
+     "body": [
+      "Measured on this studio PC: see the chart. Piper uses the CPU and some RAM while it speaks and releases them when it finishes; it never occupies the GPU, so image, video and Maya work are not affected."
+     ],
+     "chart": "piper_speed"
+    },
+    {
+     "title": "Offline",
+     "body": [
+      "After the runtime and a voice are installed, generating speech needs no internet. Only Install, Repair, Update and Refresh catalogue download, and only when you press them."
+     ],
+     "chart": "piper_size"
+    }
+   ],
+   "minutes": 6,
+   "number": 44
+  },
+  {
    "id": "t-comfyui",
    "group": "trouble",
    "nav": "images",
-   "number": 39,
+   "number": 45,
    "title": "ComfyUI offline or failed",
    "minutes": 2,
    "purpose": "Image Studio says ComfyUI is Offline or Failed.",
@@ -1787,7 +2109,7 @@
    "id": "t-model-missing",
    "group": "trouble",
    "nav": "settings",
-   "number": 40,
+   "number": 46,
    "title": "Image model unavailable or not discovered",
    "minutes": 2,
    "purpose": "A model is missing from the selector or is not Ready.",
@@ -1810,7 +2132,7 @@
    "id": "t-validation",
    "group": "trouble",
    "nav": "settings",
-   "number": 41,
+   "number": 47,
    "title": "Model validation failed",
    "minutes": 2,
    "purpose": "Validate ended with Failed to load.",
@@ -1827,7 +2149,7 @@
    "id": "t-vram",
    "group": "trouble",
    "nav": "settings",
-   "number": 42,
+   "number": 48,
    "title": "Not enough GPU memory",
    "minutes": 2,
    "purpose": "A job says there is not enough VRAM, or the GPU needs recovery.",
@@ -1851,7 +2173,7 @@
    "id": "t-image-quality",
    "group": "trouble",
    "nav": "images",
-   "number": 43,
+   "number": 49,
    "title": "Image quality problems",
    "minutes": 2,
    "purpose": "Distorted, noisy or low-quality images.",
@@ -1875,7 +2197,7 @@
    "id": "t-reference",
    "group": "trouble",
    "nav": "images",
-   "number": 44,
+   "number": 50,
    "title": "Reference mismatch",
    "minutes": 2,
    "purpose": "A character, location or prop does not look like its reference.",
@@ -1898,7 +2220,7 @@
    "id": "t-video",
    "group": "trouble",
    "nav": "video",
-   "number": 45,
+   "number": 51,
    "title": "Video generation failed",
    "minutes": 2,
    "purpose": "A clip failed or is unavailable.",
@@ -1921,7 +2243,7 @@
    "id": "t-voice",
    "group": "trouble",
    "nav": "voice",
-   "number": 46,
+   "number": 52,
    "title": "Voice runtime failure",
    "minutes": 2,
    "purpose": "Voice Studio cannot generate.",
@@ -1944,7 +2266,7 @@
    "id": "t-render",
    "group": "trouble",
    "nav": "editing",
-   "number": 47,
+   "number": 53,
    "title": "Render failure",
    "minutes": 2,
    "purpose": "The preview or final render failed.",
@@ -1967,7 +2289,7 @@
    "id": "t-storage",
    "group": "trouble",
    "nav": "settings",
-   "number": 48,
+   "number": 54,
    "title": "Storage and backup issues",
    "minutes": 2,
    "purpose": "Low disk space, storage errors, or a backup that does not verify.",
@@ -1985,6 +2307,66 @@
      ]
     }
    ]
+  },
+  {
+   "id": "t-piper",
+   "group": "trouble",
+   "nav": "settings",
+   "title": "Piper offline or a voice not selectable",
+   "purpose": "What to do when Piper does not install, a voice is not Ready or speech fails.",
+   "steps": [
+    {
+     "title": "Runtime",
+     "body": [
+      "\"Not installed\": Install Piper (needs internet once). \"Damaged\": Repair (re-verifies and reinstalls). A message about a Visual C++ runtime library: install Microsoft's \"Visual C++ Redistributable 2015-2022 (x64)\", then Repair. Download refused because of a checksum: the file was not the published one — try again later."
+     ],
+     "links": [
+      {
+       "page": "settings",
+       "label": "Open Settings"
+      }
+     ]
+    },
+    {
+     "title": "Voices",
+     "body": [
+      "\"Not validated\": install the runtime first, then Validate. \"Validation failed\" or \"Files missing\": Remove and Install the voice again. A voice speaks only its own language: write the text in that language.",
+      "Not enough space: free space on the data drive or move the storage root (Settings → Storage locations)."
+     ]
+    }
+   ],
+   "minutes": 2,
+   "number": 55
+  },
+  {
+   "id": "t-theme",
+   "group": "trouble",
+   "nav": null,
+   "title": "Theme looks wrong or text is hard to read",
+   "purpose": "Get back to a readable theme.",
+   "steps": [
+    {
+     "title": "Undo a theme",
+     "body": [
+      "Open the palette and use Restore previous or Restore default. A preview is never saved: Cancel preview, or close the Theme Studio, returns to the active theme."
+     ],
+     "target": "header-theme",
+     "links": [
+      {
+       "page": "theme",
+       "label": "Open Theme Studio"
+      }
+     ]
+    },
+    {
+     "title": "Custom themes",
+     "body": [
+      "Open Customise: the accessibility list names every failing colour pair with a suggestion. Built-in themes all pass WCAG 2.2 AA for the checked pairs."
+     ]
+    }
+   ],
+   "minutes": 2,
+   "number": 56
   }
  ],
  "workflow_guidance": {
@@ -2188,13 +2570,13 @@
   },
   {
    "q": "How do I choose a different image model for one shot?",
-   "lesson": "m08-images",
+   "lesson": "m09-images",
    "step": 0,
    "keywords": "model selector shot realvisxl juggernaut per shot"
   },
   {
    "q": "How do I regenerate an image with another model?",
-   "lesson": "m08-images",
+   "lesson": "m09-images",
    "step": 4,
    "keywords": "regenerate switch model version"
   },
@@ -2206,7 +2588,7 @@
   },
   {
    "q": "Why can't I approve this image?",
-   "lesson": "m08-images",
+   "lesson": "m09-images",
    "step": 5,
    "keywords": "approve technical check failed blocked acknowledge"
   },
@@ -2218,7 +2600,7 @@
   },
   {
    "q": "How do I approve the final film?",
-   "lesson": "m13-final",
+   "lesson": "m14-final",
    "step": 1,
    "keywords": "final film approve review watch contact sheet"
   },
@@ -2233,6 +2615,30 @@
    "lesson": "sys-gpu",
    "step": 0,
    "keywords": "gpu owner recovery required vram"
+  },
+  {
+   "q": "How do I change the colours of CineForge?",
+   "lesson": "m18-theme",
+   "step": 0,
+   "keywords": "theme colour color palette dark light amoled"
+  },
+  {
+   "q": "How do I install Piper voices?",
+   "lesson": "sys-piper",
+   "step": 2,
+   "keywords": "piper voice install tts"
+  },
+  {
+   "q": "Is Piper voice cloning?",
+   "lesson": "sys-piper",
+   "step": 0,
+   "keywords": "piper clone cloning consent"
+  },
+  {
+   "q": "Can I use a Piper voice commercially?",
+   "lesson": "sys-piper",
+   "step": 3,
+   "keywords": "piper licence license commercial"
   }
  ],
  "diagrams": {
@@ -2335,6 +2741,41 @@
    "title": "Shared workflow architecture",
    "caption": "Every workflow is a JSON definition interpreted by the same stage engine; domain modules are attached by named hooks.",
    "source": "flowchart TD\n    DEF[\"app/workflows/definitions/*.json<br/>8 workflows: brief fields, required inputs,<br/>stages, approval flags, exit conditions\"] --> REGI[registry.py<br/>load + validate]\n    REGI --> PRJ[Project created<br/>project_stages rows]\n    PRJ --> SM[\"stages.py state machine<br/>not_started → in_progress → in_review →<br/>approved / completed / skipped\"]\n    SM --> COND[\"conditions.py<br/>exit conditions from real artefacts\"]\n    COND --> ENG[Shared engines and studios]\n    SM -- reopen --> NR[later started stages → needs_revision]\n    SM --> STAT[\"refresh_project_status<br/>Completed / In production\"]\n    HOOK[\"hooks.py<br/>named domain hooks (LFI)\"] -.-> SM"
+  },
+  "toolbar": {
+   "title": "The CineForge window",
+   "caption": "The left sidebar holds the studios in production order; the top toolbar holds the Theme & Colour Palette Studio and the Tutorial, which open beside your work without leaving it.",
+   "source": "flowchart TD\n    W[CineForge window] --> SB[Left sidebar<br/>Dashboard · My Projects · Workflow Library · studios · Asset Library · Production · Settings]\n    W --> TB[Top toolbar]\n    TB --> TH[Theme palette<br/>Theme & Colour Palette Studio]\n    TB --> TU[Tutorial<br/>Help & Tutorial]\n    TB --> SN[Search · Notifications icons<br/>no action in 1.0.0]\n    TB --> AV[Profile badge]\n    W --> MAIN[Main area: the open page or project]\n    TH -. opens beside .-> MAIN\n    TU -. opens beside .-> MAIN"
+  },
+  "voice_engines": {
+   "title": "Which speech engine?",
+   "caption": "Piper and Windows SAPI are conventional text-to-speech with ready-made voices. Only Maya 2 Native, in a consent-gated Voice Studio profile, speaks in a particular person's voice.",
+   "source": "flowchart TD\n    Q{What do you need?} -->|a particular person's voice| MAYA[Voice Studio profile<br/>Maya 2 Native · consent required<br/>NVIDIA GPU · en / hi · gu experimental]\n    Q -->|good offline narration, many languages| PIPER[Piper<br/>pre-trained voices · CPU · offline after install<br/>licence per voice]\n    Q -->|nothing to install| SAPI[Windows SAPI<br/>voices built into Windows · CPU]\n    MAYA --> VS[Voice Studio Text-to-Voice]\n    PIPER --> VS\n    PIPER --> AU[Audio Studio speaker voice]\n    SAPI --> AU\n    MAYA --> AU\n    VS --> LIB[Audio Library → Save to project → Audio Studio / Editing]"
+  },
+  "piper": {
+   "title": "Piper: installation and voices",
+   "caption": "Downloads happen only when you press Install or Refresh. Every file is checked before use; a voice becomes selectable only after a real test phrase.",
+   "source": "flowchart TD\n    S[Settings → Piper text-to-speech] --> I[Install Piper]\n    I --> D1[download Python 3.12.10 embeddable + piper-tts 1.9.0 wheels<br/>python.org · PyPI]\n    D1 --> H{SHA-256 matches the published value?}\n    H -- no --> X[discarded · error shown]\n    H -- yes --> RT[runtime in data\\piper\\runtime<br/>self-test: piper-tts, onnxruntime CPU]\n    S --> RC[Refresh catalogue<br/>official voices.json]\n    RC --> CAT[search · language · quality]\n    CAT --> IV[Install one voice]\n    IV --> V{size + MD5 match the catalogue?}\n    V -- no --> X\n    V -- yes --> CFG[config parsed · licence read from MODEL_CARD · SHA-256 recorded]\n    CFG --> T[test phrase synthesised]\n    T -- sound --> READY[Ready · selectable]\n    T -- silence / error --> F[Validation failed · not selectable]"
+  },
+  "piper_speech": {
+   "title": "Speech with Piper into the film",
+   "caption": "Piper runs on the CPU in its own process, never on the GPU. The result follows the same path as every other take.",
+   "source": "flowchart TD\n    TXT[Text in Voice Studio → Text-to-Voice → Piper] --> SEG[split at sentence ends<br/>order kept]\n    SEG --> P[Piper process · CPU · voice loaded once per batch]\n    P --> W[one WAV per segment, measured]\n    W --> ST[stitched in order with pauses]\n    ST --> LIB[Audio Library: play · export WAV/MP3]\n    LIB --> PRJ[Save to project → project audio asset]\n    PRJ --> AS[Audio Studio mix]\n    AS --> ED[Editing Studio timeline → final film]"
+  },
+  "theme_flow": {
+   "title": "Choosing a theme",
+   "caption": "Preview changes the whole application immediately; nothing is saved until you press Apply. Cancel preview returns to the active theme.",
+   "source": "flowchart TD\n    O[Palette icon in the toolbar] --> B[browse 200+ themes<br/>search · category · Dark / Light / AMOLED]\n    B --> P[Preview: the whole app changes]\n    P -->|Apply| A[active theme saved on this computer]\n    P -->|Cancel preview| R[back to the active theme]\n    B --> SH[Shuffle: preview a random theme]\n    B --> FAV[star favourites · compare up to 4]\n    A --> RS[Restore previous · Restore default]\n    A --> RESTART[still active after restart]"
+  },
+  "theme_tokens": {
+   "title": "How themes colour the application",
+   "caption": "Every colour in the interface is a named token. A theme is one value per token; the default theme leaves the original CineForge Violet colours in place.",
+   "source": "flowchart TD\n    TH[Theme: one value per token] --> T[semantic tokens --cf-*<br/>backgrounds · text · accents · status · borders · charts]\n    T --> CSS[every stylesheet colour:<br/>var token, original colour]\n    T --> SVG[tutorial charts and diagrams]\n    T --> CAN[voice waveform]\n    STAT[status hues fixed:<br/>green success · amber warning · red error · blue info] --> T\n    A11Y[WCAG 2.2 AA check of text and controls] -.-> TH"
+  },
+  "custom_theme": {
+   "title": "Custom theme lifecycle",
+   "caption": "Custom themes start from any theme. Contrast problems are reported with a suggested colour; the theme is never changed for you.",
+   "source": "flowchart TD\n    B[any theme → Customise] --> E[edit colours: picker or HEX]\n    E --> PV[live preview on the whole app]\n    PV --> AC{contrast check}\n    AC -- issues --> SUG[failing token + suggested colour<br/>Use suggestion is your choice]\n    SUG --> E\n    AC -- ok --> SV[Save / Save as new]\n    SV --> AP[Apply]\n    SV --> DUP[Duplicate · rename · delete]\n    AP --> DEF[Restore default any time]"
   }
  },
  "charts": {
@@ -2587,6 +3028,111 @@
     }
    ],
    "max": 12288
+  },
+  "piper_speed": {
+   "title": "Piper: processing time per second of speech",
+   "type": "bar",
+   "unit": "seconds of processing per second of speech (real-time factor; lower is faster)",
+   "conditions": "Intel Core i9-12900K, 64 GB RAM, Windows 11, CPU only (onnxruntime CPUExecutionProvider), piper-tts 1.9.0; one paragraph per voice (English about 12 s of speech, Hindi about 6.7 s), 3 runs each, model load excluded (0.34-0.56 s per process). Peak RAM of the Piper process 223-252 MB.",
+   "source": "backend/data/test_output/piper_live/piper_live_report.json (11 Dec 2026)",
+   "categories": [
+    "English GB · alba (medium)",
+    "Hindi · pratham (medium)",
+    "English US · ryan (medium)"
+   ],
+   "series": [
+    {
+     "name": "real-time factor (median of 3)",
+     "values": [
+      0.02,
+      0.023,
+      0.022
+     ]
+    }
+   ]
+  },
+  "piper_size": {
+   "title": "Piper: download and disk size",
+   "type": "bar",
+   "unit": "MB",
+   "conditions": "Sizes of the pinned runtime downloads and of each installed voice (model + config + model card).",
+   "source": "backend/data/test_output/piper_live/piper_live_report.json (11 Dec 2026)",
+   "categories": [
+    "runtime download",
+    "English GB · alba (medium)",
+    "Hindi · pratham (medium)",
+    "English US · ryan (medium)",
+    "runtime installed"
+   ],
+   "series": [
+    {
+     "name": "MB",
+     "values": [
+      72.4,
+      60.3,
+      60.6,
+      60.3,
+      164
+     ]
+    }
+   ]
+  },
+  "theme_contrast": {
+   "title": "Themes: lowest contrast of muted text, per category",
+   "type": "bar",
+   "unit": "contrast ratio (WCAG; 4.5 = AA for body text)",
+   "conditions": "For each category, the lowest ratio of the muted and hint text colours against card surfaces among its themes. Every built-in theme passes 4.5:1.",
+   "source": "frontend/src/theme/themes.json (generated by scripts/release/make_themes.py; computed contrast)",
+   "categories": [
+    "Premium Dark",
+    "Modern Light",
+    "Luxury",
+    "Minimalist",
+    "Professional Corporate",
+    "Cinematic",
+    "Futuristic",
+    "Neon",
+    "AMOLED Black",
+    "Nature Inspired",
+    "Ocean & Coastal",
+    "Earth & Organic",
+    "Warm & Sunset",
+    "Cool & Arctic",
+    "Royal & Elegant",
+    "Monochromatic",
+    "Pastel",
+    "Vibrant",
+    "Industrial",
+    "Creative Studio"
+   ],
+   "series": [
+    {
+     "name": "lowest ratio",
+     "values": [
+      4.62,
+      5.84,
+      5.18,
+      5.23,
+      5.23,
+      5.19,
+      5.27,
+      5.47,
+      5.84,
+      5.17,
+      5.21,
+      5.15,
+      5.15,
+      5.18,
+      5.19,
+      5.2,
+      5.97,
+      5.2,
+      5.2,
+      5.18
+     ]
+    }
+   ],
+   "max": 10
   }
  }
 }

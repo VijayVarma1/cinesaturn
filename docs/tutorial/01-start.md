@@ -10,7 +10,7 @@ What CineForge is, how to learn it, and the whole lifecycle.
 
 ## 0. Welcome: what CineForge is and how to learn it
 
-*About 6 minutes.* CineForge AI Studio is a local-first studio for making complete films on your own Windows PC: one shared production engine, eight workflows, and a person who approves every creative step.
+*About 7 minutes.* CineForge AI Studio is a local-first studio for making complete films on your own Windows PC: one shared production engine, eight workflows, and a person who approves every creative step.
 
 ### 0.1 What you will build
 
@@ -53,7 +53,7 @@ Automatic checks (technical image check, reference consistency, clip review, pro
 
 ### 0.4 Recommended learning path
 
-1. Learning path (modules 1–14): make one complete film in production order, from the Workflow Library to the exported film. Start here if you are new.
+1. Learning path (modules 1–19): make one complete film in production order, from the Workflow Library to the exported film. Start here if you are new.
 
 2. Left-pane reference: one lesson for every item in the sidebar, in its order — what it shows, what you can do there, common mistakes and where to go next.
 
@@ -93,7 +93,7 @@ Your progress is stored on this computer only and has no effect on projects. You
 
 ## 1. The complete production lifecycle
 
-*About 3 minutes.* How the modules connect, in order, with the approval gates that hold the film together.
+*About 4 minutes.* How the modules connect, in order, with the approval gates that hold the film together.
 
 ### 1.1 Recommended sequence
 

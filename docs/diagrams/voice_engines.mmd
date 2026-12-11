@@ -1,0 +1,12 @@
+%% Which speech engine? — Piper and Windows SAPI are conventional text-to-speech with ready-made voices. Only Maya 2 Native, in a consent-gated Voice Studio profile, speaks in a particular person's voice.
+%% Generated from frontend/src/tutorial/content.json by scripts/release/export_tutorial_docs.py. Do not edit by hand.
+flowchart TD
+    Q{What do you need?} -->|a particular person's voice| MAYA[Voice Studio profile<br/>Maya 2 Native · consent required<br/>NVIDIA GPU · en / hi · gu experimental]
+    Q -->|good offline narration, many languages| PIPER[Piper<br/>pre-trained voices · CPU · offline after install<br/>licence per voice]
+    Q -->|nothing to install| SAPI[Windows SAPI<br/>voices built into Windows · CPU]
+    MAYA --> VS[Voice Studio Text-to-Voice]
+    PIPER --> VS
+    PIPER --> AU[Audio Studio speaker voice]
+    SAPI --> AU
+    MAYA --> AU
+    VS --> LIB[Audio Library → Save to project → Audio Studio / Editing]

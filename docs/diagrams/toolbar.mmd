@@ -1,0 +1,12 @@
+%% The CineForge window — The left sidebar holds the studios in production order; the top toolbar holds the Theme & Colour Palette Studio and the Tutorial, which open beside your work without leaving it.
+%% Generated from frontend/src/tutorial/content.json by scripts/release/export_tutorial_docs.py. Do not edit by hand.
+flowchart TD
+    W[CineForge window] --> SB[Left sidebar<br/>Dashboard · My Projects · Workflow Library · studios · Asset Library · Production · Settings]
+    W --> TB[Top toolbar]
+    TB --> TH[Theme palette<br/>Theme & Colour Palette Studio]
+    TB --> TU[Tutorial<br/>Help & Tutorial]
+    TB --> SN[Search · Notifications icons<br/>no action in 1.0.0]
+    TB --> AV[Profile badge]
+    W --> MAIN[Main area: the open page or project]
+    TH -. opens beside .-> MAIN
+    TU -. opens beside .-> MAIN

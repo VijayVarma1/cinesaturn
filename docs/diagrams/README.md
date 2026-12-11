@@ -26,3 +26,10 @@ Each file is the source of a diagram shown in the in-app tutorial and in the doc
 | [image_sequence.mmd](image_sequence.mmd) | Generating one shot image (sequence) | What happens between clicking Generate and approving the image. |
 | [startup.mmd](startup.mmd) | Application startup and shutdown | The desktop shell owns the backend process; the backend owns only the ComfyUI it started. |
 | [workflow_engine.mmd](workflow_engine.mmd) | Shared workflow architecture | Every workflow is a JSON definition interpreted by the same stage engine; domain modules are attached by named hooks. |
+| [toolbar.mmd](toolbar.mmd) | The CineForge window | The left sidebar holds the studios in production order; the top toolbar holds the Theme & Colour Palette Studio and the Tutorial, which open beside your work without leaving it. |
+| [voice_engines.mmd](voice_engines.mmd) | Which speech engine? | Piper and Windows SAPI are conventional text-to-speech with ready-made voices. Only Maya 2 Native, in a consent-gated Voice Studio profile, speaks in a particular person's voice. |
+| [piper.mmd](piper.mmd) | Piper: installation and voices | Downloads happen only when you press Install or Refresh. Every file is checked before use; a voice becomes selectable only after a real test phrase. |
+| [piper_speech.mmd](piper_speech.mmd) | Speech with Piper into the film | Piper runs on the CPU in its own process, never on the GPU. The result follows the same path as every other take. |
+| [theme_flow.mmd](theme_flow.mmd) | Choosing a theme | Preview changes the whole application immediately; nothing is saved until you press Apply. Cancel preview returns to the active theme. |
+| [theme_tokens.mmd](theme_tokens.mmd) | How themes colour the application | Every colour in the interface is a named token. A theme is one value per token; the default theme leaves the original CineForge Violet colours in place. |
+| [custom_theme.mmd](custom_theme.mmd) | Custom theme lifecycle | Custom themes start from any theme. Contrast problems are reported with a suggested colour; the theme is never changed for you. |

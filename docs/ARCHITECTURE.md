@@ -10,7 +10,9 @@ Contents: [1 High level](#1-high-level-architecture) · [2 Start-up and shutdown
 [8 Cache isolation](#8-comfyui-cache-isolation) · [9 Image quality](#9-image-quality-pipeline) · [10 Video](#10-video) ·
 [11 Voice and audio](#11-voice-and-audio) · [12 Editing and rendering](#12-editing-rendering-and-final-film-approval) ·
 [13 GPU](#13-gpu-orchestration) · [14 Database](#14-database) · [15 API](#15-api) · [16 Storage](#16-storage-backup-and-restore) ·
-[17 Privacy and security](#17-privacy-and-security) · [18 Testing](#18-testing) · [19 Deployment](#19-deployment-and-packaging)
+[17 Privacy and security](#17-privacy-and-security) · [18 Testing](#18-testing) · [19 Deployment](#19-deployment-and-packaging) ·
+[20 AI task routing](#20-ai-task-routing) · [21 Piper](#21-piper-runtime-and-voice-management) ·
+[22 Themes](#22-theme-token-architecture-and-persistence) · [23 Logging and diagnostics](#23-logging-and-diagnostics)
 
 ---
 
@@ -23,7 +25,7 @@ flowchart TD
         Shell["Tauri shell (Rust)<br/>starts and stops the service"]
     end
     subgraph Service["cineforge-backend · FastAPI on 127.0.0.1:38100-38149 (dev :8000)"]
-        API["HTTP API · 204 routes"]
+        API["HTTP API · 218 routes"]
         WF["Workflow registry<br/>stage engine · exit conditions"]
         Eng["Shared engines<br/>director · screenplay · storyboard · images · video<br/>voice · audio · editing · render · quality · search"]
         LFI["Industrial Safety LFI module"]
@@ -36,6 +38,7 @@ flowchart TD
         OL["Ollama :11434"]
         CU["ComfyUI :8188"]
         VW["Voice Studio worker"]
+        PP["Piper worker (CPU)<br/>data\\piper\\runtime"]
         FF["FFmpeg / ffprobe"]
         SP["Windows SAPI / Piper"]
     end
@@ -48,6 +51,7 @@ flowchart TD
     GPU --> OL
     GPU --> CU
     GPU --> VW
+    Eng --> PP
     Eng --> FF
     Eng --> SP
     Eng --> DB
@@ -60,10 +64,10 @@ automatic checks are evidence for a reviewer and never approve anything.
 
 | Layer | Technology | Location |
 |---|---|---|
-| UI | React 19, TypeScript, Vite 8, lucide icons, bundled fonts, mermaid 11 (tutorial diagrams) | `frontend/src` |
+| UI | React 19, TypeScript, Vite 8, lucide icons, bundled fonts, mermaid 11 (tutorial diagrams), semantic colour tokens (`src/theme`) | `frontend/src` |
 | Shell | Tauri 2 (Rust), `tauri-plugin-single-instance`, NSIS installer | `frontend/src-tauri` |
 | Service | Python 3.12, FastAPI, SQLAlchemy 2, Alembic, Pydantic; frozen with PyInstaller | `backend/` |
-| Runtimes | Ollama, ComfyUI (+ `ComfyUI_IPAdapter_plus`), voice worker (isolated conda envs), FFmpeg | installed separately |
+| Runtimes | Ollama, ComfyUI (+ `ComfyUI_IPAdapter_plus`), voice worker (isolated conda envs), Piper (embeddable Python, installed from Settings), FFmpeg | installed separately |
 
 Backend packages: `app/api` (routers), `app/core` (config, paths, database, safe migrations, logging, version),
 `app/models` and `app/schemas`, `app/workflows`, `app/ai` (providers, task routing, jobs, GPU, ComfyUI lifecycle),
@@ -113,12 +117,13 @@ sequenceDiagram
 | Shell and navigation | `src/App.tsx`: sidebar (Dashboard, My Projects, Workflow Library, AI Director, Screenplay Studio, Storyboards, Image Studio, Video Studio, Audio Studio, Voice Studio, Editing Studio, Asset Library, Production, LFI workspace when an LFI project exists; Settings at the bottom), top bar (Tutorial button), project view, About line from `__APP_VERSION__` (from `VERSION` via `vite.config.ts`) |
 | API client | `src/api/client.ts`, `api/voice.ts`; base URL `window.__CINEFORGE_API__` (desktop) or `VITE_API_URL` / `http://localhost:8000` |
 | Studios | `src/pages/*`, `src/AIDirector.tsx` |
-| Shared components | `src/components/`: StagePipeline, BriefEditor, DocumentPanel, DocumentSearch, FinalRenderPanel, ContactSheet, ImageModelsPanel, ComfyUIStatus, StudioPanels |
+| Shared components | `src/components/`: StagePipeline, BriefEditor, DocumentPanel, DocumentSearch, FinalRenderPanel, ContactSheet, ImageModelsPanel, ComfyUIStatus, PiperPanel, StudioPanels |
+| Theme Studio | `src/theme/`: `theme.ts` (registry, apply, persistence, contrast, search), `ThemeStudio.tsx` (drawer), `themes.json` (generated); `src/styles/theme.css` |
 | Help & Tutorial | `src/tutorial/` — see below |
 
 **Tutorial architecture.** `content.json` (schema 2) is the single registry: `app_version`, five lesson groups
-(Getting started; Learning path Modules 1–14; Every screen in the left pane, in sidebar order; Settings and system;
-Troubleshooting), 49 lessons / 147 steps, 20 Mermaid diagrams and 5 measured charts (each with unit, conditions and
+(Getting started; Learning path Modules 1–19; Every screen in the left pane, in sidebar order; Settings and system;
+Troubleshooting), 57 lessons / 177 steps, 27 Mermaid diagrams and 8 measured charts (each with unit, conditions and
 source), FAQ, workflow guidance and the example project. `lessons.ts` (types, search, page↔lesson mapping),
 `progress.ts` (progress in the WebView's `localStorage` key `cineforge.tutorial.v1`, never in the database),
 `TutorialPanel.tsx` (drawer from the top bar; home, groups, lesson, search, progress, widen), `TutorialVisuals.tsx`
@@ -521,7 +526,7 @@ total; `document_chunks` also has the FTS5 index `document_chunks_fts`.
 
 ## 15. API
 
-204 routes (OpenAPI at `/docs` in development). Groups as tagged in the routers:
+218 routes (OpenAPI at `/docs` in development). Groups as tagged in the routers:
 
 | Group | Routes | Main paths |
 |---|---|---|
@@ -535,7 +540,8 @@ total; `document_chunks` also has the FTS5 index `document_chunks_fts`.
 | Images & GPU | 20 | `/api/projects/{id}/images…` (generate, shot settings, consistency, text-cards), `/api/images/models` (+ rescan, validate, default), `/api/images/profiles`, `/api/images/regeneration-reasons`, `/api/assets…` (regenerate, approve/reject, file), `/api/ai/gpu…` |
 | Animated video | 6 | `/api/projects/{id}/video…` (generate, lipsync, lipsync-all, dialogue) |
 | Audio | 15 | `/api/projects/{id}/audio…` (voices, speech, import, mix, render, approve, subtitles) |
-| Voice Studio | 39 | `/api/voice/…` (profiles, consent, recordings, references, trainer, generation, library, runtime) |
+| Voice Studio | 39 | `/api/voice/…` (profiles, consent, recordings, references, trainer, generation — also `engine_id: "piper"` — library, runtime) |
+| Piper | 14 | `/api/piper` (status), `/runtime/install\|repair\|update\|validate`, `DELETE /runtime`, `/catalogue`, `/catalogue/refresh`, `/voices`, `/voices/{key}/install\|validate\|test`, `DELETE /voices/{key}`, `/previews/{file}` |
 | Editing & rendering | 21 | `/api/projects/{id}/timeline…`, `/renders/{job}/…` (final, retry, approve, reviews, contact sheet), `/api/render/…` |
 | Production management | 11 | overview, stages sync, duplicate, export, `/api/system/cleanup`, `/diagnostics`, `/storage`, `/backups` |
 | Industrial Safety LFI | 19 | `/api/projects/{id}/lfi…` (documents, extract, discrepancies, evidence, record, narrative, plan, audit) |
@@ -583,11 +589,11 @@ its assets.
 | Exposure | binds `127.0.0.1` only (`SO_EXCLUSIVEADDRUSE` on Windows) |
 | DNS rebinding | `TrustedHostMiddleware`: only `127.0.0.1` / `localhost` Host headers in the desktop build |
 | CORS / CSP | desktop origin and development ports only; Tauri CSP `default-src 'self'`, `script-src 'self'`, `style-src 'self' 'unsafe-inline'`, media and connections to `127.0.0.1` only (the tutorial's mermaid is bundled, so diagrams render under this CSP offline) |
-| Outbound network | none from the app; only the separate model download scripts, when run |
+| Outbound network | none by itself; downloads only on explicit actions: the separate model scripts, and Piper's Install / Repair / Update / Refresh catalogue / voice Install (python.org, PyPI, huggingface.co; SHA-256 or MD5 verified, `.partial` files discarded on mismatch) |
 | Logs | rotating `cineforge.log`; paths and safe error codes only — no prompts, scripts, document text, audio or transcripts |
 | Uploads | size limits; PDF/DOCX by signature, images by decoding, audio by ffprobe |
 | Paths | media and voice files resolved inside their folders; traversal refused; exports refuse the program folder |
-| Integrity | SHA-256 per asset, per approval and per backup entry; renders refuse a file changed after approval |
+| Integrity | SHA-256 per asset, per approval and per backup entry; renders refuse a file changed after approval; Piper runtime files pinned to published SHA-256, voice files checked against the catalogue and re-hashed on Validate |
 | Consent | Voice Studio consent gate and audit |
 | Known limitation | other local processes can reach the loopback port (as with Ollama and ComfyUI); no per-session token |
 
@@ -600,6 +606,13 @@ its assets.
 | Tutorial consistency | `backend/tests/test_tutorial_content.py`, `TutorialPanel.test.tsx`, `AppTutorial.test.tsx`, `export_tutorial_docs.py --check` | with the suites |
 | Live GPU checks | `scripts/windows/images/*`, `scripts/windows/voice/*` (real ComfyUI / Maya on the studio PC; reports in `backend/data/test_output/`, not committed) | manual |
 | Packaged checks | `scripts/windows/run-installed-checks.ps1`, `check-health.ps1` | after install |
+
+Piper: `test_piper.py` (licence classification, hash refusal, network failure, damaged runtime and repair,
+uninstall keeps voices, catalogue metadata, corrupt and missing voice files, crashed worker, offline synthesis,
+provider, Voice Studio long-text generation on the CPU, library save) with a fake worker writing real WAV files;
+live: `scripts/windows/voice/piper-live-check.ps1`. Themes: `theme.test.ts`, `ThemeStudio.test.tsx`,
+`AppTheme.test.tsx` (≥200 themes, unique ids, all tokens, AA contrast for every built-in theme, status hues, chart
+colours, preview / apply / cancel / persistence / favourites / compare / custom / toolbar position).
 
 Image-specific regression tests: `test_comfyui_reference_cache.py`, `test_image_models.py`,
 `test_image_regeneration.py`, `test_image_validation.py`, `test_images_gpu.py`, `test_references.py`.
@@ -626,3 +639,161 @@ No Windows service, driver, scheduled task or firewall rule. Extending: a new wo
 domain module through hooks); a new image model is a validated SDXL checkpoint in ComfyUI's folder (optionally a
 calibrated entry in `image_models.json`); a new voice engine needs an engine module and a measured language matrix; a
 schema change is an additive Alembic migration.
+
+## 20. AI task routing
+
+`config/ai_providers.json` → `tasks` maps each task to a model; `app/ai/registry.py` resolves the provider and
+`app/ai/jobs.py` runs it (GPU tasks under `GPU_LOCK`). Locality is enforced: a `local` provider must use a loopback
+address.
+
+```mermaid
+flowchart TD
+    T[task] --> R{config tasks}
+    R -->|creative_concept · production_plan · screenplay · storyboard · visual_identity · lfi_* · search_rerank · diagnostic| Q3[qwen3-14b · Ollama]
+    R -->|image_understanding · document_understanding| QV[qwen2.5vl-7b · Ollama]
+    R -->|storyboard_image| IMG[image model registry → ComfyUI<br/>per-shot model]
+    R -->|shot_video| TI[wan22-ti2v-5b · ComfyUI]
+    R -->|shot_lipsync| S2V[wan22-s2v-14b · ComfyUI]
+    R -->|speech| SP[Windows SAPI, fallback Piper<br/>per speaker: SAPI · Piper · voice-studio]
+    R -->|text_embedding| EMB[nomic-embed-text · Ollama, optional]
+    Q3 & QV & IMG & TI & S2V --> GPU[GPU coordinator]
+    SP --> CPU[CPU processes · no GPU]
+```
+
+## 21. Piper runtime and voice management
+
+`app/voice/piper.py`, `app/api/piper.py`, `frontend/src/components/PiperPanel.tsx`. Piper is conventional TTS with
+pre-trained voices, separate from Voice Studio's consent-gated cloning.
+
+```mermaid
+flowchart TD
+    Q{What do you need?} -->|a particular person's voice| MAYA[Voice Studio profile<br/>Maya 2 Native · consent required<br/>NVIDIA GPU · en / hi · gu experimental]
+    Q -->|good offline narration, many languages| PIPER[Piper<br/>pre-trained voices · CPU · offline after install<br/>licence per voice]
+    Q -->|nothing to install| SAPI[Windows SAPI<br/>voices built into Windows · CPU]
+    MAYA --> VS[Voice Studio Text-to-Voice]
+    PIPER --> VS
+    PIPER --> AU[Audio Studio speaker voice]
+    SAPI --> AU
+    MAYA --> AU
+    VS --> LIB[Audio Library → Save to project → Audio Studio / Editing]
+```
+
+- **Runtime** (`<storage root>\data\piper\runtime`, or `piper_root` in `audio.json`): the official Python 3.12.10
+  embeddable package (python.org, SHA-256 from python.org's `windows-3.12.10.json`) plus pinned wheels from PyPI —
+  piper-tts 1.9.0 (GPL-3.0-or-later, github.com/OHF-Voice/piper1-gpl; the original rhasspy/piper was archived in
+  October 2025), onnxruntime 1.32.0 (MIT, CPU build), numpy 2.5.5, protobuf 7.37.0, flatbuffers, packaging,
+  pathvalidate — each with its published SHA-256. Wheels are unpacked into `site-packages` (paths confined), the
+  `._pth` file adds it, and `worker.py` is written. The install is staged, self-tested (`selftest`: imports piper-tts
+  and onnxruntime) and swapped in atomically; `runtime.json` records versions, hashes and the validation. Repair
+  reuses verified downloads; Uninstall removes the runtime only. `runtime_status()` detects missing interpreter,
+  worker or packages (*damaged*). A manually configured `piper_path` (older setups) is still honoured.
+- **Catalogue**: `voices.json` from huggingface.co/rhasspy/piper-voices, downloaded on *Refresh catalogue*, cached
+  in `catalogue.json` (with fetch time and SHA-256). Metadata (language, region, quality, speakers, sizes) from the
+  catalogue; sample rate, speakers and inference defaults from the voice's `.onnx.json`.
+- **Voice install** (`voices/<key>/`): `.onnx`, `.onnx.json`, `MODEL_CARD` downloaded into a staging folder, size and
+  MD5 compared with the catalogue, SHA-256 recorded in `voice.json`, licence classified from the MODEL_CARD
+  (`classify_licence`: recognised identifiers only — CC BY, CC BY-SA, CC BY-NC(-SA), CC0, MIT, Apache, research-only),
+  then validation synthesises a test phrase (non-silent, ≥0.3 s, sample rate as configured). Only validated voices
+  with all files present are `selectable`.
+- **Synthesis**: `synthesize_items()` runs `python.exe worker.py` with one JSON request (voice loaded once, several
+  texts), `CREATE_NO_WINDOW`, one process at a time (`_SYNTH_LOCK`), CPU only; the worker reports load time, CPU
+  time and peak working set. Voice Studio (`generation._create_piper/_run_piper`) stores Piper takes as
+  `voice_studio_assets` with `engine_id="piper"`, `profile_id=NULL` (no consent step), segments in batches of 12,
+  stitched by the shared `_stitch`; `library.save_to_project` records the voice licence in the asset spec.
+  `PiperProvider` (`app/ai/providers/tts.py`) exposes validated voices to Audio Studio.
+- **Background tasks**: install, repair, update, catalogue refresh and voice install run in a thread; one at a time;
+  `GET /api/piper` reports `task` (step, bytes done/total, error).
+
+```mermaid
+flowchart TD
+    S[Settings → Piper text-to-speech] --> I[Install Piper]
+    I --> D1[download Python 3.12.10 embeddable + piper-tts 1.9.0 wheels<br/>python.org · PyPI]
+    D1 --> H{SHA-256 matches the published value?}
+    H -- no --> X[discarded · error shown]
+    H -- yes --> RT[runtime in data\piper\runtime<br/>self-test: piper-tts, onnxruntime CPU]
+    S --> RC[Refresh catalogue<br/>official voices.json]
+    RC --> CAT[search · language · quality]
+    CAT --> IV[Install one voice]
+    IV --> V{size + MD5 match the catalogue?}
+    V -- no --> X
+    V -- yes --> CFG[config parsed · licence read from MODEL_CARD · SHA-256 recorded]
+    CFG --> T[test phrase synthesised]
+    T -- sound --> READY[Ready · selectable]
+    T -- silence / error --> F[Validation failed · not selectable]
+```
+
+```mermaid
+flowchart TD
+    TXT[Text in Voice Studio → Text-to-Voice → Piper] --> SEG[split at sentence ends<br/>order kept]
+    SEG --> P[Piper process · CPU · voice loaded once per batch]
+    P --> W[one WAV per segment, measured]
+    W --> ST[stitched in order with pauses]
+    ST --> LIB[Audio Library: play · export WAV/MP3]
+    LIB --> PRJ[Save to project → project audio asset]
+    PRJ --> AS[Audio Studio mix]
+    AS --> ED[Editing Studio timeline → final film]
+```
+
+## 22. Theme token architecture and persistence
+
+```mermaid
+flowchart TD
+    TH[Theme: one value per token] --> T[semantic tokens --cf-*<br/>backgrounds · text · accents · status · borders · charts]
+    T --> CSS[every stylesheet colour:<br/>var token, original colour]
+    T --> SVG[tutorial charts and diagrams]
+    T --> CAN[voice waveform]
+    STAT[status hues fixed:<br/>green success · amber warning · red error · blue info] --> T
+    A11Y[WCAG 2.2 AA check of text and controls] -.-> TH
+```
+
+- **Tokens**: 61 semantic tokens (`TOKENS` in `themes.json`): backgrounds (app, sidebar, header, surface ladder,
+  modal, input), borders and dividers, text ladder (primary, secondary, muted, faint, disabled, headings, links),
+  accents (primary, hover, active, deep, tint, border, soft, text, secondary, tertiary, selected), focus ring,
+  scrollbar, selection, status (success, warning, error, info with background and border; pending, in progress,
+  completed, rejected) and eight chart colours.
+- **Stylesheets**: every colour literal in `App.css`, `index.css` and `styles/*.css` was converted to
+  `var(--cf-<token>, <original value>)` (translucent colours to `color-mix(…)` of a token). With no theme applied the
+  original values render, so the default theme is exactly the 1.0.0 palette. SVG charts, Mermaid diagrams and the
+  voice waveform read the tokens at draw time and re-render on the `cineforge-theme` event.
+- **Registry**: `scripts/release/make_themes.py` + `theme_seeds.txt` (one hand-picked background, accent and secondary
+  accent per theme) generate `frontend/src/theme/themes.json`: surface and text ladders in OKLCH from the seed, fixed
+  status hues, eight spaced chart hues, contrast enforced at design time, and the WCAG results stored per theme.
+- **Applying**: `applyTokens()` sets the `--cf-*` properties on `<html>` (`removeProperty` for the default) and
+  `data-cf-mode`/`color-scheme`; no reload, no request.
+- **Persistence**: `localStorage["cineforge.theme.v1"]` — active theme, follow-system flag, favourites, recently used
+  (12), custom themes (validated on load; damaged storage falls back to the default). `initTheme()` in `main.tsx`
+  applies it before the first render.
+
+```mermaid
+flowchart TD
+    O[Palette icon in the toolbar] --> B[browse 200+ themes<br/>search · category · Dark / Light / AMOLED]
+    B --> P[Preview: the whole app changes]
+    P -->|Apply| A[active theme saved on this computer]
+    P -->|Cancel preview| R[back to the active theme]
+    B --> SH[Shuffle: preview a random theme]
+    B --> FAV[star favourites · compare up to 4]
+    A --> RS[Restore previous · Restore default]
+    A --> RESTART[still active after restart]
+```
+
+```mermaid
+flowchart TD
+    B[any theme → Customise] --> E[edit colours: picker or HEX]
+    E --> PV[live preview on the whole app]
+    PV --> AC{contrast check}
+    AC -- issues --> SUG[failing token + suggested colour<br/>Use suggestion is your choice]
+    SUG --> E
+    AC -- ok --> SV[Save / Save as new]
+    SV --> AP[Apply]
+    SV --> DUP[Duplicate · rename · delete]
+    AP --> DEF[Restore default any time]
+```
+
+## 23. Logging and diagnostics
+
+- Rotating log `<storage root>\data\logs\cineforge.log` (paths and error codes only). Settings → Diagnostics shows
+  versions, paths, engines, GPU, disk and the last errors; `GET /api/system/diagnostics`.
+- Engine health: `GET /api/ai/providers` (Ollama, ComfyUI, SAPI, Piper, Voice Studio), `GET /api/ai/comfyui`,
+  `GET /api/piper`, `GET /api/voice/status`, `GET /api/ai/gpu`.
+- Live check reports (not committed): `backend/data/test_output/` (image calibration, voice benchmarks,
+  `piper_live/piper_live_report.json`).

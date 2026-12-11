@@ -56,9 +56,19 @@ library, an empty Voice Studio and no generated media.
   Validate, Set as default); a model is selectable only after a real test generation on the GPU has passed. See
   `MULTI_MODEL_IMAGE_GENERATION.md`.
 - **Help & Tutorial**: a *Tutorial* button at the top right of every screen opens an interactive guide inside the app —
-  16 lessons covering all 14 modules through one example film ("The Last Sunrise", Creative Storytelling), the full
-  production lifecycle, a searchable quick reference, highlights on the real controls, and progress saved on this
-  computer (separate from projects; works offline). Written form: [../user-guide/README.md](../user-guide/README.md).
+  57 lessons in five groups: Start here, a 19-module learning path through one example film ("The Last Sunrise",
+  Creative Storytelling), every screen of the left pane in sidebar order, Settings & system, and Troubleshooting; 27
+  diagrams and 8 charts from measured data; search, quick reference, highlights on the real controls, "Open …" links,
+  and progress saved on this computer (separate from projects; works offline). Written form:
+  [../tutorial/README.md](../tutorial/README.md). (Earlier 1.0.0 builds had 16 lessons.)
+- **Piper text-to-speech (optional)**: install the maintained Piper (piper-tts 1.9.0) and its voices from Settings →
+  Piper text-to-speech — pinned, checksum-verified downloads, no administrator rights; voice library with search,
+  language and quality filters, per-voice licence details, validation before use; Piper as an engine in Voice Studio's
+  Text-to-Voice (CPU only, offline after installation) and in Audio Studio. Not voice cloning.
+- **Theme & Colour Palette Studio**: a palette button beside *Tutorial*; 200 curated themes in 20 categories plus the
+  default CineForge Violet (unchanged), Dark / Light / AMOLED, live preview on the whole app, favourites, compare,
+  custom themes with WCAG 2.2 AA contrast checks; kept on this computer.
+- **Documentation**: README.md and docs/ARCHITECTURE.md rewritten from a code audit, with Mermaid diagrams.
 - **Desktop application**: per-user installer without administrator rights, portable build, one storage root that
   can be placed on any drive, single instance, local-only networking.
 - **One version source**: the repository `VERSION` file.

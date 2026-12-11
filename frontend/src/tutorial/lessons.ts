@@ -114,6 +114,7 @@ export const NAV_LABELS: Record<string, string> = {
   production: "Production",
   lfi: "LFI workspace",
   settings: "Settings",
+  theme: "Theme & Colour Palette Studio",   // toolbar, not a page: links open the Theme Studio
 };
 
 /** Recommended production order (Dashboard and Settings support the whole journey). */
