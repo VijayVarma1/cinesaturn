@@ -78,11 +78,14 @@ def save_to_project(db: Session, a: VoiceStudioAsset, project_id: int) -> Asset:
     p = db.get(VoiceStudioProfile, a.profile_id) if a.profile_id else None
     asset = Asset(project_id=project.id, kind="audio", status="candidate", storyboard_id=None, shot_id=None, variant=0,
                   relative_path=out.relative_to(DATA_DIR).as_posix(), sha256=hashlib.sha256(data).hexdigest(),
-                  spec={"category": "voice_studio", "licence": "original",
-                        "licence_meaning": "Generated in Voice Studio from an authorised voice profile",
+                  spec={"category": "voice_studio",
+                        "licence": ("piper voice: " + str(a.settings.get("licence") or "see model card")) if a.engine_id == "piper" else "original",
+                        "licence_meaning": (f"Generated with the Piper voice {a.settings.get('piper_voice')}; the voice's "
+                                            "dataset licence applies (Settings -> Piper text-to-speech)")
+                        if a.engine_id == "piper" else "Generated in Voice Studio from an authorised voice profile",
                         "original_filename": out.name, "duration": a.duration_s, "text": a.text[:5000],
                         "title": a.title, "language": a.language, "suggested_track": "narration"},
-                  generation={"provider": "voice_studio", "engine": a.engine_id, "model_revision": a.model_revision,
+                  generation={"provider": "piper" if a.engine_id == "piper" else "voice_studio", "engine": a.engine_id, "model_revision": a.model_revision,
                               "voice_profile_id": a.profile_id, "voice_profile_name": p.name if p else None,
                               "voice_profile_version": a.profile_version, "language": a.language,
                               "settings": {k: v for k, v in a.settings.items() if k != "pronunciations"},

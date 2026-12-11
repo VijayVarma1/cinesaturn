@@ -2,7 +2,7 @@
 Local text-to-speech providers. Both run as local processes on the CPU (they never take the GPU).
 
 - windows_sapi: Windows' built-in speech engine (System.Speech) via PowerShell. No install, no admin rights.
-- piper: rhasspy/piper (MIT). Needs piper.exe and *.onnx voices placed by the user/IT; never downloaded here.
+- piper: Piper voices installed and validated through Settings -> Piper text-to-speech (app.voice.piper).
 
 base_url is "process://localhost" for both: they are local processes, not HTTP services.
 """
@@ -129,47 +129,49 @@ class WindowsSapiProvider(SpeechProvider):
 
 
 class PiperProvider(SpeechProvider):
-    supports = {"rate": True, "pitch": False, "volume": False}
+    """Piper voices managed by CineForge (app.voice.piper: runtime and voice library in Settings). CPU only.
+    Conventional text-to-speech with pre-trained voices - not voice cloning."""
 
-    def _paths(self) -> tuple[str | None, Path | None]:
-        cfg = audio_settings()
-        exe = cfg.get("piper_path") or shutil.which("piper")
-        voices = Path(cfg["piper_voices_dir"]) if cfg.get("piper_voices_dir") else None
-        return (exe if exe and Path(exe).exists() else None), voices
+    supports = {"rate": True, "pitch": False, "volume": True}
 
     def health(self) -> dict:
-        exe, folder = self._paths()
-        if not exe:
-            return {"status": "offline", "detail": "Piper is not installed (optional). To use it, place piper.exe and its "
-                                                    "voices in a folder and set piper_path in audio.json in the settings "
-                                                    "folder (Settings -> Storage locations). Windows SAPI works without it."}
-        voices = self.voices()
-        return {"status": "online" if voices else "offline", "voices": len(voices),
-                "detail": f"{len(voices)} voice(s) in {folder}" if voices else "No *.onnx voices found"}
+        from app.voice import piper
+        rt = piper.runtime_status()
+        ready = [v for v in piper.installed_voices() if v["selectable"]]
+        if rt["state"] != "ready" and not rt.get("legacy_exe"):
+            detail = {"not_installed": "Piper is not installed (optional). Install it in Settings -> Piper "
+                                       "text-to-speech. Windows SAPI works without it.",
+                      "damaged": "The Piper runtime is damaged: " + "; ".join(rt["problems"]) + ". Use Repair.",
+                      "not_validated": "The Piper runtime is installed but not validated yet.",
+                      "failed": f"The Piper runtime failed validation: {rt.get('validation_error') or ''}"}
+            return {"status": "offline", "detail": detail.get(rt["state"], rt["state"])}
+        return {"status": "online" if ready else "offline", "voices": len(ready),
+                "detail": f"{len(ready)} validated voice(s), CPU" if ready else
+                          "No validated Piper voice. Install a voice in Settings -> Piper text-to-speech."}
 
     def voices(self) -> list[dict]:
-        _, folder = self._paths()
-        if not folder or not folder.exists():
-            return []
-        return [{"id": p.stem, "path": str(p)} for p in sorted(folder.glob("*.onnx")) if p.with_suffix(".onnx.json").exists()
-                or Path(str(p) + ".json").exists()]
+        from app.voice import piper
+        out = []
+        for v in piper.installed_voices():
+            if v["selectable"]:
+                culture = (v.get("language_code") or "").replace("_", "-")
+                out.append({"id": v["key"], "name": f"{v.get('name')} ({v.get('language_name')}, {v.get('quality')})",
+                            "culture": culture, "gender": ""})   # Piper catalogues do not state a gender
+        return out
 
     def synthesize(self, text: str, voice: str | None, settings: dict, out_path: Path) -> dict:
-        exe, _ = self._paths()
-        if not exe:
-            raise ProviderUnavailableError("Piper is not installed.", code="unavailable")
-        match = next((v for v in self.voices() if v["id"] == voice), None) or (self.voices() or [None])[0]
-        if match is None:
-            raise ProviderUnavailableError("No Piper voice is installed.", code="unavailable")
-        speed = min(max(float(settings.get("speed", 1.0)), 0.5), 2.0)
+        from app.voice import piper
+        ready = self.voices()
+        if not ready:
+            raise ProviderUnavailableError("No validated Piper voice is installed.", code="unavailable")
+        key = voice if any(v["id"] == voice for v in ready) else ready[0]["id"]
         started = time.monotonic()
         try:
-            out = subprocess.run([exe, "--model", match["path"], "--output_file", str(out_path),
-                                  "--length_scale", f"{1 / speed:.3f}"], input=text, capture_output=True, text=True,
-                                 timeout=300, creationflags=_NO_WINDOW, encoding="utf-8")
-        except subprocess.TimeoutExpired as exc:
-            raise ProviderError("Piper timed out.", code="timeout", retryable=True) from exc
-        if out.returncode != 0 or not out_path.exists():
-            raise ProviderError(f"Piper failed: {out.stderr.strip()[-400:]}", code="provider_error")
-        return {"engine": "piper", "voice_model": match["path"], "length_scale": round(1 / speed, 3),
+            res = piper.synthesize_items(key, [{"text": text, "out": str(out_path)}],
+                                         {"speed": settings.get("speed", 1.0), "volume": settings.get("volume", 1.0)})
+        except piper.PiperError as exc:
+            if exc.code in ("not_installed", "voice_missing"):
+                raise ProviderUnavailableError(exc.message, code="unavailable") from exc
+            raise ProviderError(exc.message, code=exc.code, retryable=exc.code == "timeout") from exc
+        return {"engine": "piper", "voice_model": key, "sample_rate": res.get("sample_rate"),
                 "pitch_applied": False, "elapsed_ms": int((time.monotonic() - started) * 1000)}

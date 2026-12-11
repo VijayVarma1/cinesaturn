@@ -4,6 +4,8 @@ import { AlertTriangle, BookOpen, Check, Cpu, Download, FileAudio, Library, Load
 
 import type { Project } from "../types";
 import { voiceApi } from "../api/voice";
+import { tokenValue } from "../theme/theme";
+import { piperApi, type PiperVoice } from "../api/piper";
 import type { GenerationView, LanguageRow, RecordingView, SegmentView, TrainerScripts, VoiceProfileDetail,
   VoiceProfileSummary, VoiceRuntimeStatus } from "../api/voice";
 
@@ -174,7 +176,7 @@ export function Recorder({ onTake, maxSeconds = 30, busy = false }: { onTake: (b
     const ctx = new AudioContext();
     const data = (await ctx.decodeAudioData(await b.arrayBuffer())).getChannelData(0);
     const g = c.getContext("2d"); if (!g) return;
-    g.clearRect(0, 0, c.width, c.height); g.fillStyle = "#8b7cf6";
+    g.clearRect(0, 0, c.width, c.height); g.fillStyle = tokenValue("accent-border", "#8b7cf6");
     const step = Math.max(1, Math.floor(data.length / c.width));
     for (let x = 0; x < c.width; x++) { let m = 0; for (let i = 0; i < step; i++) m = Math.max(m, Math.abs(data[x * step + i] ?? 0)); g.fillRect(x, (1 - m) * c.height / 2, 1, Math.max(1, m * c.height)); }
     ctx.close().catch(() => undefined);
@@ -483,7 +485,7 @@ function SegmentRow({ g, s, onChanged }: { g: GenerationView; s: SegmentView; on
   );
 }
 
-function TextToVoice({ profiles, status, projects, initialProfile }: { profiles: VoiceProfileSummary[]; status: VoiceRuntimeStatus | null; projects: Project[]; initialProfile: number | null }) {
+function ProfileTextToVoice({ profiles, status, projects, initialProfile }: { profiles: VoiceProfileSummary[]; status: VoiceRuntimeStatus | null; projects: Project[]; initialProfile: number | null }) {
   const ready = profiles.filter((p) => p.status === "ready");
   const [pid, setPid] = useState<number | null>(initialProfile);
   const profile = ready.find((p) => p.id === pid) ?? null;
@@ -584,6 +586,107 @@ function TextToVoice({ profiles, status, projects, initialProfile }: { profiles:
         </div>)}
       {history.length > 0 && <div className="cf-vs-card"><h4>History</h4>
         {history.map((h) => <button key={h.id} className="cf-vs-item" onClick={() => setG(h)}><strong>{h.title}</strong><small>{h.status} · {h.language_name} · {secs(h.duration_s)}</small></button>)}</div>}
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------ text-to-voice: engine choice
+
+function TextToVoice(props: { profiles: VoiceProfileSummary[]; status: VoiceRuntimeStatus | null; projects: Project[]; initialProfile: number | null }) {
+  const [engine, setEngine] = useState<"profile" | "piper">("profile");
+  return (
+    <div>
+      <div className="cf-vs-row" role="radiogroup" aria-label="Speech engine" data-testid="tts-engine">
+        <label className="cf-vs-engine"><input type="radio" name="tts-engine" checked={engine === "profile"} onChange={() => setEngine("profile")} />
+          <span><strong>Voice profile</strong> <small>Maya 2 Native · an authorised person's voice (voice cloning, consent required, NVIDIA GPU)</small></span></label>
+        <label className="cf-vs-engine"><input type="radio" name="tts-engine" checked={engine === "piper"} onChange={() => setEngine("piper")} />
+          <span><strong>Piper</strong> <small>standard pre-trained voices · not cloning · offline on the CPU</small></span></label>
+      </div>
+      {engine === "profile" ? <ProfileTextToVoice {...props} /> : <PiperTextToVoice projects={props.projects} />}
+    </div>
+  );
+}
+
+function PiperTextToVoice({ projects }: { projects: Project[] }) {
+  const [voices, setVoices] = useState<PiperVoice[] | null>(null);
+  const [key, setKey] = useState("");
+  const [speaker, setSpeaker] = useState("");
+  const [speed, setSpeed] = useState(1);
+  const [variation, setVariation] = useState<number | null>(null);
+  const [rhythm, setRhythm] = useState<number | null>(null);
+  const [volume, setVolume] = useState(1);
+  const [title, setTitle] = useState("");
+  const [text, setText] = useState("");
+  const [g, setG] = useState<GenerationView | null>(null);
+  const [folder, setFolder] = useState("");
+  const [fmt, setFmt] = useState<"wav" | "mp3">("wav");
+  const [project, setProject] = useState<number | "">("");
+  const [error, setError] = useState("");
+  const [info, setInfo] = useState("");
+  useEffect(() => { piperApi.status().then((s) => setVoices(s.voices.filter((v) => v.selectable))).catch((e) => setError(msg(e))); }, []);
+  const v = voices?.find((x) => x.key === key) ?? voices?.[0] ?? null;
+  useEffect(() => {
+    if (!g || !["queued", "generating"].includes(g.status)) return;
+    const t = window.setTimeout(() => voiceApi.generation(g.id).then(setG).catch(() => undefined), 1500);
+    return () => window.clearTimeout(t);
+  }, [g]);
+  async function go() {
+    if (!v) return;
+    setError(""); setInfo("");
+    const settings: Record<string, unknown> = { piper_voice: v.key, speed, volume };
+    if (variation !== null) settings.noise_scale = variation;
+    if (rhythm !== null) settings.noise_w_scale = rhythm;
+    if (speaker) settings.speaker = speaker;
+    try { setG(await voiceApi.generate({ engine_id: "piper", text, language: v.language_family, title, settings })); } catch (e) { setError(msg(e)); }
+  }
+  const perf = (g?.checks as { performance?: { real_time_factor?: number | null; wall_s?: number; peak_ram_mb?: number | null } } | undefined)?.performance;
+  if (voices === null) return <LoaderCircle className="cf-spinner" size={16} />;
+  return (
+    <div className="cf-vs-tts" data-testid="piper-tts">
+      {voices.length === 0 && <div className="cf-vs-info">No validated Piper voice yet. Install the Piper runtime and a voice in Settings → Piper text-to-speech.</div>}
+      <div className="cf-vs-row">
+        <label>Piper voice<select aria-label="Piper voice" value={v?.key ?? ""} onChange={(e) => { setKey(e.target.value); setSpeaker(""); }}>
+          {voices.map((x) => <option key={x.key} value={x.key}>{x.name} · {x.language_name} ({x.country}) · {x.quality}</option>)}</select></label>
+        {v && <span className="cf-vs-badge supported">{v.language_name} · {v.language_code}</span>}
+        {v && v.speakers > 1 && <label>Speaker<select aria-label="Piper speaker" value={speaker} onChange={(e) => setSpeaker(e.target.value)}>
+          <option value="">Default</option>{Object.keys(v.speaker_id_map ?? {}).map((s) => <option key={s} value={s}>{s}</option>)}</select></label>}
+        <label className="grow">Title<input value={title} maxLength={200} onChange={(e) => setTitle(e.target.value)} /></label>
+      </div>
+      {v && <small className="cf-vs-help">Licence: {v.licence?.id ?? "not recognised - read the model card"}{v.licence?.commercial_use === false ? " · not for commercial use" : ""}. Write the text in the voice's language ({v.language_name}).</small>}
+      <textarea className="cf-vs-script-input" rows={8} value={text} maxLength={20000} onChange={(e) => setText(e.target.value)}
+        placeholder="Type or paste the text. Long text is split at sentence ends and stitched in order." aria-label="Piper script" />
+      <details><summary>Speech controls (Piper)</summary>
+        <div className="cf-vs-row">
+          <label>Speed {speed.toFixed(2)}×<input type="range" min={0.5} max={2} step={0.05} value={speed} onChange={(e) => setSpeed(Number(e.target.value))} aria-label="Speed" /></label>
+          <label>Variation {(variation ?? v?.defaults?.noise_scale ?? 0.667).toFixed(2)}<input type="range" min={0} max={1.5} step={0.01} value={variation ?? v?.defaults?.noise_scale ?? 0.667} onChange={(e) => setVariation(Number(e.target.value))} aria-label="Variation (noise scale)" /></label>
+          <label>Rhythm variation {(rhythm ?? v?.defaults?.noise_w_scale ?? 0.8).toFixed(2)}<input type="range" min={0} max={1.5} step={0.01} value={rhythm ?? v?.defaults?.noise_w_scale ?? 0.8} onChange={(e) => setRhythm(Number(e.target.value))} aria-label="Rhythm variation (noise width)" /></label>
+          <label>Volume {volume.toFixed(2)}×<input type="range" min={0.1} max={2} step={0.05} value={volume} onChange={(e) => setVolume(Number(e.target.value))} aria-label="Volume" /></label>
+        </div>
+        <small className="cf-vs-help">These are the voice model's own controls. Defaults come from the voice's configuration. Pitch and emotion are not available in Piper.</small>
+      </details>
+      <div className="cf-vs-row">
+        <button className="cf-stage-btn primary" disabled={!v || !text.trim() || (!!g && ["queued", "generating"].includes(g.status))} onClick={go}><Play size={12} /> Generate with Piper</button>
+        {g && ["queued", "generating"].includes(g.status) && <button className="cf-stage-btn" onClick={() => voiceApi.cancel(g.id).then(setG)}><Square size={12} /> Cancel</button>}
+        {g && ["failed", "cancelled"].includes(g.status) && <button className="cf-stage-btn" onClick={() => voiceApi.retry(g.id).then(setG).catch((e) => setError(msg(e)))}><RefreshCw size={12} /> Retry</button>}
+      </div>
+      <Notice error={error} info={info} />
+      {g && (
+        <div className="cf-vs-card" data-testid="piper-result">
+          <h4>{g.title} <small>{g.status} · {g.progress.done}/{g.progress.total} segments · Piper {g.settings && String((g.settings as Record<string, unknown>).piper_voice ?? "")}</small></h4>
+          {(g.status === "queued" || g.status === "generating") && <progress max={g.progress.total} value={g.progress.done} aria-label="Generation progress" />}
+          {g.error && <div className="cf-vs-error">{g.error}</div>}
+          {g.has_audio && <audio controls src={`${voiceApi.audioUrl(g.id)}?t=${g.checks.take ?? 0}`} />}
+          {g.has_audio && <small>{secs(g.duration_s)}{perf ? ` · generated in ${perf.wall_s ?? "?"} s on the CPU (real-time factor ${perf.real_time_factor ?? "?"}${perf.peak_ram_mb ? `, peak RAM ${perf.peak_ram_mb} MB` : ""})` : ""}{g.checks.flags?.length ? ` · check: ${g.checks.flags.join("; ")}` : ""}</small>}
+          {g.segments.map((s) => <SegmentRow key={s.i} g={g} s={s} onChanged={setG} />)}
+          {g.status === "ready" && <div className="cf-vs-row">
+            <input className="grow" value={folder} onChange={(e) => setFolder(e.target.value)} placeholder="Export folder, e.g. G:\Exports" />
+            <select value={fmt} onChange={(e) => setFmt(e.target.value as "wav" | "mp3")}><option value="wav">WAV</option><option value="mp3">MP3</option></select>
+            <button className="cf-stage-btn" disabled={!folder} onClick={() => voiceApi.exportAudio(g.id, { folder, format: fmt }).then((r) => setInfo(`Saved ${r.path}`)).catch((e) => setError(msg(e)))}><Download size={12} /> Export</button>
+            <select value={project} onChange={(e) => setProject(Number(e.target.value) || "")}><option value="">Project…</option>
+              {projects.filter((x) => !x.archived_at).map((x) => <option key={x.id} value={x.id}>{x.title}</option>)}</select>
+            <button className="cf-stage-btn" disabled={!project} onClick={() => voiceApi.saveToProject(g.id, Number(project)).then(() => setInfo("Saved to the project's audio (Audio Studio, Editing Studio).")).catch((e) => setError(msg(e)))}><Save size={12} /> Save to project</button>
+          </div>}
+        </div>)}
     </div>
   );
 }

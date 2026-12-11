@@ -315,7 +315,7 @@ def audit_log(profile_id: int | None = None, limit: int = Query(100, ge=1, le=10
 # ----------------------------------------------------------------- generation
 
 class GenerateIn(BaseModel):
-    profile_id: int
+    profile_id: int | None = None          # required for Voice Studio profiles; not used with engine_id "piper"
     text: str = Field(min_length=1, max_length=segment.MAX_TEXT)
     language: str = Field(max_length=16)
     title: str = Field(default="", max_length=200)
