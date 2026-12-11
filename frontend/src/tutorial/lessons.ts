@@ -1,7 +1,7 @@
 // Lesson registry for the integrated Help & Tutorial.
 //
 // The lessons themselves are data (content.json) so they can be edited without touching the UI, and the same file
-// generates docs/user-guide/MODULES.md (scripts/release/export_tutorial_docs.py). Nothing here talks to the backend:
+// generates docs/tutorial/ and docs/diagrams/ (scripts/release/export_tutorial_docs.py). Nothing here talks to the backend:
 // the tutorial works offline and never changes project data.
 import raw from "./content.json";
 
@@ -14,10 +14,25 @@ export type TutorialStep = {
   target?: string;
   /** What the user should see once the step is done. */
   check?: string;
+  /** Mermaid diagram (key in content.diagrams) shown below the text. */
+  diagram?: string;
+  /** Chart of measured data (key in content.charts). */
+  chart?: string;
+  /** Buttons that switch the main screen to a module (App page ids). */
+  links?: { page: string; label: string }[];
+  /** Related lessons (ids) to read next. */
+  see?: string[];
+  /** Show the live table of the eight installed workflows. */
+  workflowTable?: boolean;
+  /** Show the clickable lifecycle list. */
+  lifecycleList?: boolean;
 };
+
+export type LessonGroup = "start" | "path" | "pane" | "system" | "trouble";
 
 export type TutorialLesson = {
   id: string;
+  group: LessonGroup;
   /** Sidebar page this lesson teaches (App's Page id), or null for overview lessons. */
   nav: string | null;
   number: number;
@@ -25,8 +40,19 @@ export type TutorialLesson = {
   minutes: number;
   purpose: string;
   steps: TutorialStep[];
-  showWorkflowTable?: boolean;
-  showLifecycle?: boolean;
+};
+
+export type TutorialDiagram = { title: string; caption: string; source: string };
+
+export type TutorialChart = {
+  title: string;
+  type: "bar" | "line";
+  unit: string;
+  conditions: string;
+  source: string;
+  categories: string[];
+  series: { name: string; values: number[] }[];
+  max?: number;
 };
 
 export type WorkflowGuidance = { choose: string; special: string; output: string };
@@ -36,6 +62,8 @@ export type FaqEntry = { q: string; lesson: string; step: number; keywords: stri
 export type TutorialContent = {
   schema: number;
   title: string;
+  app_version: string;
+  groups: { id: LessonGroup; title: string; description: string }[];
   example: {
     project: string;
     workflow: string;
@@ -48,6 +76,8 @@ export type TutorialContent = {
   modules: TutorialLesson[];
   workflow_guidance: Record<string, WorkflowGuidance>;
   faq: FaqEntry[];
+  diagrams: Record<string, TutorialDiagram>;
+  charts: Record<string, TutorialChart>;
 };
 
 export const TUTORIAL = raw as TutorialContent;
@@ -58,8 +88,13 @@ export function findLesson(id: string | null | undefined): TutorialLesson | unde
   return LESSONS.find((l) => l.id === id);
 }
 
+/** The left-pane reference lesson of a page (falls back to any lesson about that page). */
 export function lessonForPage(page: string): TutorialLesson | undefined {
-  return LESSONS.find((l) => l.nav === page);
+  return LESSONS.find((l) => l.nav === page && l.group === "pane") ?? LESSONS.find((l) => l.nav === page);
+}
+
+export function lessonsInGroup(group: LessonGroup): TutorialLesson[] {
+  return LESSONS.filter((l) => l.group === group);
 }
 
 /** Sidebar labels, exactly as the navigation shows them. */
@@ -77,6 +112,7 @@ export const NAV_LABELS: Record<string, string> = {
   editing: "Editing Studio",
   assets: "Asset Library",
   production: "Production",
+  lfi: "LFI workspace",
   settings: "Settings",
 };
 

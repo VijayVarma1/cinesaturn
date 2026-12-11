@@ -1,0 +1,31 @@
+%% System architecture — Components of the desktop application and the local runtimes it calls. All connections are on this computer.
+%% Generated from frontend/src/tutorial/content.json by scripts/release/export_tutorial_docs.py. Do not edit by hand.
+flowchart LR
+    subgraph Desktop["Desktop application (Windows)"]
+        UI["React 19 UI<br/>Tauri 2 window (WebView2)"]
+        SH["Tauri shell (Rust)<br/>starts / stops the service"]
+    end
+    subgraph Service["cineforge-backend · FastAPI on 127.0.0.1:38100-38149"]
+        API["HTTP API · app/api"]
+        WF["Workflow registry + stages<br/>app/workflows"]
+        ENG["Shared engines<br/>director · screenplay · storyboard<br/>images · video · audio · voice · editing"]
+        REG["Image-model registry<br/>app/images/model_registry.py"]
+        GPU["GPU coordinator<br/>app/ai/gpu.py + GPU_LOCK"]
+        DB[("SQLite<br/>database/cineforge.db")]
+        FS[("Storage root<br/>data · backups · config")]
+    end
+    subgraph RT["Local runtimes (installed separately)"]
+        OL["Ollama :11434"]
+        CU["ComfyUI :8188"]
+        VW["Voice worker (Maya 2 Native)<br/>127.0.0.1:random"]
+        FF["FFmpeg / ffprobe"]
+    end
+    SH -- "spawn · stdin shutdown" --> Service
+    UI -- "HTTP on loopback" --> API
+    API --> WF --> ENG
+    API --> ENG
+    ENG --> REG
+    ENG --> GPU
+    GPU --> OL & CU & VW
+    ENG --> FF
+    ENG --> DB & FS

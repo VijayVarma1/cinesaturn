@@ -1,0 +1,15 @@
+%% GPU orchestration and runtime handover — One GPU owner at a time. Every handover releases the previous owner and measures that the memory came back.
+%% Generated from frontend/src/tutorial/content.json by scripts/release/export_tutorial_docs.py. Do not edit by hand.
+flowchart TD
+    JOB[GPU job requested<br/>text · image · voice] --> LOCK[GPU_LOCK: one job at a time<br/>others wait in order]
+    LOCK --> REC{State recovery_required?}
+    REC -- yes --> ERR[Refused: Settings → GPU → Recover GPU]
+    REC -- no --> OWN{Current owner}
+    OWN -- voice --> RV[stop the voice worker]
+    OWN -- text --> RT[unload Ollama models]
+    OWN -- image --> RI[ComfyUI /free]
+    RV & RT & RI --> MEAS{VRAM released?<br/>nvidia-smi + runtime reports}
+    OWN -- same engine / idle --> SET
+    MEAS -- yes --> SET[New owner recorded in gpu_state]
+    MEAS -- no --> RR[recovery_required]
+    SET --> RUN[Run the job]

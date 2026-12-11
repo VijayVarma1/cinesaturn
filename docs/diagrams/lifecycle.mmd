@@ -1,0 +1,16 @@
+%% The complete production lifecycle — The stages of a standard workflow (11 stages). Shields mark the Pipeline approval gates; the studios add their own approvals of the work itself. Video generation is the only optional stage.
+%% Generated from frontend/src/tutorial/content.json by scripts/release/export_tutorial_docs.py. Do not edit by hand.
+flowchart TD
+    WL[Workflow Library<br/>choose a workflow] --> P[Create project]
+    P --> B["1 Creative brief 🛡"]
+    B --> D["2 Story development 🛡<br/>(Key messaging / Learning design)<br/>AI Director: concept + production plan"]
+    D --> S["3 Screenplay 🛡"]
+    S --> C["4 Characters & locations<br/>identities locked"]
+    C --> SB["5 Storyboard & shot plan 🛡"]
+    SB --> I["6 Image generation<br/>one approved frame per shot"]
+    I --> V["7 Video generation<br/>(optional)"]
+    V --> A["8 Audio production<br/>approved takes + mix"]
+    A --> E["9 Editing & assembly<br/>approved timeline"]
+    E --> Q["10 Quality review 🛡"]
+    Q --> X["11 Render & export<br/>final film approved"]
+    X --> DONE([Project Completed])

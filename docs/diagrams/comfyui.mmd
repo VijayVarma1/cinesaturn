@@ -1,0 +1,23 @@
+%% ComfyUI startup and shutdown — CineForge reuses a ComfyUI that is already running (and leaves it running); it only stops a ComfyUI it started itself.
+%% Generated from frontend/src/tutorial/content.json by scripts/release/export_tutorial_docs.py. Do not edit by hand.
+sequenceDiagram
+    participant App as CineForge backend
+    participant C as ComfyUI 127.0.0.1:8188
+    App->>App: start-up (lifespan) → autostart() in background
+    App->>C: GET /system_stats
+    alt already answering
+        C-->>App: online → reuse, marked external
+    else not running and auto-start on
+        App->>C: launch main.py --listen 127.0.0.1 (own Python, Windows Job Object)
+        loop until online or time-out (default 240 s)
+            App->>C: GET /system_stats
+        end
+    end
+    Note over App,C: Starting · Online · Offline · Failed shown in Image Studio and Settings
+    App->>C: image job: gpu.acquire("image") → ensure_ready()
+    App->>App: shutdown
+    alt started by CineForge
+        App->>C: interrupt, /free, terminate the job object
+    else external
+        App-->>C: left running
+    end

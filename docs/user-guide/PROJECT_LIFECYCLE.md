@@ -57,4 +57,4 @@ Industrial Safety LFI has discrepancy review, evidence verification, learning na
 
 All eight workflows use these modules in this order. What changes is the brief, the AI's rules (for example
 documentaries may only use facts from the listed sources), the stages and gates, and defaults such as burned subtitles
-for training films or vertical 9:16 for marketing. See lesson 2 in [MODULES.md](MODULES.md#lesson-2).
+for training films or vertical 9:16 for marketing. See Module 3 (Creative Brief) in the [tutorial](../tutorial/02-path.md).

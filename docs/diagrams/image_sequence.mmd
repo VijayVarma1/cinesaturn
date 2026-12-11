@@ -1,0 +1,23 @@
+%% Generating one shot image (sequence) — What happens between clicking Generate and approving the image.
+%% Generated from frontend/src/tutorial/content.json by scripts/release/export_tutorial_docs.py. Do not edit by hand.
+sequenceDiagram
+    actor U as Person
+    participant FE as Image Studio
+    participant BE as app/images/service.py
+    participant MR as model_registry
+    participant G as GPU coordinator
+    participant C as ComfyUI provider
+    U->>FE: choose the shot's model and quality, Generate this shot
+    FE->>BE: PUT shots/{shot}/settings · POST images/generate
+    BE->>MR: generation_config(model) — Ready?
+    MR-->>BE: model record + validated settings
+    BE->>BE: resolve approved identity references, queue job
+    BE->>G: acquire("image") under GPU_LOCK
+    G->>C: release other owner, ComfyUI online
+    C->>C: different checkpoint or references? → /free and wait
+    C->>C: build graph (checkpoint, prompts, IPAdapter references) and run
+    C-->>BE: image + workflow + cache_reset record
+    BE->>BE: technical check, save version (model, settings, seed, SHA-256)
+    FE-->>U: version with state, checks and details
+    U->>FE: Approve (acknowledge warnings if asked)
+    FE->>BE: POST assets/{id}/approve → approval bound to SHA-256

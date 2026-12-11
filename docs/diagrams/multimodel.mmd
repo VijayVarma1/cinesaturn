@@ -1,0 +1,15 @@
+%% Multi-model image generation — Each shot uses its own saved model and quality profile, or the studio default. Every model brings its own validated settings; every image records exactly which model made it.
+%% Generated from frontend/src/tutorial/content.json by scripts/release/export_tutorial_docs.py. Do not edit by hand.
+flowchart TD
+    SHOT[Storyboard shot] --> SEL{Shot's own model?}
+    SEL -- yes --> M1[Saved model + quality profile]
+    SEL -- no --> M2[Studio default model<br/>Juggernaut XL unless changed]
+    M1 & M2 --> GATE{Model Ready?<br/>validated on the GPU}
+    GATE -- no --> STOP[Refused with the reason]
+    GATE -- yes --> CFG[Model's own settings<br/>sampler · steps · CFG<br/>+ quality profile]
+    CFG --> RES{Different checkpoint or<br/>reference set than last image?}
+    RES -- yes --> FREE[ComfyUI cache reset /free<br/>previous model unloaded]
+    RES -- no --> GEN
+    FREE --> GEN[ComfyUI generates<br/>with reference images]
+    GEN --> TECH[Technical check]
+    TECH --> REC[New version saved<br/>model · settings · workflow · seed · SHA-256]

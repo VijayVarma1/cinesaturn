@@ -1,0 +1,21 @@
+%% Application startup and shutdown — The desktop shell owns the backend process; the backend owns only the ComfyUI it started.
+%% Generated from frontend/src/tutorial/content.json by scripts/release/export_tutorial_docs.py. Do not edit by hand.
+sequenceDiagram
+    actor U as User
+    participant T as Tauri shell
+    participant B as cineforge-backend
+    participant DB as SQLite
+    participant C as ComfyUI
+    U->>T: start CineForge AI Studio
+    T->>B: serve --watch-stdin --parent-pid
+    B->>B: resolve storage root, instance lock, bind 127.0.0.1:38100-38149
+    B->>DB: safe migrations (verified backup first), recover interrupted jobs
+    B->>B: reconcile GPU owner, refresh project statuses
+    B->>C: autostart(): reuse if answering, else launch (background)
+    B->>B: image-model scan + folder watcher (background)
+    B-->>T: CINEFORGE_READY {url}
+    T->>T: main window (window.__CINEFORGE_API__)
+    U->>T: close window
+    T->>B: stdin "shutdown" (15 s, then kill)
+    B->>B: stop voice worker
+    B->>C: stop only if CineForge started it

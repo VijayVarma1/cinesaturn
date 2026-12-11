@@ -5,7 +5,7 @@ top right of every screen, next to the search icon. This folder is the written v
 
 | Document | What it covers |
 |---|---|
-| [MODULES.md](MODULES.md) | Every lesson of the in-app tutorial, module by module, with the example project. Generated from the tutorial itself, so the two always match. |
+| [../tutorial/README.md](../tutorial/README.md) | Every lesson of the in-app tutorial — learning path Modules 1–14, every screen in the left pane, Settings and system, troubleshooting — with its diagrams ([../diagrams/](../diagrams/README.md)). Generated from the tutorial itself, so the two always match. |
 | [PROJECT_LIFECYCLE.md](PROJECT_LIFECYCLE.md) | How the modules connect, from choosing a workflow to exporting the finished film; dependencies and approval gates. |
 | [TROUBLESHOOTING.md](TROUBLESHOOTING.md) | "Why is this unavailable?" — what each studio needs before it can work, and what to do. |
 
@@ -17,7 +17,7 @@ Shorter reference material: [../release/USER_GUIDE.md](../release/USER_GUIDE.md)
 
 | You want to… | Use |
 |---|---|
-| Learn CineForge from scratch | **Start from the beginning** — 16 short lessons, about 2½ hours in total, each with an estimated time |
+| Learn CineForge from scratch | **Start from the beginning** — 49 lessons in five groups (Getting started; Learning path, Modules 1–14; every screen in the left pane; Settings and system; Troubleshooting), about 2½ hours in total, each with an estimated time |
 | Pick up where you stopped | **Continue: …** — the guided position is saved on this computer and survives restarts |
 | Look something up | **Search** (for example "How do I render a film?") or the **Quick reference** questions |
 | Read about one module | **Modules** — reading from here does not move your saved position |

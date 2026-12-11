@@ -1,222 +1,288 @@
 # CineForge AI Studio
 
-**Version 1.0.0** · Windows desktop application · local-first AI film studio
+**Version 1.0.0** · Windows desktop application · local-first AI filmmaking and video-production studio
 
-CineForge AI Studio turns an idea, a brief or a source document into a finished film on your own computer. Local AI
-models draft the concept, screenplay, storyboard, images, motion, speech and edit; a person reviews and approves
-every creative step. Nothing is sent to a cloud service.
+CineForge AI Studio takes a film from an idea, a brief or a source document to a finished, rendered and approved
+film, on your own Windows PC. Local AI models draft the concept, screenplay, storyboard, images, motion and speech;
+a person reviews and approves every creative step. Nothing is sent to a cloud service.
 
-- [Documentation index](docs/INDEX.md) · [Architecture](docs/ARCHITECTURE.md) · [Release notes](docs/release/RELEASE_NOTES.md)
+[Documentation index](docs/INDEX.md) · [Architecture](docs/ARCHITECTURE.md) · [Tutorial](docs/tutorial/README.md) ·
+[Installation](docs/release/INSTALLATION_AND_DEPLOYMENT.md) · [Troubleshooting](docs/release/TROUBLESHOOTING.md) ·
+[Image models](docs/release/MULTI_MODEL_IMAGE_GENERATION.md) · [Release notes](docs/release/RELEASE_NOTES.md)
 
 ---
 
-## 1. Product introduction
-CineForge is a studio, not a single generator. One shared set of engines (AI Director, screenplay, storyboard, image,
-video, voice, audio, editing, rendering, quality checks) serves eight production workflows. Each workflow is a
-configuration of stages with approval gates. Every generated item is stored with its fingerprint and provenance, and
-only approved material reaches the final film.
+## 1. What CineForge is
 
-## 2. Product vision
-Professional-quality explainer, training, marketing and story films made by one person or a small team, on one
-workstation, with the people in charge of every decision and the material never leaving the building.
+CineForge is a **studio**, not a single generator. One shared set of production engines — AI Director, screenplay,
+storyboard, image, video, voice, audio, editing, rendering and quality checks — serves eight production workflows.
 
-## 3. Main capabilities
+- **End to end.** Brief → concept → production plan → screenplay → storyboard → images → (video) → speech and music
+  → edit → render → quality review → approved film → export.
+- **Workflow-driven, not prompt-driven.** You do not write image prompts. A workflow decides what the brief asks
+  for, which rules the AI must follow (for example "documentaries may only use facts from the listed sources") and
+  where a person must sign off. Each stage works from the approved output of the stage before it.
+- **AI assists, people decide.** Everything generated is a candidate. Images, clips, takes, mixes, timelines and the
+  final film are approved one by one; the project's stages are approved in its Pipeline. Automatic checks are
+  evidence for the reviewer and never approve anything.
+- **Traceable.** Every generated item keeps its exact specification, model, settings and SHA-256 fingerprint; edits
+  create new versions; the final-film approval records the exact file.
+- **Local-first.** The interface talks to a service on `127.0.0.1`, which calls local runtimes (Ollama, ComfyUI, the
+  Voice Studio worker, FFmpeg). No accounts, no telemetry, no update checks, no uploads.
+
+```mermaid
+flowchart LR
+    Idea[Idea · brief · source document] --> CF[CineForge AI Studio<br/>workflow · stages · approvals]
+    CF --> Film[Approved film<br/>MP4 + project package]
+    CF <--> RT[Local AI on this PC<br/>Ollama · ComfyUI · Voice worker · FFmpeg]
+    You((You)) -- review and approve --> CF
+```
+
+## 2. The eight workflows
+
+All eight use the same studios. Seven share 11 stages; Industrial Safety LFI has 15. Stage names in brackets replace
+"Story development" in that workflow. 🛡 = approval gate in the Pipeline.
+
+| Workflow | Intended use | Typical inputs (brief) | Specialised behaviour | Output |
+|---|---|---|---|---|
+| **AI Filmmaking** | Original films and short films | story concept, genre, audience, duration, visual style, aspect ratio | small cast; no real people or existing franchises | a finished short film |
+| **Industrial Safety LFI** | Learning From Incidents films | the incident investigation report (required) + incident details, anonymisation | report ingestion → incident extraction → discrepancy review 🛡 → evidence verification 🛡 before any creative work; learning narrative 🛡 from verified facts; factual review 🛡; no Characters & locations stage; no blame of individuals | an evidence-traceable safety learning film |
+| **Product Explainer** | A product's features and benefits | product name and information, features, benefits, audience, call to action; **product images required** | [Key messaging]; only features and claims in the brief | a short explainer in the brand's identity |
+| **Corporate Films** | Company overviews, leadership, culture, change, recruitment | organisation, purpose, approved key messages, tone, brand guidelines, sign-off | [Key messaging]; only approved messages and facts; no real executives depicted; subtitles required | an internal or external company film |
+| **Education & Training** | Instruction with learning objectives | topic, objectives, learners, prior knowledge, approved sources, knowledge checks | [Learning design]; plain language; recaps and knowledge checks; subtitles burned in | a training film |
+| **Documentaries** | Factual films from sources | subject, sources and the facts each supports, central question | only source-supported facts; no invented quotes; AI imagery labelled as illustration; subtitles required | a sourced factual film |
+| **Marketing & Promotional** | Campaign and social films | offer, goal, single key message, approved claims, call to action, disclaimers, channels | [Key messaging]; mandatory disclaimers on screen; vertical 9:16 and burned subtitles by default | a short campaign film |
+| **Creative Storytelling** | Narrated original stories (fables, fairy tales, myths retold) | story idea, form, audience, themes, visual style, duration | original or public-domain stories; at most three main characters; narrator-led | a narrated story film |
+
+Standard stages: Creative brief 🛡 → Story development 🛡 → Screenplay 🛡 → Characters & locations → Storyboard & shot
+plan 🛡 → Image generation → Video generation *(optional)* → Audio production → Editing & assembly → Quality review 🛡 →
+Render & export. Workflow definitions: `backend/app/workflows/definitions/*.json`.
+
+## 3. The production lifecycle
+
+```mermaid
+flowchart TD
+    WL[Workflow Library] --> P[Project creation] --> B[Creative brief 🛡]
+    B --> AD[AI Director: concepts → approve one exact version]
+    AD --> PL[Production plan → Story development 🛡]
+    PL --> S[Screenplay 🛡]
+    S --> VI[Visual identities locked<br/>reference images]
+    VI --> SB[Storyboard & shot plan 🛡]
+    SB --> IMG[Image generation<br/>one approved frame per shot]
+    IMG --> VID[Video generation · optional]
+    VID --> AU[Voice and audio<br/>approved takes]
+    AU --> ED[Editing: approved timeline]
+    ED --> MIX[Approved mix]
+    MIX --> R[Final render]
+    R --> QA[Production QA]
+    QA --> FR[Contact-sheet + full-film review]
+    FR --> FA[Final-film approval<br/>exact render file]
+    FA --> X[Render & export · project Completed]
+    X --> AR[Export package · backup · archive]
+```
+
+Only these gates exist. A stage can start when the stages before it are done; reopening a stage marks later started
+stages "needs revision". The project label is "Completed" when every stage is done and returns to "In production" if
+a stage is reopened. Details: [tutorial](docs/tutorial/README.md), [architecture §4](docs/ARCHITECTURE.md#4-workflow-architecture).
+
+## 4. Major features
+
 | Area | What it does |
 |---|---|
-| Projects and workflows | Eight workflows, stage pipeline with approval gates, versions of every creative document |
-| AI Director | Concept options and a production plan from a creative brief |
-| Screenplay | Scene-by-scene screenplay with revision notes and versions |
-| Storyboard and shot planning | Shots with camera, lens, movement and duration; canonical characters, locations and props |
-| Image generation | Storyboard frames (SDXL) with character and location reference conditioning; text cards |
-| Video generation | Movement clips and lip-synced dialogue clips from approved frames (Wan 2.2) |
-| Voice Studio | Speech in the voice of an authorised speaker; consent recorded before any cloning |
-| Audio Studio | Narration and dialogue takes, music and effects with licence basis, mixdown |
-| Editing Studio | Versioned timelines built from approved assets only |
-| Final film | H.264/H.265 render, subtitles, cards, automatic QA, contact sheet, human approval |
-| Documents and search | PDF/DOCX ingestion, keyword + meaning search with page citations |
-| Production | Project export, studio backup and verified restore, diagnostics, storage clean-up |
-| Help & Tutorial | Built-in interactive tutorial (header *Tutorial* button): guided lessons for all 14 modules with one example film, lifecycle view, search, highlights on the real controls, progress saved locally. Written form: [docs/user-guide/](docs/user-guide/README.md) |
+| Workflow Library | The eight workflows with their stages, gates and required inputs; *Start project* |
+| Project management | My Projects; per-project Pipeline, Creative brief (versioned) and Documents; Production overview, export package, duplicate setup, archive/restore |
+| Creative Brief | Workflow-specific questions; every save a version |
+| AI Director | Concepts (three by default) from the approved brief; full editing, *Improve with AI* (a proposal you accept or reject), regenerate one concept, duplicate, compare and restore versions; approve one exact version |
+| Production planning | A stage-by-stage plan written from the approved concept version; a plan made from another version cannot be approved |
+| Screenplay | One scene per request; revise with notes or edit; every change a version; Fountain export |
+| Storyboard and shot planning | Shots per scene (type, lens, movement, duration, characters, location, text on screen); image specs pinned per storyboard |
+| Character and location consistency | Visual identities (characters, locations, props) with reference images, locked before shots are drawn; every character needs an approved reference portrait |
+| Image Studio | One frame per shot; **per-shot model and quality profile**; versions with technical and reference checks; compare; failure-aware regeneration; text cards |
+| Multi-model image generation | Model registry with automatic discovery and GPU validation; Juggernaut XL, RealVisXL V5.0 and other validated SDXL checkpoints |
+| Video Studio | Movement clips and lip-synced dialogue from approved frames (Wan 2.2); automatic clip review; optional |
+| Voice Studio | Speech in an authorised speaker's voice, consent first |
+| Audio Studio | Speakers' voices, speech takes, licensed music and effects, the mix |
+| Editing Studio | Versioned timelines from approved assets; preview; Final film panel |
+| Final Film | Render (H.264/H.265), Production QA, contact sheet, full-film review, exact-file approval |
+| Production QA | Black frames, freezes, silence, loudness, duration, frame rate, text fit; critical problems block approval |
+| Asset Library | Every image, clip and audio file with provenance and integrity check |
+| Backup and restore | Verified studio backups (SHA-256 per file); verified restore; automatic backup before database upgrades |
+| Settings | Engines, GPU, operating mode, image engine and **image models**, renderer, storage, network and privacy, backups, clean-up, diagnostics |
+| Help & Tutorial | Built-in, offline, 49 lessons in five groups with diagrams and measured charts ([written form](docs/tutorial/README.md)) |
 
-## 4. The eight workflows
-| Workflow | Typical use |
-|---|---|
-| AI Filmmaking | Short films and narrative pieces |
-| Corporate Films | Internal communication, announcements |
-| Product Explainer | How a product works and why it matters |
-| Marketing & Promotional | Campaign and social videos |
-| Education & Training | Learning modules with a learning design stage |
-| Documentaries | Non-fiction built from sources |
-| Creative Storytelling | Open-ended stories, animation-style pieces |
-| Industrial Safety LFI | Learning-from-incident films built from an investigation report, with evidence verification and factual review |
+## 5. Multi-model image generation
 
-Standard workflows have 11 stages (brief → story development → screenplay → characters & locations → storyboard →
-images → video → audio → editing → quality review → export). Industrial Safety LFI has 15 stages and adds report
-ingestion, incident extraction, discrepancy review, evidence verification and factual review.
+| Model | Role | Settings | Measured on RTX 3060 (1344×768, with references) |
+|---|---|---|---|
+| **Juggernaut XL** (Ragnarok) | default | dpmpp_2m karras, 30 steps, CFG 4.5 (unchanged) | 33.7–43.1 s per image |
+| **RealVisXL V5.0** (fp16) | alternative | calibrated: dpmpp_sde karras, 30 steps, CFG 5 | 59.4–71.4 s per image |
+| **SDXL 1.0 Base** | discovered on this studio PC (used to prove discovery) | generic SDXL settings, labelled *not calibrated* | 30.4 s (one live image) |
 
-## 5. Shared AI engines
-All workflows use the same engines and the same local runtimes:
+- **Per shot.** Every storyboard shot has its own model and quality profile (Standard, GPU Production, High Quality),
+  saved with the shot. "Default" follows the studio default (Juggernaut XL unless changed in Settings); changing the
+  default never changes shots that have their own choice or existing images.
+- **Model-specific configuration.** Each model brings its own validated sampler, steps and CFG
+  (`config/image_models.json`); Juggernaut XL keeps its settings in `config/ai_providers.json`.
+- **Regeneration with model switching.** *Regenerate* asks what is wrong and lets you keep the model or switch to
+  another Ready model. The new model's own settings are used (the previous model's are not transferred, and the version
+  says so); references and weights are carried over; a new seed is used. Every regeneration is a new version.
+- **Version history and comparison.** All versions stay; each records its model, settings, seed and file hash.
+  *Compare* shows two versions side by side with model, seed, size, quality, time and checks.
+- **Automatic discovery — not downloading.** CineForge scans ComfyUI's checkpoint folders (`models/checkpoints` and
+  every `checkpoints` entry in `extra_model_paths.yaml`) at start-up, every 60 s for changes, when Image Studio or
+  Settings opens and on *Refresh models*. It reads only the safetensors header. It never downloads or deletes models.
+- **Validation before use.** A discovered model is *Available* until *Validate* runs a real test image (plain and with
+  a reference) on the GPU and checks its SHA-256 against a published checksum when one is known; only then is it
+  *Ready* and selectable. Statuses: Ready, Available – not validated yet, Validating, Missing dependencies, Unsupported
+  architecture, Incompatible configuration, Failed to load, Temporarily unavailable, File not found.
+- **Limits.** Only SDXL checkpoints with built-in VAE and text encoders are supported (the reference workflow is SDXL
+  IPAdapter Plus). SD 1.x, SD 3, FLUX and UNet-only files are listed but not selectable.
 
-| Task | Default local model | Runtime |
+Measurements and licences: [MULTI_MODEL_IMAGE_GENERATION.md](docs/release/MULTI_MODEL_IMAGE_GENERATION.md).
+
+## 6. Image quality and approval
+
+| Layer | What it is | Effect |
 |---|---|---|
-| Director, screenplay, storyboard, LFI extraction, re-ranking | Qwen3 14B | Ollama |
-| Image and document understanding, clip review | Qwen2.5-VL 7B | Ollama |
-| Document search (meaning) | nomic-embed-text (optional) | Ollama |
-| Storyboard frames | Juggernaut XL (SDXL) + IP-Adapter Plus / Plus-Face | ComfyUI |
-| Movement clips | Wan 2.2 TI2V 5B | ComfyUI |
-| Lip-synced dialogue | Wan 2.2 S2V 14B fp8 + lightx2v LoRA | ComfyUI |
-| Speech in an authorised voice | Maya 2 Native | Voice Studio runtime |
-| Basic narration | Windows SAPI; Piper (optional) | local process |
-| Rendering and QA | FFmpeg (libx264 on the CPU by default) | local process |
+| Technical integrity | Measured from the file: decodes, not blank, not fragmented colour noise | *failed* blocks approval; *warning* needs "I looked at it — approve" |
+| Reference consistency | Local vision model (Qwen2.5-VL) compares the frame with each identity's reference | advisory; failed or unfinished checks must be acknowledged |
+| Human review | You look at the image (enlarge, compare, details) | the only way an image is approved |
+| Approval | One version per shot; records the file's SHA-256 and the reviewer | approving another version returns the earlier one to candidate |
+| Rejection / regeneration | Rejected versions stay in history; regeneration is a new version | never overwrites |
 
-Models and routing are configured in `config/ai_providers.json`; remote providers are refused unless explicitly
-allowed.
+A technically valid image is only a sound picture file: it can still have a wrong face, a sixth finger or the wrong
+mood. The checks catch broken files; the cinematic judgement is yours. Approvals made before these checks existed are
+kept as they were and labelled. Root cause and calibration: [IMAGE_QUALITY_CALIBRATION.md](docs/release/IMAGE_QUALITY_CALIBRATION.md).
 
-## 6. Voice Studio
-Voice profiles for authorised speakers only. Uploading audio is never treated as permission: cloning and generation
-are blocked until the speaker's consent (who, scope, languages, uses) is recorded, and revoking it blocks the voice at
-once. Quick Voice Clone, a Guided Voice Trainer with microphone recording and quality checks, Text-to-Voice for long
-scripts with per-segment regeneration, an Audio Library, WAV/MP3 export, and use of studio voices for project
-speakers in Audio Studio.
+## 7. Video generation
 
-Language status measured by CineForge (no other languages are offered): **English** and **Hindi** supported,
-**Gujarati experimental** until a Gujarati-speaking listener has validated it. Human listening validation of all three
-languages is still pending. See [docs/voice-studio](docs/voice-studio/README.md).
+- **Movement clips**: Wan 2.2 TI2V 5B in ComfyUI animates an approved frame from a motion description; about 4–6 minutes
+  per clip on an RTX 3060.
+- **Lip sync**: Wan 2.2 S2V 14B (fp8) makes the character in an approved frame speak an approved speech take.
+- **Review**: an automatic check of the start, middle and end frames rejects clips with an extra person or a changed
+  face (with the reason); a person can still watch and approve. Every clip is approved by a person.
+- **Limits**: clips are a few seconds long; faces can drift; lip sync is approximate and depends on the frame. Video is
+  optional — shots without an approved clip are rendered as stills with camera motion.
 
-## 7. Image and video generation
-Frames are generated per storyboard shot with the project's visual identities as references, offered as variants,
-and approved one per shot. Approved frames can be animated (movement) or lip-synced to an approved speech take. An
-automatic clip check flags new people or changed faces; it never approves anything. Shots without an approved clip
-are rendered as stills with camera motion.
+## 8. Voice Studio
 
-## 8. Storyboard and shot planning
-The storyboard engine writes shots per scene (framing, lens, camera movement, duration, characters, location, text
-on screen) and maintains canonical visual identities. Prompt assembly is pinned per storyboard so a project keeps
-its look.
+Voice profiles for authorised speakers only. **Consent first**: preparing references and generating are refused until
+the speaker's consent (who, scope, languages, uses) is recorded; uploading a recording is never consent; *Revoke*
+blocks the voice at once; consents, blocks, generations, exports and deletions are audited (without audio or text).
 
-## 9. AI Director and screenplay
-From the approved brief the Director proposes concepts; each concept can be edited in full, improved with AI (the
-revision is a proposal you accept or reject), regenerated on its own, duplicated, compared with any earlier version
-and restored. You approve one exact version, and the stage-by-stage production plan is written from that version. The screenplay engine
-writes one scene per request with structured output, supports revision notes, and keeps every version.
+Tabs: Voice Profiles · Quick Voice Clone (one 3–15 s clip with its transcript) · Guided Voice Trainer (read prompts
+into a microphone) · Text-to-Voice (long scripts in segments, single-segment regeneration) · Audio Library (export
+WAV/MP3, save to a project) · Model & Runtime. Studio voices can be used as speakers in Audio Studio.
 
-## 10. Audio Studio
-Narration and dialogue lines from the screenplay, each with takes from SAPI, Piper or a Voice Studio voice; character
-voices; imported music and effects with their licence basis; mixdown with loudness control. Takes made with a voice
-that has since changed are flagged, never regenerated automatically.
+Languages measured by CineForge: **English** and **Hindi** supported, **Gujarati** experimental; no other language is
+offered. Engine: Maya 2 Native (NVIDIA GPU, about 7.6 GB). Qwen3-TTS is evaluated (English, experimental, manual
+only). The voice runtime is optional and installed separately (~35 GB). See [docs/voice-studio](docs/voice-studio/README.md).
 
-## 11. Editing Studio
-Timelines are generated from approved images, clips and audio, then adjusted (order, durations, transitions, motion).
-Every edit creates a new version. Validation refuses missing, unapproved or changed files.
+## 9. Local AI engines and GPU management
 
-## 12. Final film rendering
-FFmpeg renders previews and the final film (H.264 or H.265, 16:9, 9:16 or 1:1), with cards, labels and soft or
-burned-in subtitles. Automatic QA checks black frames, freezes, silence, loudness, duration, frame rate and text fit;
-a contact sheet shows one frame per second with the moments worth a look marked. A person approves the final film.
-
-## 13. Local-first architecture
-A Tauri desktop window talks to a FastAPI service on `127.0.0.1`, which uses SQLite and a media folder and calls
-local runtimes (Ollama, ComfyUI, the Voice Studio worker, FFmpeg). No telemetry, no accounts, no update checks, no
-uploads. See [ARCHITECTURE.md](docs/ARCHITECTURE.md).
-
-## 14. GPU and CPU operating modes
-| Mode | When | Available |
+| Runtime | Used for | Notes |
 |---|---|---|
-| GPU Production Mode | NVIDIA GPU with ≥ 8000 MiB VRAM (`mode: auto` or `gpu`) | Everything |
-| Standard Mode | No suitable GPU, or `mode: standard` | Everything except image and video generation; text features need Ollama (CPU works, slower). Voice Studio's Maya engine needs an NVIDIA GPU in any mode |
+| Ollama (`127.0.0.1:11434`) | Qwen3 14B (writing), Qwen2.5-VL 7B (vision, checks), nomic-embed-text (optional search) | start it yourself |
+| ComfyUI (`127.0.0.1:8188`) | images (SDXL + IPAdapter Plus), video (Wan 2.2) | started and stopped by CineForge |
+| Voice worker | Maya 2 Native | separate process, started on demand, unloads after 10 idle minutes |
+| Windows SAPI / Piper | basic narration | built in / optional |
+| FFmpeg / ffprobe | editing, rendering, QA | not bundled; set in Settings → Renderer |
 
-One GPU owner at a time: a coordinator moves the GPU between text (Ollama), image/video (ComfyUI) and voice, and
-measures that memory was released.
+- **ComfyUI lifecycle.** At start-up CineForge reuses a ComfyUI that already answers (and leaves it running when it
+  closes) or launches the configured ComfyUI and stops it again on exit. Status Starting / Online / Offline / Failed
+  in Image Studio and Settings. [Details](docs/release/COMFYUI_LIFECYCLE.md).
+- **One GPU owner at a time.** A coordinator hands the GPU between text (Ollama), image/video (ComfyUI) and voice,
+  releasing the previous owner and measuring that memory came back (measured handovers 0.2–2.8 s). If a release fails
+  the state is *recovery required* (Settings → GPU → Recover GPU).
+- **Model switching.** A different image checkpoint is loaded only after the previous one is unloaded; ComfyUI's cache
+  is also reset when the reference set changes (the fix for the earlier noise images).
 
-## 15. Supported Windows environment
-| | |
-|---|---|
-| Operating system | Windows 11 x64 (tested). Windows 10 22H2 x64 is untested. |
-| Rights | Standard user; no administrator rights needed |
-| WebView2 | Part of Windows 11 (not downloaded by the installer) |
-| GPU (optional) | NVIDIA, ≥ 8 GB VRAM; tested on GeForce RTX 3060 12 GB, driver 610.88 |
-| Disk | ~80 MB for the program; projects need tens of GB; models ~70 GB on a data drive |
+## 10. System requirements
 
-## 16. Installation
-1. Check the installer against `SHA256SUMS.txt` (`Get-FileHash .\CineForge-AI-Studio_1.0.0_x64-setup.exe`).
-2. Run `CineForge-AI-Studio_1.0.0_x64-setup.exe` as the user (no UAC prompt; the installer is not code-signed, so
-   SmartScreen may ask once).
-3. Start **CineForge AI Studio** from the Start menu.
-
-A portable build is also provided: unzip `CineForge-AI-Studio_1.0.0_x64-portable.zip` anywhere and run
-`CineForge AI Studio.exe`; its data stays in `CineForgeData` beside the program. Details:
-[docs/release/INSTALLATION_AND_DEPLOYMENT.md](docs/release/INSTALLATION_AND_DEPLOYMENT.md).
-
-## 17. First-run configuration
-Open **Settings**:
-- **Operating mode** — shows GPU Production Mode or Standard Mode and what each feature needs.
-- **Renderer (FFmpeg)** — must say *Ready*. FFmpeg is not bundled: install an approved build and set its path, or
-  put it on PATH.
-- **Storage locations** — where data is kept (see section 19).
-- **Voice Studio → Model & Runtime** — set the voice runtime folder if you installed it.
-- **Image engine (ComfyUI)** — CineForge starts ComfyUI automatically and stops it when it closes (only if it
-  started it; a ComfyUI you started yourself is reused and left running). In an installed or portable app choose the
-  ComfyUI folder once here. See [docs/release/COMFYUI_LIFECYCLE.md](docs/release/COMFYUI_LIFECYCLE.md).
-- Start Ollama (text and vision models).
-
-## 18. Model installation
-Models are never inside the installer.
-| Component | How |
-|---|---|
-| Ollama models | `ollama pull qwen3:14b`, `ollama pull qwen2.5vl:7b`, optional `ollama pull nomic-embed-text` |
-| ComfyUI + image/video models | ComfyUI with `ComfyUI_IPAdapter_plus`; models in its model folders (see `extra_model_paths.yaml`); `scripts\windows\download-face-adapter.ps1`, `download-video-models.ps1` |
-| Voice Studio runtime | `scripts\windows\voice\install-voice-runtime.ps1` (~35 GB, pinned, SHA-256 verified; refuses the system drive by default) — [installation](docs/voice-studio/INSTALLATION.md) |
-| Image encoder for search/review (optional) | `scripts\windows\install-image-encoder.ps1` |
-
-## 19. Data and storage configuration
-All data lives under one storage root: `database\cineforge.db`, `data\` (media, documents, logs, voice data),
-`backups\`, `config\`, `temp\`, `runtime\`, `settings.json`. The root is chosen in this order: `--home`,
-`CINEFORGE_HOME`, a `portable.flag` beside the program, the location saved by `relocate`, then
-`%LOCALAPPDATA%\CineForgeStudio`. To use another drive (recommended), close CineForge and run
-`cineforge-backend.exe relocate --to D:\CineForgeData` (verified copy, old folder kept) or set `CINEFORGE_HOME`.
-Nothing is tied to a particular drive letter.
-
-## 20. Backup and restore
-*Settings → Backups → Back up now* writes a zip of the database, media and Voice Studio data with a SHA-256 for every
-file; *Verify* re-checks it. `cineforge-backend.exe restore <zip>` checks a backup; `--apply` restores it and keeps the
-replaced state. Database upgrades are preceded by an automatic verified backup and roll back on failure.
-
-## 21. Privacy and consent
-Local-only processing; no telemetry; logs never contain prompts, scripts, document text, audio or transcripts.
-Voice cloning requires recorded consent and is audited. Generated speech is never marked as human-approved
-automatically. Use synthetic material for training and testing of the Industrial Safety workflow. See
-[SECURITY_AND_PRIVACY.md](docs/release/SECURITY_AND_PRIVACY.md) and
-[PRIVACY_AND_CONSENT.md](docs/voice-studio/PRIVACY_AND_CONSENT.md).
-
-## 22. Troubleshooting
-*Settings → Diagnostics* lists engines, GPU state, disk and recent failures; the log is
-`<storage root>\data\logs\cineforge.log`. Common cases: [TROUBLESHOOTING.md](docs/release/TROUBLESHOOTING.md),
-[Voice Studio troubleshooting](docs/voice-studio/TROUBLESHOOTING.md).
-
-## 23. Testing
-| Suite | Command | Scope |
+| | Tested / recommended | Minimum |
 |---|---|---|
-| Backend | `scripts\windows\run-tests.ps1` (or `python -m pytest` in `backend\`) | engines, API, migrations, workflows and gates, LFI, real FFmpeg rendering, GPU coordination (faked engines), Voice Studio, packaged launcher |
-| Frontend | `scripts\windows\run-tests.ps1 -Frontend` (or `npm test` in `frontend\`) | Vitest + Testing Library |
-| Acceptance | `backend\tools\acceptance\`, `backend\tools\voice_*` | real engines end to end on dedicated test projects |
+| Operating system | Windows 11 x64 (tested) | Windows 10 22H2 x64 is untested |
+| Rights | standard user, no administrator rights | |
+| GPU (GPU Production Mode) | NVIDIA GeForce RTX 3060 12 GB (tested; image generation peaks at ~11.5 GB of the card) | NVIDIA with ≥ 8000 MiB enables image/video generation; less than 12 GB is untested for SDXL with references |
+| CPU / RAM | Intel i9-12900K, 64 GB RAM (studio PC) | not measured |
+| Disk | program ~80 MB; models ~70 GB+ (each SDXL checkpoint ~7 GB); projects tens of GB | on a data drive, not the system drive |
+| Standard Mode | no suitable GPU: everything except image and video generation (text needs Ollama, slower on CPU; Voice Studio's engine needs an NVIDIA GPU) | |
+| Development | Python 3.12 (conda env `cineforge`), Node.js 22.13+ | |
 
-Tests use a temporary database and data folder.
+## 11. Installation and first launch
 
-## 24. Development setup
+1. Check the installer: `Get-FileHash .\CineForge-AI-Studio_1.0.0_x64-setup.exe` against `SHA256SUMS.txt`.
+2. Run the installer as yourself (per-user install, no UAC prompt; it is not code-signed, so SmartScreen may ask once).
+   Or unzip the portable build and run `CineForge AI Studio.exe` (data in `CineForgeData` beside it).
+3. First launch — open **Settings**: *Operating mode* (GPU Production Mode?), *Renderer (FFmpeg)* must say Ready,
+   *Storage locations*, *Image engine (ComfyUI)* (choose the ComfyUI folder once in an installed or portable app),
+   *Image models* (models are validated on first use), *Diagnostics*. Start Ollama.
+4. Models are never in the installer: `ollama pull qwen3:14b`, `ollama pull qwen2.5vl:7b`; ComfyUI with
+   `ComfyUI_IPAdapter_plus` and its models; optional voice runtime (`scripts\windows\voice\install-voice-runtime.ps1`).
+   `scripts\windows\images\download-model.ps1` downloads one model from its official Hugging Face repository and
+   installs it only if its SHA-256 matches.
+
+Data root: `%LOCALAPPDATA%\CineForgeStudio` by default, or `CINEFORGE_HOME`, a portable flag, or a location moved with
+`cineforge-backend.exe relocate --to D:\CineForgeData` (verified copy). Full guide:
+[INSTALLATION_AND_DEPLOYMENT.md](docs/release/INSTALLATION_AND_DEPLOYMENT.md).
+
+## 12. Privacy and security
+
+- All processing on this computer; the service binds `127.0.0.1` only; desktop requests are limited to local host
+  names and the app's own origin.
+- No telemetry, accounts, update checks or uploads. CineForge itself makes no internet connections; only the separate
+  model download scripts do, when you run them.
+- Logs contain paths and error codes, never prompts, scripts, document text, audio or transcripts.
+- Voice consent and revocation as above; Industrial Safety projects should use synthetic material for tests.
+- Backups are plain zip files with checksums: they are **not encrypted** — store them like the originals.
+- Known limitation: other programs on the same PC can reach the loopback port (as with Ollama and ComfyUI); there is
+  no per-session token. [SECURITY_AND_PRIVACY.md](docs/release/SECURITY_AND_PRIVACY.md).
+
+## 13. Troubleshooting
+
+| Problem | What to do |
+|---|---|
+| ComfyUI offline / failed | wait while *Starting* (time-out 240 s by default); if *Failed*, read the reason and log lines, fix folder/Python in Settings → Image engine, *Try again* |
+| Model not discovered | `.safetensors` SDXL file in a checkpoints folder ComfyUI reads (not `.partial`); Settings → Image models → *Refresh models* |
+| Model validation failed | Details → Validation: checksum mismatch = not the published file; out of memory = close other GPU programs |
+| Insufficient VRAM | close other GPU programs; Settings → GPU → *Free GPU memory* / *Recover GPU* |
+| Image generation failed | the error is shown on the shot; usually ComfyUI offline, VRAM, a missing model, or a reference changed on disk |
+| Voice runtime unavailable | Voice Studio → Model & Runtime (runtime folder, engine), active consent, NVIDIA GPU |
+| Ollama unavailable | start Ollama; Settings → Providers / *Test text generation* |
+| Render failed | Settings → Renderer must say Ready; "changed or missing file" = restore or re-approve; *Retry* |
+| Storage errors | Settings → Storage locations / Storage clean-up; move the root with `relocate` |
+| Backup / restore | a backup that fails *Verify* must not be used; `cineforge-backend restore <zip>` checks, `--apply` restores and keeps the replaced data |
+
+More: [TROUBLESHOOTING.md](docs/release/TROUBLESHOOTING.md) · [tutorial troubleshooting lessons](docs/tutorial/05-trouble.md) ·
+log `<storage root>\data\logs\cineforge.log` · Settings → Diagnostics.
+
+## 14. Documentation index
+
+| Document | For |
+|---|---|
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | developers: components, data, GPU, storage, API, security, testing, deployment |
+| [docs/tutorial/](docs/tutorial/README.md) | users: the in-app tutorial in written form (generated from it) |
+| [docs/diagrams/](docs/diagrams/README.md) | Mermaid sources of every diagram |
+| [docs/user-guide/](docs/user-guide/README.md) | lifecycle and troubleshooting while producing |
+| [docs/release/INSTALLATION_AND_DEPLOYMENT.md](docs/release/INSTALLATION_AND_DEPLOYMENT.md) | installation, portable, storage, command line |
+| [docs/release/MULTI_MODEL_IMAGE_GENERATION.md](docs/release/MULTI_MODEL_IMAGE_GENERATION.md) | image models: management, measurements, licences |
+| [docs/release/IMAGE_QUALITY_CALIBRATION.md](docs/release/IMAGE_QUALITY_CALIBRATION.md) | image quality: root cause, validation thresholds, profiles |
+| [docs/release/COMFYUI_LIFECYCLE.md](docs/release/COMFYUI_LIFECYCLE.md) | automatic ComfyUI start/stop |
+| [docs/release/BACKUP_AND_RESTORE.md](docs/release/BACKUP_AND_RESTORE.md) | backups and restore |
+| [docs/voice-studio/](docs/voice-studio/README.md) | Voice Studio |
+| [docs/release/RELEASE_NOTES.md](docs/release/RELEASE_NOTES.md), [ACCEPTANCE_REPORT.md](docs/release/ACCEPTANCE_REPORT.md), [docs/INDEX.md](docs/INDEX.md) | release and acceptance records |
+
+## 15. Development and testing
+
 ```powershell
 conda create -n cineforge python=3.12 ; conda activate cineforge
 pip install -r backend\requirements.txt
-.\scripts\windows\start-backend.ps1          # FastAPI on http://127.0.0.1:8000 (uvicorn main:app)
-cd frontend ; npm ci ; cd ..
-.\scripts\windows\start-frontend.ps1         # Vite on http://localhost:5174
-# desktop build (PyInstaller + Tauri/NSIS): scripts\windows\build\build-backend.ps1, build-desktop.ps1
+.\scripts\windows\start-backend.ps1          # FastAPI on http://127.0.0.1:8000
+cd frontend ; npm ci ; cd .. ; .\scripts\windows\start-frontend.ps1
+.\scripts\windows\run-tests.ps1               # backend; -Frontend for Vitest
+# desktop build: scripts\windows\build\build-backend.ps1, build-desktop.ps1 → release\<version>\
 ```
-The product version lives in the `VERSION` file; `python scripts\release\set_version.py` propagates it.
 
-## 25. Version and release information
-| | |
-|---|---|
-| Version | 1.0.0 — first official clean installation (includes the automatic ComfyUI lifecycle) |
-| Database schema | `0014_voice_studio` (Alembic, additive migrations) |
-| Distribution | `release\<version>\`: setup.exe, portable.zip, SHA256SUMS.txt, RELEASE_MANIFEST.json, notices, release notes |
-| Third-party components | [THIRD_PARTY_NOTICES.md](docs/release/THIRD_PARTY_NOTICES.md), [LICENSING_REVIEW.md](docs/release/LICENSING_REVIEW.md) |
-| Known limitations | [Release notes](docs/release/RELEASE_NOTES.md#known-limitations) |
+The version lives in `VERSION` (1.0.0). Database schema: Alembic migrations `0001`–`0016` (additive only).
+Third-party components: [THIRD_PARTY_NOTICES.md](docs/release/THIRD_PARTY_NOTICES.md),
+[LICENSING_REVIEW.md](docs/release/LICENSING_REVIEW.md).

@@ -1,0 +1,11 @@
+%% Backup and restore — Backups are verified zips; a restore keeps what it replaces. Database upgrades are always preceded by an automatic verified backup.
+%% Generated from frontend/src/tutorial/content.json by scripts/release/export_tutorial_docs.py. Do not edit by hand.
+flowchart TD
+    BN[Settings → Backups → Back up now] --> Z[Zip: database consistent copy<br/>+ media + voice data<br/>+ SHA-256 for every file]
+    Z --> VF[Verify: re-check every hash]
+    Z --> CP[Copy to another drive yourself]
+    CP --> RS[cineforge-backend restore zip<br/>checks every hash]
+    RS --> AP[--apply: restore<br/>replaced data kept as *_before_restore_*]
+    UP[New version starts] --> MB[automatic verified backup<br/>before a database migration]
+    MB --> MG{Migration ok?}
+    MG -- no --> RB[automatic restore]

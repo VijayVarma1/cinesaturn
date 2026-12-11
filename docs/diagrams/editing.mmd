@@ -1,0 +1,11 @@
+%% Editing and rendering workflow — The edit uses only approved, unchanged files. Encoding runs on the CPU (libx264 by default), so the GPU stays free.
+%% Generated from frontend/src/tutorial/content.json by scripts/release/export_tutorial_docs.py. Do not edit by hand.
+flowchart TD
+    AA[Approved frames,<br/>clips and takes] --> TL[Generate timeline<br/>from storyboard]
+    TL --> ARR[Arrange: order · duration ·<br/>motion · transitions]
+    ARR --> SV[Save as version]
+    SV --> PV[Render preview 640 px]
+    PV --> AT[Approve timeline]
+    AT --> MX[Audio Studio: mix on the timeline<br/>render · approve]
+    MX --> FR[Render final film<br/>profile · codec · subtitles]
+    FR --> QA[Production QA]

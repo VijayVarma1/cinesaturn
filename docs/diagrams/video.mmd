@@ -1,0 +1,12 @@
+%% Video-generation workflow — Video is optional. Shots without an approved clip stay stills with camera motion in the edit.
+%% Generated from frontend/src/tutorial/content.json by scripts/release/export_tutorial_docs.py. Do not edit by hand.
+flowchart TD
+    F[Approved frame] --> K{Kind of clip}
+    K -- Movement --> MV[Motion description → Wan 2.2 TI2V 5B<br/>about 4–6 min per clip on an RTX 3060]
+    K -- Lip sync --> LS[Approved frame + approved speech take<br/>→ Wan 2.2 S2V 14B]
+    MV & LS --> CR[Automatic clip review<br/>start · middle · end frames:<br/>extra person or changed face?]
+    CR -- flagged --> RJ[Rejected with the reason<br/>a person may still approve]
+    CR -- ok --> CA[Candidate]
+    CA & RJ --> HU{Person watches}
+    HU -- I watched it — approve --> AP[Approved clip → used by the timeline]
+    HU -- Reject --> X[Rejected · shot stays a still]

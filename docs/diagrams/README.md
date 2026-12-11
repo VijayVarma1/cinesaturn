@@ -1,0 +1,28 @@
+# Diagrams (Mermaid sources)
+
+<!-- Generated from frontend/src/tutorial/content.json by scripts/release/export_tutorial_docs.py. Do not edit by hand. -->
+
+Each file is the source of a diagram shown in the in-app tutorial and in the documentation. Render with any Mermaid 11 viewer (GitHub renders them inline in the Markdown documents).
+
+| File | Diagram | What it shows |
+|---|---|---|
+| [lifecycle.mmd](lifecycle.mmd) | The complete production lifecycle | The stages of a standard workflow (11 stages). Shields mark the Pipeline approval gates; the studios add their own approvals of the work itself. Video generation is the only optional stage. |
+| [workflow_to_film.mmd](workflow_to_film.mmd) | From the Workflow Library to the final film | Which module you use for each part of the journey. Dashboard and Settings support the whole journey; Asset Library and Production give the overview. |
+| [director.mmd](director.mmd) | AI Director: from brief to approved plan | Concepts are versioned. Only one exact approved version reaches the production plan; a plan made from any other version cannot be approved. |
+| [screenplay_storyboard.mmd](screenplay_storyboard.mmd) | Screenplay to storyboard | Each approved screenplay scene becomes planned shots; each shot gets one approved frame and, optionally, one clip. |
+| [consistency.mmd](consistency.mmd) | Keeping characters and locations consistent | Locked identities and their approved reference images are applied to every shot that shows them. The consistency check is advisory; a person decides. |
+| [multimodel.mmd](multimodel.mmd) | Multi-model image generation | Each shot uses its own saved model and quality profile, or the studio default. Every model brings its own validated settings; every image records exactly which model made it. |
+| [discovery.mmd](discovery.mmd) | Automatic model discovery and validation | Discovery finds files that are already in ComfyUI's checkpoint folders; CineForge never downloads models. A model becomes selectable only after a real test generation passes. |
+| [regeneration.mmd](regeneration.mmd) | Regeneration and model switching | A regeneration always creates a new version with a new seed. The reviewer's reason decides which settings change; switching model loads the new model's own settings. |
+| [image_approval.mmd](image_approval.mmd) | Image quality and approval lifecycle | States as Image Studio shows them. A failed technical check blocks approval; reference problems must be acknowledged by the person approving; approval binds to the exact file. |
+| [comfyui.mmd](comfyui.mmd) | ComfyUI startup and shutdown | CineForge reuses a ComfyUI that is already running (and leaves it running); it only stops a ComfyUI it started itself. |
+| [gpu.mmd](gpu.mmd) | GPU orchestration and runtime handover | One GPU owner at a time. Every handover releases the previous owner and measures that the memory came back. |
+| [voice.mmd](voice.mmd) | Voice Studio workflow | Consent comes first. Without an active consent covering the action and language, preparing a reference and generating are refused. |
+| [video.mmd](video.mmd) | Video-generation workflow | Video is optional. Shots without an approved clip stay stills with camera motion in the edit. |
+| [editing.mmd](editing.mmd) | Editing and rendering workflow | The edit uses only approved, unchanged files. Encoding runs on the CPU (libx264 by default), so the GPU stays free. |
+| [final_film.mmd](final_film.mmd) | Final-film review and approval | Three separate reviews, none counts for another. Approval binds to the exact render file; a newer render supersedes it. |
+| [backup.mmd](backup.mmd) | Backup and restore | Backups are verified zips; a restore keeps what it replaces. Database upgrades are always preceded by an automatic verified backup. |
+| [architecture.mmd](architecture.mmd) | System architecture | Components of the desktop application and the local runtimes it calls. All connections are on this computer. |
+| [image_sequence.mmd](image_sequence.mmd) | Generating one shot image (sequence) | What happens between clicking Generate and approving the image. |
+| [startup.mmd](startup.mmd) | Application startup and shutdown | The desktop shell owns the backend process; the backend owns only the ComfyUI it started. |
+| [workflow_engine.mmd](workflow_engine.mmd) | Shared workflow architecture | Every workflow is a JSON definition interpreted by the same stage engine; domain modules are attached by named hooks. |

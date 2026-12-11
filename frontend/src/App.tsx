@@ -27,6 +27,7 @@ import {
   FileText,
   Mic,
   GraduationCap,
+  Palette,
 } from "lucide-react";
 
 import "./App.css";
@@ -58,6 +59,8 @@ import { StorageCard } from "./components/StudioPanels";
 import WorkflowLibrary from "./pages/WorkflowLibrary";
 import TutorialPanel from "./tutorial/TutorialPanel";
 import "./styles/tutorial.css";
+import ThemeStudio from "./theme/ThemeStudio";
+import "./styles/theme.css";
 import type { Project, WorkflowSummary } from "./types";
 
 type Page = "dashboard" | "projects" | "workflows" | "ai-director" | "screenplay" | "storyboard" | "images" | "video" | "audio" | "voice" | "editing" | "assets" | "production" | "lfi" | "settings";
@@ -126,6 +129,7 @@ function App() {
   const [refreshKey, setRefreshKey] = useState(0);
   // Help & Tutorial drawer. Opening it never changes activePage, so the current page (and any unsaved edit) stays mounted.
   const [tutorialOpen, setTutorialOpen] = useState(false);
+  const [themeOpen, setThemeOpen] = useState(false);
 
   const [workflows, setWorkflows] = useState<WorkflowSummary[]>([]);
   const [workflowsLoading, setWorkflowsLoading] = useState(true);
@@ -451,12 +455,22 @@ function App() {
 
             <div className="top-actions">
               <button
+                className={`icon-button theme-button ${themeOpen ? "active" : ""}`}
+                aria-label="Theme & Colour Palette Studio"
+                aria-expanded={themeOpen}
+                title="Theme & Colour Palette Studio"
+                data-tutorial="header-theme"
+                onClick={() => { setTutorialOpen(false); setThemeOpen((open) => !open); }}
+              >
+                <Palette size={19} />
+              </button>
+              <button
                 className={`tutorial-button ${tutorialOpen ? "active" : ""}`}
                 aria-label="Help & Tutorial"
                 aria-expanded={tutorialOpen}
                 title="Help & Tutorial"
                 data-tutorial="header-tutorial"
-                onClick={() => setTutorialOpen((open) => !open)}
+                onClick={() => { setThemeOpen(false); setTutorialOpen((open) => !open); }}
               >
                 <GraduationCap size={18} /> <span>Tutorial</span>
               </button>
@@ -738,10 +752,15 @@ function App() {
             workflows={workflows}
             projects={projects}
             onClose={() => setTutorialOpen(false)}
-            onNavigate={(page) => setActivePage(page as Page)}
+            onNavigate={(page) => {
+              if (page === "theme") { setTutorialOpen(false); setThemeOpen(true); return; }
+              setActivePage(page as Page);
+            }}
             onOpenProject={(project) => setSelectedProject(project)}
           />
         )}
+
+        <ThemeStudio open={themeOpen} onClose={() => setThemeOpen(false)} />
 
         {showCreateModal && (
             <div

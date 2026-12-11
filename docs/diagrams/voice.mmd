@@ -1,0 +1,14 @@
+%% Voice Studio workflow — Consent comes first. Without an active consent covering the action and language, preparing a reference and generating are refused.
+%% Generated from frontend/src/tutorial/content.json by scripts/release/export_tutorial_docs.py. Do not edit by hand.
+flowchart TD
+    PR[Create voice profile] --> CO[Record consent<br/>who · scope · languages · uses]
+    CO --> Q{How to capture the voice}
+    Q -- Quick Voice Clone --> QC[one 3–15 s clip + exact transcript<br/>checks]
+    Q -- Guided Voice Trainer --> GT[read prompts into the microphone<br/>use the good takes]
+    QC & GT --> REF[Prepare reference]
+    REF --> TTV[Text-to-Voice<br/>Maya 2 Native · long text in segments]
+    TTV --> LIB[Audio Library]
+    LIB --> EXP[Export WAV / MP3]
+    LIB --> SAVE[Save to project]
+    REF --> AS[Audio Studio speaker voice: voice-studio]
+    CO -. Revoke .-> BLK[voice blocked at once<br/>audited]

@@ -8,19 +8,46 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 CONTENT = ROOT / "frontend" / "src" / "tutorial" / "content.json"
 DEFINITIONS = ROOT / "backend" / "app" / "workflows" / "definitions"
-NAV = ["dashboard", "workflows", "projects", "ai-director", "screenplay", "storyboard", "images", "video", "audio",
-       "voice", "editing", "assets", "production", "settings"]
+# the sidebar, top to bottom (frontend/src/App.tsx); "lfi" appears once an Industrial Safety LFI project exists
+NAV = ["dashboard", "projects", "workflows", "ai-director", "screenplay", "storyboard", "images", "video", "audio",
+       "voice", "editing", "assets", "production", "lfi", "settings"]
+APP = ROOT / "frontend" / "src" / "App.tsx"
 
 
 def _content() -> dict:
     return json.loads(CONTENT.read_text(encoding="utf-8"))
 
 
-def test_every_navigation_module_has_a_lesson_in_order():
+def test_every_sidebar_item_has_a_reference_lesson_in_sidebar_order():
     lessons = _content()["modules"]
-    assert [l["nav"] for l in lessons if l["nav"]] == NAV
+    assert [l["nav"] for l in lessons if l["group"] == "pane"] == NAV
     assert len({l["id"] for l in lessons}) == len(lessons)
     assert [l["number"] for l in lessons] == list(range(len(lessons)))
+    app = APP.read_text(encoding="utf-8")
+    order = [app.index(f'data-tutorial="nav-{n}"') for n in NAV]
+    assert order == sorted(order), "the sidebar order changed: update the tutorial"
+
+
+def test_learning_path_follows_the_production_lifecycle():
+    path = [l for l in _content()["modules"] if l["group"] == "path"]
+    assert len(path) == 14
+    assert [l["title"].split(" —")[0] for l in path] == [f"Module {i}" for i in range(1, 15)]
+    assert [l["nav"] for l in path][:2] == ["workflows", "workflows"]
+
+
+def test_diagrams_charts_and_links_are_real():
+    content = _content()
+    pages = set(NAV)
+    for l in content["modules"]:
+        for s in l["steps"]:
+            assert s.get("diagram") is None or s["diagram"] in content["diagrams"]
+            assert s.get("chart") is None or s["chart"] in content["charts"]
+            assert all(x["page"] in pages for x in s.get("links", []))
+    for key, c in content["charts"].items():
+        assert all(len(s["values"]) == len(c["categories"]) for s in c["series"]), key
+        assert c["unit"] and c["conditions"] and c["source"], key
+    version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
+    assert content["app_version"] == version
 
 
 def test_workflow_guidance_covers_every_installed_workflow():
@@ -46,10 +73,10 @@ def test_quick_reference_points_at_real_steps():
         assert f["step"] < len(lessons[f["lesson"]]["steps"]), f["q"]
 
 
-def test_written_module_guide_is_generated_from_the_registry():
+def test_written_tutorial_and_diagrams_are_generated_from_the_registry():
     spec = importlib.util.spec_from_file_location("export_tutorial_docs", ROOT / "scripts" / "release" / "export_tutorial_docs.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    expected = module.render(_content())
-    current = (ROOT / "docs" / "user-guide" / "MODULES.md").read_text(encoding="utf-8").replace("\r\n", "\n")
-    assert current == expected, "run scripts/release/export_tutorial_docs.py"
+    for path, expected in module.render(_content()).items():
+        current = path.read_text(encoding="utf-8").replace("\r\n", "\n")
+        assert current == expected, f"{path.name}: run scripts/release/export_tutorial_docs.py"

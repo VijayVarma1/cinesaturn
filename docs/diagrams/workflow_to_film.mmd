@@ -1,0 +1,15 @@
+%% From the Workflow Library to the final film — Which module you use for each part of the journey. Dashboard and Settings support the whole journey; Asset Library and Production give the overview.
+%% Generated from frontend/src/tutorial/content.json by scripts/release/export_tutorial_docs.py. Do not edit by hand.
+flowchart TD
+    WL[Workflow Library] --> MP[My Projects<br/>Pipeline · Creative brief · Documents]
+    MP --> AD[AI Director<br/>concepts · plan]
+    AD --> SS[Screenplay Studio]
+    SS --> SB[Storyboards<br/>identities · shots]
+    SB --> IS[Image Studio<br/>frames]
+    IS --> VS[Video Studio<br/>clips · lip sync]
+    VoS[Voice Studio<br/>authorised voices] -.-> AU
+    IS --> ED
+    VS --> ED[Editing Studio<br/>timeline]
+    ED --> AU[Audio Studio<br/>speech · music · mix]
+    AU --> FF[Editing Studio<br/>Final film]
+    FF --> PR[Production<br/>export · archive]

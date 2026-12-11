@@ -32,7 +32,7 @@ def plan(reason: str, settings: dict, references: list[dict], identity: str | No
     refs = [dict(r) for r in references]
     notes: list[str] = []
     if reason == "corrupted":
-        notes.append("New seed; ComfyUI's cache is reset before the image (the cause of corrupted images).")
+        notes.append("New seed. ComfyUI's cache is reset automatically whenever the references or the model change (the cause of the earlier corrupted images).")
     elif reason == "anatomy":
         steps = int(settings.get("steps", 30))
         if steps < STEPS_MAX:

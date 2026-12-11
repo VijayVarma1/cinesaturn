@@ -1,0 +1,15 @@
+%% Image quality and approval lifecycle — States as Image Studio shows them. A failed technical check blocks approval; reference problems must be acknowledged by the person approving; approval binds to the exact file.
+%% Generated from frontend/src/tutorial/content.json by scripts/release/export_tutorial_docs.py. Do not edit by hand.
+stateDiagram-v2
+    [*] --> Generated
+    Generated --> TechnicalCheckFailed: noise, blank or unreadable
+    Generated --> TechnicallyValidated: technical check passed or warning
+    TechnicallyValidated --> AwaitingYourReview: reference consistency checked (advisory)
+    TechnicallyValidated --> Approved: person approves (acknowledges warnings)
+    AwaitingYourReview --> Approved: person approves (acknowledges problems)
+    TechnicallyValidated --> Rejected
+    AwaitingYourReview --> Rejected
+    TechnicalCheckFailed --> Rejected
+    Approved --> Candidate: another version of the shot approved
+    Rejected --> [*]: kept in history
+    Approved --> [*]: SHA-256 and reviewer recorded

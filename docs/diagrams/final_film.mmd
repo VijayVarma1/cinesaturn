@@ -1,0 +1,12 @@
+%% Final-film review and approval — Three separate reviews, none counts for another. Approval binds to the exact render file; a newer render supersedes it.
+%% Generated from frontend/src/tutorial/content.json by scripts/release/export_tutorial_docs.py. Do not edit by hand.
+flowchart TD
+    R[Render final film vN] --> QA{Production QA<br/>black · freeze · silence ·<br/>loudness · duration · text fit}
+    QA -- critical problem --> FIX[Fix and render again]
+    QA -- ok / warnings --> CS[Contact-sheet review<br/>tick that you looked through it]
+    CS --> FW[Full-film review in the player<br/>≥ 95 % actually played + confirmation]
+    FW --> SL{Spoken-line check<br/>done or acknowledged}
+    SL --> AP[Approve Final Film<br/>render version + SHA-256 + reviewer]
+    AP --> ST[Complete Render & export stage]
+    ST --> DL[Download MP4 · Production → Export package]
+    AP -. newer render .-> SUP[approval superseded, kept in history]

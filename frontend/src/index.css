@@ -1,8 +1,8 @@
 
 :root {
   font-family: 'DM Sans', sans-serif;
-  color: #f4f2fa;
-  background: #0b0a10;
+  color: var(--cf-text, #f4f2fa);
+  background: var(--cf-bg-app, #0b0a10);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 }

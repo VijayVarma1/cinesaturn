@@ -1,10 +1,10 @@
-"""Generate docs/user-guide/MODULES.md from the in-app tutorial's lesson registry.
+"""Generate the written tutorial (docs/tutorial/) and the diagram sources (docs/diagrams/) from the in-app tutorial.
 
-The interactive tutorial (frontend/src/tutorial/content.json) and the written module guide must say the same thing,
-so the guide is generated from the registry rather than written twice.
+The interactive tutorial (frontend/src/tutorial/content.json) is the single source: lessons, Mermaid diagrams and
+charts of measured data. The written form must say the same thing, so it is generated, never written twice.
 
-    python scripts/release/export_tutorial_docs.py          # write docs/user-guide/MODULES.md
-    python scripts/release/export_tutorial_docs.py --check  # exit 1 if the file is out of date
+    python scripts/release/export_tutorial_docs.py          # write docs/tutorial/*.md and docs/diagrams/*.mmd
+    python scripts/release/export_tutorial_docs.py --check  # exit 1 if any generated file is out of date
 """
 from __future__ import annotations
 
@@ -15,104 +15,143 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 CONTENT = ROOT / "frontend" / "src" / "tutorial" / "content.json"
-OUTPUT = ROOT / "docs" / "user-guide" / "MODULES.md"
+TUTORIAL_DIR = ROOT / "docs" / "tutorial"
+DIAGRAM_DIR = ROOT / "docs" / "diagrams"
+HEADER = "<!-- Generated from frontend/src/tutorial/content.json by scripts/release/export_tutorial_docs.py. Do not edit by hand. -->"
 
 WORKFLOW_NAMES = {
-    "ai_filmmaking": "AI Filmmaking",
-    "corporate_films": "Corporate Films",
-    "creative_storytelling": "Creative Storytelling",
-    "documentaries": "Documentaries",
-    "education_training": "Education & Training",
-    "industrial_safety_lfi": "Industrial Safety LFI",
-    "marketing_promotional": "Marketing & Promotional",
+    "ai_filmmaking": "AI Filmmaking", "corporate_films": "Corporate Films", "creative_storytelling": "Creative Storytelling",
+    "documentaries": "Documentaries", "education_training": "Education & Training",
+    "industrial_safety_lfi": "Industrial Safety LFI", "marketing_promotional": "Marketing & Promotional",
     "product_explainer": "Product Explainer",
+}
+NAV_LABELS = {
+    "dashboard": "Dashboard", "workflows": "Workflow Library", "projects": "My Projects", "ai-director": "AI Director",
+    "screenplay": "Screenplay Studio", "storyboard": "Storyboards", "images": "Image Studio", "video": "Video Studio",
+    "audio": "Audio Studio", "voice": "Voice Studio", "editing": "Editing Studio", "assets": "Asset Library",
+    "production": "Production", "lfi": "LFI workspace", "settings": "Settings",
 }
 
 
-def render(content: dict) -> str:
-    ex = content["example"]
+def group_file(index: int, group: dict) -> str:
+    return f"{index + 1:02d}-{group['id']}.md"
+
+
+def lesson_anchor(lesson: dict) -> str:
+    return f"lesson-{lesson['id']}"
+
+
+def chart_md(chart: dict) -> list[str]:
+    out = [f"**{chart['title']}** ({chart['unit']})", "", "| | " + " | ".join(s["name"] for s in chart["series"]) + " |",
+           "|---|" + "---|" * len(chart["series"])]
+    for i, c in enumerate(chart["categories"]):
+        out.append(f"| {c} | " + " | ".join(f"{s['values'][i]:,}" for s in chart["series"]) + " |")
+    out += ["", f"*Conditions:* {chart['conditions']}  ", f"*Measured data:* `backend/data/test_output/{chart['source']}`", ""]
+    return out
+
+
+def render(content: dict) -> dict[Path, str]:
     lessons = content["modules"]
-    total = sum(l["minutes"] for l in lessons)
-    out: list[str] = []
-    w = out.append
-    w("# CineForge AI Studio 1.0.0 — module-by-module tutorial")
-    w("")
-    w("<!-- Generated from frontend/src/tutorial/content.json by scripts/release/export_tutorial_docs.py. Do not edit by hand. -->")
-    w("")
-    w("This is the written form of the in-app **Help & Tutorial** (the *Tutorial* button at the top right of every screen). "
-      f"Both come from the same lesson registry, so they always match. {len(lessons)} lessons, about {total} minutes.")
-    w("")
-    w(f"## The example project: {ex['project']}")
-    w("")
-    w(f"- **Workflow:** {ex['workflow']}")
-    w(f"- **Concept:** {ex['concept']}")
-    w(f"- **Characters and places:** {ex['characters']}")
-    w("- **Creative brief:**")
-    for k, v in ex["brief"].items():
-        w(f"  - {k}: {v}")
-    w(f"- {ex['note']}")
-    w("")
-    w("## Contents")
-    w("")
-    for l in lessons:
-        anchor = f"lesson-{l['number']}"
-        w(f"{l['number']}. [{l['title']}](#{anchor}) — about {l['minutes']} min")
-    w("")
-    for l in lessons:
-        w(f'<a id="lesson-{l["number"]}"></a>')
-        w("")
-        w(f"## {l['number']}. {l['title']}")
-        w("")
-        w(f"*About {l['minutes']} minutes.* {l['purpose']}")
-        w("")
-        if l.get("showWorkflowTable"):
-            w("| Workflow | Choose it when | Special rules | Result |")
-            w("|---|---|---|---|")
-            for wid, g in content["workflow_guidance"].items():
-                w(f"| {WORKFLOW_NAMES.get(wid, wid)} | {g['choose']} | {g['special']} | {g['output']} |")
-            w("")
-        for i, s in enumerate(l["steps"], 1):
-            w(f"### {l['number']}.{i} {s['title']}")
-            w("")
-            for p in s["body"]:
-                w(p)
-                w("")
-            if s.get("example"):
-                w(f"> **In \"{ex['project']}\":**")
-                for e in s["example"]:
-                    w(f"> {e}")
-                    w(">")
-                out.pop()
-                w("")
-            if s.get("check"):
-                w(f"**You should see:** {s['check']}")
-                w("")
-    w("## Quick reference")
-    w("")
+    groups = content["groups"]
     by_id = {l["id"]: l for l in lessons}
+    where = {}
+    for gi, g in enumerate(groups):
+        for l in lessons:
+            if l["group"] == g["id"]:
+                where[l["id"]] = group_file(gi, g)
+    files: dict[Path, str] = {}
+    ex = content["example"]
+
+    # index
+    total = sum(l["minutes"] for l in lessons)
+    idx = [f"# CineForge AI Studio {content['app_version']} — tutorial", "", HEADER, "",
+           "The written form of the in-app **Help & Tutorial** (the *Tutorial* button in the top bar of every screen, "
+           f"next to the search icon). Both come from the same registry. {len(lessons)} lessons, about {total} minutes; "
+           "estimates are based on the lessons' length.", "",
+           f"Example project used throughout: **{ex['project']}** ({ex['workflow']}) — {ex['concept']}", "", "## Contents", ""]
+    for gi, g in enumerate(groups):
+        ls = [l for l in lessons if l["group"] == g["id"]]
+        idx.append(f"### [{g['title']}]({group_file(gi, g)})")
+        idx.append("")
+        idx.append(f"{g['description']} ({len(ls)} lessons, about {sum(l['minutes'] for l in ls)} min)")
+        idx.append("")
+        for l in ls:
+            idx.append(f"- [{l['number']}. {l['title']}]({group_file(gi, g)}#{lesson_anchor(l)}) — {l['minutes']} min")
+        idx.append("")
+    idx += ["## Diagrams", "", "Every diagram is also kept as a Mermaid source file in [../diagrams/](../diagrams/README.md).", ""]
+    files[TUTORIAL_DIR / "README.md"] = "\n".join(idx)
+
+    # groups
+    for gi, g in enumerate(groups):
+        out = [f"# {g['title']}", "", HEADER, "", g["description"], "", "[← Tutorial contents](README.md)", ""]
+        for l in [x for x in lessons if x["group"] == g["id"]]:
+            out += [f'<a id="{lesson_anchor(l)}"></a>', "", f"## {l['number']}. {l['title']}", "",
+                    f"*About {l['minutes']} minutes.*" + (f" Module: **{NAV_LABELS[l['nav']]}**." if l["nav"] else "") +
+                    f" {l['purpose']}", ""]
+            for si, s in enumerate(l["steps"], 1):
+                out += [f"### {l['number']}.{si} {s['title']}", ""]
+                for p in s["body"]:
+                    out += [p, ""]
+                if s.get("workflowTable"):
+                    out += ["| Workflow | Choose it when | Special rules | Result |", "|---|---|---|---|"]
+                    for wid, wg in content["workflow_guidance"].items():
+                        out.append(f"| {WORKFLOW_NAMES.get(wid, wid)} | {wg['choose']} | {wg['special']} | {wg['output']} |")
+                    out.append("")
+                if s.get("diagram"):
+                    dg = content["diagrams"][s["diagram"]]
+                    out += [f"**{dg['title']}**", "", "```mermaid", dg["source"], "```", "", f"*{dg['caption']}*", ""]
+                if s.get("chart"):
+                    out += chart_md(content["charts"][s["chart"]])
+                if s.get("example"):
+                    out += [f"> **In \"{ex['project']}\":** " + " ".join(s["example"]), ""]
+                if s.get("check"):
+                    out += [f"**You should see:** {s['check']}", ""]
+                extras = [f"open **{x['label'].replace('Open ', '')}** in the app" for x in s.get("links", [])]
+                extras += [f"read [{by_id[x]['title']}]({where[x]}#{lesson_anchor(by_id[x])})" for x in s.get("see", [])]
+                if extras:
+                    out += ["*Next:* " + "; ".join(extras) + ".", ""]
+        files[TUTORIAL_DIR / group_file(gi, g)] = "\n".join(out)
+
+    # quick reference
+    faq = [f"# Quick reference", "", HEADER, "", "[← Tutorial contents](README.md)", ""]
     for f in content["faq"]:
         l = by_id[f["lesson"]]
-        step = l["steps"][f["step"]]
-        w(f"- **{f['q']}** → lesson {l['number']}.{f['step'] + 1}, [{l['title']} — {step['title']}](#lesson-{l['number']})")
-    w("")
-    return "\n".join(out)
+        faq.append(f"- **{f['q']}** → [{l['title']} — step {f['step'] + 1}]({where[l['id']]}#{lesson_anchor(l)})")
+    files[TUTORIAL_DIR / "QUICK_REFERENCE.md"] = "\n".join(faq) + "\n"
+
+    # diagrams
+    dlist = ["# Diagrams (Mermaid sources)", "", HEADER, "",
+             "Each file is the source of a diagram shown in the in-app tutorial and in the documentation. Render with any "
+             "Mermaid 11 viewer (GitHub renders them inline in the Markdown documents).", "", "| File | Diagram | What it shows |",
+             "|---|---|---|"]
+    for key, dg in content["diagrams"].items():
+        files[DIAGRAM_DIR / f"{key}.mmd"] = f"%% {dg['title']} — {dg['caption']}\n%% {HEADER[5:-4]}\n{dg['source']}\n"
+        dlist.append(f"| [{key}.mmd]({key}.mmd) | {dg['title']} | {dg['caption']} |")
+    files[DIAGRAM_DIR / "README.md"] = "\n".join(dlist) + "\n"
+    return {p: (t if t.endswith("\n") else t + "\n") for p, t in files.items()}
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="fail if MODULES.md does not match the registry")
+    parser.add_argument("--check", action="store_true", help="fail if a generated file does not match the registry")
     args = parser.parse_args()
-    text = render(json.loads(CONTENT.read_text(encoding="utf-8")))
+    files = render(json.loads(CONTENT.read_text(encoding="utf-8")))
     if args.check:
-        current = OUTPUT.read_text(encoding="utf-8").replace("\r\n", "\n") if OUTPUT.exists() else ""
-        if current != text:
-            print(f"{OUTPUT.relative_to(ROOT)} is out of date; run scripts/release/export_tutorial_docs.py", file=sys.stderr)
+        stale = [p for p, t in files.items()
+                 if not p.exists() or p.read_text(encoding="utf-8").replace("\r\n", "\n") != t]
+        for folder in (TUTORIAL_DIR, DIAGRAM_DIR):
+            stale += [p for p in folder.glob("*") if p.is_file() and p not in files]
+        for p in stale:
+            print(f"out of date: {p.relative_to(ROOT)}", file=sys.stderr)
+        if stale:
+            print("run scripts/release/export_tutorial_docs.py", file=sys.stderr)
             return 1
-        print("MODULES.md matches the tutorial registry.")
+        print(f"{len(files)} generated files match the tutorial registry.")
         return 0
-    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    OUTPUT.write_text(text, encoding="utf-8", newline="\n")
-    print(f"wrote {OUTPUT.relative_to(ROOT)}")
+    for p, t in files.items():
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(t, encoding="utf-8", newline="\n")
+    print(f"wrote {len(files)} files")
     return 0
 
 

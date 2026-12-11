@@ -7,9 +7,14 @@ import { LESSONS, NAV_LABELS, TUTORIAL, findLesson, searchTutorial } from "./les
 import { PROGRESS_KEY, loadProgress } from "./progress";
 import TutorialPanel from "./TutorialPanel";
 
+vi.mock("mermaid", () => ({
+  default: { initialize: vi.fn(), render: vi.fn(async (id: string) => ({ svg: `<svg data-testid="mermaid-svg" id="${id}"></svg>` })) },
+}));
+
+// The sidebar, top to bottom ("LFI workspace" appears once an Industrial Safety LFI project exists).
 const NAV_ORDER = [
-  "dashboard", "workflows", "projects", "ai-director", "screenplay", "storyboard", "images", "video", "audio", "voice",
-  "editing", "assets", "production", "settings",
+  "dashboard", "projects", "workflows", "ai-director", "screenplay", "storyboard", "images", "video", "audio", "voice",
+  "editing", "assets", "production", "lfi", "settings",
 ];
 const WORKFLOW_IDS = [
   "ai_filmmaking", "corporate_films", "creative_storytelling", "documentaries", "education_training",
@@ -43,16 +48,41 @@ function setup(extra: Partial<Parameters<typeof TutorialPanel>[0]> = {}) {
 beforeEach(() => window.localStorage.clear());
 
 describe("lesson registry", () => {
-  it("covers all 14 navigation modules in navigation order, plus welcome and the lifecycle", () => {
-    const navLessons = LESSONS.filter((l) => l.nav).map((l) => l.nav);
-    expect(navLessons).toEqual(NAV_ORDER);
+  it("covers every sidebar item in sidebar order, the 14-module learning path, settings and troubleshooting", () => {
+    expect(LESSONS.filter((l) => l.group === "pane").map((l) => l.nav)).toEqual(NAV_ORDER);
+    const path = LESSONS.filter((l) => l.group === "path");
+    expect(path).toHaveLength(14);
+    expect(path[0].nav).toBe("workflows");
+    expect(path.map((l) => l.title)).toEqual(path.map((_, i) => expect.stringContaining(`Module ${i + 1} —`)));
     expect(LESSONS[0].id).toBe("welcome");
-    expect(LESSONS[LESSONS.length - 1].id).toBe("lifecycle");
+    expect(TUTORIAL.groups.map((g) => g.id)).toEqual(["start", "path", "pane", "system", "trouble"]);
+    for (const g of TUTORIAL.groups) expect(LESSONS.some((l) => l.group === g.id)).toBe(true);
+    expect(LESSONS.map((l) => l.number)).toEqual(LESSONS.map((_, i) => i));
     for (const l of LESSONS) {
       expect(l.minutes).toBeGreaterThan(0);
       expect(l.steps.length).toBeGreaterThan(0);
       if (l.nav) expect(NAV_LABELS[l.nav]).toBeTruthy();
+      for (const s of l.steps) {
+        if (s.diagram) expect(TUTORIAL.diagrams[s.diagram], s.diagram).toBeTruthy();
+        if (s.chart) expect(TUTORIAL.charts[s.chart], s.chart).toBeTruthy();
+        for (const link of s.links ?? []) expect(NAV_LABELS[link.page], link.page).toBeTruthy();
+        for (const id of s.see ?? []) expect(findLesson(id), id).toBeTruthy();
+      }
     }
+  });
+
+  it("has the sixteen lifecycle diagrams and charts of measured data with units and sources", () => {
+    for (const key of ["lifecycle", "workflow_to_film", "director", "screenplay_storyboard", "consistency", "multimodel",
+      "discovery", "regeneration", "image_approval", "comfyui", "gpu", "voice", "video", "editing", "final_film", "backup"]) {
+      expect(TUTORIAL.diagrams[key], key).toBeTruthy();
+      expect(LESSONS.some((l) => l.steps.some((s) => s.diagram === key)), `${key} used`).toBe(true);
+    }
+    for (const [key, c] of Object.entries(TUTORIAL.charts)) {
+      expect(c.unit && c.conditions && c.source, key).toBeTruthy();
+      for (const s of c.series) expect(s.values).toHaveLength(c.categories.length);
+      expect(LESSONS.some((l) => l.steps.some((s) => s.chart === key)), `${key} used`).toBe(true);
+    }
+    expect(TUTORIAL.app_version).toBe("1.0.0");
   });
 
   it("explains all eight workflows and uses one fictional example project", () => {
@@ -99,12 +129,12 @@ describe("TutorialPanel", () => {
   it("walks a lesson with Next and Previous and saves the guided position", async () => {
     const { user } = setup();
     await user.click(screen.getByRole("button", { name: /Start from the beginning/ }));
-    expect(screen.getByTestId("tutorial-step-title")).toHaveTextContent("Step 1 of 4: What you will build");
+    expect(screen.getByTestId("tutorial-step-title")).toHaveTextContent("Step 1 of 5: What you will build");
     await user.click(screen.getByRole("button", { name: /^Next/ }));
-    expect(screen.getByTestId("tutorial-step-title")).toHaveTextContent("Step 2 of 4");
+    expect(screen.getByTestId("tutorial-step-title")).toHaveTextContent("Step 2 of 5");
     expect(loadProgress()).toMatchObject({ lesson: "welcome", step: 1 });
     await user.click(screen.getByRole("button", { name: /Previous/ }));
-    expect(screen.getByTestId("tutorial-step-title")).toHaveTextContent("Step 1 of 4");
+    expect(screen.getByTestId("tutorial-step-title")).toHaveTextContent("Step 1 of 5");
     expect(loadProgress().step).toBe(0);
   });
 
@@ -113,8 +143,8 @@ describe("TutorialPanel", () => {
     await user.click(screen.getByRole("button", { name: /Start from the beginning/ }));
     for (let i = 0; i < LESSONS[0].steps.length - 1; i++) await user.click(screen.getByRole("button", { name: /^Next/ }));
     await user.click(screen.getByRole("button", { name: /Complete and continue/ }));
-    expect(screen.getByRole("heading", { level: 2, name: "Dashboard" })).toBeInTheDocument();
-    expect(loadProgress()).toMatchObject({ completed: ["welcome"], lesson: "dashboard", step: 0 });
+    expect(screen.getByRole("heading", { level: 2, name: "The complete production lifecycle" })).toBeInTheDocument();
+    expect(loadProgress()).toMatchObject({ completed: ["welcome"], lesson: "lifecycle", step: 0 });
     expect(screen.getByTestId("tutorial-progress-text")).toHaveTextContent(`1 of ${LESSONS.length}`);
   });
 
@@ -123,7 +153,7 @@ describe("TutorialPanel", () => {
     const { user } = setup();
     expect(screen.getByTestId("tutorial-progress-text")).toHaveTextContent(`2 of ${LESSONS.length}`);
     await user.click(screen.getByRole("button", { name: /Continue: Workflow Library/ }));
-    expect(screen.getByTestId("tutorial-step-title")).toHaveTextContent("Step 3 of 4: Why the choice matters");
+    expect(screen.getByTestId("tutorial-step-title")).toHaveTextContent("Step 3 of 5: Why the choice matters");
   });
 
   it("browsing a lesson never changes the saved position", async () => {
@@ -149,7 +179,7 @@ describe("TutorialPanel", () => {
     expect(window.localStorage.getItem(PROGRESS_KEY)).toBeNull();
     expect(screen.getByTestId("tutorial-progress-text")).toHaveTextContent(`0 of ${LESSONS.length}`);
     await user.click(screen.getByRole("button", { name: /Restart the tutorial/ }));
-    expect(screen.getByTestId("tutorial-step-title")).toHaveTextContent("Step 1 of 4: What you will build");
+    expect(screen.getByTestId("tutorial-step-title")).toHaveTextContent("Step 1 of 5: What you will build");
   });
 
   it("searches lessons and opens the matching step", async () => {
@@ -175,7 +205,7 @@ describe("TutorialPanel", () => {
   it("shows the eight-workflow guidance with live workflow data", async () => {
     const { user } = setup();
     await user.click(screen.getByRole("button", { name: /Browse modules/ }));
-    await user.click(screen.getByTestId("tutorial-lesson-workflows"));
+    await user.click(screen.getByTestId("tutorial-lesson-m01-workflows"));
     await user.click(screen.getByRole("button", { name: /^Next/ }));
     const table = screen.getByTestId("tutorial-workflow-table");
     expect(within(table).getByText("Industrial Safety LFI")).toBeInTheDocument();
@@ -240,5 +270,60 @@ describe("TutorialPanel", () => {
     expect(await screen.findByText(/not on the screen right now/)).toBeInTheDocument();
     await user.click(within(screen.getByRole("dialog", { name: "Tutorial highlight" })).getByRole("button", { name: "Open Editing Studio" }));
     expect(props.onNavigate).toHaveBeenCalledWith("editing");
+  });
+
+  it("groups the modules and shows the recommended learning path with the version", async () => {
+    const { user } = setup();
+    expect(screen.getByTestId("tutorial-version")).toHaveTextContent("CineForge AI Studio 1.0.0");
+    expect(within(screen.getByTestId("tutorial-path")).getAllByRole("button")).toHaveLength(5);
+    await user.click(screen.getByRole("button", { name: /Browse modules/ }));
+    for (const g of TUTORIAL.groups) expect(screen.getByTestId(`tutorial-group-${g.id}`)).toBeInTheDocument();
+    expect(within(screen.getByTestId("tutorial-group-path")).getAllByRole("listitem")).toHaveLength(14);
+  });
+
+  it("draws a lesson's Mermaid diagram offline with its caption, and can enlarge it", async () => {
+    const { user } = setup();
+    await user.click(screen.getByRole("button", { name: /Browse modules/ }));
+    await user.click(screen.getByTestId("tutorial-lesson-m08-images"));
+    const fig = await screen.findByTestId("tutorial-diagram-multimodel");
+    expect(await within(fig).findByTestId("mermaid-svg")).toBeInTheDocument();
+    expect(fig).toHaveTextContent(/Each shot uses its own saved model/);
+    await user.click(within(fig).getByRole("button", { name: /Enlarge diagram/ }));
+    expect(screen.getByRole("dialog", { name: "Multi-model image generation" })).toBeInTheDocument();
+  });
+
+  it("shows measured charts with unit, conditions, source and the values", async () => {
+    const { user } = setup();
+    await user.click(screen.getByRole("button", { name: /Browse modules/ }));
+    await user.click(screen.getByTestId("tutorial-lesson-m08-images"));
+    await user.click(screen.getByRole("button", { name: /Step 3: Generate/ }));
+    const chart = screen.getByTestId("tutorial-chart-model_time");
+    expect(chart).toHaveTextContent(/seconds per image/);
+    expect(chart).toHaveTextContent(/compare_20261211_143202/);
+    expect(within(chart).getByRole("table")).toHaveTextContent("71.4");
+  });
+
+  it("contextual links open the real module and related lessons", async () => {
+    const { user, props } = setup({ activePage: "dashboard" });
+    await user.click(screen.getByRole("button", { name: /Browse modules/ }));
+    await user.click(screen.getByTestId("tutorial-lesson-sys-models"));
+    await user.click(screen.getByRole("button", { name: /Open Settings/ }));
+    expect(props.onNavigate).toHaveBeenCalledWith("settings");
+    await user.click(screen.getByRole("button", { name: /Modules/ }));
+    await user.click(screen.getByTestId("tutorial-lesson-m08-images"));
+    await user.click(screen.getByRole("button", { name: /Step 6: Compare/ }));
+    await user.click(screen.getByRole("button", { name: /Read: Image Studio/ }));
+    expect(screen.getByRole("heading", { level: 2, name: /Image Studio — frames, models and approval/ })).toBeInTheDocument();
+  });
+
+  it("widens for diagrams and never touches project data", async () => {
+    const fetchSpy = vi.spyOn(window, "fetch");
+    const { user } = setup();
+    await user.click(screen.getByRole("button", { name: "Widen tutorial" }));
+    expect(screen.getByTestId("tutorial-panel")).toHaveClass("wide");
+    await user.click(screen.getByRole("button", { name: /Start from the beginning/ }));
+    await user.click(screen.getByRole("button", { name: /^Next/ }));
+    expect(fetchSpy).not.toHaveBeenCalled();
+    fetchSpy.mockRestore();
   });
 });

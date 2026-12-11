@@ -1,0 +1,14 @@
+%% Regeneration and model switching — A regeneration always creates a new version with a new seed. The reviewer's reason decides which settings change; switching model loads the new model's own settings.
+%% Generated from frontend/src/tutorial/content.json by scripts/release/export_tutorial_docs.py. Do not edit by hand.
+flowchart TD
+    IMG[Image version vN] --> RG[Regenerate]
+    RG --> R{What is wrong?}
+    R -- Corrupted --> C[new seed<br/>cache reset automatically<br/>if references or model change]
+    R -- Distorted face/hands --> A[+6 steps · CFG −0.5 · lighter location]
+    R -- Doesn't match a reference --> ID[that reference +0.1, max 0.9<br/>face applied earlier]
+    R -- Framing --> CO[lighter location reference · new seed]
+    R -- Lighting / other --> O[new seed only]
+    C & A & ID & CO & O --> M{Model}
+    M -- Keep --> K[same model's settings]
+    M -- Switch --> S[new model's validated settings<br/>references and weights carried over]
+    K & S --> NV[New version vN+1<br/>vN stays in history]

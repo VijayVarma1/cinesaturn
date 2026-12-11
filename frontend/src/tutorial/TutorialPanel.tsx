@@ -7,7 +7,10 @@ import {
   Circle,
   Clock3,
   Crosshair,
+  ExternalLink,
   GraduationCap,
+  Maximize2,
+  Minimize2,
   ListTree,
   Play,
   RotateCcw,
@@ -26,8 +29,10 @@ import {
   TUTORIAL,
   findLesson,
   lessonForPage,
+  lessonsInGroup,
   searchTutorial,
 } from "./lessons";
+import { MermaidDiagram, TutorialChartView } from "./TutorialVisuals";
 import { clearProgress, loadProgress, saveProgress, type TutorialProgress } from "./progress";
 import Spotlight from "./Spotlight";
 
@@ -58,6 +63,7 @@ export default function TutorialPanel({ activePage, workflows, projects, onClose
   const [query, setQuery] = useState("");
   const [spotlight, setSpotlight] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [wide, setWide] = useState(false);
 
   const lesson = findLesson(lessonId) ?? LESSONS[0];
   const lessonIndex = LESSONS.indexOf(lesson);
@@ -138,12 +144,15 @@ export default function TutorialPanel({ activePage, workflows, projects, onClose
 
   return (
     <>
-      <aside className="cf-tut-panel" role="dialog" aria-modal="false" aria-label="Help & Tutorial" data-testid="tutorial-panel">
+      <aside className={`cf-tut-panel ${wide ? "wide" : ""}`} role="dialog" aria-modal="false" aria-label="Help & Tutorial" data-testid="tutorial-panel">
         <header className="cf-tut-head">
           <div className="cf-tut-head-title">
             <GraduationCap size={18} />
             <strong>Help &amp; Tutorial</strong>
           </div>
+          <small className="cf-tut-version" data-testid="tutorial-version">for CineForge AI Studio {TUTORIAL.app_version}</small>
+          <button className="icon-button" aria-label={wide ? "Narrow tutorial" : "Widen tutorial"} title={wide ? "Narrow" : "Widen for diagrams"}
+            onClick={() => setWide((v) => !v)}>{wide ? <Minimize2 size={16} /> : <Maximize2 size={16} />}</button>
           <button className="icon-button" aria-label="Close tutorial" onClick={onClose}><X size={17} /></button>
         </header>
 
@@ -181,6 +190,24 @@ export default function TutorialPanel({ activePage, workflows, projects, onClose
                 <button className="cf-stage-btn" onClick={() => setView("browse")}><ListTree size={14} /> Browse modules</button>
                 <button className="cf-stage-btn" onClick={() => setView("lifecycle")}><Route size={14} /> Full project lifecycle</button>
                 <button className="cf-stage-btn" onClick={() => setView("search")}><Search size={14} /> Search help</button>
+              </div>
+
+              <div className="cf-tut-card" data-testid="tutorial-path">
+                <strong>Recommended learning path</strong>
+                <ol className="cf-tut-groups">
+                  {TUTORIAL.groups.map((g) => {
+                    const ls = lessonsInGroup(g.id);
+                    const done = ls.filter((l) => progress.completed.includes(l.id)).length;
+                    return (
+                      <li key={g.id}>
+                        <button onClick={() => openLesson(ls[0].id, 0, "browse")}>
+                          <span><strong>{g.title}</strong><small>{g.description}</small></span>
+                          <small>{done}/{ls.length} · {ls.reduce((m, l) => m + l.minutes, 0)} min</small>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ol>
               </div>
 
               {pageLesson && (
@@ -239,20 +266,25 @@ export default function TutorialPanel({ activePage, workflows, projects, onClose
           {view === "browse" && (
             <div>
               <p className="cf-tut-fine">Reading a lesson from here does not change your saved position.</p>
-              <ol className="cf-tut-list">
-                {LESSONS.map((l) => (
-                  <li key={l.id}>
-                    <button onClick={() => openLesson(l.id, 0, "browse")} data-testid={`tutorial-lesson-${l.id}`}>
-                      {progress.completed.includes(l.id)
-                        ? <CheckCircle2 size={15} className="cf-tut-done" aria-label="Completed" />
-                        : <Circle size={15} aria-label="Not completed" />}
-                      <span className="cf-tut-num">{l.number}</span>
-                      <span className="cf-tut-ltitle">{l.title}</span>
-                      <small><Clock3 size={11} /> {l.minutes} min</small>
-                    </button>
-                  </li>
-                ))}
-              </ol>
+              {TUTORIAL.groups.map((g) => (
+                <section key={g.id} className="cf-tut-group" data-testid={`tutorial-group-${g.id}`}>
+                  <h3 className="cf-tut-sub">{g.title}</h3>
+                  <ol className="cf-tut-list">
+                    {lessonsInGroup(g.id).map((l) => (
+                      <li key={l.id}>
+                        <button onClick={() => openLesson(l.id, 0, "browse")} data-testid={`tutorial-lesson-${l.id}`}>
+                          {progress.completed.includes(l.id)
+                            ? <CheckCircle2 size={15} className="cf-tut-done" aria-label="Completed" />
+                            : <Circle size={15} aria-label="Not completed" />}
+                          <span className="cf-tut-num">{l.number}</span>
+                          <span className="cf-tut-ltitle">{l.title}</span>
+                          <small><Clock3 size={11} /> {l.minutes} min</small>
+                        </button>
+                      </li>
+                    ))}
+                  </ol>
+                </section>
+              ))}
             </div>
           )}
 
@@ -325,11 +357,17 @@ export default function TutorialPanel({ activePage, workflows, projects, onClose
               <h3 data-testid="tutorial-step-title">Step {step + 1} of {lesson.steps.length}: {current.title}</h3>
               {current.body.map((p) => <p key={p}>{p}</p>)}
 
-              {lesson.showWorkflowTable && step === 1 && <WorkflowTable workflows={workflows} />}
-              {lesson.showLifecycle && step === 0 && <LifecycleView compact onOpen={(page) => {
+              {current.workflowTable && <WorkflowTable workflows={workflows} />}
+              {current.lifecycleList && <LifecycleView compact onOpen={(page) => {
                 const l = page ? lessonForPage(page) : undefined;
                 if (l) openLesson(l.id, 0, "browse");
               }} />}
+              {current.diagram && TUTORIAL.diagrams[current.diagram] && (
+                <MermaidDiagram key={`${lesson.id}-${step}-d`} id={current.diagram} diagram={TUTORIAL.diagrams[current.diagram]} />
+              )}
+              {current.chart && TUTORIAL.charts[current.chart] && (
+                <TutorialChartView key={`${lesson.id}-${step}-c`} id={current.chart} chart={TUTORIAL.charts[current.chart]} />
+              )}
 
               {current.example && (
                 <div className="cf-tut-example">
@@ -345,7 +383,16 @@ export default function TutorialPanel({ activePage, workflows, projects, onClose
                 {current.target && (
                   <button className="cf-stage-btn" onClick={() => setSpotlight(true)}><Crosshair size={14} /> Show me</button>
                 )}
-                {lesson.nav && lesson.nav !== activePage && (
+                {(current.links ?? []).filter((l) => l.page !== activePage).map((l) => (
+                  <button key={l.page} className="cf-stage-btn" title="Switches the main screen. Save any open edit first."
+                    onClick={() => onNavigate(l.page)}><ExternalLink size={13} /> {l.label}</button>
+                ))}
+                {(current.see ?? []).map((id) => findLesson(id)).filter(Boolean).map((l) => (
+                  <button key={l!.id} className="cf-stage-btn" onClick={() => openLesson(l!.id, 0, "browse")}>
+                    <BookOpen size={13} /> Read: {l!.title}
+                  </button>
+                ))}
+                {lesson.nav && lesson.nav !== activePage && !(current.links ?? []).some((l) => l.page === lesson.nav) && (
                   <button
                     className="cf-stage-btn"
                     title="Switches the main screen. Save any open edit first."

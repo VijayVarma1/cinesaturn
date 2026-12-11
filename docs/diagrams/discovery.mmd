@@ -1,0 +1,18 @@
+%% Automatic model discovery and validation — Discovery finds files that are already in ComfyUI's checkpoint folders; CineForge never downloads models. A model becomes selectable only after a real test generation passes.
+%% Generated from frontend/src/tutorial/content.json by scripts/release/export_tutorial_docs.py. Do not edit by hand.
+flowchart TD
+    T[Startup · folder change watcher 60 s ·<br/>Refresh models · opening Image Studio] --> SCAN[Scan ComfyUI checkpoint folders<br/>models/checkpoints + extra_model_paths.yaml]
+    SCAN --> HDR[Read safetensors header only<br/>cached by size + date]
+    HDR --> ARCH{SDXL?}
+    ARCH -- "SD 1.x · SD3 · FLUX · unknown" --> UNS[Unsupported architecture]
+    ARCH -- yes --> FULL{UNet + text encoders?}
+    FULL -- no --> INC[Incompatible configuration]
+    FULL -- yes --> DEP{VAE, IPAdapter and<br/>CLIP vision present?}
+    DEP -- no --> MD[Missing dependencies]
+    DEP -- yes --> VAL{Validated for this<br/>exact file?}
+    VAL -- yes --> READY[Ready · selectable]
+    VAL -- no --> AV[Available - not validated yet]
+    AV --> RUN[Validate: SHA-256 + test image<br/>plain and with a reference]
+    RUN -- passes --> READY
+    RUN -- fails --> FL[Failed to load]
+    SCAN --> GONE[File gone → File not found]

@@ -1,0 +1,15 @@
+%% AI Director: from brief to approved plan — Concepts are versioned. Only one exact approved version reaches the production plan; a plan made from any other version cannot be approved.
+%% Generated from frontend/src/tutorial/content.json by scripts/release/export_tutorial_docs.py. Do not edit by hand.
+flowchart TD
+    BR[Approved creative brief] --> GEN[Generate concepts<br/>Qwen3 14B via Ollama]
+    GEN --> C1[Concept C1 v1] & C2[Concept C2 v1] & C3[Concept C3 v1]
+    C1 --> ED{Make it yours}
+    ED -- Edit --> UE[user_edited version]
+    ED -- Improve with AI --> PR[proposed ai_refined version]
+    PR -- Accept --> AR[current version]
+    PR -- Reject --> RJ[kept as rejected]
+    ED -- Regenerate --> RG[ai_regenerated version<br/>this concept only]
+    UE & AR & RG --> AP[Select this concept<br/>approve version vN]
+    AP --> PL[Generate plan<br/>from the approved version]
+    PL --> PA[Approve plan]
+    PA --> ST[Pipeline: Story development<br/>Submit for review → Approve]

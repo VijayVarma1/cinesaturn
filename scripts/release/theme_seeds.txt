@@ -1,0 +1,201 @@
+# category | name | background | primary accent | secondary accent
+Premium Dark|Midnight Navy & Electric Blue|#0b1020|#3d7bff|#5ad1ff
+Premium Dark|Obsidian Graphite|#101114|#8a93a6|#d0b27a
+Premium Dark|Midnight Purple & Lavender|#120d1f|#9b7bff|#d6c4ff
+Premium Dark|Graphite & Crimson|#141416|#e0344f|#ff8a65
+Premium Dark|Deep Emerald & Mint|#071a14|#2fbf8a|#9ff2d0
+Premium Dark|Charcoal & Copper|#151312|#c8743f|#f0b98a
+Premium Dark|Slate & Cyan|#111820|#1ec8e0|#7ae7f5
+Premium Dark|Indigo & Magenta|#110f26|#d63fb8|#7d6bff
+Premium Dark|Twilight Steel|#121722|#6f8fd8|#b9c6e8
+Premium Dark|Velvet Night|#170c19|#c05ad6|#f29ae0
+Modern Light|Arctic White & Sapphire|#f6f8fc|#1f4fd6|#13a0c9
+Modern Light|Paper & Ink Blue|#fbfaf7|#2a4bb8|#d9822b
+Modern Light|Cloud & Violet|#f7f6fd|#6d45e0|#2f9ed6
+Modern Light|Linen & Forest|#f8f6f1|#2f7a4f|#b8742a
+Modern Light|Porcelain & Teal|#f4f8f8|#0f8a8a|#d1495b
+Modern Light|Fog & Graphite|#f3f4f6|#3b4252|#5e81ac
+Modern Light|Snow & Coral|#fbf9f8|#d9534a|#3a7bd5
+Modern Light|Chalk & Indigo|#f5f5f9|#3f3fb5|#e2a400
+Modern Light|Mist & Emerald|#f3f7f5|#13855c|#3466c2
+Modern Light|Sand & Navy|#f7f3ec|#1d3a6e|#c0612b
+Luxury|Obsidian Black & Champagne Gold|#0d0c0b|#d4b06a|#f1dfb5
+Luxury|Burgundy & Rose Gold|#1b0c11|#e0a08c|#b8455d
+Luxury|Black & Platinum|#0c0c0d|#c9ccd3|#9aa3b5
+Luxury|Onyx & Brass|#121110|#c19a4b|#e7cf96
+Luxury|Espresso & Gold Leaf|#1a120d|#d6a84f|#ead6ad
+Luxury|Sapphire Velvet & Silver|#0c1224|#aeb8cf|#5f7fd8
+Luxury|Emerald Club|#0a1712|#c9a65a|#57b88d
+Luxury|Plum Couture|#1a0f1c|#d7a7c8|#c79c5b
+Luxury|Midnight Caviar|#0d0f14|#b7a37a|#7f8fb0
+Luxury|Ivory Noir|#141312|#efe6d2|#b89b6e
+Minimalist|Pure Graphite|#18181b|#a1a1aa|#e4e4e7
+Minimalist|Quiet Paper|#fafafa|#404040|#737373
+Minimalist|Soft Slate|#f1f3f5|#495057|#228be6
+Minimalist|Zen Stone|#1c1c1a|#b5b1a5|#8fa88a
+Minimalist|Nordic Light|#f5f6f4|#3d5a6c|#9aa894
+Minimalist|Ink Wash|#121314|#d1d5db|#6b7280
+Minimalist|Bone & Charcoal|#f4f1ea|#2d2d2a|#8a7f6a
+Minimalist|Cool Concrete|#e9ecef|#343a40|#4c6ef5
+Minimalist|Mono Mint|#16191a|#8ed1b8|#c9d6d1
+Minimalist|Blank Canvas|#ffffff|#1f2937|#2563eb
+Professional Corporate|Boardroom Navy|#f5f7fa|#1b3a6b|#2b7bbb
+Professional Corporate|Executive Charcoal|#16181d|#4f8edc|#9fb4cf
+Professional Corporate|Consulting Teal|#f4f7f7|#0e6e73|#3d5a80
+Professional Corporate|Finance Green|#f5f8f6|#1f6f43|#2f5d9e
+Professional Corporate|Enterprise Blue Dark|#0f1622|#2f80ed|#56ccf2
+Professional Corporate|Legal Burgundy|#f7f4f4|#7a1f35|#3a4f6f
+Professional Corporate|Steel Office|#eef1f4|#2e4057|#4f9da6
+Professional Corporate|Dashboard Slate|#151b24|#5b9bd5|#70ad47
+Professional Corporate|Clinical Clean|#f7fafc|#0b6e99|#2f855a
+Professional Corporate|Investor Graphite|#1a1c20|#c7a24a|#6f9bd1
+Cinematic|Noir Reel|#0e0e10|#d9d9d9|#c23b3b
+Cinematic|Teal & Orange Grade|#0d1416|#f08a3c|#2bb3b1
+Cinematic|Bleach Bypass|#151616|#b8c1c2|#7f9c96
+Cinematic|Technicolor Night|#140b14|#ff5a5f|#ffd166
+Cinematic|Director's Cut|#121011|#e2b04a|#8c2f39
+Cinematic|Moonlit Set|#0c1119|#8fb5ff|#e8d5a6
+Cinematic|Desert Epic|#1a1410|#e0954f|#f2d0a4
+Cinematic|Neo-Tokyo Rain|#0a0f1a|#4fd1ff|#ff4f9a
+Cinematic|Silver Screen|#16161a|#cfd3da|#8c96a8
+Cinematic|Crimson Premiere|#170b0d|#e23b4e|#f5c16c
+Futuristic|Hologram Blue|#070d18|#2fd3ff|#8a7dff
+Futuristic|Quantum Violet|#0d0a1c|#8f5cff|#2ff0c9
+Futuristic|Plasma Core|#0b0b14|#ff3dc8|#3dd6ff
+Futuristic|Orbital Silver|#0f1216|#9fb3c8|#5ef0ff
+Futuristic|Synthwave Horizon|#140a24|#ff6ad5|#7a5cff
+Futuristic|Ion Green|#081210|#3dff9a|#2fb7ff
+Futuristic|Mars Colony|#160d0a|#ff7a45|#ffc46b
+Futuristic|Cyber Lime|#0c110a|#b6ff3d|#3dd6c5
+Futuristic|Starlight Interface|#0a0c14|#c7d2ff|#7f9cff
+Futuristic|Aurora Grid|#071214|#38f2c6|#a27dff
+Neon|Neon Magenta Nights|#0c0612|#ff2fb5|#30e3ff
+Neon|Electric Lime|#0a0d08|#a6ff2b|#2bffd6
+Neon|Hot Pink Arcade|#120714|#ff3d8b|#ffd23d
+Neon|Ultraviolet|#0b0618|#b04dff|#ff4dd2
+Neon|Laser Cyan|#05101a|#00e5ff|#ff3dbb
+Neon|Toxic Green|#071006|#39ff14|#e6ff3d
+Neon|Neon Orange Glow|#120a05|#ff8a1f|#ff3d6e
+Neon|Vapor Blue|#080b1a|#4d7cff|#ff5ecf
+Neon|Acid Yellow|#0f0f06|#f2ff3d|#3dffb5
+Neon|Retro Red Sign|#120606|#ff3b3b|#3bd2ff
+AMOLED Black|AMOLED Violet|#000000|#9b6bff|#d4bfff
+AMOLED Black|AMOLED Ice Blue|#000000|#4fb3ff|#b3e1ff
+AMOLED Black|AMOLED Emerald|#000000|#2fd18b|#a8f0cf
+AMOLED Black|AMOLED Gold|#000000|#e0b44c|#f4dfa8
+AMOLED Black|AMOLED Crimson|#000000|#ff4d5e|#ffb3ba
+AMOLED Black|AMOLED Cyan|#000000|#20d6e6|#a5f2f8
+AMOLED Black|AMOLED Magenta|#000000|#ff4fd8|#ffb8ef
+AMOLED Black|AMOLED Orange|#000000|#ff8c3a|#ffc89e
+AMOLED Black|AMOLED Platinum|#000000|#c9ced8|#8f9bb3
+AMOLED Black|AMOLED Lime|#000000|#a8e63d|#dcf5ad
+Nature Inspired|Forest Green & Warm Sand|#101812|#d9b77e|#5fa36e
+Nature Inspired|Moss & Fern|#f3f6ef|#4a7a2c|#9a7b3f
+Nature Inspired|Pine Canopy|#0c1612|#6fbf73|#c9a46a
+Nature Inspired|Spring Meadow|#f6f9f1|#3f8f3a|#d98c2b
+Nature Inspired|Rainforest|#08140f|#2fb36e|#e3c15a
+Nature Inspired|Lavender Field|#f7f5fb|#7a5cc4|#5d9b5a
+Nature Inspired|Autumn Leaves|#17110c|#e07b39|#c9a227
+Nature Inspired|Mountain Lake|#0e151a|#5aa9c9|#8fc79a
+Nature Inspired|Cherry Blossom|#fbf6f7|#c9496f|#6e9c6b
+Nature Inspired|Olive Grove|#14150e|#a3b14b|#d9c38a
+Ocean & Coastal|Ocean Blue & Turquoise|#071624|#1fa3c7|#3fe0d0
+Ocean & Coastal|Deep Teal & Coral|#08191b|#ff7a66|#2ab3a6
+Ocean & Coastal|Seaside Morning|#f3f8fa|#0f6f9e|#e07a5f
+Ocean & Coastal|Lagoon|#f2f9f8|#0e8c86|#f2a541
+Ocean & Coastal|Abyss|#030b14|#2f6bff|#2ff2e0
+Ocean & Coastal|Driftwood Shore|#f6f2ea|#3a6f8f|#b98552
+Ocean & Coastal|Reef Night|#0a1420|#ff8c5a|#3fc1c9
+Ocean & Coastal|Harbour Fog|#eef3f5|#2f5d73|#7aa6a1
+Ocean & Coastal|Tidal Aqua|#061a1c|#2ee6c5|#7ab8ff
+Ocean & Coastal|Mediterranean|#f5f8fb|#1752a6|#e3a33b
+Earth & Organic|Warm Ivory & Terracotta|#f7f1e8|#b5532c|#5f7a4c
+Earth & Organic|Clay & Sage|#f3efe8|#9c5b3c|#6f8f6a
+Earth & Organic|Walnut|#17110d|#c58a52|#8fa36b
+Earth & Organic|Adobe Dusk|#1a120e|#d0704a|#e0b77c
+Earth & Organic|Stoneware|#efece6|#5c5348|#8c6d4f
+Earth & Organic|Cocoa & Cream|#1b1412|#e3c9a8|#b77b57
+Earth & Organic|Sienna Earth|#f6efe6|#a0451f|#3f6f6a
+Earth & Organic|Peat & Moss|#12140e|#9cab63|#c98f55
+Earth & Organic|Ochre Studio|#f5efe3|#a87512|#4f6d7a
+Earth & Organic|Rustic Bark|#1a1511|#b97a4a|#d8c49a
+Warm & Sunset|Sunset Orange & Deep Violet|#170d1f|#ff7a3d|#9a5cff
+Warm & Sunset|Golden Hour|#1a120a|#f2a93b|#ff6b5b
+Warm & Sunset|Peach Glow|#fbf4ef|#e0663d|#b04f8a
+Warm & Sunset|Ember|#150b08|#ff5a2a|#ffb347
+Warm & Sunset|Apricot Light|#fcf6f0|#d9772b|#7a4fbf
+Warm & Sunset|Dusk Rose|#1c0f15|#ff7a9c|#ffb56b
+Warm & Sunset|Saffron|#fbf7ec|#c77d00|#b8402f
+Warm & Sunset|Campfire|#140e0a|#ff8f3d|#e0c070
+Warm & Sunset|Mango Tango|#fff8f0|#e8731a|#2f8f83
+Warm & Sunset|Red Horizon|#180a0a|#ff4d4d|#ffa94d
+Cool & Arctic|Glacier|#f3f8fb|#2c7fb8|#5ec4d6
+Cool & Arctic|Polar Night|#0b1219|#7fc8ff|#c7e8ff
+Cool & Arctic|Frost|#eef4f8|#3b6ea5|#6fb3c7
+Cool & Arctic|Ice Cave|#071318|#3fd0e0|#9fe9f2
+Cool & Arctic|Nordic Blue|#f2f5f9|#23518c|#4f9bd1
+Cool & Arctic|Arctic Aurora|#08141a|#5cf2c0|#8aa8ff
+Cool & Arctic|Snowfield|#fbfcfe|#4a6fa5|#93a8c4
+Cool & Arctic|Cold Steel|#11161b|#8fb3cc|#c9d8e3
+Cool & Arctic|Blizzard|#eaf0f5|#355c7d|#6c8ead
+Cool & Arctic|Tundra Night|#0d1215|#9ad1d4|#5f8fb3
+Royal & Elegant|Royal Purple & Gold|#140c22|#c9a24b|#9a6bff
+Royal & Elegant|Imperial Blue|#0a1028|#d4b45f|#5c7fff
+Royal & Elegant|Regal Emerald|#081a15|#d1b66a|#3fbf8f
+Royal & Elegant|Ballroom Ivory|#f8f5ee|#6b3fa0|#b08d3c
+Royal & Elegant|Crown Ruby|#1a0910|#e0b65a|#d6365e
+Royal & Elegant|Palace Silk|#f6f3f8|#5a3c8c|#b8862f
+Royal & Elegant|Noble Navy|#f4f5f9|#1c2e6b|#a8822e
+Royal & Elegant|Amethyst Court|#160f20|#b68cff|#e8c87a
+Royal & Elegant|Velvet Throne|#1a0d14|#c86a8f|#e2c07d
+Royal & Elegant|Sovereign Black|#0e0d10|#e6c77a|#c9c2d6
+Monochromatic|Mono Violet|#120f1a|#9d84d8|#c9bcef
+Monochromatic|Mono Blue|#0d121c|#6b93d6|#a9c1ea
+Monochromatic|Mono Green|#0d1612|#6fbf95|#a8dbbf
+Monochromatic|Mono Red|#180d0e|#d96b72|#efaab0
+Monochromatic|Mono Amber|#17120a|#d9a443|#eccc8f
+Monochromatic|Mono Grey Light|#f4f4f5|#52525b|#71717a
+Monochromatic|Mono Teal Light|#f1f7f7|#2c7a7b|#4fa3a4
+Monochromatic|Mono Rose Light|#fbf3f5|#b34766|#d27a93
+Monochromatic|Mono Indigo Light|#f4f4fb|#4446a8|#6f72c9
+Monochromatic|Mono Sepia|#f5efe6|#7a5a3a|#a07c55
+Pastel|Pastel Lavender|#f8f6fe|#8a6ad8|#e78fb3
+Pastel|Pastel Mint|#f3fbf7|#3a9e78|#8a7bd6
+Pastel|Pastel Peach|#fff7f2|#d9774f|#5ea3a3
+Pastel|Pastel Sky|#f4f9ff|#4a8fd9|#e58fa8
+Pastel|Pastel Lemon|#fffdf0|#b38f00|#7c6fd1
+Pastel|Pastel Rose|#fff6f8|#cc5a82|#6aa6c7
+Pastel|Pastel Lilac & Sage|#f8f6fb|#7d63b8|#6f9a74
+Pastel|Cotton Candy|#fdf6fb|#d1559f|#4d9ad6
+Pastel|Pastel Aqua|#f2fbfb|#2f9c9c|#d98a6a
+Pastel|Pastel Butter & Blue|#fffaf0|#4b7ac9|#c99a2e
+Vibrant|Vibrant Indigo Pop|#0f0d24|#6f5cff|#ffb020
+Vibrant|Electric Coral|#170b0e|#ff5c7a|#2fd6c5
+Vibrant|Bold Tangerine|#fff7f0|#f2611d|#2b59c3
+Vibrant|Jungle Pop|#08150d|#22d36b|#ffcc29
+Vibrant|Berry Burst|#16091a|#e03fa8|#ffa53b
+Vibrant|Sunny Cobalt|#f5f7ff|#2341d1|#f2b705
+Vibrant|Fiesta|#140b08|#ff6b2c|#3dc3ff
+Vibrant|Candy Red|#fff5f5|#e02f45|#2a7de1
+Vibrant|Turquoise Splash|#061719|#14d9c5|#ff7b54
+Vibrant|Purple Rain|#120a1f|#a24dff|#4dffd2
+Industrial|Concrete & Safety Orange|#1a1b1c|#ff7a1a|#c9ccd1
+Industrial|Steel & Hazard Yellow|#16181a|#f5c400|#8fa1b3
+Industrial|Rust Belt|#1a1411|#c25b2b|#9aa1a8
+Industrial|Blueprint|#0b1a2e|#6fb3ff|#e8eef5
+Industrial|Factory Floor|#eceeef|#3d4852|#e07b00
+Industrial|Gunmetal|#15171a|#7d8b99|#c79d3e
+Industrial|Copper Pipes|#141210|#c7773d|#6f9fa3
+Industrial|Warehouse Light|#f2f1ee|#4a4a46|#c0392b
+Industrial|Iron & Teal|#121617|#2ea3a3|#b9c3c7
+Industrial|Welding Spark|#0f0f12|#3dbbff|#ffb02e
+Creative Studio|Studio Ultramarine|#0d0f22|#4f5bff|#ff9f43
+Creative Studio|Sketchbook|#faf8f3|#33302b|#d9534f
+Creative Studio|Ink & Marker|#111113|#ffd23d|#ff5f8f
+Creative Studio|Colour Grading Suite|#121416|#ff8f5a|#5ac8fa
+Creative Studio|Gallery White|#ffffff|#e04e39|#2f3e9e
+Creative Studio|Darkroom Red|#120707|#ff4040|#ffb0b0
+Creative Studio|Animator's Desk|#f7f5f0|#4b5bd6|#f2a03d
+Creative Studio|Storyboard Graphite|#161616|#b0b0b0|#ff7849
+Creative Studio|Paint Palette|#14111a|#ff6f91|#ffc75f
+Creative Studio|Edit Bay Blue|#0b1118|#3d9bff|#ffbf3d

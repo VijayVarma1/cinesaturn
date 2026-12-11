@@ -1,0 +1,11 @@
+%% Shared workflow architecture — Every workflow is a JSON definition interpreted by the same stage engine; domain modules are attached by named hooks.
+%% Generated from frontend/src/tutorial/content.json by scripts/release/export_tutorial_docs.py. Do not edit by hand.
+flowchart TD
+    DEF["app/workflows/definitions/*.json<br/>8 workflows: brief fields, required inputs,<br/>stages, approval flags, exit conditions"] --> REGI[registry.py<br/>load + validate]
+    REGI --> PRJ[Project created<br/>project_stages rows]
+    PRJ --> SM["stages.py state machine<br/>not_started → in_progress → in_review →<br/>approved / completed / skipped"]
+    SM --> COND["conditions.py<br/>exit conditions from real artefacts"]
+    COND --> ENG[Shared engines and studios]
+    SM -- reopen --> NR[later started stages → needs_revision]
+    SM --> STAT["refresh_project_status<br/>Completed / In production"]
+    HOOK["hooks.py<br/>named domain hooks (LFI)"] -.-> SM

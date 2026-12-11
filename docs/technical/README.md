@@ -1,0 +1,16 @@
+# CineForge AI Studio 1.0.0 — technical documentation
+
+This folder is an index; the technical material lives in one place each, so nothing is duplicated.
+
+| Topic | Document |
+|---|---|
+| Components, start-up, workflows, AI Director, images, cache isolation, video, voice, editing, GPU, database, API, storage, security, testing, deployment | [../ARCHITECTURE.md](../ARCHITECTURE.md) |
+| Image models: registry, discovery, validation, measurements, licences | [../release/MULTI_MODEL_IMAGE_GENERATION.md](../release/MULTI_MODEL_IMAGE_GENERATION.md) |
+| Image quality: root cause of the noise images, validation thresholds, profiles | [../release/IMAGE_QUALITY_CALIBRATION.md](../release/IMAGE_QUALITY_CALIBRATION.md) |
+| ComfyUI start/stop | [../release/COMFYUI_LIFECYCLE.md](../release/COMFYUI_LIFECYCLE.md) |
+| Installation, storage root, command line | [../release/INSTALLATION_AND_DEPLOYMENT.md](../release/INSTALLATION_AND_DEPLOYMENT.md) |
+| Backup and restore | [../release/BACKUP_AND_RESTORE.md](../release/BACKUP_AND_RESTORE.md) |
+| Security and privacy | [../release/SECURITY_AND_PRIVACY.md](../release/SECURITY_AND_PRIVACY.md) |
+| Voice engines: evaluation, decisions, tests | [../voice-studio/MODEL_EVALUATION.md](../voice-studio/MODEL_EVALUATION.md), [../voice-studio/DECISIONS.md](../voice-studio/DECISIONS.md), [../voice-studio/TEST_STRATEGY.md](../voice-studio/TEST_STRATEGY.md) |
+| Diagram sources (Mermaid) | [../diagrams/README.md](../diagrams/README.md) |
+| Tutorial content and its generator | `frontend/src/tutorial/content.json`, `scripts/release/export_tutorial_docs.py` → [../tutorial/README.md](../tutorial/README.md) |

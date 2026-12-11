@@ -12,6 +12,10 @@ import '@fontsource/space-grotesk/600.css'
 import '@fontsource/space-grotesk/700.css'
 import './index.css'
 import App from './App.tsx'
+import { initTheme } from './theme/theme'
+
+// The saved theme is applied before the first paint, so the app never flashes another palette.
+initTheme()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

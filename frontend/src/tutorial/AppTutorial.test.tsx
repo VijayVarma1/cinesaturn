@@ -2,6 +2,8 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("mermaid", () => ({ default: { initialize: vi.fn(), render: vi.fn(async () => ({ svg: "<svg></svg>" })) } }));
+
 import App from "../App";
 import { LESSONS } from "./lessons";
 
@@ -50,7 +52,8 @@ describe("Help & Tutorial in the app shell", () => {
   it("marks every sidebar module the lessons point to, and Open module navigates", async () => {
     const user = userEvent.setup();
     render(<App />);
-    for (const lesson of LESSONS.filter((l) => l.nav)) {
+    // "LFI workspace" is only in the sidebar while an Industrial Safety LFI project exists (none in this test).
+    for (const lesson of LESSONS.filter((l) => l.nav && l.nav !== "lfi")) {
       expect(document.querySelector(`[data-tutorial="nav-${lesson.nav}"]`), lesson.nav!).not.toBeNull();
     }
     await user.click(screen.getByRole("button", { name: "Help & Tutorial" }));

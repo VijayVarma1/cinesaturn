@@ -1,0 +1,11 @@
+%% Screenplay to storyboard — Each approved screenplay scene becomes planned shots; each shot gets one approved frame and, optionally, one clip.
+%% Generated from frontend/src/tutorial/content.json by scripts/release/export_tutorial_docs.py. Do not edit by hand.
+flowchart TD
+    PLAN[Approved production plan] --> SC[Write screenplay<br/>one scene per request]
+    SC --> REV[Revise with notes / Edit<br/>every change = new version]
+    REV --> APS[Approve screenplay]
+    APS --> ID[Propose identities<br/>characters · locations · props]
+    ID --> LOCK[Lock identities<br/>+ reference images]
+    LOCK --> SHOT[Plan shots<br/>type · lens · movement · duration · text]
+    SHOT --> APSB[Approve storyboard]
+    APSB --> IMG[Image Studio:<br/>one frame per shot]

@@ -1,0 +1,10 @@
+%% Keeping characters and locations consistent — Locked identities and their approved reference images are applied to every shot that shows them. The consistency check is advisory; a person decides.
+%% Generated from frontend/src/tutorial/content.json by scripts/release/export_tutorial_docs.py. Do not edit by hand.
+flowchart TD
+    ID[Visual identity<br/>description] --> REF[Reference image<br/>uploaded or generated candidate<br/>→ Use as reference]
+    REF --> LK[Lock identity]
+    LK --> SPEC[Shot specification<br/>names the identities it shows]
+    SPEC --> IPA[IPAdapter Plus in ComfyUI<br/>face adapter for characters<br/>plus adapter for locations and props]
+    IPA --> IMG[Generated frame]
+    IMG --> CHK[Check consistency<br/>Qwen2.5-VL compares frame and reference<br/>advisory]
+    CHK --> HUM[Person reviews and approves]
