@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Check, Cpu, Image as ImageIcon, LoaderCircle, RefreshCw, ShieldAlert, Sparkles, X } from "lucide-react";
+import { Cpu, Image as ImageIcon, LoaderCircle, RefreshCw, ShieldAlert, Sparkles, X } from "lucide-react";
 
 import { api, API_URL } from "../api/client";
 import { ComfyUIStatusBar } from "../components/ComfyUIStatus";
-import type { ImageState, Project } from "../types";
+import ImageVariantCard from "../components/ImageVariantCard";
+import type { ImageProfile, ImageState, Project } from "../types";
 
 type Props = {
   projects: Project[];
@@ -39,6 +40,17 @@ export default function ImageStudio({ projects, projectsLoading, projectsError, 
   const [working, setWorking] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [enlarged, setEnlarged] = useState<number | null>(null);
+  const [compare, setCompare] = useState<number[]>([]);
+  const [profiles, setProfiles] = useState<ImageProfile[]>([]);
+  const [profile, setProfile] = useState<string>("");
+
+  useEffect(() => {
+    let cancelled = false;
+    Promise.resolve(api.imageProfiles?.())
+      .then((list) => { if (!cancelled && Array.isArray(list)) setProfiles(list); })
+      .catch(() => undefined);
+    return () => { cancelled = true; };
+  }, []);
   const timer = useRef<number | undefined>(undefined);
 
   const refresh = useCallback(async (id: number) => {
@@ -114,6 +126,9 @@ export default function ImageStudio({ projects, projectsLoading, projectsError, 
                   <Cpu size={12} /> GPU: {state.gpu.state.replace("_", " ")}
                 </span>
                 {state.storyboard && <span>{state.approved_count}/{state.shots.length} shots approved · {state.image_count} images</span>}
+                {state.storyboard && state.approved_usable_count !== undefined && state.approved_usable_count < (state.approved_count ?? 0) && (
+                  <span className="cf-err-count">{(state.approved_count ?? 0) - state.approved_usable_count} approved image(s) failed the technical check and do not count — regenerate them</span>
+                )}
               </div>
               {state.gpu.state === "recovery_required" && (
                 <div className="cf-dir-notice small warn"><ShieldAlert size={16} />
@@ -125,13 +140,20 @@ export default function ImageStudio({ projects, projectsLoading, projectsError, 
                 <>
                   <div className="cf-dir-controls">
                     <button className="primary-button" disabled={!canGenerate || working || missing === 0} data-tutorial="image-generate"
-                      onClick={() => act(() => api.generateImages(effectiveId!, "missing"))}>
+                      onClick={() => act(() => profile ? api.generateImages(effectiveId!, "missing", undefined, profile) : api.generateImages(effectiveId!, "missing"))}>
                       <Sparkles size={16} /> Generate {missing} missing
                     </button>
                     <button className="cf-stage-btn" disabled={!canGenerate || working || selected.size === 0}
-                      onClick={() => act(async () => { await api.generateImages(effectiveId!, "selected", [...selected]); setSelected(new Set()); })}>
+                      onClick={() => act(async () => { await (profile ? api.generateImages(effectiveId!, "selected", [...selected], profile) : api.generateImages(effectiveId!, "selected", [...selected])); setSelected(new Set()); })}>
                       New variant for {selected.size} selected
                     </button>
+                    {profiles.length > 0 && (
+                      <select aria-label="Image quality profile" value={profile || profiles.find((p) => p.default)?.key || ""}
+                        title={profiles.find((p) => p.key === (profile || profiles.find((x) => x.default)?.key))?.description}
+                        onChange={(e) => setProfile(e.target.value)} disabled={!canGenerate || working}>
+                        {profiles.map((p) => <option key={p.key} value={p.key}>{p.label}</option>)}
+                      </select>
+                    )}
                     {cardShots > 0 && (
                       <button className="cf-stage-btn" disabled={!state.storyboard || working || state.locked}
                         title="Draws each text-card shot legibly at its native frame size, with the storyboard's exact words. Cards are candidates to review like any image."
@@ -171,36 +193,12 @@ export default function ImageStudio({ projects, projectsLoading, projectsError, 
                         )}
                         <div className="cf-variants">
                           {shot.assets.map((a) => (
-                            <figure key={a.id} className={`cf-variant ${a.status}`}>
-                              <img src={`${API_URL}/api/assets/${a.id}/file`} alt={`${shot.shot_id} variant ${a.variant}`}
-                                loading="lazy" onClick={() => setEnlarged(a.id)} />
-                              <figcaption>
-                                <span>v{a.variant} · seed {a.seed}</span>
-                                <span className={`cf-brief-pill ${a.status === "approved" ? "approved" : a.status === "rejected" ? "pending" : ""}`}>{a.status}</span>
-                              </figcaption>
-                              {(a.references?.length ?? 0) > 0 && (
-                                <small className="cf-muted">Reference: {a.references!.map((r) => r.identity).join(", ")}</small>
-                              )}
-                              {a.consistency?.map((c) => (
-                                <small key={c.identity} title={c.differences || c.error || ""}
-                                  className={c.verdict === "drift" || c.verdict === "contested" ? "cf-err-count" : "cf-muted"}>
-                                  {c.identity}: {c.verdict === "consistent" ? `consistent ${c.consistency}` : c.verdict === "drift"
-                                    ? `drift ${c.consistency} — ${c.differences}` : c.verdict === "absent" ? "not visible"
-                                    : c.verdict === "contested"
-                                      ? `reviewers disagree — vision: ${c.vision_verdict}, image match ${c.embedding_similarity?.toFixed(2)}. Look at it.`
-                                    : c.job_status === "failed" ? "check failed" : "checking…"}
-                                  {c.verdict !== "contested" && c.embedding_similarity != null && ` · match ${c.embedding_similarity.toFixed(2)}`}
-                                </small>
-                              ))}
-                              {!state.locked && (
-                                <div className="cf-variant-actions">
-                                  {a.status !== "approved" && <button className="cf-stage-btn primary" disabled={working}
-                                    onClick={() => act(() => api.reviewAsset(a.id, "approve"))}><Check size={12} /> Approve</button>}
-                                  {a.status !== "rejected" && <button className="cf-stage-btn" disabled={working}
-                                    onClick={() => act(() => api.reviewAsset(a.id, "reject"))}><X size={12} /> Reject</button>}
-                                </div>
-                              )}
-                            </figure>
+                            <ImageVariantCard key={a.id} asset={a} locked={state.locked} working={working}
+                              compareSelected={compare.includes(a.id)}
+                              onEnlarge={setEnlarged}
+                              onReview={(decision, ack) => act(() => ack ? api.reviewAsset(a.id, decision, "", true) : api.reviewAsset(a.id, decision))}
+                              onRegenerate={(reason, identity) => act(() => api.regenerateAsset(a.id, reason, identity))}
+                              onToggleCompare={() => setCompare((prev) => prev.includes(a.id) ? prev.filter((x) => x !== a.id) : [...prev, a.id].slice(-2))} />
                           ))}
                         </div>
                       </article>
@@ -213,6 +211,22 @@ export default function ImageStudio({ projects, projectsLoading, projectsError, 
         </>
       )}
 
+      {compare.length === 2 && (
+        <div className="cf-modal-backdrop" onMouseDown={() => setCompare([])}>
+          <div className="cf-img-compare" role="dialog" aria-label="Compare versions" onMouseDown={(e) => e.stopPropagation()}>
+            {compare.map((id) => {
+              const a = state?.shots.flatMap((s) => s.assets).find((x) => x.id === id);
+              return (
+                <figure key={id}>
+                  <img src={`${API_URL}/api/assets/${id}/file`} alt={`Version ${a?.variant ?? ""}`} />
+                  <figcaption>{a?.shot_id} · v{a?.variant} · seed {a?.seed} · {a?.review?.technical?.status ?? "not checked"} · {a?.status}</figcaption>
+                </figure>
+              );
+            })}
+            <button className="cf-stage-btn" onClick={() => setCompare([])}><X size={12} /> Close</button>
+          </div>
+        </div>
+      )}
       {enlarged !== null && (
         <div className="cf-modal-backdrop" onMouseDown={() => setEnlarged(null)}>
           <img className="cf-enlarged" src={`${API_URL}/api/assets/${enlarged}/file`} alt="Enlarged frame" />

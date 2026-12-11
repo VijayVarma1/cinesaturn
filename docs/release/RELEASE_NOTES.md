@@ -42,6 +42,13 @@ library, an empty Voice Studio and no generated media.
   film review crashed at its start and stayed "running", which hid the approval; an interrupted or failed check is
   now reported and can be run again.
 - **Storyboard Studio**: visual identity cards keep all buttons and images inside the card at every window width.
+- **Image quality**: fixed the cause of shot images that got distorted and then turned into colour noise from batch
+  to batch (IPAdapter patches stacking up in ComfyUI's cache; the cache is now reset whenever the reference set
+  changes). Every image gets a technical integrity check; a corrupted image cannot be approved or satisfy a stage;
+  failed or unfinished reference checks must be acknowledged by the person approving; approvals are bound to the exact
+  file. Failure-aware *Regenerate* (say what is wrong; only related settings change), *Compare* and *Details* in Image
+  Studio, and three GPU-tested quality profiles (Standard, GPU Production, High Quality). See
+  `IMAGE_QUALITY_CALIBRATION.md`.
 - **Help & Tutorial**: a *Tutorial* button at the top right of every screen opens an interactive guide inside the app —
   16 lessons covering all 14 modules through one example film ("The Last Sunrise", Creative Storytelling), the full
   production lifecycle, a searchable quick reference, highlights on the real controls, and progress saved on this

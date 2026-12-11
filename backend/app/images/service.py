@@ -30,6 +30,7 @@ from app.models import GenerationJob, Project
 from app.models.gpu_asset import Asset
 from app.models.project import utc_now
 from app.storyboard.service import approved_storyboard, export_specs
+from app.images.validation import approval_problem as image_approval_problem, record_approval, review_state, technical, validate_asset
 
 IMAGE_TASK = "storyboard_image"
 MAX_VARIANTS = 4
@@ -73,7 +74,10 @@ def _active_jobs(db: Session, project_id: int) -> list[GenerationJob]:
         GenerationJob.status.in_(["queued", "running"]))))
 
 
-def start_images(db: Session, project: Project, shot_ids: list[str] | None, mode: str = "missing") -> list[str]:
+def start_images(db: Session, project: Project, shot_ids: list[str] | None, mode: str = "missing",
+                 regenerate: dict | None = None, profile: str | None = None) -> list[str]:
+    """regenerate: {"asset": Asset, "reason": str, "identity": str | None} - a failure-aware new version of one shot
+    (app.images.regeneration); the earlier image and every other shot are left exactly as they are."""
     stage = _stage(db, project.id, "image_generation")
     if stage is not None and stage.status in ("in_review", "approved", "completed"):
         raise ImageError("The Image generation stage is in review or approved. Reopen it to make changes.")
@@ -108,7 +112,14 @@ def start_images(db: Session, project: Project, shot_ids: list[str] | None, mode
         raise ImageError("Approve a reference portrait for every character first, so each person looks the same in "
                          "every shot: " + "; ".join(missing) + ". Storyboard Studio → the character → Generate "
                          "candidates → Use as reference.")
-    settings = {**model.default_options, **task.options}
+    from app.images import profiles
+
+    if regenerate is not None and profile is None:   # a regeneration keeps the source image's quality profile
+        profile = ((regenerate["asset"].generation or {}).get("settings") or {}).get("quality_profile")
+    try:
+        settings, profile = profiles.apply({**model.default_options, **task.options}, profile)
+    except ValueError as exc:
+        raise ImageError(str(exc), 422) from exc
     planned = []
     for sid in targets:
         refs = resolve_for_spec(db, specs[sid], settings)
@@ -125,16 +136,33 @@ def start_images(db: Session, project: Project, shot_ids: list[str] | None, mode
         highest = db.scalar(select(func.max(Asset.variant)).where(
             Asset.storyboard_id == sb.id, Asset.shot_id == sid))
         variant = 0 if highest is None else highest + 1  # (0 is a real variant, not "none")
-        if variant > MAX_VARIANTS and mode != "missing":
-            raise ImageError(f"Shot {sid} already has {MAX_VARIANTS + 1} variants. Reject or approve before making more.")
+        # rejected versions stay in history but do not count: the reviewer can always reject everything and retry
+        open_versions = db.scalar(select(func.count()).select_from(Asset).where(
+            Asset.storyboard_id == sb.id, Asset.shot_id == sid, Asset.status != "rejected")) or 0
+        if open_versions > MAX_VARIANTS and mode != "missing":
+            raise ImageError(f"Shot {sid} already has {open_versions} open versions. Reject the ones you do not want "
+                             "before making more.")
         spec = {**specs[sid], "seed": variant_seed(specs[sid]["seed"], variant)}
+        shot_settings = settings
+        if regenerate is not None:
+            from app.images import regeneration
+
+            try:
+                shot_settings, refs, notes = regeneration.plan(regenerate["reason"], settings, refs,
+                                                               regenerate.get("identity"))
+            except ValueError as exc:
+                raise ImageError(str(exc), 422) from exc
+            source = regenerate["asset"]
+            spec["regeneration"] = {"from_asset_id": source.id, "from_variant": source.variant,
+                                    "reason": regenerate["reason"], "identity": regenerate.get("identity"),
+                                    "adjustments": notes}
         if refs:
             spec["references"] = refs
         job = GenerationJob(
             id=str(uuid.uuid4()), project_id=project.id, task=IMAGE_TASK, provider_id=model.provider,
             model_id=model.id, status="queued",
             request={"spec": spec, "storyboard_id": sb.id, "shot_id": sid, "variant": variant,
-                     "checkpoint": model.model_name, "settings": settings,
+                     "checkpoint": model.model_name, "settings": shot_settings,
                      "vram_bytes": int((model.vram_gb or 8) * 1024**3)},
         )
         db.add(job)
@@ -199,15 +227,19 @@ def _run_one(db: Session, job: GenerationJob, sleep) -> None:
     target.write_bytes(data)
     width, height = _png_size(data)
 
-    db.add(Asset(
+    asset = Asset(
         project_id=job.project_id, kind="image", status="candidate", storyboard_id=req["storyboard_id"],
         shot_id=req["shot_id"], variant=req["variant"], relative_path=relative.as_posix(),
         sha256=hashlib.sha256(data).hexdigest(), width=width, height=height, job_id=job.id,
         spec=req["spec"],
         generation={"provider": job.provider_id, "model": job.model_id, "checkpoint": req["checkpoint"],
                     "settings": req["settings"], "comfy_prompt_id": result["prompt_id"],
-                    "duration_ms": result["duration_ms"]},
-    ))
+                    "duration_ms": result["duration_ms"],
+                    # the exact ComfyUI workflow and whether its cache was reset first (image-quality root cause)
+                    "workflow": result.get("graph"), "cache_reset": result.get("cache_reset")},
+    )
+    db.add(asset)
+    validate_asset(db, asset, commit=False)     # technical integrity, measured from the file before anyone sees it
     job.status, job.duration_ms, job.finished_at = "succeeded", result["duration_ms"], utc_now()
     job.result_json = {"relative_path": relative.as_posix()}
     db.commit()
@@ -236,6 +268,18 @@ def review(db: Session, asset_id: int, decision: str, note: str = "", acknowledg
         problem = approval_problem(asset)
         if problem:
             raise ImageError(problem, 428)
+    acknowledged: list[str] = []
+    if decision == "approve" and _validated_kind(asset):
+        # image-quality transformation: a failed technical check blocks approval; warnings and reference problems
+        # need a person who looked at the image (acknowledge_flags)
+        from app.images.drift import report
+
+        consistency = report(db, asset.project_id).get(asset.id, [])
+        problem = image_approval_problem(db, asset, consistency, acknowledge_flags)
+        if problem:
+            db.commit()   # keep the technical check that was just measured
+            raise ImageError(*problem)
+        acknowledged = review_state(asset, consistency)["needs_acknowledgement"]
     if decision == "approve":
         # one approved take per shot/line; imported audio (no shot_id) can have many approved files
         others = [] if asset.shot_id is None else db.scalars(select(Asset).where(
@@ -244,6 +288,11 @@ def review(db: Session, asset_id: int, decision: str, note: str = "", acknowledg
         for other in others:
             other.status = "candidate"
         asset.status = "approved"
+        if _validated_kind(asset):
+            from app.editing.final import reviewer_identity
+
+            ident = reviewer_identity()
+            record_approval(asset, acknowledged, f"{ident['account']} ({ident['workspace']})")
     elif decision == "reject":
         asset.status = "rejected"
     elif decision == "reset":
@@ -255,6 +304,31 @@ def review(db: Session, asset_id: int, decision: str, note: str = "", acknowledg
     db.commit()
     db.refresh(asset)
     return asset
+
+
+def regenerate_asset(db: Session, asset_id: int, reason: str, identity: str | None = None) -> list[str]:
+    """A new version of this image's shot, adjusted for what the reviewer says is wrong with it."""
+    asset = _asset(db, asset_id)
+    if asset.kind != "image" or not asset.shot_id or asset.storyboard_id is None:
+        raise ImageError("Only storyboard shot images can be regenerated here.", 422)
+    if (asset.generation or {}).get("provider") == "text_card":
+        raise ImageError("Text cards are redrawn with Render text cards, not regenerated.", 422)
+    project = db.get(Project, asset.project_id)
+    return start_images(db, project, [asset.shot_id], "selected",
+                        regenerate={"asset": asset, "reason": reason, "identity": identity})
+
+
+def _validated_kind(asset: Asset) -> bool:
+    """Generated shot and reference images go through the validation layer (not imported audio/video/documents)."""
+    return asset.kind == "image" and (asset.generation or {}).get("provider") not in (None, "text_card")
+
+
+def usable_approved(asset: Asset) -> bool:
+    """An approved image can satisfy a stage only when its file passed (or warned in) the technical check."""
+    if asset.status != "approved":
+        return False
+    tech = technical(asset)
+    return tech is None or tech.get("status") != "failed"
 
 
 def asset_file(db: Session, asset_id: int) -> Path:
@@ -270,7 +344,10 @@ def serialize_asset(a: Asset) -> dict:
             "height": a.height, "seed": a.spec.get("seed"), "spec_version": a.spec.get("spec_version"),
             "prompt": a.spec.get("prompt"), "disclosure_label": a.spec.get("disclosure_label"),
             "generation": a.generation, "review_note": a.review_note, "created_at": a.created_at,
-            "reviewed_at": a.reviewed_at}
+            "reviewed_at": a.reviewed_at,
+            "reference_settings": [{"name": r.get("name"), "kind": r.get("kind"), "adapter": r.get("adapter"),
+                                    "weight": r.get("weight")} for r in (a.spec or {}).get("references") or []],
+            "regeneration": (a.spec or {}).get("regeneration")}
 
 
 # ---------------------------------------------------------------- asset library
@@ -330,9 +407,19 @@ def all_shots_approved(db: Session, project: Project) -> str | None:
         sb, specs = _specs(db, project)
     except ImageError as exc:
         return exc.message
-    approved = {a.shot_id for a in _assets(db, project.id, sb.id) if a.status == "approved"}
+    assets = _assets(db, project.id, sb.id)
+    for a in assets:
+        if a.status == "approved" and _validated_kind(a) and technical(a) is None:
+            validate_asset(db, a, commit=False)
+    db.commit()
+    approved = {a.shot_id for a in assets if usable_approved(a)}
+    broken = sorted({a.shot_id for a in assets if a.status == "approved" and not usable_approved(a)} - approved)
     missing = [sid for sid in specs if sid not in approved]
-    return f"{len(missing)} of {len(specs)} shots have no approved image" if missing else None
+    if not missing:
+        return None
+    note = (f" ({len(broken)} approved image{'s' if len(broken) != 1 else ''} failed the technical check: "
+            f"{', '.join(broken[:6])} - regenerate {'them' if len(broken) != 1 else 'it'})") if broken else ""
+    return f"{len(missing)} of {len(specs)} shots have no approved image{note}"
 
 
 def state(db: Session, project: Project) -> dict:
@@ -350,8 +437,15 @@ def state(db: Session, project: Project) -> dict:
     specs = export_specs(db, project, sb.id)["shots"]
     consistency = report(db, project.id)
     by_shot: dict[str, list] = {}
-    for a in _assets(db, project.id, sb.id):
+    shot_assets = _assets(db, project.id, sb.id)
+    missing_checks = [a for a in shot_assets if _validated_kind(a) and technical(a) is None]
+    for a in missing_checks:          # images made before the validation layer: measured once, stored
+        validate_asset(db, a, commit=False)
+    if missing_checks:
+        db.commit()
+    for a in shot_assets:
         by_shot.setdefault(a.shot_id, []).append({**serialize_asset(a), "consistency": consistency.get(a.id, []),
+                                                  "review": review_state(a, consistency.get(a.id, [])),
                                                   "references": [{"identity": r["name"], "asset_id": r["asset_id"]}
                                                                  for r in a.spec.get("references") or []]})
     jobs = list(db.scalars(select(GenerationJob).where(GenerationJob.project_id == project.id,
@@ -368,6 +462,9 @@ def state(db: Session, project: Project) -> dict:
             "disclosure_label": s["disclosure_label"], "width": s["width"], "height": s["height"],
             "assets": by_shot.get(s["shot_id"], []),
             "approved_asset_id": next((a["id"] for a in by_shot.get(s["shot_id"], []) if a["status"] == "approved"), None),
+            "approved_usable": any(a["status"] == "approved"
+                                   and (a["review"]["technical"] or {}).get("status") != "failed"
+                                   for a in by_shot.get(s["shot_id"], [])),
             "job": ({"id": job.id, "status": job.status, "error": job.error_message} if job else None),
         })
     return {**base, "storyboard": {"id": sb.id, "version": sb.version}, "shots": shots,
@@ -375,4 +472,5 @@ def state(db: Session, project: Project) -> dict:
             "consistency_running": sum(1 for results in consistency.values() for c in results
                                        if c["job_status"] in ("queued", "running")),
             "approved_count": sum(1 for s in shots if s["approved_asset_id"]),
+            "approved_usable_count": sum(1 for s in shots if s["approved_usable"]),
             "image_count": sum(len(s["assets"]) for s in shots)}

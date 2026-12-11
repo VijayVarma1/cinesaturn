@@ -11,14 +11,55 @@ Reference images (Phase 7.1, B-26): when a spec carries `references`, each
 reference image is uploaded to ComfyUI's input folder and applied with the
 IPAdapter Plus custom node (ComfyUI_IPAdapter_plus) before the sampler. A spec
 without references produces exactly the original graph.
+
+Reference-graph cache reset (image-quality root cause, Dec 2026): ComfyUI caches every node's output between
+prompts. ComfyUI_IPAdapter_plus (a0f451a) adds its attention patch to the patch object of the model coming from the
+previous IPAdapter node (set_model_patch_replace -> Attn2Replace.add), and that object is shared with the cached
+output of the upstream node. When a later IPAdapter node re-runs (a different reference image, weight or mask) while
+an upstream IPAdapter node is served from the cache - the character's face is the first reference of almost every
+shot - the new patch is appended to the cached one, so the adapters stack up from image to image: GPU memory grows by
+about 0.8-1.6 GB per image and the pictures turn into distorted, then pure noise, output. Measured on the RTX 3060
+by tools/image_calibration.py (phases leak and replay). Seed-only changes do not re-run the IPAdapter nodes and are
+safe. So before a graph whose reference part differs from the previous graph sent to that ComfyUI, the provider
+resets ComfyUI's cache (POST /free) and waits until the reset has been applied.
 """
 
+import hashlib
+import json
+import threading
 import time
 import uuid
 
 import httpx
 
 from app.ai.base import BaseProvider, ProviderError, ProviderTimeoutError, ProviderUnavailableError
+
+
+# the reference part of the last graph sent to each ComfyUI (base_url -> signature); "" = a graph without references
+_LAST_REFERENCE_GRAPH: dict[str, str] = {}
+_REFERENCE_LOCK = threading.Lock()
+RESET_SETTLE_S = 10.0
+RESET_MIN_WAIT_S = 1.0
+RESET_LOADED_USED_BYTES = 4 * 1024 ** 3   # the card holds this much or more: the SDXL checkpoint is loaded
+RESET_RELEASED_BYTES = 2 * 1024 ** 3      # free memory rose at least this much: the models were unloaded
+
+# nodes whose outputs feed (or are) the IPAdapter chain; everything else (prompts, sampler, seed) may change freely
+_REFERENCE_NODE_TYPES = {"CheckpointLoaderSimple", "IPAdapterModelLoader", "CLIPVisionLoader", "LoadImage",
+                         "IPAdapterAdvanced", "SolidMask", "MaskComposite"}
+
+
+def reference_signature(graph: dict) -> str:
+    """Identity of a graph's reference (IPAdapter) part; '' when the graph applies no reference."""
+    if not any(n.get("class_type") == "IPAdapterAdvanced" for n in graph.values()):
+        return ""
+    part = {k: n for k, n in sorted(graph.items()) if n.get("class_type") in _REFERENCE_NODE_TYPES}
+    return hashlib.sha256(json.dumps(part, sort_keys=True).encode()).hexdigest()
+
+
+def forget_reference_graphs() -> None:
+    """ComfyUI was (re)started or freed elsewhere: the next reference graph resets the cache again."""
+    with _REFERENCE_LOCK:
+        _LAST_REFERENCE_GRAPH.clear()
 
 
 class ComfyUIProvider(BaseProvider):
@@ -94,6 +135,54 @@ class ComfyUIProvider(BaseProvider):
             self._call("POST", "/free", json={"unload_models": True, "free_memory": True}, timeout=10)
         except ProviderUnavailableError:
             pass  # offline holds nothing
+        with _REFERENCE_LOCK:
+            _LAST_REFERENCE_GRAPH[self.base_url] = ""   # cache cleared: the next graph starts from scratch
+
+    def reset_cache(self, sleep=time.sleep, settle: float = RESET_SETTLE_S) -> dict:
+        """Clear ComfyUI's node cache and unload its models, and wait until ComfyUI has applied it.
+
+        ComfyUI applies /free between prompts, so a prompt sent too early would still run on the stale cache.
+        Proof of the reset: the queue is idle and, when a model was loaded, the card's free memory came back
+        (ComfyUI's own torch counter is not reliable under cudaMallocAsync, so the device reading is used)."""
+        before = self.gpu_reading()
+        if not before.get("online"):
+            raise ProviderUnavailableError(f"ComfyUI is not reachable at {self.base_url}. Start ComfyUI and try again.")
+        loaded = before.get("vram_total", 0) - before.get("vram_free", 0) > RESET_LOADED_USED_BYTES
+        self._call("POST", "/free", json={"unload_models": True, "free_memory": True}, timeout=10)
+        started = time.monotonic()
+        sleep(RESET_MIN_WAIT_S)
+        while True:
+            reading = self.gpu_reading()
+            idle = reading.get("online") and not reading.get("queue_running") and not reading.get("queue_pending")
+            released = reading.get("vram_free", 0) - before.get("vram_free", 0) >= RESET_RELEASED_BYTES
+            waited = time.monotonic() - started
+            if idle and (not loaded or released):
+                break
+            if idle and waited >= settle:
+                # ComfyUI applies the reset as soon as its worker is idle; memory held by another program can keep
+                # the reading from rising. Recorded, not hidden.
+                break
+            if waited >= 3 * settle:
+                raise ProviderError("ComfyUI did not clear its memory before the next image. Try again; if it "
+                                    "repeats, restart ComfyUI from Settings.", code="cache_reset_timeout")
+            sleep(0.5)
+        mib = 1024 * 1024
+        return {"waited_ms": int((time.monotonic() - started) * 1000), "model_was_loaded": bool(loaded),
+                "release_confirmed": bool(not loaded or released),
+                "vram_free_before_mib": before.get("vram_free", 0) // mib,
+                "vram_free_after_mib": reading.get("vram_free", 0) // mib}
+
+    def prepare_reference_graph(self, graph: dict, sleep=time.sleep) -> dict | None:
+        """Reset ComfyUI's cache when this graph's reference part differs from the previous graph's (see module doc).
+        Returns what the reset measured, or None when no reset was needed."""
+        signature = reference_signature(graph)
+        with _REFERENCE_LOCK:
+            previous = _LAST_REFERENCE_GRAPH.get(self.base_url)
+            needed = bool(signature) and signature != previous
+            if needed:
+                result = self.reset_cache(sleep=sleep)
+            _LAST_REFERENCE_GRAPH[self.base_url] = signature
+        return result if needed else None
 
     def unload(self, model_name: str | None = None) -> list[str]:
         self.free()
@@ -147,7 +236,7 @@ class ComfyUIProvider(BaseProvider):
         graph = ComfyUIProvider._base_graph(spec, checkpoint, settings, filename_prefix)
         refs = spec.get("references") or []
         if not refs:
-            return graph
+            return ComfyUIProvider._hires(graph, spec, settings)
         if len(reference_names or []) != len(refs):
             raise ProviderError("Reference images were not uploaded to ComfyUI.")
         ref = settings.get("reference") or {}
@@ -174,6 +263,22 @@ class ComfyUIProvider(BaseProvider):
                 graph[apply]["inputs"]["attn_mask"] = ComfyUIProvider._band_mask(graph, i, r["mask"], spec)
             model = [apply, 0]
         graph["3"]["inputs"]["model"] = model
+        return ComfyUIProvider._hires(graph, spec, settings)
+
+    @staticmethod
+    def _hires(graph: dict, spec: dict, settings: dict) -> dict:
+        """High Quality profile: a second, partial-denoise pass on a 1.5x upscaled latent (built-in ComfyUI nodes
+        only, no extra models). The second pass uses the same (reference-conditioned) model and prompts."""
+        hires = settings.get("hires") or {}
+        if not hires:
+            return graph
+        graph["10"] = {"class_type": "LatentUpscaleBy", "inputs": {
+            "samples": ["3", 0], "upscale_method": hires.get("method", "bislerp"), "scale_by": float(hires.get("scale", 1.5))}}
+        first = graph["3"]["inputs"]
+        graph["11"] = {"class_type": "KSampler", "inputs": {
+            **first, "seed": int(spec["seed"]) + 1, "steps": int(hires.get("steps", 20)),
+            "denoise": float(hires.get("denoise", 0.45)), "latent_image": ["10", 0]}}
+        graph["8"]["inputs"]["samples"] = ["11", 0]
         return graph
 
     @staticmethod
@@ -217,6 +322,7 @@ class ComfyUIProvider(BaseProvider):
                  for r, data in zip(spec.get("references") or [], reference_images or [])]
         graph = self.build_graph(spec, checkpoint, settings, filename_prefix, names)
         started = time.perf_counter()
+        reset = self.prepare_reference_graph(graph, sleep=sleep)
         submitted = self._call("POST", "/prompt", json={"prompt": graph, "client_id": f"cineforge-{uuid.uuid4()}"},
                                timeout=30).json()
         if submitted.get("node_errors"):
@@ -248,6 +354,8 @@ class ComfyUIProvider(BaseProvider):
             "prompt_id": prompt_id,
             "filename": image["filename"],
             "duration_ms": int((time.perf_counter() - started) * 1000),
+            "cache_reset": reset,
+            "graph": graph,
         }
 
     # ------------------------------------------------------------ video (Phase 11)

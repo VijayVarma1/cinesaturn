@@ -14,6 +14,8 @@ import type {
   StoryboardState,
   GpuOwnership,
   ImageAsset,
+  RegenerationReason,
+  ImageProfile,
   ImageState,
   VideoState,
   DialogueCoverage,
@@ -318,11 +320,12 @@ export const api = {
   storyboardSpecsUrl: (projectId: number, storyboardId: number) =>
     `${API_URL}/api/projects/${projectId}/storyboard/${storyboardId}/image-specs.json`,
   imageState: (projectId: number) => request<ImageState>(`/api/projects/${projectId}/images`),
-  generateImages: (projectId: number, mode: "missing" | "selected", shotIds?: string[]) =>
+  generateImages: (projectId: number, mode: "missing" | "selected", shotIds?: string[], profile?: string) =>
     request<{ queued: number; job_ids: string[] }>(`/api/projects/${projectId}/images/generate`, {
       method: "POST",
-      body: JSON.stringify({ mode, shot_ids: shotIds ?? null }),
+      body: JSON.stringify({ mode, shot_ids: shotIds ?? null, ...(profile ? { profile } : {}) }),
     }),
+  imageProfiles: () => request<ImageProfile[]>("/api/images/profiles"),
   renderTextCards: (projectId: number, shotIds?: string[]) =>
     request<{ created: ImageAsset[] }>(`/api/projects/${projectId}/images/text-cards`, {
       method: "POST",
@@ -342,6 +345,10 @@ export const api = {
   reviewAsset: (assetId: number, decision: "approve" | "reject" | "reset", note = "", acknowledgeFlags = false) =>
     request<ImageAsset>(`/api/assets/${assetId}/${decision}`, {
       method: "POST", body: JSON.stringify({ note, ...(acknowledgeFlags ? { acknowledge_flags: true } : {}) }),
+    }),
+  regenerateAsset: (assetId: number, reason: RegenerationReason, identity: string | null = null) =>
+    request<{ queued: number; job_ids: string[] }>(`/api/assets/${assetId}/regenerate`, {
+      method: "POST", body: JSON.stringify({ reason, identity }),
     }),
   dialogueCoverage: (projectId: number) => request<DialogueCoverage>(`/api/projects/${projectId}/video/dialogue`),
   chooseDialogueShot: (projectId: number, lineKey: string, mode: "lipsync" | "voice_over" | "auto", shotId: string | null = null) =>

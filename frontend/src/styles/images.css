@@ -15,6 +15,29 @@
 .cf-variant img { display: block; width: 100%; height: auto; cursor: zoom-in; }
 .cf-variant figcaption { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; color: #817b8c; font-size: 11px; }
 .cf-variant-actions { display: flex; gap: 6px; padding: 0 8px 8px; }
+.cf-variant-actions.wrap { flex-wrap: wrap; }
+.cf-variant > small { display: block; padding: 0 8px 4px; font-size: 11px; }
+.cf-variant.broken { border-color: #7a2f3a; }
+.cf-img-review { display: flex; flex-direction: column; gap: 2px; padding: 0 8px 4px; }
+.cf-img-review small { font-size: 11px; }
+.cf-img-state { align-self: flex-start; font-size: 11px; padding: 1px 7px; border-radius: 999px; background: #1d1a27; color: #b9b2c7; }
+.cf-img-state.approved { background: #16304a; color: #9fd0ff; }
+.cf-img-state.technical_failed { background: #3a1820; color: #ff9aa8; }
+.cf-img-state.awaiting_review { background: #2e2814; color: #f1d58a; }
+.cf-img-warn { color: #f1d58a; }
+.cf-img-advisory { font-style: italic; }
+.cf-img-details { padding: 4px 8px 8px; font-size: 11px; }
+.cf-img-details dl { display: grid; grid-template-columns: 82px 1fr; gap: 3px 8px; margin: 0; }
+.cf-img-details dt { color: #756e83; }
+.cf-img-details dd { margin: 0; overflow-wrap: anywhere; }
+.cf-img-confirm { display: flex; flex-direction: column; gap: 6px; margin: 4px 8px 8px; padding: 8px; border: 1px solid #4a3f1c; border-radius: 8px; background: #17140c; font-size: 12px; }
+.cf-img-confirm select { font-size: 12px; }
+.cf-img-blocker { padding-bottom: 8px !important; }
+.cf-img-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 96vw; padding: 12px; background: #0f0d15; border-radius: 10px; }
+.cf-img-compare figure { margin: 0; }
+.cf-img-compare img { width: 100%; max-height: 78vh; object-fit: contain; display: block; border-radius: 6px; }
+.cf-img-compare figcaption { font-size: 12px; color: #a6a0b2; padding-top: 4px; }
+.cf-img-compare > button { grid-column: 1 / -1; justify-self: end; }
 .cf-enlarged { max-width: 92vw; max-height: 88vh; border-radius: 8px; box-shadow: 0 20px 80px rgba(0, 0, 0, 0.6); }
 .cf-gpu-state { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; }
 

@@ -518,7 +518,33 @@ export type ImageAsset = {
   reviewed_at: string | null;
   consistency?: ConsistencyResult[];
   references?: { identity: string; asset_id: number }[];
+  reference_settings?: { name: string; kind?: string; adapter?: string; weight?: number }[];
+  regeneration?: { from_asset_id: number; from_variant: number; reason: string; identity: string | null; adjustments: string[] } | null;
+  review?: ImageReview;
 };
+
+export type ImageTechnicalCheck = {
+  status: "passed" | "warning" | "failed";
+  reasons: string[];
+  notes?: string[];
+  metrics: Record<string, number>;
+  checked_at?: string;
+};
+
+export type ImageReview = {
+  state: "generated" | "technically_validated" | "reference_checked" | "awaiting_review" | "approved" | "rejected" | "technical_failed";
+  technical: ImageTechnicalCheck | null;
+  reference: { status: "not_checked" | "pending" | "consistent" | "problems"; advisory: boolean; problems: string[] };
+  can_approve: boolean;
+  approval_blockers: string[];
+  needs_acknowledgement: string[];
+  approved_before_validation: boolean;
+  approval: { sha256: string; at: string; by: string; acknowledged: string[] } | null;
+};
+
+export type ImageProfile = { key: string; label: string; description: string; default: boolean };
+
+export type RegenerationReason = "corrupted" | "anatomy" | "identity" | "composition" | "lighting" | "other";
 
 export type ImageShot = {
   shot_id: string;
@@ -530,6 +556,7 @@ export type ImageShot = {
   height: number;
   assets: ImageAsset[];
   approved_asset_id: number | null;
+  approved_usable?: boolean;
   job: { id: string; status: string; error: string | null } | null;
 };
 
@@ -544,6 +571,7 @@ export type ImageState = {
   active_jobs?: number;
   consistency_running?: number;
   approved_count?: number;
+  approved_usable_count?: number;
   image_count?: number;
 };
 
