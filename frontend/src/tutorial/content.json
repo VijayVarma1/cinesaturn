@@ -1443,7 +1443,7 @@
    "number": 30,
    "title": "Voice Studio — authorised voices and narration",
    "minutes": 8,
-   "purpose": "Create speech in the voice of an authorised speaker (yourself, or someone who gave consent), for narration in any workflow.",
+   "purpose": "Make speech: in an authorised speaker's voice (consent-based profiles, Maya 2 Native) or with Piper's standard voices on the CPU; keep, export and save every take.",
    "steps": [
     {
      "title": "The six tabs",

@@ -154,7 +154,7 @@ export default function PiperPanel() {
 
           <h3>Installed voices ({s.voices.length}, {bytes(s.voices_bytes)})</h3>
           {s.voices.length === 0 && <p className="cf-muted-note">No voice installed. Choose one from the voice library below.</p>}
-          <div className="cf-test-input"><input value={testText} onChange={(e) => setTestText(e.target.value)} maxLength={500}
+          <div className="cf-piper-test"><input value={testText} onChange={(e) => setTestText(e.target.value)} maxLength={500}
             placeholder="Test text (optional; any language the voice speaks)" aria-label="Piper test text" /></div>
           <div className="cf-img-models">
             {s.voices.map((v) => (

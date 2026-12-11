@@ -68,3 +68,4 @@
 .cf-piper-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
 .cf-piper-table th { text-align: left; color: var(--cf-text-faint, #817b8c); font-weight: 500; border-bottom: 1px solid var(--cf-border-strong, #292532); padding: 4px 6px; }
 .cf-piper-table td { border-bottom: 1px solid var(--cf-border, #262230); padding: 5px 6px; color: var(--cf-text-secondary, #c5bfd1); vertical-align: top; }
+.cf-piper-test input { width: 100%; box-sizing: border-box; background: var(--cf-surface-input, #17141f); color: var(--cf-text, #f4f2fa); border: 1px solid var(--cf-border-strong, #292532); border-radius: 8px; padding: 7px 10px; margin: 6px 0; }

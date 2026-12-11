@@ -442,7 +442,7 @@ Next: Editing Studio (timeline), then back for the mix.
 
 ## 30. Voice Studio — authorised voices and narration
 
-*About 8 minutes.* Module: **Voice Studio**. Create speech in the voice of an authorised speaker (yourself, or someone who gave consent), for narration in any workflow.
+*About 8 minutes.* Module: **Voice Studio**. Make speech: in an authorised speaker's voice (consent-based profiles, Maya 2 Native) or with Piper's standard voices on the CPU; keep, export and save every take.
 
 ### 30.1 The six tabs
 

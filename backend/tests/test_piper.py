@@ -53,6 +53,9 @@ def proot(tmp_path, monkeypatch):
     root = tmp_path / "piper"
     monkeypatch.setattr(piper, "root", lambda: root)
     monkeypatch.setattr(piper, "_legacy_exe", lambda: None)
+    # the fake embeddable package holds no real interpreter: its start-up self-test is simulated
+    monkeypatch.setattr(piper, "_selftest", lambda py, worker: {"ok": True, "piper": "1.9.0", "onnxruntime": "1.32.0",
+                                                               "providers": ["CPUExecutionProvider"], "python": "3.12.10"})
     return root
 
 
@@ -78,12 +81,8 @@ def _fake_runtime_sources(tmp: Path, monkeypatch):
 
 
 def _make_runnable(monkeypatch):
-    """Point the runtime's interpreter at this Python and use the fake worker (Linux test machine)."""
-    exe = piper.runtime_dir() / "python" / "bin" / "python3"
-    exe.parent.mkdir(parents=True, exist_ok=True)
-    if exe.exists() or exe.is_symlink():
-        exe.unlink()
-    os.symlink(sys.executable, exe)
+    """Run the runtime's worker with this test's own Python (the fake package has no interpreter) and the fake worker."""
+    monkeypatch.setattr(piper, "python_exe", lambda: Path(sys.executable))
     monkeypatch.setattr(piper, "WORKER", FAKE_WORKER)
     (piper.runtime_dir() / "worker.py").write_text(FAKE_WORKER, encoding="utf-8")
     m = piper.runtime_manifest()

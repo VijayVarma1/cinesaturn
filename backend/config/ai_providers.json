@@ -48,7 +48,7 @@
       "base_url": "process://localhost",
       "enabled": true,
       "timeout_seconds": 300,
-      "description": "Piper neural TTS (MIT). CPU, offline. Optional: needs piper.exe and voices"
+      "description": "Piper text-to-speech (piper-tts, GPL-3.0-or-later). CPU, offline. Optional: install it and its voices in Settings -> Piper text-to-speech"
     },
     {
       "id": "voice_studio",

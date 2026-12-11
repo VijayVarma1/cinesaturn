@@ -11,7 +11,13 @@ Generated 2026-12-11 by scripts/release/make_notices.py from the components that
 | ComfyUI | GPL-3.0 | Optional image runtime; GPL-3.0 (B-30): not redistributed |
 | ComfyUI_IPAdapter_plus | GPL-3.0 | Optional custom node; GPL-3.0 (B-30): not redistributed |
 | AI model weights (Qwen, SDXL checkpoints, IP-Adapter, CLIP-ViT-H) | Their own model licences | Large, separately licensed; never bundled |
-| Piper voices | Per-voice licences | Optional; placed by the user/IT |
+| Piper runtime (optional; downloaded on request from Settings -> Piper text-to-speech, SHA-256 verified) | see below | Not in the installer; downloaded by the user from python.org and PyPI |
+| - piper-tts 1.9.0 | GPL-3.0-or-later | speech engine (github.com/OHF-Voice/piper1-gpl) |
+| - Python 3.12.10 embeddable (Windows x64) | PSF-2.0 | interpreter for the engine |
+| - onnxruntime 1.32.0 | MIT | inference (CPU) |
+| - numpy 2.5.5 | BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 | |
+| - protobuf 7.37.0, flatbuffers 25.12.19, packaging 26.4, pathvalidate 3.3.1 | BSD-3-Clause, Apache-2.0, Apache-2.0 OR BSD-2-Clause, MIT | |
+| Piper voices | Per-voice dataset licences (shown per voice in Settings, from its MODEL_CARD; some are non-commercial) | Optional; each downloaded only when the user installs it |
 | Voice Studio runtime (optional, `install-voice-runtime.ps1`) | see below | Installed by the user into isolated environments; never bundled |
 | - Maya 2 Native weights + `maya3` code | Apache-2.0 | voice engine |
 | - Kyutai Mimi codec | CC-BY-4.0 (attribution: Kyutai) | used by Maya 2 Native |
@@ -67,16 +73,128 @@ The Python runtime itself is distributed under the PSF License.
 | tzdata | 2026.6 | Apache-2.0 |
 | uvicorn | 0.54.0 | BSD-3-Clause |
 
-## JavaScript packages compiled into the user interface (6)
+## JavaScript packages compiled into the user interface (118)
 
 | Component | Version | Licence (as declared) |
 |---|---|---|
+| @antfu/install-pkg | 2.1.0 | MIT |
+| @braintree/sanitize-url | 7.1.2 | MIT |
+| @chevrotain/types | 11.1.2 | Apache-2.0 |
 | @fontsource/dm-sans | 5.3.0 | OFL-1.1 |
 | @fontsource/space-grotesk | 5.3.0 | OFL-1.1 |
+| @iconify/types | 2.0.0 | MIT |
+| @iconify/utils | 3.1.8 | MIT |
+| @mermaid-js/parser | 1.2.1 | MIT |
+| @types/d3 | 7.4.3 | MIT |
+| @types/d3-array | 3.2.2 | MIT |
+| @types/d3-axis | 3.0.6 | MIT |
+| @types/d3-brush | 3.0.6 | MIT |
+| @types/d3-chord | 3.0.6 | MIT |
+| @types/d3-color | 3.1.3 | MIT |
+| @types/d3-contour | 3.0.6 | MIT |
+| @types/d3-delaunay | 6.0.4 | MIT |
+| @types/d3-dispatch | 3.0.7 | MIT |
+| @types/d3-drag | 3.0.7 | MIT |
+| @types/d3-dsv | 3.0.7 | MIT |
+| @types/d3-ease | 3.0.2 | MIT |
+| @types/d3-fetch | 3.0.7 | MIT |
+| @types/d3-force | 3.0.10 | MIT |
+| @types/d3-format | 3.0.4 | MIT |
+| @types/d3-geo | 3.1.1 | MIT |
+| @types/d3-hierarchy | 3.1.7 | MIT |
+| @types/d3-interpolate | 3.0.4 | MIT |
+| @types/d3-path | 3.1.1 | MIT |
+| @types/d3-polygon | 3.0.2 | MIT |
+| @types/d3-quadtree | 3.0.6 | MIT |
+| @types/d3-random | 3.0.4 | MIT |
+| @types/d3-scale | 4.0.9 | MIT |
+| @types/d3-scale-chromatic | 3.1.0 | MIT |
+| @types/d3-selection | 3.0.14 | MIT |
+| @types/d3-shape | 3.2.0 | MIT |
+| @types/d3-time | 3.0.4 | MIT |
+| @types/d3-time-format | 4.0.3 | MIT |
+| @types/d3-timer | 3.0.2 | MIT |
+| @types/d3-transition | 3.0.9 | MIT |
+| @types/d3-zoom | 3.0.9 | MIT |
+| @types/geojson | 7946.0.16 | MIT |
+| @upsetjs/venn.js | 2.0.0 | MIT |
+| commander | 7.2.0 | MIT |
+| cose-base | 1.0.3 | MIT |
+| cytoscape | 3.35.1 | MIT |
+| cytoscape-cose-bilkent | 4.1.0 | MIT |
+| cytoscape-fcose | 2.2.0 | MIT |
+| cytoscape-fcose/node_modules/cose-base | 2.2.0 | MIT |
+| cytoscape-fcose/node_modules/layout-base | 2.0.1 | MIT |
+| d3 | 7.9.2 | ISC |
+| d3-array | 3.2.5 | ISC |
+| d3-axis | 3.0.1 | ISC |
+| d3-brush | 3.0.1 | ISC |
+| d3-chord | 3.0.2 | ISC |
+| d3-color | 3.1.1 | ISC |
+| d3-contour | 4.0.3 | ISC |
+| d3-delaunay | 6.0.6 | ISC |
+| d3-dispatch | 3.0.2 | ISC |
+| d3-drag | 3.0.1 | ISC |
+| d3-dsv | 3.0.2 | ISC |
+| d3-ease | 3.0.2 | BSD-3-Clause |
+| d3-fetch | 3.0.2 | ISC |
+| d3-force | 3.0.1 | ISC |
+| d3-format | 3.1.3 | ISC |
+| d3-geo | 3.1.2 | ISC |
+| d3-hierarchy | 3.1.3 | ISC |
+| d3-interpolate | 3.0.2 | ISC |
+| d3-path | 3.1.1 | ISC |
+| d3-polygon | 3.0.2 | ISC |
+| d3-quadtree | 3.0.2 | ISC |
+| d3-random | 3.0.2 | ISC |
+| d3-sankey | 0.12.3 | BSD-3-Clause |
+| d3-sankey/node_modules/d3-array | 2.12.1 | BSD-3-Clause |
+| d3-sankey/node_modules/d3-path | 1.0.9 | BSD-3-Clause |
+| d3-sankey/node_modules/d3-shape | 1.3.7 | BSD-3-Clause |
+| d3-sankey/node_modules/internmap | 1.0.1 | ISC |
+| d3-scale | 4.0.3 | ISC |
+| d3-scale-chromatic | 3.1.1 | ISC |
+| d3-selection | 3.0.1 | ISC |
+| d3-shape | 3.2.1 | ISC |
+| d3-time | 3.1.1 | ISC |
+| d3-time-format | 4.1.1 | ISC |
+| d3-timer | 3.0.2 | ISC |
+| d3-transition | 3.0.2 | ISC |
+| d3-zoom | 3.0.1 | ISC |
+| dagre-d3-es | 7.0.14 | MIT |
+| dayjs | 1.11.23 | MIT |
+| delaunator | 5.1.0 | ISC |
+| dompurify | 3.5.1 | (MPL-2.0 OR Apache-2.0) |
+| es-toolkit | 1.54.0 | MIT |
+| fastdom | 1.0.12 | MIT |
+| hachure-fill | 0.5.2 | MIT |
+| iconv-lite | 0.6.3 | MIT |
+| import-meta-resolve | 4.2.0 | MIT |
+| internmap | 2.0.3 | ISC |
+| katex | 0.16.47 | MIT |
+| katex/node_modules/commander | 8.3.0 | MIT |
+| khroma | 2.1.0 | see package |
+| layout-base | 1.0.2 | MIT |
+| lodash-es | 4.18.1 | MIT |
 | lucide-react | 1.76.0 | ISC |
+| marked | 16.4.2 | MIT |
+| mermaid | 11.17.2 | MIT |
+| package-manager-detector | 1.10.0 | MIT |
+| path-data-parser | 0.1.0 | MIT |
+| points-on-curve | 0.2.0 | MIT |
+| points-on-path | 0.2.1 | MIT |
 | react | 19.3.1 | MIT |
 | react-dom | 19.3.1 | MIT |
+| robust-predicates | 3.0.3 | Unlicense |
+| roughjs | 4.6.6 | MIT |
+| rw | 1.3.3 | BSD-3-Clause |
+| safer-buffer | 2.1.2 | MIT |
 | scheduler | 0.28.0 | MIT |
+| strictdom | 1.0.1 | MIT |
+| stylis | 4.4.0 | MIT |
+| tinyexec | 1.3.1 | MIT |
+| ts-dedent | 2.3.0 | MIT |
+| uuid | 14.0.3 | MIT |
 
 Fonts: DM Sans and Space Grotesk via @fontsource (SIL Open Font License 1.1).
 

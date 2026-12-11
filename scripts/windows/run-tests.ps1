@@ -10,8 +10,9 @@
   .\scripts\windows\run-tests.ps1
   .\scripts\windows\run-tests.ps1 -RenderOnly
   .\scripts\windows\run-tests.ps1 -Frontend
+  .\scripts\windows\run-tests.ps1 -Only tests/test_piper.py
 #>
-param([switch]$RenderOnly, [switch]$Frontend, [string]$CondaEnv = 'cineforge')
+param([switch]$RenderOnly, [switch]$Frontend, [string]$CondaEnv = 'cineforge', [string[]]$Only = @())
 . (Join-Path $PSScriptRoot '_common.ps1')
 if ($Frontend) {
     Push-Location -LiteralPath (Join-Path $Root 'frontend')
@@ -29,6 +30,7 @@ if ($Frontend) {
 Assert-Conda
 $targets = @()
 if ($RenderOnly) { $targets = @('tests/test_render_text_layout.py', 'tests/test_final.py', 'tests/test_editing.py') }
+if ($Only.Count) { $targets = $Only }   # e.g. -Only tests/test_piper.py
 $ff = Get-Command ffmpeg -ErrorAction SilentlyContinue
 if ($ff) { Write-Host ("FFmpeg: " + $ff.Source) } else { Write-Host 'FFmpeg not on PATH: rendering tests will be skipped.' -ForegroundColor Yellow }
 Push-Location -LiteralPath (Join-Path $Root 'backend')
