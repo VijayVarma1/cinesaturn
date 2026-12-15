@@ -48,7 +48,7 @@ library, an empty Voice Studio and no generated media.
   failed or unfinished reference checks must be acknowledged by the person approving; approvals are bound to the exact
   file. Failure-aware *Regenerate* (say what is wrong; only related settings change), *Compare* and *Details* in Image
   Studio, and three GPU-tested quality profiles (Standard, GPU Production, High Quality). See
-  `IMAGE_QUALITY_CALIBRATION.md`.
+  `IMAGE_QUALITY.md`.
 - **Multi-model image generation**: RealVisXL V5.0 is installed beside Juggernaut XL (which stays the default).
   Every storyboard shot has its own image model and quality profile, saved with the shot; *Regenerate* can switch
   model, with the new model's own calibrated settings, and every version keeps the model that made it. Image models
@@ -92,4 +92,4 @@ Studio runtime; an NVIDIA GPU with ≥ 8 GB VRAM for images, video and Voice Stu
 - Other local processes can reach the loopback service port (no per-session token).
 - Models, ComfyUI, Ollama, the voice runtime and FFmpeg are not bundled and are installed separately.
 
-Acceptance results for this release: [ACCEPTANCE_REPORT.md](ACCEPTANCE_REPORT.md).
+Acceptance results for this release: [TEST_SUMMARY.md](TEST_SUMMARY.md).

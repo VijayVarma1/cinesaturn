@@ -19,7 +19,7 @@ output of the upstream node. When a later IPAdapter node re-runs (a different re
 an upstream IPAdapter node is served from the cache - the character's face is the first reference of almost every
 shot - the new patch is appended to the cached one, so the adapters stack up from image to image: GPU memory grows by
 about 0.8-1.6 GB per image and the pictures turn into distorted, then pure noise, output. Measured on the RTX 3060
-by tools/image_calibration.py (phases leak and replay). Seed-only changes do not re-run the IPAdapter nodes and are
+by the maintainers' calibration tool (phases leak and replay; docs/release/IMAGE_QUALITY.md). Seed-only changes do not re-run the IPAdapter nodes and are
 safe. So before a graph whose reference part differs from the previous graph sent to that ComfyUI, the provider
 resets ComfyUI's cache (POST /free) and waits until the reset has been applied.
 """

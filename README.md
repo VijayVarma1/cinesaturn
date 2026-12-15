@@ -458,7 +458,7 @@ mood. The checks catch broken files; the cinematic judgement is yours.
 
 Measured on the RTX 3060 at 1344 × 768 with references: Juggernaut XL 33.7–43.1 s per image; RealVisXL V5.0
 59.4–71.4 s. Details: [MULTI_MODEL_IMAGE_GENERATION.md](docs/release/MULTI_MODEL_IMAGE_GENERATION.md),
-[IMAGE_QUALITY_CALIBRATION.md](docs/release/IMAGE_QUALITY_CALIBRATION.md).
+[IMAGE_QUALITY.md](docs/release/IMAGE_QUALITY.md).
 
 ## 14. Video Studio
 
@@ -1127,7 +1127,7 @@ Licence texts and notices: [THIRD_PARTY_NOTICES.md](docs/release/THIRD_PARTY_NOT
 | [COMFYUI_LIFECYCLE.md](docs/release/COMFYUI_LIFECYCLE.md) | automatic ComfyUI start/stop |
 | [BACKUP_AND_RESTORE.md](docs/release/BACKUP_AND_RESTORE.md) | backups and restore |
 | [docs/voice-studio/](docs/voice-studio/README.md) | Voice Studio |
-| [RELEASE_NOTES.md](docs/release/RELEASE_NOTES.md), [ACCEPTANCE_REPORT.md](docs/release/ACCEPTANCE_REPORT.md), [docs/INDEX.md](docs/INDEX.md) | release and acceptance records |
+| [RELEASE_NOTES.md](docs/release/RELEASE_NOTES.md), [TEST_SUMMARY.md](docs/release/TEST_SUMMARY.md), [docs/INDEX.md](docs/INDEX.md) | release and acceptance records |
 
 ## 51. Development, testing and release
 

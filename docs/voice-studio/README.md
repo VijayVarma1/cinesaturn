@@ -13,7 +13,7 @@ speaker). Everything runs on this computer.
 | [INSTALLATION.md](INSTALLATION.md) | installing / removing the optional voice runtime |
 | [TROUBLESHOOTING.md](TROUBLESHOOTING.md) | common problems |
 | [MODEL_EVALUATION.md](MODEL_EVALUATION.md) | the benchmark: engines, measurements, language matrix |
-| [../release/ACCEPTANCE_REPORT.md](../release/ACCEPTANCE_REPORT.md) | 1.0.0 acceptance on Windows, with PASS / FAIL / PARTIAL / NOT TESTED |
+| [../release/TEST_SUMMARY.md](../release/TEST_SUMMARY.md) | 1.0.0 acceptance on Windows, with PASS / FAIL / PARTIAL / NOT TESTED |
 | [../ARCHITECTURE.md](../ARCHITECTURE.md#11-voice-and-audio) · [DECISIONS.md](DECISIONS.md) · [TEST_STRATEGY.md](TEST_STRATEGY.md) | engineering |
 
 **What "cloning" means here:** the engine listens to a short prepared reference clip of the speaker each time it

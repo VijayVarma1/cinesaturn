@@ -6,7 +6,7 @@ calibrated limits, and the change is recorded with the new version. The old imag
 untouched in history, and other shots are never affected. Every regeneration also gets a new seed - never a blind
 identical retry - and the reference cache of ComfyUI is reset by the provider whenever the reference graph changes.
 
-Limits come from the RTX 3060 calibration (docs/release/IMAGE_QUALITY_CALIBRATION.md): reference weights above ~0.9
+Limits come from the RTX 3060 calibration (docs/release/IMAGE_QUALITY.md): reference weights above ~0.9
 copy the reference image into the frame; CFG below 3.5 washes out, above 6 over-saturates Juggernaut XL.
 """
 from __future__ import annotations

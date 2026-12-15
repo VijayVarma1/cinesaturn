@@ -98,6 +98,6 @@ slower than real time — offered only as a manual, experimental choice.
   validates naturalness, pronunciation and long-form output.
 * **The owner's own voice** — no human recording was used; record one through Quick Voice Clone or the Guided Trainer.
 * Integration on the workstation (real ComfyUI ↔ Maya handover, Maya speech in a rendered film, Maya through the
-  packaged backend): see [../release/ACCEPTANCE_REPORT.md](../release/ACCEPTANCE_REPORT.md).
+  packaged backend): see [../release/TEST_SUMMARY.md](../release/TEST_SUMMARY.md).
 * Peak system RAM and exact disk use of the environments (models: 13.1 GB, verified).
 * Other Maya languages; Indic Parler-TTS.

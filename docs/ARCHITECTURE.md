@@ -295,7 +295,7 @@ Cost: 7–17 s extra on an image whose reference set or checkpoint differs from 
 reloaded). Regression tests: `backend/tests/test_comfyui_reference_cache.py` (signature ignores seed and prompt;
 reset only before a different reference graph; graphs without references never reset; a free elsewhere forces a clean
 start; the reset waits while ComfyUI is busy; a reset that never settles fails) and `test_image_models.py` (model
-switch unloads the previous checkpoint). Evidence: [release/IMAGE_QUALITY_CALIBRATION.md](release/IMAGE_QUALITY_CALIBRATION.md).
+switch unloads the previous checkpoint). Evidence: [release/IMAGE_QUALITY.md](release/IMAGE_QUALITY.md).
 
 ## 9. Image quality pipeline
 
@@ -623,7 +623,7 @@ colours, preview / apply / cancel / persistence / favourites / compare / custom 
 
 Image-specific regression tests: `test_comfyui_reference_cache.py`, `test_image_models.py`,
 `test_image_regeneration.py`, `test_image_validation.py`, `test_images_gpu.py`, `test_references.py`.
-Results of the current release: [release/ACCEPTANCE_REPORT.md](release/ACCEPTANCE_REPORT.md).
+Results of the current release: [release/TEST_SUMMARY.md](release/TEST_SUMMARY.md).
 
 ## 19. Deployment and packaging
 
