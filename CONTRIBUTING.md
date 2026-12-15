@@ -27,10 +27,12 @@ welcome under the terms below.
 | Optional for packaging | Rust (stable) and the Tauri prerequisites |
 
 ```powershell
-# backend
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
+# backend (the helper scripts in scripts\windows expect a conda environment named "cineforge")
+conda create -n cineforge python=3.12
+conda activate cineforge
 pip install -r backend\requirements.txt
+# without conda, any Python 3.12 virtual environment works for the tests and for:
+#   cd backend ; python -m uvicorn main:app --host 127.0.0.1 --port 8000
 # frontend
 cd frontend
 npm ci

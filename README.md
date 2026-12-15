@@ -1,14 +1,94 @@
-# Cinesaturn — User Manual
+# Cinesaturn
 
-**Version 1.0.0** · Windows desktop application · local-first AI filmmaking and video-production studio
+**Free, open-source AI film production with human approval at every step.**
 
-Cinesaturn takes a film from an idea, a brief or a source document to a finished, rendered and approved
-film, on your own Windows PC. Local AI models draft the concept, screenplay, storyboard, images, motion and speech;
-a person reviews and approves every creative step. Nothing is sent to a cloud service.
+Version 1.0.0 · Apache License 2.0 · Windows 10/11 x64 (validated on Windows 11) · local-first, no account, no
+subscription, no telemetry
 
-This README is the complete user manual. It is also available inside the application: **About (ⓘ in the toolbar)
-→ README**. The technical description is [ARCHITECTURE](docs/ARCHITECTURE.md); the interactive tutorial (toolbar →
-Tutorial) teaches the same material step by step.
+Cinesaturn takes a film from an idea, a brief or a source document to a finished, reviewed and approved film on your
+own computer. Local AI models draft the concept, screenplay, storyboard, images, motion and narration; **a person
+reviews and approves every creative step**, and the final approval records the exact film file.
+
+> Cinesaturn was developed under the working name *CineForge AI Studio*. Version 1.0.0 still uses that name for its
+> installer, Start-menu entry, program folder, executables and storage folders, so existing installations keep
+> working.
+
+## Why Cinesaturn
+
+- **Eight production workflows, one shared engine** — AI Filmmaking, Product Explainer, Corporate Films, Education &
+  Training, Documentaries, Marketing & Promotional, Creative Storytelling and **Industrial Safety LFI** (learning from
+  incidents, with evidence verification before any creative work). Each workflow decides what the brief asks for,
+  which rules the AI must follow and where a person must sign off.
+- **Human approval and traceability** — approval gates in every project pipeline, per-asset approval, and an
+  exact-file final-film approval. Every generated item records its model, settings, seed and SHA-256.
+- **Image, video, voice, audio and editing** — SDXL images with reference consistency and per-shot model choice,
+  Wan 2.2 movement and lip-sync clips, consent-based voice cloning, Piper and Windows voices, timelines, rendering,
+  and production QA (black frames, freezes, silence, loudness) on the finished film.
+- **Local-first** — text with Ollama, images and video with ComfyUI, speech with Piper or Windows SAPI, rendering with
+  FFmpeg, all on your computer. The application makes network requests only when you start a download.
+
+## Free and open source
+
+- Cinesaturn's code is licensed under the [Apache License 2.0](LICENSE) ([NOTICE](NOTICE)): use, study, modify, fork
+  and redistribute it, including commercially.
+- **No subscription, paid API, cloud account or credits are required.** See the
+  [free and open-source policy](docs/policy/FREE_AND_OPEN_SOURCE_POLICY.md).
+- **Models, voices and runtimes are not part of Cinesaturn and keep their own licences.** Some restrict commercial
+  use (for example CC BY-NC-SA Piper voices) or carry use-based restrictions (for example SDXL's CreativeML Open
+  RAIL++-M). Check each licence before professional use — see the
+  [component inventory](docs/policy/COMPONENT_INVENTORY.md).
+
+## Supported systems and hardware
+
+| | Status |
+|---|---|
+| Windows 11 x64 | **validated** (standard user, no administrator rights) |
+| Windows 10 22H2 x64 | expected to work, **not tested** |
+| Linux, macOS | **not supported yet** — see the portability roadmap |
+| GPU for image and video generation | NVIDIA with at least 8000 MiB enables GPU Production Mode; **tested on an RTX 3060 12 GB**; smaller cards are untested for SDXL with references, and not every model runs on every GPU |
+| Without a suitable GPU | Standard Mode: everything except image and video generation (text generation is slower on a CPU) |
+| Disk | about 80 MB for the application; the full measured set of models and runtimes is about 110 GB plus the ComfyUI runtime |
+
+Not every workflow step is offline on a fresh install: models, the Piper runtime and voices are downloaded once.
+After that, generation, editing and rendering run without an internet connection.
+
+## Quick start
+
+1. Install Cinesaturn from a release (installers are published only after clean-machine acceptance) or build it from
+   source (below).
+2. Set **FFmpeg** in Settings → Renderer; install **Ollama** and pull `qwen3:14b` and `qwen2.5vl:7b`.
+3. For images and video: install **ComfyUI** with the IPAdapter Plus nodes and at least one SDXL checkpoint.
+4. Open the Workflow Library and start a project. The rest of this README is the full user manual.
+
+## Build from source
+
+```powershell
+git clone <repository URL>
+cd cinesaturn
+conda create -n cineforge python=3.12 ; conda activate cineforge   # the helper scripts expect this env name
+pip install -r backend\requirements.txt
+cd frontend ; npm ci ; cd ..
+.\scripts\windows\start-backend.ps1      # local service on http://127.0.0.1:8000
+.\scripts\windows\start-frontend.ps1     # interface on http://localhost:5173
+# without conda: (in a Python 3.12 venv) cd backend ; python -m uvicorn main:app --host 127.0.0.1 --port 8000
+```
+
+Desktop packaging (Tauri + PyInstaller) uses `scripts\windows\build\`. Tests and checks: see
+[CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Contributing
+
+Contributions are welcome — read [CONTRIBUTING.md](CONTRIBUTING.md) (development setup, tests, DCO sign-off,
+licence rules) and the [Code of Conduct](CODE_OF_CONDUCT.md). Report security problems privately as described in
+[SECURITY.md](SECURITY.md). Changes are recorded in [CHANGELOG.md](CHANGELOG.md).
+
+---
+
+# User manual
+
+This user manual is also available inside the application: **About (ⓘ in the toolbar) → README**. The technical
+description is [ARCHITECTURE](docs/ARCHITECTURE.md); the interactive tutorial (toolbar → Tutorial) teaches the same
+material step by step.
 
 > **How to read this manual.** Part A gets Cinesaturn installed and tells you exactly what to download. Part B walks
 > through making a film. Part C covers appearance and help. Part D explains every Settings section in detail. Part E
@@ -100,7 +180,7 @@ storyboard, image, video, voice, audio, editing, rendering and quality checks �
 
 ```mermaid
 flowchart LR
-    Idea[Idea · brief · source document] --> CF[CineForge AI Studio<br/>workflow · stages · approvals]
+    Idea[Idea · brief · source document] --> CF[Cinesaturn<br/>workflow · stages · approvals]
     CF --> Film[Approved film<br/>MP4 + project package]
     CF <--> RT[Local AI on this PC<br/>Ollama · ComfyUI · Voice worker · Piper · FFmpeg]
     You((You)) -- review and approve --> CF
@@ -121,7 +201,7 @@ library work immediately; each AI feature tells you which component it needs.
 | Rights | standard user, no administrator rights | |
 | GPU (GPU Production Mode) | NVIDIA GeForce RTX 3060 12 GB (tested; image generation peaks at about 11.5 GB of the card) | an NVIDIA GPU with ≥ 8000 MiB enables image and video generation; less than 12 GB is **untested** for SDXL with references |
 | CPU / RAM | Intel i9-12900K, 64 GB RAM (the studio PC used for all measurements) | not measured |
-| Disk | see §6 — the full image + video + voice set measured about 130 GB of models and runtimes | the application alone: about 80 MB |
+| Disk | see §6 — the full set of image, video, voice and text models measured about 110 GB, plus the ComfyUI runtime (not measured) | the application alone: about 80 MB |
 | Standard Mode | no suitable GPU: everything except image and video generation (text needs Ollama, slower on CPU; Voice Studio's engine needs an NVIDIA GPU; Piper and Windows SAPI run on the CPU) | |
 
 The RTX 3060 12 GB is the **tested example, not a requirement**. On that card the 14B text model (about 9.4 GB) and
@@ -137,7 +217,8 @@ to one engine at a time (§29). Expect model hand-overs of a few seconds between
    equal the line for the installer in `SHA256SUMS.txt`. If it does not, do not run it.
 3. Run the installer as yourself. It installs per user, needs no administrator rights and shows no UAC prompt. It is
    not code-signed, so Windows SmartScreen may ask once (*More info → Run anyway*).
-4. Start **Cinesaturn** from the Start menu or the desktop shortcut.
+4. Start the application from the Start menu or the desktop shortcut. In 1.0.0 the entry is still named
+   **CineForge AI Studio** (the installer identity is unchanged so that existing installations upgrade in place).
 
 **Portable alternative:** unzip the portable build and run `CineForge AI Studio.exe`. Its data is kept in a
 `CineForgeData` folder beside the program (a `portable.flag` file switches this on).
@@ -236,16 +317,15 @@ PC with one fast system SSD and a second drive; adapt it to your drives.
 **SSD versus HDD.** Use SSDs where loading speed matters (models, runtimes, active projects). Use an HDD for archives
 and backup copies. Keep at least 20 GB free on every drive Cinesaturn writes to: Settings warns below that.
 
-**Example — the reference studio PC (labelled example, not a recommendation for your PC).** Studio data at
-`G:\CineForgeData` (database 3 MB, assets 299 MB, renders 515 MB, Piper 346 MB, backups 211 MB at the time of
-measurement); the repository and its `ai-engine` folder on the same drive with ComfyUI models in
-`ai-engine\models` (checkpoints 20 GB for three SDXL files, diffusion models 25 GB, text encoders 6.3 GB, CLIP vision
-2.4 GB, IP-Adapter 1.6 GB, VAE 1.6 GB, LoRA 1.2 GB, upscaler 64 MB).
+**Example — the reference studio PC (an illustration, not a recommendation for your PC).** Studio data on a
+second drive (for example `D:\CinesaturnData`); ComfyUI models on the same drive (checkpoints 20 GB for three SDXL
+files, diffusion models 25 GB, text encoders 6.3 GB, CLIP vision 2.4 GB, IP-Adapter 1.6 GB, VAE 1.6 GB, LoRA 1.2 GB,
+upscaler 64 MB). A studio with one finished short film used about 1.2 GB of studio data.
 
 ```mermaid
 flowchart TB
     subgraph SSD1[System SSD]
-      APP[CineForge program]
+      APP[Cinesaturn program]
     end
     subgraph SSD2[Data SSD]
       ROOT[Studio data folder<br/>database · data · config · backups · temp · runtime]
