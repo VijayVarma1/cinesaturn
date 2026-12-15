@@ -79,6 +79,8 @@ jobs:
         run: python scripts/ci/check_links.py
       - name: Licence files
         run: python scripts/ci/check_license.py
+      - name: Ignore rules keep required files tracked
+        run: python scripts/ci/check_gitignore.py
       - name: Privacy scan of tracked files
         env:
           # optional repository secret with comma-separated private words (never committed)
