@@ -143,12 +143,12 @@ export function StorageSetup({ mode }: Props) {
                 <label htmlFor={`storage-custom-${mode}`}>Custom folder</label>
                 <input id={`storage-custom-${mode}`} value={custom} placeholder="E:\CineForgeData"
                   onChange={(e) => setCustom(e.target.value)} />
-                <button className="secondary-button" disabled={busy} onClick={() => void review("custom", custom)}>
+                <button className="cf-stage-btn" disabled={busy} onClick={() => void review("custom", custom)}>
                   <FolderInput size={14} /> Check custom location
                 </button>
               </span>
-              <button className="secondary-button" disabled={busy} onClick={() => void record("keep")}>Keep current locations</button>
-              <button className="secondary-button" disabled={busy} onClick={() => void record("skip")}>Skip for now</button>
+              <button className="cf-stage-btn" disabled={busy} onClick={() => void record("keep")}>Keep current locations</button>
+              <button className="cf-stage-btn" disabled={busy} onClick={() => void record("skip")}>Skip for now</button>
             </div>
           )}
           {pending && (
@@ -175,7 +175,7 @@ export function StorageSetup({ mode }: Props) {
                   onClick={() => void record(pending.decision, pending.target)}>
                   Record this choice
                 </button>
-                <button className="secondary-button" onClick={() => setPending(null)}>Cancel</button>
+                <button className="cf-stage-btn" onClick={() => setPending(null)}>Cancel</button>
               </div>
               {!pending.plan.ready && <small className="cf-stage-error">Fix the failed checks first, or choose another folder.</small>}
             </div>
@@ -187,7 +187,7 @@ export function StorageSetup({ mode }: Props) {
                 <div className="cf-storage-command">
                   <small>{done.plan.how}</small>
                   <code>{done.plan.command}</code>
-                  <button className="secondary-button" onClick={() => void copy(done.plan!.command)}>
+                  <button className="cf-stage-btn" onClick={() => void copy(done.plan!.command)}>
                     <Copy size={13} /> {copied ? "Copied" : "Copy command"}
                   </button>
                 </div>
