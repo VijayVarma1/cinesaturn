@@ -295,7 +295,7 @@ function ProfileDetail({ id, status, onChanged }: { id: number; status: VoiceRun
       {p.recordings.map((r) => <RecordingRow key={r.id} p={p} r={r} onChange={() => { load(); onChanged(); }} canTranscribe={!!status?.transcription} />)}
       <h4>Export, restore, delete</h4>
       <div className="cf-vs-row">
-        <label className="grow">Folder on this computer<input value={folder} onChange={(e) => setFolder(e.target.value)} placeholder="e.g. G:\Backups\Voices" /></label>
+        <label className="grow">Folder on this computer<input value={folder} onChange={(e) => setFolder(e.target.value)} placeholder="e.g. D:\Backups\Voices" /></label>
         <button className="cf-stage-btn" disabled={!folder} onClick={() => run(async () => { const r = await voiceApi.exportProfile(p.id, folder); setInfo(`Exported to ${r.path}`); })}><Download size={12} /> Export profile</button>
       </div>
       <div className="cf-vs-row">
@@ -576,7 +576,7 @@ function ProfileTextToVoice({ profiles, status, projects, initialProfile }: { pr
           {g.has_audio && <small>{secs(g.duration_s)}{g.checks.flags?.length ? ` · check: ${g.checks.flags.join("; ")}` : ""}</small>}
           {g.segments.map((s) => <SegmentRow key={s.i} g={g} s={s} onChanged={setG} />)}
           {g.status === "ready" && <div className="cf-vs-row">
-            <input className="grow" value={folder} onChange={(e) => setFolder(e.target.value)} placeholder="Export folder, e.g. G:\Exports" />
+            <input className="grow" value={folder} onChange={(e) => setFolder(e.target.value)} placeholder="Export folder, e.g. D:\Exports" />
             <select value={fmt} onChange={(e) => setFmt(e.target.value as "wav" | "mp3")}><option value="wav">WAV</option><option value="mp3">MP3</option></select>
             <button className="cf-stage-btn" disabled={!folder} onClick={() => voiceApi.exportAudio(g.id, { folder, format: fmt }).then((r) => setInfo(`Saved ${r.path}`)).catch((e) => setError(msg(e)))}><Download size={12} /> Export</button>
             <select value={project} onChange={(e) => setProject(Number(e.target.value) || "")}><option value="">Project…</option>
@@ -679,7 +679,7 @@ function PiperTextToVoice({ projects }: { projects: Project[] }) {
           {g.has_audio && <small>{secs(g.duration_s)}{perf ? ` · generated in ${perf.wall_s ?? "?"} s on the CPU (real-time factor ${perf.real_time_factor ?? "?"}${perf.peak_ram_mb ? `, peak RAM ${perf.peak_ram_mb} MB` : ""})` : ""}{g.checks.flags?.length ? ` · check: ${g.checks.flags.join("; ")}` : ""}</small>}
           {g.segments.map((s) => <SegmentRow key={s.i} g={g} s={s} onChanged={setG} />)}
           {g.status === "ready" && <div className="cf-vs-row">
-            <input className="grow" value={folder} onChange={(e) => setFolder(e.target.value)} placeholder="Export folder, e.g. G:\Exports" />
+            <input className="grow" value={folder} onChange={(e) => setFolder(e.target.value)} placeholder="Export folder, e.g. D:\Exports" />
             <select value={fmt} onChange={(e) => setFmt(e.target.value as "wav" | "mp3")}><option value="wav">WAV</option><option value="mp3">MP3</option></select>
             <button className="cf-stage-btn" disabled={!folder} onClick={() => voiceApi.exportAudio(g.id, { folder, format: fmt }).then((r) => setInfo(`Saved ${r.path}`)).catch((e) => setError(msg(e)))}><Download size={12} /> Export</button>
             <select value={project} onChange={(e) => setProject(Number(e.target.value) || "")}><option value="">Project…</option>

@@ -2,7 +2,7 @@
 text model (Ollama) for briefs and the real image engine (ComfyUI, RTX 3060) for artwork.
 
 Separate test workspace: backend/data/test_output/poster_acceptance (own database, data folder and config copy). The
-studio's data root (G:\\CineForgeData), its database and the Sunrise project are never opened. Model files are read
+studio's data root, its database and the user's existing projects are never opened. Model files are read
 from the normal model folders (read-only). Report: report.json and contact_sheet.jpg in the workspace."""
 import json
 import os
@@ -20,7 +20,7 @@ if WS.exists():
 (WS / "config").mkdir(parents=True)
 for f in (BACKEND / "config").glob("*.json"):
     shutil.copy2(f, WS / "config" / f.name)
-studio_cfg = Path(os.environ.get("CF_STUDIO_CONFIG", r"G:\CineForgeData\config"))
+studio_cfg = Path(os.environ.get("CF_STUDIO_CONFIG") or sys.exit("Set CF_STUDIO_CONFIG to the studio settings folder (read only)."))
 for name in ("image_model_state.json", "image_models.json"):      # read-only copies: which models are validated
     if (studio_cfg / name).is_file():
         shutil.copy2(studio_cfg / name, WS / "config" / name)

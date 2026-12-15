@@ -37,3 +37,6 @@ frontend/src-tauri/gen/
 backend/config/comfyui.json
 backend/config/voice_studio.json
 backend/config/image_model_state.json
+
+# Per-machine local settings (for example the build toolchains folder)
+.local/

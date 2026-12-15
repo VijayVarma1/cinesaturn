@@ -74,9 +74,9 @@ portable copy and an installed copy do not share data. Run only one copy of Cine
 | `config\voice_studio.json` | Voice Studio runtime folder and voice data folder (set in Voice Studio → Model & Runtime) |
 
 **Choosing the drive for your data.** Keep media off a nearly full system drive. On a new installation, before
-creating projects, either set the user environment variable `CINEFORGE_HOME` (for example `G:\CineForgeData`), or
+creating projects, either set the user environment variable `CINEFORGE_HOME` (for example `D:\CinesaturnData`), or
 save a location once with `relocate` (below); the location is stored in `%LOCALAPPDATA%\CineForgeStudio\location.json`.
-The reference workstation uses `G:\CineForgeData`. **Moving existing data:**
+Example: `D:\CinesaturnData` on a data drive. **Moving existing data:**
 1. Close Cinesaturn.
 2. Open PowerShell and run
    `& "$env:LOCALAPPDATA\CineForge AI Studio\backend\cineforge-backend.exe" relocate --to "D:\CineForgeData"`.

@@ -2,7 +2,7 @@
 Read-only checks of the RUNNING installed CineForge on its real storage root (plus setting the Voice Studio runtime
 folder, which is installation configuration). Never creates projects, profiles or media.
 
-    python tools\\v1_live_check.py --url http://127.0.0.1:38100 --root G:\\CineForgeData --runtime <voice runtime>
+    python tools\\v1_live_check.py --url http://127.0.0.1:38100 --root D:\\CinesaturnData --runtime <voice runtime>
         --out <evidence dir> [--tag first|restart]
 """
 import argparse

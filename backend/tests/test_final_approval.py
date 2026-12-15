@@ -1,6 +1,6 @@
 """
 Final-film approval: Render -> automated QA -> full-film playback -> full-film review confirmation -> Approve Final
-Film -> complete Render & export. Includes the defect found on the Sunrise project: for an animated film the
+Film -> complete Render & export. Includes a defect found during acceptance on a real project: for an animated film the
 spoken-line film review was left "running" for ever (DetachedInstanceError in run_final), which hid the approval.
 """
 
@@ -58,7 +58,7 @@ def complete_earlier_stages(pid):
 
 
 def test_animated_film_review_starts_and_finishes(client, make_project, engines, speech, monkeypatch):  # noqa: F811
-    """The Sunrise defect: with an animated film, run_final read the job after its session closed and crashed, so
+    """The acceptance defect: with an animated film, run_final read the job after its session closed and crashed, so
     the review stayed "running" and the approve button never appeared."""
     from app.video import review
     monkeypatch.setattr(review, "needs_review", lambda db, project: True)

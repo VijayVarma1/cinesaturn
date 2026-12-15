@@ -14,7 +14,7 @@ generation and local transcription need it. Nothing is installed into the backen
 
 ## Install
 ```powershell
-cd "<repository folder>"
+cd "<path to your Cinesaturn source folder>"
 .\scripts\windows\voice\probe-voice-host.ps1          # optional: read-only check (driver, disk, conda)
 .\scripts\windows\voice\install-voice-runtime.ps1      # default folder: <CineForge>\ai-engine\voice
 # another drive:  .\scripts\windows\voice\install-voice-runtime.ps1 -VoiceDir "H:\CineForgeVoice"

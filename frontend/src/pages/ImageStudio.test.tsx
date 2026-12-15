@@ -140,7 +140,7 @@ describe("Image Studio models per shot", () => {
   });
 });
 
-const MODEL_BASE = { path: "G:/m", family: "SDXL", architecture: "sdxl", version: "x", file_bytes: 7e9, sha256: null, licence: "l", source: "s",
+const MODEL_BASE = { path: "D:/m", family: "SDXL", architecture: "sdxl", version: "x", file_bytes: 7e9, sha256: null, licence: "l", source: "s",
   detail: "", dependencies: [], reference_conditioning: "SDXL IPAdapter", settings: {}, settings_source: "", recommended_resolution: "1344x768",
   vram: "11.8 GB", validation: null };
 const MODELS = { default: "juggernautXL_ragnarok.safetensors", models: [

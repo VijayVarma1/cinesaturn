@@ -1,8 +1,12 @@
 # Shared settings for the CineForge build scripts (build machine only; end users never run these).
 $ErrorActionPreference = 'Stop'
 $Root = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path
-# Toolchains live on G: (large files stay off the system drive). Override with CINEFORGE_TOOLCHAINS.
-$Toolchains = if ($env:CINEFORGE_TOOLCHAINS) { $env:CINEFORGE_TOOLCHAINS } else { 'G:\toolchains' }
+# Toolchains folder (large files; keep them off the system drive if you can). Order: CINEFORGE_TOOLCHAINS,
+# then the first line of .local\toolchains-path.txt in the repository (git-ignored, per machine), then a per-user default.
+$LocalToolchains = Join-Path $Root '.local\toolchains-path.txt'
+$Toolchains = if ($env:CINEFORGE_TOOLCHAINS) { $env:CINEFORGE_TOOLCHAINS }
+              elseif (Test-Path -LiteralPath $LocalToolchains) { (Get-Content -LiteralPath $LocalToolchains -TotalCount 1).Trim() }
+              else { Join-Path $env:LOCALAPPDATA 'cinesaturn-toolchains' }
 $BuildEnv = Join-Path $Toolchains 'cineforge-build-env'
 $env:RUSTUP_HOME = Join-Path $Toolchains 'rustup'
 $env:CARGO_HOME = Join-Path $Toolchains 'cargo'

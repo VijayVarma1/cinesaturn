@@ -14,8 +14,8 @@ const mocked = vi.mocked(api);
 
 function st(over: Partial<ComfyUIStatus>): ComfyUIStatus {
   return { state: "offline", managed: false, detail: null, error: null, url: "http://127.0.0.1:8188", port: 8188, auto_start: true,
-    startup_timeout_seconds: 240, comfyui_dir: "G:\\cf\\ai-engine\\ComfyUI", python: "C:\\envs\\cineforge-ai\\python.exe",
-    python_source: "conda environment 'cineforge-ai'", log: "G:\\data\\logs\\comfyui.log", ...over };
+    startup_timeout_seconds: 240, comfyui_dir: "D:\\cf\\ai-engine\\ComfyUI", python: "C:\\envs\\cineforge-ai\\python.exe",
+    python_source: "conda environment 'cineforge-ai'", log: "D:\\data\\logs\\comfyui.log", ...over };
 }
 
 afterEach(() => { vi.useRealTimers(); vi.clearAllMocks(); });

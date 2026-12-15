@@ -11,11 +11,11 @@ vi.mock("../api/client", () => ({
 }));
 const mocked = vi.mocked(api);
 
-const base = { path: "G:/models/checkpoints/x", family: "SDXL", architecture: "sdxl", version: "Unknown", file_bytes: 6.9e9,
+const base = { path: "D:/models/checkpoints/x", family: "SDXL", architecture: "sdxl", version: "Unknown", file_bytes: 6.9e9,
   sha256: null, licence: "Unknown", source: "Unknown", dependencies: [{ kind: "ipadapter", name: "ip-adapter-plus_sdxl_vit-h.safetensors", found: true }],
   reference_conditioning: "SDXL IPAdapter Plus", settings: { steps: 30, cfg: 5, sampler: "dpmpp_2m", scheduler: "karras" },
   settings_source: "generic SDXL settings - not calibrated for this model", recommended_resolution: "1344x768", vram: "~10 GB estimated", validation: null };
-const list = { default: "jugg.safetensors", folders: ["G:/models/checkpoints"], models: [
+const list = { default: "jugg.safetensors", folders: ["D:/models/checkpoints"], models: [
   { ...base, key: "jugg.safetensors", file_name: "jugg.safetensors", display_name: "Juggernaut XL", status: "ready" as const, status_label: "Ready", detail: "Validated", selectable: true, default: true },
   { ...base, key: "new.safetensors", file_name: "new.safetensors", display_name: "New XL", status: "available" as const, status_label: "Available - not validated yet", detail: "Run Validate", selectable: false, default: false },
   { ...base, key: "sd15.safetensors", file_name: "sd15.safetensors", display_name: "sd15", status: "unsupported_architecture" as const, status_label: "Unsupported architecture", detail: "SD 1.x not supported", selectable: false, default: false },

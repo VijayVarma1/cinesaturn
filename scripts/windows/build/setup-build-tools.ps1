@@ -2,8 +2,8 @@
 .SYNOPSIS
   One-time set-up of the CineForge BUILD machine (not needed on end-user laptops).
 .DESCRIPTION
-  Installs, per user and without administrator rights, into G:\toolchains (or $env:CINEFORGE_TOOLCHAINS):
-    - Rust (stable, minimal profile) via the official rustup-init.exe, with RUSTUP_HOME/CARGO_HOME on G:.
+  Installs, per user and without administrator rights, into the toolchains folder ($env:CINEFORGE_TOOLCHAINS, .local\toolchains-path.txt, or %LOCALAPPDATA%\cinesaturn-toolchains):
+    - Rust (stable, minimal profile) via the official rustup-init.exe, with RUSTUP_HOME/CARGO_HOME inside it.
       Your PATH and registry are NOT modified (--no-modify-path); the build scripts set PATH themselves.
     - A separate conda environment for packaging (Python 3.12 + backend\requirements.txt + PyInstaller 6.22.3).
       The development environment 'cineforge' is not touched.

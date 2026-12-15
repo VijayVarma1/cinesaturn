@@ -1,0 +1,40 @@
+name: Bug report
+description: Something does not work as documented.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please do not attach project content, voice recordings, consent records or personal paths.
+  - type: input
+    id: version
+    attributes: { label: Cinesaturn version, placeholder: "1.0.0" }
+    validations: { required: true }
+  - type: input
+    id: os
+    attributes: { label: Windows version and build, placeholder: "Windows 11 24H2 (26100)" }
+    validations: { required: true }
+  - type: input
+    id: gpu
+    attributes: { label: GPU and VRAM, placeholder: "NVIDIA RTX 3060 12 GB / none" }
+  - type: dropdown
+    id: mode
+    attributes: { label: Operating mode, options: [GPU Production Mode, Standard Mode, Not sure] }
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where
+      options: [Workflow Library / Projects, AI Director, Screenplay, Storyboards, Image Studio, Video Studio, Voice Studio, Audio Studio, Editing / Final Film, Poster & Banner Studio, Settings, Tutorial / About, Installer, Other]
+  - type: textarea
+    id: steps
+    attributes: { label: Steps to reproduce }
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes: { label: Expected and actual result }
+    validations: { required: true }
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Settings → Diagnostics status and log excerpt
+      description: The log contains paths and error codes only. Remove anything private.
+      render: text

@@ -390,7 +390,7 @@ def run_final(job_id: str, session_factory=None) -> None:
     from app.video.review import film_review, mark_review_running, needs_review
 
     # Decide inside the session. (Reading the job after the session closed raised DetachedInstanceError: the review
-    # was left "running" for ever and the film could never be approved - found on the Sunrise project.)
+    # was left "running" for ever and the film could never be approved - found during acceptance on a real project.)
     start_review = False
     with (session_factory or _Session)() as db:
         job = db.get(RenderJob, job_id)
