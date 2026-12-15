@@ -1,6 +1,6 @@
 # CineForge AI Studio — Architecture
 
-Version 1.0.0 · describes the implementation in this repository (checked against the source on 2026-12-11) ·
+Version 1.0.0 · describes the implementation in this repository (checked against the source on 2026-12-16) ·
 audience: developers, IT and reviewers. Use and installation: [README](../README.md). Every diagram's source is also
 in [docs/diagrams/](diagrams/README.md).
 
@@ -12,7 +12,10 @@ Contents: [1 High level](#1-high-level-architecture) · [2 Start-up and shutdown
 [13 GPU](#13-gpu-orchestration) · [14 Database](#14-database) · [15 API](#15-api) · [16 Storage](#16-storage-backup-and-restore) ·
 [17 Privacy and security](#17-privacy-and-security) · [18 Testing](#18-testing) · [19 Deployment](#19-deployment-and-packaging) ·
 [20 AI task routing](#20-ai-task-routing) · [21 Piper](#21-piper-runtime-and-voice-management) ·
-[22 Themes](#22-theme-token-architecture-and-persistence) · [23 Logging and diagnostics](#23-logging-and-diagnostics)
+[22 Themes](#22-theme-token-architecture-and-persistence) · [23 Logging and diagnostics](#23-logging-and-diagnostics) ·
+[24 Poster & Banner Studio](#24-poster--banner-studio) · [25 Appearance and glass](#25-appearance-glassmorphism-and-design-tokens) ·
+[26 About menu and documents](#26-about-menu-in-app-documents-and-credits) ·
+[27 Components and storage setup](#27-components-storage-locations-and-storage-recommendations)
 
 ---
 
@@ -527,7 +530,7 @@ total; `document_chunks` also has the FTS5 index `document_chunks_fts`.
 
 ## 15. API
 
-240 routes (OpenAPI at `/docs` in development). Groups as tagged in the routers:
+248 routes (OpenAPI at `/docs` in development; the in-app document API is `/api/docs`). Groups as tagged in the routers:
 
 | Group | Routes | Main paths |
 |---|---|---|
@@ -545,11 +548,12 @@ total; `document_chunks` also has the FTS5 index `document_chunks_fts`.
 | Poster & Banner Studio | 22 | `/api/design` (options, list, create, get, patch), `/brief`, `/brief/{job}`, `/brief-quick`, `/{id}/layout`, `/artwork`, `/upload`, `/preview`, `/qa`, `/versions` (+ restore, review), `/compare`, `/export`, `/exports/{e}/asset`, `/files/…`, `/text/check`, `/fonts/{family}/preview.svg` |
 | Piper | 14 | `/api/piper` (status), `/runtime/install\|repair\|update\|validate`, `DELETE /runtime`, `/catalogue`, `/catalogue/refresh`, `/voices`, `/voices/{key}/install\|validate\|test`, `DELETE /voices/{key}`, `/previews/{file}` |
 | Editing & rendering | 21 | `/api/projects/{id}/timeline…`, `/renders/{job}/…` (final, retry, approve, reviews, contact sheet), `/api/render/…` |
-| Production management | 11 | overview, stages sync, duplicate, export, `/api/system/cleanup`, `/diagnostics`, `/storage`, `/backups` |
+| Production management | 12 | overview, stages sync, duplicate, export, `/api/system/cleanup`, `/diagnostics`, `/summary` (Dashboard figures), `/storage`, `/backups` |
 | Industrial Safety LFI | 19 | `/api/projects/{id}/lfi…` (documents, extract, discrepancies, evidence, record, narrative, plan, audit) |
 | AI Runtime | 12 | `/api/ai/comfyui…`, `/api/ai/providers`, `/models`, `/tasks`, `/runtime`, `/jobs` |
 | Quality & search | 3 | quality-checks, search, `/api/ai/embeddings` |
-| system | 3 | `/api/system/mode`, `/paths`, `/network` |
+| system | 6 | `/api/system/mode`, `/paths`, `/network`, `/storage-setup` (+ `/plan`, `/decision`; section 27) |
+| Documentation | 4 | `/api/docs` (index), `/file?path=`, `/named/{readme\|architecture\|notices\|acknowledgements}`, `/credits` (section 26) |
 
 ## 16. Storage, backup and restore
 
@@ -558,7 +562,8 @@ total; `document_chunks` also has the FTS5 index `document_chunks_fts`.
   database\cineforge.db
   data\       assets, audio, renders, incident_documents, voice_studio, logs\cineforge.log
   backups\    studio\, pre-upgrade database copies, upgrade_reports\
-  config\     ai_providers.json, image_models.json, render.json, audio.json, voice_studio.json
+  config\     ai_providers.json, comfyui.json, image_models.json, render.json, audio.json, voice_studio.json,
+              storage_setup.json (storage recommendation choice, section 27)
   temp\       the app's own temporary files (removed after a day)
   runtime\    backend.lock (one service per root), runtime.json
   settings.json  mode, offline, port, models_dir
@@ -566,7 +571,7 @@ total; `document_chunks` also has the FTS5 index `document_chunks_fts`.
 
 Root resolution (`cineforge_desktop.resolve_root`): `--home` → `CINEFORGE_HOME` → `portable.flag` beside the program
 (`CineForgeData`) → the location saved by `relocate` → `%LOCALAPPDATA%\CineForgeStudio`. `relocate` copies every file,
-verifies SHA-256 and keeps the old folder. Model files live in ComfyUI's / Ollama's / the voice runtime's own folders,
+verifies SHA-256 and keeps the old folder; `rollback-location` points back to the recorded previous folder. Model files live in ComfyUI's / Ollama's / the voice runtime's own folders,
 never in the storage root.
 
 ```mermaid
@@ -837,3 +842,253 @@ flowchart LR
 - **Limits**: 80 layers, 20 000 px per side, 200 MP per export; Ultra HD = native × 4 (about 16 MP).
 - **Packaging**: `uharfbuzz` and `resvg_py` are hidden imports; `app/design/fonts` and `presets.json` are data files
   in `cineforge-backend.spec`. Real-ESRGAN weights are not bundled.
+
+## 25. Appearance: glassmorphism and design tokens
+
+The glass look is a **second layer on top of the theme**, not a set of new themes. A theme (section 22) defines the
+61 `--cf-*` colour tokens; the appearance decides whether the surface tokens stay opaque (*Classic*) or become
+translucent (*Glassmorphism*, default) at one of three intensities. Both are applied by the same `applyTokens()` call,
+so changing either recolours the whole interface without a reload.
+
+```mermaid
+flowchart TB
+    subgraph Shell[Application shell · App.tsx]
+      SB[Sidebar<br/>frosted, blur]
+      TB[Floating toolbar<br/>palette · About · Tutorial · Search · Notifications · Profile]
+      MAIN[Page content<br/>cards · tables · studios]
+      OV[Overlays<br/>Theme Studio · Tutorial · About menu · document window · dialogs]
+    end
+    BG[".studio::before<br/>fixed atmospheric gradients from accent + accent-2"] --> SB & MAIN
+    MAIN --> MEDIA[Image · video · timeline previews<br/>never tinted]
+    CSS[glass.css · about.css] --> SB & TB & MAIN & OV
+    TOK[":root --cf-* tokens<br/>applyTokens()"] --> CSS
+```
+
+```mermaid
+flowchart LR
+    TH["Theme (themes.json or custom)<br/>61 tokens · mode dark/light/amoled"] --> AT["applyTokens(theme)"]
+    AP["Appearance (localStorage<br/>cineforge.appearance.v1)<br/>glass | classic · subtle | balanced | strong"] --> AT
+    AT -->|classic| SOLID["--cf-surface… = theme values<br/>GLASS_VARS removed"]
+    AT -->|glass| GF["glassFor(theme, intensity)"]
+    GF --> BD["backdrops: bg-app,<br/>mix(bg, accent, glow), mix(bg, accent-2, glow)"]
+    GF --> SA["safeAlpha(): raise alpha until every<br/>CONTRAST_PAIRS ratio ≥ its minimum over each backdrop"]
+    SA --> GT["--cf-surface, -2, -3, -modal, -input,<br/>bg-sidebar, bg-header, selected, accent-bg → rgba()"]
+    AT --> SV["--cf-solid-&lt;token&gt; = opaque value<br/>(read by tokenValue() for Mermaid and canvas)"]
+    AT --> GV["--cf-glass-* (blur, glow, border, sheen)"]
+    AT --> DS["html[data-cf-appearance][data-cf-intensity]"]
+```
+
+- **Code**: `frontend/src/theme/appearance.ts` (`loadAppearance`, `saveAppearance`, `LEVELS`, `glassFor`, `safeAlpha`,
+  `GLASS_VARS`), `theme.ts` (`applyTokens`, `tokenValue`), `ThemeStudio.tsx` (Interface appearance and Glass intensity
+  controls), `styles/glass.css`.
+- **Levels**: glow strength subtle 0.16, balanced 0.26, strong 0.34; lower alphas for stronger intensities, each
+  raised by `safeAlpha` where a theme needs it. Tested for all 201 themes × 3 intensities in `appearance.test.ts`.
+- **Persistence**: `cineforge.appearance.v1` is independent of `cineforge.theme.v1`; custom themes need no change and
+  the Rainforest-style custom themes the user made are untouched (only derived values are computed at run time).
+- **Performance**: `backdrop-filter` is used only on the sidebar, toolbar, panels and dialogs (not on every card). The
+  standard property is written without a `-webkit-` duplicate because the build minifier dropped the standard one
+  when both were present. `@supports not (backdrop-filter)` falls back to opaque surfaces;
+  `prefers-reduced-transparency` switches to solid; `prefers-reduced-motion` stops the glow animation.
+- **Reading surfaces** (Theme Studio, Tutorial, About menu, document window) use 95 % of the solid modal colour plus
+  blur so long text never sits on a busy background.
+
+## 26. About menu, in-app documents and credits
+
+```mermaid
+flowchart LR
+    BTN["AboutMenu.tsx<br/>ⓘ button · aria-haspopup=menu"] -->|Enter · Space · click| MENU["role=menu<br/>3 menuitems · arrows · Home/End · Escape"]
+    MENU -->|README| REQ1["openAbout('readme')"]
+    MENU -->|Architecture| REQ2["openAbout('architecture')"]
+    MENU -->|Acknowledgements & Credits| REQ3["openAbout('credits')"]
+    REQ1 & REQ2 & REQ3 --> APP["App.tsx docRequest {seq, req}"]
+    APP --> DV["&lt;DocViewer key=seq&gt;<br/>one window; a new request remounts it"]
+```
+
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant DV as DocViewer
+    participant API as /api/docs (docs.py)
+    participant FS as docs_bundle or repository
+    U->>DV: About → README
+    DV->>API: GET /api/docs/file?path=README.md
+    API->>API: resolve(): README.md or docs/*.md|.json only, no ".." or ":"
+    API->>FS: read from sys._MEIPASS/docs_bundle, else repository root
+    FS-->>API: markdown
+    API-->>DV: {path, text}
+    DV->>DV: renderMarkdown(): marked + heading ids (GitHub slug)<br/>DOMPurify (no style/form/input/iframe)<br/>split out mermaid blocks
+    DV-->>U: contents (h2/h3) · search with marks · back · copy · print
+    U->>DV: click a relative .md link
+    DV->>API: GET /api/docs/file?path=docs/…md (history kept for Back)
+    U->>DV: click an https link
+    DV-->>U: address shown with Copy (never opened automatically)
+```
+
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant DV as DocViewer
+    participant MD as markdown.ts
+    participant MM as MermaidDiagram (TutorialVisuals)
+    participant T as theme tokens
+    U->>DV: About → Architecture
+    DV->>MD: renderMarkdown(docs/ARCHITECTURE.md)
+    MD-->>DV: HTML segments + mermaid sources
+    loop each mermaid segment
+        DV->>MM: source
+        MM->>T: tokenValue() reads --cf-solid-* colours
+        MM-->>DV: SVG (strict security level), or an error box for that diagram only
+    end
+    U->>DV: Minimise / Maximise / drag / resize / Close
+    Note over DV: window state is local to the component<br/>the current page and project are untouched
+```
+
+```mermaid
+flowchart TB
+    J["docs/credits/credits.json<br/>55 components · 12 categories<br/>licence · source · status · appreciation"] --> MK["scripts/release/make_credits.py<br/>validate · render · --check"]
+    MK --> ACK["docs/release/ACKNOWLEDGEMENTS.md"]
+    J --> API["GET /api/docs/credits"]
+    API --> CV["CreditsView<br/>category filter · verification badges"]
+    VM["voice runtime manifest"] -->|recorded| J
+    HF["official model/repository pages"] -->|verified| J
+    UNK["no official source found"] -->|unverified, labelled| J
+    TN["THIRD_PARTY_NOTICES.md<br/>(make_notices.py)"] -. linked from .-> CV
+```
+
+- **Backend**: `app/api/docs.py` — `/api/docs` (index), `/file?path=`, `/named/{readme|architecture|notices|acknowledgements}`,
+  `/credits`. Read-only; the allow-list is `README.md` and `docs/**/*.md|.json`. In the packaged build the files come
+  from `docs_bundle` (PyInstaller datas in `cineforge-backend.spec`), so the viewer works offline in the installed app.
+- **Frontend**: `components/AboutMenu.tsx`, `DocViewer.tsx`, `markdown.ts`, `styles/about.css`. Printing adds
+  `html.cf-printing-doc`, whose print stylesheet hides everything except the document.
+- **Credits provenance**: each entry carries `status` (`verified` — licence read on the official page or repository;
+  `recorded` — taken from a manifest CineForge ships; `unverified` — shown with that label) and the source it was
+  checked against. Appreciation paragraphs are separate fields and never mixed into facts. `make_credits.py --check`
+  and `backend/tests/test_about_docs.py` fail if the JSON and the Markdown drift apart.
+- **Dashboard figures** come from `GET /api/system/summary` (`production.service.workspace_summary`: projects,
+  scenes, approved images, clips, audio, succeeded AI jobs, final renders, designs) and `/api/system/storage`; no
+  figure is estimated.
+
+## 27. Components, storage locations and storage recommendations
+
+```mermaid
+flowchart LR
+    subgraph Installer[CineForge installer / portable zip]
+      SHELL[Tauri desktop shell] --> BE[cineforge-backend.exe<br/>FastAPI + SQLite + bundled docs/fonts]
+    end
+    subgraph User[Installed by the user]
+      OL[Ollama + models<br/>ollama pull]
+      CU[ComfyUI + custom nodes + models<br/>download-model.ps1 · download-video-models.ps1<br/>download-face-adapter.ps1]
+      VR[Voice Studio runtime<br/>install-voice-runtime.ps1]
+      FF[FFmpeg build]
+    end
+    subgraph InApp[Installed from Settings]
+      PI[Piper runtime + voices<br/>python.org · PyPI · Hugging Face<br/>SHA-256 / MD5 checked]
+    end
+    BE -->|HTTP 127.0.0.1:11434| OL
+    BE -->|HTTP 127.0.0.1:8188 · start/stop| CU
+    BE -->|worker process| VR
+    BE -->|subprocess, path in render.json| FF
+    BE -->|subprocess| PI
+```
+
+```mermaid
+flowchart TB
+    RES["resolve_root()<br/>--home › CINEFORGE_HOME › portable.flag ›<br/>location.json (relocate) › %LOCALAPPDATA%\\CineForgeStudio"] --> ROOT[Storage root]
+    ROOT --> DBF["database\\cineforge.db"]
+    ROOT --> DATA["data\\ assets · audio · renders · design · piper · voice_studio · logs · recycle"]
+    ROOT --> CFG["config\\ ai_providers · comfyui · image_models · render · voice_studio · storage_setup.json"]
+    ROOT --> SET["settings.json<br/>mode · offline · port · models_dir"]
+    ROOT --> BAK["backups\\"]
+    ROOT --> TMP["temp\\ (TMP/TEMP) · runtime\\ (lock, runtime.json)"]
+    CFG -->|comfyui_dir| CUI["ComfyUI folder + extra_model_paths.yaml → model folders"]
+    CFG -->|runtime_dir| VRT["Voice runtime folder"]
+    CFG -->|ffmpeg_path| FFP["FFmpeg"]
+    OLM["Ollama models (OLLAMA_MODELS)"]:::ext
+    classDef ext stroke-dasharray: 4 3
+```
+
+```mermaid
+flowchart TD
+    START["Dashboard renders &lt;StorageSetup mode=prompt&gt;"] --> GET["GET /api/system/storage-setup"]
+    GET --> DET["detect_existing(db)"]
+    DET --> NEW{"existing?"}
+    NEW -- no, and no decision --> CARD["Card: current root + source,<br/>recommendation() + reason, drives, categories"]
+    NEW -- yes --> HIDE["Nothing shown on the Dashboard"]
+    CARD --> CH{"Choice"}
+    CH -- Keep / Skip --> DEC["POST …/decision {keep|skip}<br/>storage_setup.json written · no file touched"]
+    CH -- Accept / Custom --> PLAN["POST …/plan {target} (read-only)"]
+    PLAN --> CONF["Migration confirmation dialog<br/>checks must pass"]
+    CONF -- Record this choice --> DEC2["POST …/decision {accept|custom, target}<br/>returns plan + relocate command"]
+    CONF -- Cancel --> CARD
+    SETTINGS["Settings → Storage recommendations<br/>(always available)"] --> GET
+```
+
+```mermaid
+flowchart LR
+    A["CINEFORGE_HOME_SOURCE<br/>(set by serve from resolve_root)"] --> E{detect_existing}
+    B["projects in database > 0"] --> E
+    C["source = saved location · portable ·<br/>CINEFORGE_HOME · command line · development"] --> E
+    D["storage_setup.json has a decision"] --> E
+    E -- any true --> KEEP["existing = true<br/>show_prompt = false<br/>paths unchanged; defaults never applied"]
+    E -- all false --> OFFER["new installation<br/>show_prompt = true"]
+```
+
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant UI as StorageSetup.tsx
+    participant API as storage_setup.py
+    participant CLI as cineforge-backend (app closed)
+    participant FS as Disk
+    U->>UI: Accept recommended / Check custom location
+    UI->>API: POST /api/system/storage-setup/plan
+    API->>FS: measure source (skip runtime, temp), free space at destination
+    API-->>UI: source · destination · files · GB · free · estimate · checks · backup · validation · rollback · command
+    U->>UI: Record this choice
+    UI->>API: POST /api/system/storage-setup/decision (moved = false)
+    U->>CLI: relocate --to <folder>
+    CLI->>CLI: refuse if running, if target is inside source, not empty, or too little space
+    CLI->>FS: copy every file, compare SHA-256 of each
+    alt any file differs
+        CLI-->>U: REFUSED, still using the old root, partial copy left for inspection
+    else all verified
+        CLI->>FS: write location.json {root, previous_root}
+        CLI-->>U: Done, old folder NOT deleted
+    end
+    U->>CLI: rollback-location (optional)
+    CLI->>FS: location.json root = previous_root (if its database folder exists)
+```
+
+```mermaid
+flowchart LR
+    S[Settings page] --> PROV["Providers<br/>GET /api/ai/providers"]
+    S --> GPU["GPU · Loaded models · owner<br/>GET /api/ai/runtime · POST /api/ai/providers/ollama/unload ·<br/>/api/ai/gpu · POST /api/ai/gpu/recover"]
+    S --> DIAG["Diagnostics<br/>GET /api/system/diagnostics"]
+    S --> MODE["Operating mode<br/>GET /api/system/mode"]
+    S --> LOC["Storage locations<br/>GET /api/system/paths"]
+    S --> REC["Storage recommendations<br/>/api/system/storage-setup"]
+    S --> CUI["Image engine<br/>/api/ai/comfyui · start · stop · settings"]
+    S --> IMM["Image models<br/>/api/images/models · rescan · validate · default"]
+    S --> PIP["Piper text-to-speech<br/>/api/piper"]
+    S --> REN["Renderer<br/>/api/render/health · ffmpeg-path"]
+    S --> NET["Network and privacy<br/>GET /api/system/network"]
+    S --> BKP["Backups<br/>/api/system/backups"]
+    S --> CLN["Storage clean-up<br/>/api/system/cleanup"]
+    S --> RT["Models & task routing<br/>GET /api/ai/models · /tasks"]
+    S --> TT["Test text generation<br/>POST /api/ai/jobs (task diagnostic)"]
+    PROV & GPU & RT & TT --> REG["AI registry<br/>config/ai_providers.json"]
+    GPU --> CO["GPU coordinator (app/ai/gpu.py)"]
+    CUI & IMM --> CO
+    PIP --> PR["piper provider (CPU)"]
+```
+
+- **Backend**: `app/production/storage_setup.py` (`detect_existing`, `recommendation`, `migration_plan`, `decide`),
+  routes in `app/api/system.py`; the decision is `<config>/storage_setup.json`. The module never moves, copies or
+  deletes; measuring is read-only. `cineforge_desktop.py` sets `CINEFORGE_HOME_SOURCE` when serving and adds
+  `rollback-location`, which only rewrites `location.json` to the recorded `previous_root`.
+- **Recommendation rule**: the non-system drive with the most free space if it has at least 100 GB free, as
+  `<drive>\CineForgeData`; otherwise keep the current root. The duration is an estimate at an assumed 100 MB/s for copy
+  and verification and is labelled as such.
+- **Tests**: `backend/tests/test_storage_setup.py` (isolated temporary root and config: new vs existing detection,
+  keep/skip/custom never touch files, unsafe destinations, insufficient space, unavailable drive, relative paths,
+  rollback) and `frontend/src/components/StorageSetup.test.tsx`.
