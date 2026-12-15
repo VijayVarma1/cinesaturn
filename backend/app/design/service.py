@@ -244,14 +244,28 @@ def brief_result(db: Session, job_id: str, request: str) -> dict:
             "duration_ms": job.duration_ms}
 
 
+# font size as a share of the layout base (see auto_layout); tuned on the 10 acceptance designs (Dec 2026)
 ROLE_STYLE = {
     "headline": {"size": 0.085, "weight": 800, "family": "Poppins"},
-    "subheading": {"size": 0.042, "weight": 600, "family": "Poppins"},
-    "body": {"size": 0.030, "weight": 400, "family": "Noto Sans"},
-    "cta": {"size": 0.036, "weight": 700, "family": "Poppins"},
-    "contact": {"size": 0.026, "weight": 400, "family": "Noto Sans"},
-    "disclaimer": {"size": 0.018, "weight": 400, "family": "Noto Sans"},
+    "subheading": {"size": 0.046, "weight": 600, "family": "Poppins"},
+    "body": {"size": 0.036, "weight": 400, "family": "Noto Sans"},
+    "cta": {"size": 0.042, "weight": 700, "family": "Poppins"},
+    "contact": {"size": 0.030, "weight": 400, "family": "Noto Sans"},
+    "disclaimer": {"size": 0.020, "weight": 400, "family": "Noto Sans"},
 }
+
+
+def _dedupe(texts: list[tuple[str, str, str]]) -> list[tuple[str, str, str]]:
+    """Drop a field whose text already appears in a field placed before it (the AI often repeats the date and venue
+    in the supporting text)."""
+    out: list[tuple[str, str, str]] = []
+    norm = lambda t: " ".join(t.lower().split())  # noqa: E731
+    for field, role, content in texts:
+        c = norm(content)
+        if any(c in norm(o[2]) for o in out):
+            continue
+        out.append((field, role, content))
+    return out
 
 
 def auto_layout(db: Session, design_id: int, artwork_id: int | None = None, text_color: str = "#ffffff",
@@ -273,11 +287,12 @@ def auto_layout(db: Session, design_id: int, artwork_id: int | None = None, text
                                                     "source": "artwork" if art.source == "generated" else "upload",
                                                     "iw": art.width, "ih": art.height, "artwork_id": art.id}})
     b = d.brief or {}
-    texts = briefs.text_layers(b)
+    texts = _dedupe(briefs.text_layers(b))
     top = [t for t in texts if t[1] in ("headline", "subheading")]
     middle = [t for t in texts if t[1] == "body"]
     bottom = [t for t in texts if t[1] in ("cta", "contact", "disclaimer")]
-    base = min(W, H * 0.75)
+    # type scales with the area, limited by the width (tall posters) and the height (wide banners)
+    base = min(W, H * 1.6, (W * H) ** 0.5 * 0.9)
     if top or middle:
         layers.append({"type": "shape", "name": "Shade (top)", "x": 0, "y": 0, "w": W, "h": round(H * 0.5),
                        "shape": {"kind": "gradient", "color": "#000000", "from_opacity": 0.8, "to_opacity": 0,

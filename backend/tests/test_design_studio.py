@@ -224,9 +224,11 @@ def test_full_design_flow(client, design, make_project):
     client.patch(f"/api/design/{did}", json={"project_id": project["id"]})
     r = client.post(f"/api/design/{did}/exports/{pngx['id']}/asset")
     assert r.status_code == 200 and r.json()["asset_id"]
-    lib = client.get("/api/library", params={"project_id": project["id"]})
-    if lib.status_code == 200:
-        assert any(i.get("id") == r.json()["asset_id"] for i in lib.json().get("items", lib.json()))
+    lib = client.get("/api/assets", params={"project_id": project["id"]}).json()
+    item = next(i for i in lib["items"] if i["id"] == r.json()["asset_id"])
+    assert item["kind"] == "image" and item["status"] == "candidate" and item["project_id"] == project["id"]
+    assert client.get(f"/api/assets/{item['id']}").status_code == 200
+    assert client.post(f"/api/design/{did}/exports/{pngx['id']}/asset").json()["already"] is True
     assert client.get(f"/api/design/{did}/files/%2E%2E/%2E%2E/test.db").status_code == 404
     assert client.get(f"/api/design/{did}/files/..%5C..%5Ctest.db").status_code == 404
     assert client.get(f"/api/design/{did}/files/exports/none.png").status_code == 404
@@ -340,3 +342,19 @@ def test_qa_findings(tmp_path):
     assert any(c == "required_missing" for c, _ in codes)
     assert not r["passed"]
     assert qa.contrast((0, 0, 0), (255, 255, 255)) == pytest.approx(21.0)
+
+
+def test_auto_layout_drops_repeated_details_and_scales_type_for_banners(client):
+    wide = client.post("/api/design", json={"title": "Banner", "category": "announcement", "format_id": "banner_horizontal"}).json()
+    tall = client.post("/api/design", json={"title": "Poster", "category": "sale", "format_id": "poster_2x3"}).json()
+    brief = {"headline": "Monsoon Sale", "body": "20 to 27 July 2026 | Ring Road showroom",
+             "date_time": "20 to 27 July 2026", "venue": "Ring Road showroom", "cta": "Visit us"}
+    size = {}
+    for d in (wide, tall):
+        client.patch(f"/api/design/{d['id']}", json={"brief": brief})
+        doc = client.post(f"/api/design/{d['id']}/layout", json={}).json()["document"]
+        names = [l["name"] for l in doc["layers"] if l["type"] == "text"]
+        assert names == ["Headline", "Body", "Cta"]                      # date and venue already in the body
+        head = next(l for l in doc["layers"] if l["name"] == "Headline")
+        size[d["id"]] = head["text"]["size"] / doc["canvas"]["height"]
+    assert size[wide["id"]] > 0.12 and 0.05 < size[tall["id"]] < 0.07

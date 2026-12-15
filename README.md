@@ -299,6 +299,7 @@ only). The voice runtime is optional and installed separately (~35 GB). See [doc
 | Ollama + Qwen3 14B, Qwen2.5-VL 7B | required for AI writing and checks | AI Director, screenplay, storyboard, LFI, checks |
 | ComfyUI + IPAdapter Plus + an SDXL checkpoint | required for image generation (GPU Production Mode) | Image Studio, references |
 | Wan 2.2 models in ComfyUI | optional | Video Studio |
+| Real-ESRGAN x4plus (`RealESRGAN_x4plus.pth`, 67 MB, BSD-3-Clause, [github.com/xinntao/Real-ESRGAN v0.1.0](https://github.com/xinntao/Real-ESRGAN/releases/tag/v0.1.0)) in `ai-engine\models\upscale_models` | optional | Poster & Banner Studio HD, Super HD and Ultra HD artwork (SD works without it) |
 | Voice Studio runtime (Maya 2 Native) | optional | voice profiles, cloning |
 | Piper runtime and voices | optional | offline narration with pre-trained voices |
 | Windows SAPI | built in | basic narration |
