@@ -449,7 +449,7 @@ refuses image and video generation with a reason. API: `GET /api/ai/gpu`, `POST 
 
 ## 14. Database
 
-SQLite through SQLAlchemy 2; schema owned by Alembic migrations `0001`–`0016` (additive only). The desktop service
+SQLite through SQLAlchemy 2; schema owned by Alembic migrations `0001`–`0017` (additive only). The desktop service
 upgrades a database only through `app/core/migrations.py`: free-space check → verified backup → marker → migrate →
 validate (revision, integrity, row counts) → automatic restore on failure; an upgrade report is written.
 
@@ -523,10 +523,11 @@ total; `document_chunks` also has the FTS5 index `document_chunks_fts`.
 | 0014 | `voice_studio_profiles`, `_consents`, `_recordings`, `_references`, `_profile_versions`, `_assets`, `_audit` |
 | 0015 | `director_concept_versions` (+ `director_outputs.selected_concept_version_id`) |
 | 0016 | `shot_image_settings` |
+| 0017 | `design_documents`, `design_versions`, `design_artworks`, `design_exports` (Poster & Banner Studio) |
 
 ## 15. API
 
-218 routes (OpenAPI at `/docs` in development). Groups as tagged in the routers:
+240 routes (OpenAPI at `/docs` in development). Groups as tagged in the routers:
 
 | Group | Routes | Main paths |
 |---|---|---|
@@ -541,6 +542,7 @@ total; `document_chunks` also has the FTS5 index `document_chunks_fts`.
 | Animated video | 6 | `/api/projects/{id}/video…` (generate, lipsync, lipsync-all, dialogue) |
 | Audio | 15 | `/api/projects/{id}/audio…` (voices, speech, import, mix, render, approve, subtitles) |
 | Voice Studio | 39 | `/api/voice/…` (profiles, consent, recordings, references, trainer, generation — also `engine_id: "piper"` — library, runtime) |
+| Poster & Banner Studio | 22 | `/api/design` (options, list, create, get, patch), `/brief`, `/brief/{job}`, `/brief-quick`, `/{id}/layout`, `/artwork`, `/upload`, `/preview`, `/qa`, `/versions` (+ restore, review), `/compare`, `/export`, `/exports/{e}/asset`, `/files/…`, `/text/check`, `/fonts/{family}/preview.svg` |
 | Piper | 14 | `/api/piper` (status), `/runtime/install\|repair\|update\|validate`, `DELETE /runtime`, `/catalogue`, `/catalogue/refresh`, `/voices`, `/voices/{key}/install\|validate\|test`, `DELETE /voices/{key}`, `/previews/{file}` |
 | Editing & rendering | 21 | `/api/projects/{id}/timeline…`, `/renders/{job}/…` (final, retry, approve, reviews, contact sheet), `/api/render/…` |
 | Production management | 11 | overview, stages sync, duplicate, export, `/api/system/cleanup`, `/diagnostics`, `/storage`, `/backups` |
@@ -797,3 +799,41 @@ flowchart TD
   `GET /api/piper`, `GET /api/voice/status`, `GET /api/ai/gpu`.
 - Live check reports (not committed): `backend/data/test_output/` (image calibration, voice benchmarks,
   `piper_live/piper_live_report.json`).
+
+## 24. Poster & Banner Studio
+
+A shared creative studio (sidebar *Poster & Banner Studio*), standalone or linked to a project of any workflow. It
+adds no image engine: artwork goes through the Image Studio path (image task `storyboard_image`, model registry,
+quality profiles, `ComfyUIProvider` with its cache isolation, `gpu.acquire(db, "image")` under `GPU_LOCK`, technical
+validation). Full reference: [technical/POSTER_STUDIO.md](technical/POSTER_STUDIO.md).
+
+```mermaid
+flowchart LR
+    REQ[Request] --> BR["Brief<br/>creative_concept task + fact guard"]
+    BR --> ART["Artwork job<br/>Image Studio engine, no text"]
+    ART --> UP{"quality > SD?"}
+    UP -->|yes| ESR["ComfyUI UpscaleModelLoader<br/>Real-ESRGAN x4plus"]
+    UP -->|no| DOC
+    ESR --> DOC["Design document (JSON)"]
+    BR --> TXT["Text layers<br/>uharfbuzz shaping → outlines"]
+    TXT --> DOC
+    DOC --> SVG["document.to_svg()"]
+    SVG --> ED["Editor preview<br/>(same SVG, API image links)"]
+    SVG --> RV["resvg-py raster"]
+    RV --> QA["Checks (contrast from pixels)"]
+    RV --> EX["Export PNG/JPEG/WebP/PDF + verify"]
+    EX --> AS["assets (Asset Library)"]
+```
+
+- **Single source of truth.** The design is a JSON document (canvas, image/text/shape layers). `document.to_svg()`
+  produces the SVG the editor shows and every export rasterises, so preview and output cannot diverge. Text layers
+  are vector outlines produced by `textlayout.py` (HarfBuzz via uharfbuzz), never SVG `<text>`, because the Phase 0
+  test showed resvg's own text engine breaks Bengali conjuncts and does not fall back per character.
+- **Fonts** are bundled (OFL, `app/design/fonts`), with per-script Noto fallback chains; no system font is used.
+- **Storage**: `DATA_DIR/design/design_<id>/{artwork,previews,exports}`; exports added to a project are copied to
+  `assets/project_<id>/designs/` and get an `assets` row (candidate).
+- **Data**: migration `0017` (`design_documents`, `design_versions`, `design_artworks`, `design_exports`); approval
+  belongs to a version and is bound to its SHA-256 digest; check errors need an explicit acknowledgement.
+- **Limits**: 80 layers, 20 000 px per side, 200 MP per export; Ultra HD = native × 4 (about 16 MP).
+- **Packaging**: `uharfbuzz` and `resvg_py` are hidden imports; `app/design/fonts` and `presets.json` are data files
+  in `cineforge-backend.spec`. Real-ESRGAN weights are not bundled.

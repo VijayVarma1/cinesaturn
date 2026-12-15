@@ -8,11 +8,11 @@ What to do when something is offline, refused or fails.
 
 <a id="lesson-t-comfyui"></a>
 
-## 45. ComfyUI offline or failed
+## 46. ComfyUI offline or failed
 
 *About 2 minutes.* Module: **Image Studio**. Image Studio says ComfyUI is Offline or Failed.
 
-### 45.1 What to do
+### 46.1 What to do
 
 Wait while it says Starting (up to the start-up time-out, 240 s by default). If Failed, read the reason and the log lines shown, fix the cause (wrong folder or Python, port in use) in Settings → Image engine and click Try again. A ComfyUI started outside CineForge must be running and reachable at 127.0.0.1:8188.
 
@@ -48,11 +48,11 @@ sequenceDiagram
 
 <a id="lesson-t-model-missing"></a>
 
-## 46. Image model unavailable or not discovered
+## 47. Image model unavailable or not discovered
 
 *About 2 minutes.* Module: **Settings**. A model is missing from the selector or is not Ready.
 
-### 46.1 What to do
+### 47.1 What to do
 
 Check the file is a .safetensors SDXL checkpoint in a checkpoints folder ComfyUI reads (not a .partial download), then Settings → Image models → Refresh models. Read the status line: Unsupported architecture and Incompatible configuration cannot be fixed by settings; Missing dependencies names the missing IPAdapter, CLIP vision or VAE file; File not found means the file moved (images made with it keep their record).
 
@@ -60,21 +60,21 @@ Check the file is a .safetensors SDXL checkpoint in a checkpoints folder ComfyUI
 
 <a id="lesson-t-validation"></a>
 
-## 47. Model validation failed
+## 48. Model validation failed
 
 *About 2 minutes.* Module: **Settings**. Validate ended with Failed to load.
 
-### 47.1 What to do
+### 48.1 What to do
 
 Open Details → Validation for the error. Checksum mismatch: the file is not the published one (download it again from its official source). Out of memory: close other GPU programs, then Validate again. A corrupted test image means the model is not usable with CineForge's settings.
 
 <a id="lesson-t-vram"></a>
 
-## 48. Not enough GPU memory
+## 49. Not enough GPU memory
 
 *About 2 minutes.* Module: **Settings**. A job says there is not enough VRAM, or the GPU needs recovery.
 
-### 48.1 What to do
+### 49.1 What to do
 
 Close other programs using the GPU (games, browsers with hardware video), use Settings → GPU → Free GPU memory, and Recover GPU if it says recovery required. SDXL image generation peaks at about 11.5 GB of the 12 GB card.
 
@@ -99,11 +99,11 @@ Close other programs using the GPU (games, browsers with hardware video), use Se
 
 <a id="lesson-t-image-quality"></a>
 
-## 49. Image quality problems
+## 50. Image quality problems
 
 *About 2 minutes.* Module: **Image Studio**. Distorted, noisy or low-quality images.
 
-### 49.1 What to do
+### 50.1 What to do
 
 Regenerate with the matching reason (Corrupted, Distorted face/hands, Framing, Lighting); try the other model or the High Quality profile for close-ups. A noise image is blocked by the technical check. The cause of the earlier noise images (stacked references in ComfyUI's cache) is fixed:
 
@@ -131,11 +131,11 @@ Regenerate with the matching reason (Corrupted, Distorted face/hands, Framing, L
 
 <a id="lesson-t-reference"></a>
 
-## 50. Reference mismatch
+## 51. Reference mismatch
 
 *About 2 minutes.* Module: **Image Studio**. A character, location or prop does not look like its reference.
 
-### 50.1 What to do
+### 51.1 What to do
 
 Check the identity's reference image in Storyboards (it must be locked and the right one). Regenerate with "Doesn't match a reference" and choose that identity: its weight rises by 0.1 up to 0.9. Profile and three-quarter views weaken a face reference; prefer frontal framing for key shots.
 
@@ -143,11 +143,11 @@ Check the identity's reference image in Storyboards (it must be locked and the r
 
 <a id="lesson-t-video"></a>
 
-## 51. Video generation failed
+## 52. Video generation failed
 
 *About 2 minutes.* Module: **Video Studio**. A clip failed or is unavailable.
 
-### 51.1 What to do
+### 52.1 What to do
 
 "Animated video is not available" names what is missing (GPU mode, ComfyUI, Wan 2.2 models). Lip sync needs an approved speech take. Clips take minutes; other GPU work waits. A clip rejected by the automatic check can still be watched and approved.
 
@@ -155,11 +155,11 @@ Check the identity's reference image in Storyboards (it must be locked and the r
 
 <a id="lesson-t-voice"></a>
 
-## 52. Voice runtime failure
+## 53. Voice runtime failure
 
 *About 2 minutes.* Module: **Voice Studio**. Voice Studio cannot generate.
 
-### 52.1 What to do
+### 53.1 What to do
 
 Model & Runtime shows whether the runtime folder is set and the engine installed. Generation also needs active consent for the action and language, and the GPU (another engine is released automatically).
 
@@ -167,11 +167,11 @@ Model & Runtime shows whether the runtime folder is set and the engine installed
 
 <a id="lesson-t-render"></a>
 
-## 53. Render failure
+## 54. Render failure
 
 *About 2 minutes.* Module: **Editing Studio**. The preview or final render failed.
 
-### 53.1 What to do
+### 54.1 What to do
 
 Editing Studio shows the reason. FFmpeg must say Ready in Settings → Renderer. "Changed or missing file" means an approved file was altered or moved: restore it or regenerate and approve again. Use Retry after fixing.
 
@@ -179,11 +179,11 @@ Editing Studio shows the reason. FFmpeg must say Ready in Settings → Renderer.
 
 <a id="lesson-t-storage"></a>
 
-## 54. Storage and backup issues
+## 55. Storage and backup issues
 
 *About 2 minutes.* Module: **Settings**. Low disk space, storage errors, or a backup that does not verify.
 
-### 54.1 What to do
+### 55.1 What to do
 
 Free space with Storage clean-up or move the storage root with the relocate command (verified copy). A backup that fails Verify must not be used; make a new one. Restore always keeps the replaced data.
 
@@ -191,17 +191,17 @@ Free space with Storage clean-up or move the storage root with the relocate comm
 
 <a id="lesson-t-piper"></a>
 
-## 55. Piper offline or a voice not selectable
+## 56. Piper offline or a voice not selectable
 
 *About 2 minutes.* Module: **Settings**. What to do when Piper does not install, a voice is not Ready or speech fails.
 
-### 55.1 Runtime
+### 56.1 Runtime
 
 "Not installed": Install Piper (needs internet once). "Damaged": Repair (re-verifies and reinstalls). A message about a Visual C++ runtime library: install Microsoft's "Visual C++ Redistributable 2015-2022 (x64)", then Repair. Download refused because of a checksum: the file was not the published one — try again later.
 
 *Next:* open **Settings** in the app.
 
-### 55.2 Voices
+### 56.2 Voices
 
 "Not validated": install the runtime first, then Validate. "Validation failed" or "Files missing": Remove and Install the voice again. A voice speaks only its own language: write the text in that language.
 
@@ -209,16 +209,16 @@ Not enough space: free space on the data drive or move the storage root (Setting
 
 <a id="lesson-t-theme"></a>
 
-## 56. Theme looks wrong or text is hard to read
+## 57. Theme looks wrong or text is hard to read
 
 *About 2 minutes.* Get back to a readable theme.
 
-### 56.1 Undo a theme
+### 57.1 Undo a theme
 
 Open the palette and use Restore previous or Restore default. A preview is never saved: Cancel preview, or close the Theme Studio, returns to the active theme.
 
 *Next:* open **Theme Studio** in the app.
 
-### 56.2 Custom themes
+### 57.2 Custom themes
 
 Open Customise: the accessibility list names every failing colour pair with a suggestion. Built-in themes all pass WCAG 2.2 AA for the checked pairs.

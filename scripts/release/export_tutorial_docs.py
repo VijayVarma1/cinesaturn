@@ -28,7 +28,7 @@ WORKFLOW_NAMES = {
 NAV_LABELS = {
     "dashboard": "Dashboard", "workflows": "Workflow Library", "projects": "My Projects", "ai-director": "AI Director",
     "screenplay": "Screenplay Studio", "storyboard": "Storyboards", "images": "Image Studio", "video": "Video Studio",
-    "audio": "Audio Studio", "voice": "Voice Studio", "editing": "Editing Studio", "assets": "Asset Library",
+    "audio": "Audio Studio", "voice": "Voice Studio", "editing": "Editing Studio", "posters": "Poster & Banner Studio", "assets": "Asset Library",
     "production": "Production", "lfi": "LFI workspace", "settings": "Settings",
 }
 

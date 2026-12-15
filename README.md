@@ -104,6 +104,7 @@ a stage is reopened. Details: [tutorial](docs/tutorial/README.md), [architecture
 | Voice Studio | Speech in an authorised speaker's voice, consent first |
 | Audio Studio | Speakers' voices, speech takes, licensed music and effects, the mix |
 | Editing Studio | Versioned timelines from approved assets; preview; Final film panel |
+| **Poster & Banner Studio** | Posters, banners and social designs from a plain request: AI brief with a fact guard, text-free artwork from your image models (SD to Ultra HD), exact editable text in English and nine Indian scripts, checks, versions, PNG/JPEG/WebP/PDF export, Asset Library; standalone or in any workflow |
 | Final Film | Render (H.264/H.265), Production QA, contact sheet, full-film review, exact-file approval |
 | Production QA | Black frames, freezes, silence, loudness, duration, frame rate, text fit; critical problems block approval |
 | Asset Library | Every image, clip and audio file with provenance and integrity check |
@@ -111,7 +112,7 @@ a stage is reopened. Details: [tutorial](docs/tutorial/README.md), [architecture
 | Voice engines | Maya 2 Native (consent-based voice cloning, GPU), **Piper** (optional pre-trained voices, CPU, installed from Settings), Windows SAPI (built in) |
 | Settings | Engines, GPU, operating mode, image engine and **image models**, **Piper text-to-speech**, renderer, storage, network and privacy, backups, clean-up, diagnostics |
 | Theme & Colour Palette Studio | Palette button beside Tutorial: 200 curated themes in 20 categories plus the default, Dark / Light / AMOLED, preview on the whole app, favourites, compare, custom themes, WCAG 2.2 AA checks |
-| Help & Tutorial | Built-in, offline, 57 lessons in five groups — a 19-module learning path, every left-pane screen, Settings & system, troubleshooting — with 27 diagrams and 8 measured charts ([written form](docs/tutorial/README.md)) |
+| Help & Tutorial | Built-in, offline, 73 lessons in six groups — a 19-module learning path, every left-pane screen, Settings & system, troubleshooting, and the 15-topic Poster & Banner Studio module — with 28 diagrams and 9 measured charts ([written form](docs/tutorial/README.md)) |
 
 ## 5. Multi-model image generation
 
@@ -236,6 +237,16 @@ only). The voice runtime is optional and installed separately (~35 GB). See [doc
 - Technically: every stylesheet colour is a semantic token `var(--cf-…, original)`; a theme sets the `--cf-*`
   properties on the page — no reload, no network, no images. Details: [docs/technical/THEMES.md](docs/technical/THEMES.md).
 
+## 8c. Poster & Banner Studio
+
+- Sidebar item between Editing Studio and Asset Library. A design stands alone or belongs to a project of any of the eight workflows.
+- **Brief**: describe the poster; the local text model drafts a structured brief. Dates, numbers, prices and contact details that are not in your request are removed and listed — never invented. *Write it myself* works without the AI.
+- **Artwork** from the Image Studio engine (your Ready image models, quality profiles, GPU coordination), always **without text**. Quality levels: SD (native, about 1 MP), HD, Super HD and Ultra HD (2×, 3×, 4× with Real-ESRGAN x4plus, labelled “upscaled”). Measured on the RTX 3060: 77 s for an 832 × 1248 artwork from a cold start, 14 s for the 4× upscale. Or use your own picture and logo.
+- **Text** is drawn by CineForge (HarfBuzz shaping, bundled OFL fonts: Poppins, Noto Sans/Serif, Bebas Neue, Anton, Noto for Devanagari, Gujarati, Bengali, Tamil, Telugu, Kannada, Malayalam, Gurmukhi, Odia), so spelling is exactly what you type. Characters no font has are reported, never dropped.
+- **Formats**: A4–A0 with DPI, bleed and safe margin; digital posters; banners (roll-up, exhibition, stage, web, e-mail); social sizes; custom pixel sizes. Editable layers, gradient shades and panels, guides.
+- **Checks** (overflow, missing letters, bleed and safe margin, overlap, contrast measured from pixels, effective DPI, stretched images), **versions** with approval, compare and restore, **export** PNG/JPEG/WebP/PDF with metadata and verification, and *Add to Asset Library*.
+- Not in this version: brand kits, templates, CMYK, crop marks, vector-text PDF, right-to-left scripts. Details: [docs/technical/POSTER_STUDIO.md](docs/technical/POSTER_STUDIO.md).
+
 ## 9. Local AI engines and GPU management
 
 | Runtime | Used for | Notes |
@@ -342,6 +353,7 @@ log `<storage root>\data\logs\cineforge.log` · Settings → Diagnostics.
   bundled).
 - Theme Studio recolours CineForge's interface, not generated media; Mermaid diagrams are re-drawn in the theme's
   colours when they are next shown.
+- Poster & Banner Studio: exports are sRGB (no CMYK or press profiles); PDF holds the rendered image; no brand kits or templates yet; Urdu and other right-to-left scripts are not laid out; upscaling enhances but does not add detail; social sizes must be checked against each platform.
 - The toolbar Search and Notifications icons have no action yet; Dashboard tiles other than Total projects show 00.
 - Backups are not encrypted; the local service has no per-session token. Not code-signed.
 - No clean-machine test on a separate computer has been recorded for 1.0.0.
@@ -354,7 +366,7 @@ log `<storage root>\data\logs\cineforge.log` · Settings → Diagnostics.
 | [docs/tutorial/](docs/tutorial/README.md) | users: the in-app tutorial in written form (generated from it) |
 | [docs/diagrams/](docs/diagrams/README.md) | Mermaid sources of every diagram |
 | [docs/user-guide/](docs/user-guide/README.md) | lifecycle and troubleshooting while producing |
-| [docs/technical/](docs/technical/README.md) | technical index, [Piper](docs/technical/PIPER.md), [themes](docs/technical/THEMES.md) |
+| [docs/technical/](docs/technical/README.md) | technical index, [Piper](docs/technical/PIPER.md), [themes](docs/technical/THEMES.md), [Poster & Banner Studio](docs/technical/POSTER_STUDIO.md) |
 | [docs/release/INSTALLATION_AND_DEPLOYMENT.md](docs/release/INSTALLATION_AND_DEPLOYMENT.md) | installation, portable, storage, command line |
 | [docs/release/MULTI_MODEL_IMAGE_GENERATION.md](docs/release/MULTI_MODEL_IMAGE_GENERATION.md) | image models: management, measurements, licences |
 | [docs/release/IMAGE_QUALITY_CALIBRATION.md](docs/release/IMAGE_QUALITY_CALIBRATION.md) | image quality: root cause, validation thresholds, profiles |

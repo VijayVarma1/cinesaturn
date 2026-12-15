@@ -13,6 +13,7 @@ hidden = (
     + collect_submodules("uvicorn")
     + collect_submodules("alembic")
     + ["sqlalchemy.dialects.sqlite", "multipart", "python_multipart"]
+    + collect_submodules("uharfbuzz") + ["resvg_py"]          # Poster & Banner Studio: text shaping, rendering
 )
 datas = [
     (str(BACKEND / "migrations" / "env.py"), "migrations"),
@@ -23,7 +24,9 @@ datas = [
     (str(BACKEND / "config" / "previous_defaults.json"), "config"),   # lets the launcher refresh unedited settings
     (str(BACKEND / "config" / "voice_engines.json"), "config"),       # Voice Studio: measured language matrix
     (str(BACKEND / "config" / "image_models.json"), "config"),        # image-model catalogue (calibrated settings, licences)
-    (str(BACKEND / "voice_runtime"), "voice_runtime"),                # Voice Studio worker; runs in the separate voice env
+    (str(BACKEND / "voice_runtime"), "voice_runtime"),
+    (str(BACKEND / "app" / "design" / "fonts"), "app/design/fonts"),          # Poster & Banner Studio: OFL fonts
+    (str(BACKEND / "app" / "design" / "presets.json"), "app/design"),         # formats, categories, quality levels                # Voice Studio worker; runs in the separate voice env
 ]
 datas += collect_data_files("reportlab") + collect_data_files("docx") + collect_data_files("alembic")
 

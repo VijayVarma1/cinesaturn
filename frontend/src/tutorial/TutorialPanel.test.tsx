@@ -14,7 +14,7 @@ vi.mock("mermaid", () => ({
 // The sidebar, top to bottom ("LFI workspace" appears once an Industrial Safety LFI project exists).
 const NAV_ORDER = [
   "dashboard", "projects", "workflows", "ai-director", "screenplay", "storyboard", "images", "video", "audio", "voice",
-  "editing", "assets", "production", "lfi", "settings",
+  "editing", "posters", "assets", "production", "lfi", "settings",
 ];
 const WORKFLOW_IDS = [
   "ai_filmmaking", "corporate_films", "creative_storytelling", "documentaries", "education_training",
@@ -58,7 +58,7 @@ describe("lesson registry", () => {
     expect(LESSONS.some((l) => l.id === "sys-piper")).toBe(true);
     expect(path.map((l) => l.title)).toEqual(path.map((_, i) => expect.stringContaining(`Module ${i + 1} —`)));
     expect(LESSONS[0].id).toBe("welcome");
-    expect(TUTORIAL.groups.map((g) => g.id)).toEqual(["start", "path", "pane", "system", "trouble"]);
+    expect(TUTORIAL.groups.map((g) => g.id)).toEqual(["start", "path", "pane", "system", "trouble", "design"]);
     for (const g of TUTORIAL.groups) expect(LESSONS.some((l) => l.group === g.id)).toBe(true);
     expect(LESSONS.map((l) => l.number)).toEqual(LESSONS.map((_, i) => i));
     for (const l of LESSONS) {
@@ -278,7 +278,7 @@ describe("TutorialPanel", () => {
   it("groups the modules and shows the recommended learning path with the version", async () => {
     const { user } = setup();
     expect(screen.getByTestId("tutorial-version")).toHaveTextContent("CineForge AI Studio 1.0.0");
-    expect(within(screen.getByTestId("tutorial-path")).getAllByRole("button")).toHaveLength(5);
+    expect(within(screen.getByTestId("tutorial-path")).getAllByRole("button")).toHaveLength(6);
     await user.click(screen.getByRole("button", { name: /Browse modules/ }));
     for (const g of TUTORIAL.groups) expect(screen.getByTestId(`tutorial-group-${g.id}`)).toBeInTheDocument();
     expect(within(screen.getByTestId("tutorial-group-path")).getAllByRole("listitem")).toHaveLength(19);

@@ -567,13 +567,60 @@ Common mistakes: Expecting a new render to keep the previous approval; approving
 
 Next: Production (export) and Settings → Backups.
 
+<a id="lesson-posters"></a>
+
+## 32. Poster & Banner Studio — posters, banners and social designs
+
+*About 6 minutes.* Module: **Poster & Banner Studio**. Make posters, banners and social-media designs from a plain request: text-free artwork from your image models, exact editable text in any Indian language, checks, versions and exports.
+
+### 32.1 What the screen shows
+
+The design list (thumbnail, size, latest version and its status) and New design. Show filters by project; standalone designs belong to no project.
+
+Opening a design shows three columns: Brief, Artwork and Layers on the left, the canvas in the middle (the same picture the export produces), and Properties, Checks, Versions and Export on the right.
+
+*Next:* open **Poster & Banner Studio** in the app.
+
+### 32.2 How it works
+
+The image model paints the picture without any text. Every word is a text layer that CineForge draws itself with bundled fonts, so spelling is exactly what you typed — including Hindi, Gujarati, Bengali, Tamil, Telugu, Kannada, Malayalam, Punjabi and Odia.
+
+Nothing is approved automatically: you save versions, run the checks and approve one.
+
+**Poster & Banner Studio pipeline**
+
+```mermaid
+flowchart TD
+    R[Your request] --> B["Brief<br/>(AI organises, fact guard)"]
+    B --> P[Picture description<br/>no text]
+    P --> G["Image model in ComfyUI<br/>(GPU, Image Studio engine)"]
+    G --> U{Quality level}
+    U -->|SD| A[Artwork]
+    U -->|HD / Super HD / Ultra HD| E[Real-ESRGAN x4plus] --> A
+    B --> T["Text layers<br/>HarfBuzz shaping, OFL fonts"]
+    A --> S[Design document]
+    T --> S
+    S --> Q[Checks] --> V[Versions and approval] --> X["Export PNG / JPEG / WebP / PDF"]
+    X --> L[Asset Library]
+```
+
+*Artwork comes from the Image Studio engine without text; words are drawn by CineForge from bundled fonts. The editor preview and every export use the same SVG.*
+
+*Next:* read [Topic 1 — Opening Poster & Banner Studio](06-design.md#lesson-ps01-open); read [Topic 7 — Generating artwork](06-design.md#lesson-ps07-artwork).
+
+### 32.3 Common mistakes
+
+Typing the headline into the picture description: the model is told not to paint text, so put words in the brief or a text layer.
+
+Exporting the working copy for print: export an approved version, and read the resolution note in Checks first.
+
 <a id="lesson-assets"></a>
 
-## 32. Asset Library — every file and where it came from
+## 33. Asset Library — every file and where it came from
 
 *About 4 minutes.* Module: **Asset Library**. Browse every generated or imported image, clip and audio file across projects, with its exact provenance.
 
-### 32.1 Find assets
+### 33.1 Find assets
 
 Click Asset Library. Filter by project and by status (all, approved, candidates, rejected), search by shot ID or text, and "Load more" for long lists.
 
@@ -581,7 +628,7 @@ Images, video clips, speech takes and imported audio of a project all appear her
 
 > **In "The Last Sunrise":** Choose "The Last Sunrise" to see its frames, sunrise clips and narration takes.
 
-### 32.2 Provenance and integrity
+### 33.2 Provenance and integrity
 
 Click an asset to see its project, storyboard, size, seed, model, settings, render time, review note and its file path under the data folder.
 
@@ -589,13 +636,13 @@ Click an asset to see its project, storyboard, size, seed, model, settings, rend
 
 Review decisions (approve/reject) are made in the studios, not here. Approved assets are used by their own project; to reuse a setup in a new project, use Production → "Duplicate setup".
 
-### 32.3 Storage
+### 33.3 Storage
 
 Files live in the data folder shown in Settings → Storage locations; do not edit them by hand (CineForge checks fingerprints and refuses changed files).
 
 Settings → Storage clean-up moves superseded renders and duplicates you select into a recycle folder; nothing is deleted.
 
-### 32.4 Common mistakes and where to go next
+### 33.4 Common mistakes and where to go next
 
 Common mistakes: Editing files in the data folder by hand (fingerprints then refuse them); looking for approve buttons here (review happens in the studios).
 
@@ -603,23 +650,23 @@ Next: The studio where the asset is reviewed.
 
 <a id="lesson-production"></a>
 
-## 33. Production — overview, completion and export
+## 34. Production — overview, completion and export
 
 *About 4 minutes.* Module: **Production**. See a project's whole state in one place, bring its stages up to date, and export or archive it.
 
-### 33.1 Project overview
+### 34.1 Project overview
 
 Click Production and choose the project. You see Stages (with progress and the current stage), Pending approvals, Assets & storage, jobs, Renders and the Production history.
 
 "Bring stages up to date" marks stages done, in order, where the approved work already meets their exit conditions — useful after approving work in the studios.
 
-### 33.2 Where rendering happens
+### 34.2 Where rendering happens
 
 In CineForge 1.0.0 the final render settings (profile/resolution, aspect via the timeline format, frame rate via the timeline, codec, subtitles) are chosen in Editing Studio → Final film; the audio comes from the approved mix.
 
 Production lists every render with its status and approval. An approved production asset (an image, clip or take), an editing timeline (the arrangement) and a final rendered film (one encoded MP4 with QA and approval) are three different things.
 
-### 33.3 Export and finish
+### 34.3 Export and finish
 
 "Export package" downloads the project with its media; "Manifest only" downloads the record without media. The film itself is downloaded from Editing Studio → Final film → "Download MP4".
 
@@ -631,7 +678,7 @@ A project is complete when every stage, including Quality review and Render & ex
 
 **You should see:** Progress 100 %; the film and the package are on your disk.
 
-### 33.4 Common mistakes and where to go next
+### 34.4 Common mistakes and where to go next
 
 Common mistakes: Forgetting "Bring stages up to date" after approving work in the studios; confusing Archive with deletion.
 
@@ -639,23 +686,23 @@ Next: Dashboard for the next project.
 
 <a id="lesson-lfi"></a>
 
-## 34. LFI workspace — Industrial Safety incident evidence
+## 35. LFI workspace — Industrial Safety incident evidence
 
 *About 3 minutes.* Module: **LFI workspace**. The extra sidebar item that appears once an Industrial Safety LFI project exists: documents, evidence, discrepancies, the incident intelligence record, the learning narrative and the approval history.
 
-### 34.1 When it appears
+### 35.1 When it appears
 
 "LFI workspace" is shown in the sidebar (below Production) only when at least one Industrial Safety LFI project exists. It works on the incident report uploaded to the project's Documents.
 
 *Next:* open **LFI workspace** in the app.
 
-### 34.2 Tabs
+### 35.2 Tabs
 
 Documents (the source register), Evidence register (verify, edit or reject extracted items; Verify selected), Discrepancies (resolve or dismiss conflicts; open ones can block), Incident intelligence (Approve record), Learning narrative, and Approval history (audit trail).
 
 Every evidence item links to its source page. The learning narrative is built only from verified facts and a factual review stage follows before quality review.
 
-### 34.3 Common mistakes and where to go next
+### 35.3 Common mistakes and where to go next
 
 Common mistakes: approving the record with unresolved blocking discrepancies (refused); using real incident material for training or tests (use synthetic material).
 
@@ -663,11 +710,11 @@ Next: AI Director and Screenplay Studio, as in every workflow.
 
 <a id="lesson-settings"></a>
 
-## 35. Settings — engines, storage, backups and diagnostics
+## 36. Settings — engines, storage, backups and diagnostics
 
 *About 7 minutes.* Module: **Settings**. Every setting that affects production, all on this computer.
 
-### 35.1 AI runtime: providers, GPU and models
+### 36.1 AI runtime: providers, GPU and models
 
 Settings opens on AI Runtime. Providers lists each local engine (Ollama, ComfyUI, Windows speech, Piper, Voice Studio, and disabled LM Studio / llama.cpp) with Online/Offline and "local".
 
@@ -675,17 +722,17 @@ GPU shows memory use, which models are loaded, "Unload" (free Ollama's memory) a
 
 Models & task routing shows which model does which task (for example qwen3-14b for the screenplay, juggernaut-xl for storyboard frames). Models and routing come from the ai_providers.json configuration file; "Test text generation" checks Ollama.
 
-### 35.2 Diagnostics and operating mode
+### 36.2 Diagnostics and operating mode
 
 Diagnostics lists engines, GPU, disk and recent failures. Operating mode shows GPU Production Mode or Standard Mode and, for every feature, whether it is available and what it needs.
 
-### 35.3 Storage locations and privacy
+### 36.3 Storage locations and privacy
 
 Storage locations shows every folder (projects and media, database, backups, settings), its free space and a warning if media is on the system drive. All your generated data is in this storage root.
 
 Network and privacy lists every connection CineForge makes: all to this computer (127.0.0.1); no telemetry, no cloud.
 
-### 35.4 Image engine and renderer
+### 36.4 Image engine and renderer
 
 Image engine (ComfyUI): status, "Start ComfyUI automatically when CineForge starts", the ComfyUI folder, its Python, the start-up time-out, and Stop (only for a ComfyUI that CineForge started).
 
@@ -693,7 +740,7 @@ Image models (below the image engine): every model found in ComfyUI's checkpoint
 
 Renderer (FFmpeg): must say Ready; set the path to an approved ffmpeg.exe if it is not found.
 
-### 35.5 Backups and clean-up
+### 36.5 Backups and clean-up
 
 Backups: "Back up now" writes a zip of the database, media and voice data with a fingerprint for every file; "Verify" checks it. Copy backups to another drive yourself.
 
@@ -701,13 +748,13 @@ Storage clean-up finds superseded renders and duplicates and moves what you sele
 
 Voice runtime settings are not here: they are in Voice Studio → Model & Runtime.
 
-### 35.6 Piper text-to-speech
+### 36.6 Piper text-to-speech
 
 Install, validate, repair, update or uninstall the Piper runtime and manage Piper voices (catalogue, licences, test). Nothing is downloaded until you press a button.
 
 *Next:* read [Piper text-to-speech: install, voices, licences](04-system.md#lesson-sys-piper).
 
-### 35.7 Common mistakes and where to go next
+### 36.7 Common mistakes and where to go next
 
 Common mistakes: changing ai_providers.json or the ComfyUI folder without need; keeping backups on the same drive as the data; expecting Voice Studio runtime settings here (they are in Voice Studio → Model & Runtime).
 

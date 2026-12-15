@@ -31,11 +31,13 @@ python-docx==1.2.0
 python-dotenv==1.2.4
 python-multipart==0.0.34
 reportlab==5.1.0
+resvg-py==0.5.0
 setuptools==83.0.0
 SQLAlchemy==2.1.9
 starlette==1.10.0
 typing-inspection==0.4.5
 typing_extensions==4.16.0
 tzdata==2026.6
+uharfbuzz==0.57.0
 uvicorn==0.54.0
 wheel==0.47.0

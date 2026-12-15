@@ -10,7 +10,7 @@ CONTENT = ROOT / "frontend" / "src" / "tutorial" / "content.json"
 DEFINITIONS = ROOT / "backend" / "app" / "workflows" / "definitions"
 # the sidebar, top to bottom (frontend/src/App.tsx); "lfi" appears once an Industrial Safety LFI project exists
 NAV = ["dashboard", "projects", "workflows", "ai-director", "screenplay", "storyboard", "images", "video", "audio",
-       "voice", "editing", "assets", "production", "lfi", "settings"]
+       "voice", "editing", "posters", "assets", "production", "lfi", "settings"]
 APP = ROOT / "frontend" / "src" / "App.tsx"
 
 

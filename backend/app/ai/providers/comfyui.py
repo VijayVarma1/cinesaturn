@@ -211,7 +211,12 @@ class ComfyUIProvider(BaseProvider):
         if not info:
             return None
         spec = {**info.get("required", {}), **info.get("optional", {})}.get(field, [[]])
-        return list(spec[0]) if spec and isinstance(spec[0], list) else []
+        if spec and isinstance(spec[0], list):
+            return list(spec[0])
+        # newer ComfyUI built-in nodes: ["COMBO", {"options": [...]}]
+        if spec and spec[0] == "COMBO" and len(spec) > 1 and isinstance(spec[1], dict):
+            return list(spec[1].get("options") or [])
+        return []
 
     def reference_support(self, settings: dict) -> str | None:
         """None when reference images can be used with these settings, otherwise the reason they cannot."""
@@ -371,6 +376,54 @@ class ComfyUIProvider(BaseProvider):
             "cache_reset": reset,
             "graph": graph,
         }
+
+    # ------------------------------------------------------------ upscaling (Poster & Banner Studio)
+    # ComfyUI's built-in UpscaleModelLoader + ImageUpscaleWithModel (tiled automatically, spandrel loader). Verified
+    # on the RTX 3060 with Real-ESRGAN x4plus: 832x1248 -> 3328x4992 in 14.3 s, 8.6 GB peak (Phase 0, Dec 2026).
+
+    def upscale_models(self) -> list[str]:
+        return self._choices("UpscaleModelLoader", "model_name") or []
+
+    def upscale_image(self, data: bytes, model_name: str, filename_prefix: str, timeout: float | None = None,
+                      poll: float = 1.0, sleep=time.sleep) -> dict:
+        """Upscale one image with an upscale model. Returns {"image": bytes, "prompt_id", "duration_ms", "graph"}."""
+        if model_name not in self.upscale_models():
+            raise ProviderError(f"The upscale model {model_name} is not installed in ComfyUI's upscale_models folder.",
+                                code="model_not_found")
+        name = self.upload_reference(data, f"cf_up_{hashlib.sha256(data).hexdigest()[:16]}.png")
+        graph = {
+            "1": {"class_type": "LoadImage", "inputs": {"image": name}},
+            "2": {"class_type": "UpscaleModelLoader", "inputs": {"model_name": model_name}},
+            "3": {"class_type": "ImageUpscaleWithModel", "inputs": {"upscale_model": ["2", 0], "image": ["1", 0]}},
+            "4": {"class_type": "SaveImage", "inputs": {"filename_prefix": filename_prefix, "images": ["3", 0]}},
+        }
+        started = time.perf_counter()
+        submitted = self._call("POST", "/prompt", json={"prompt": graph, "client_id": f"cineforge-{uuid.uuid4()}"},
+                               timeout=30).json()
+        if submitted.get("node_errors"):
+            raise ProviderError(f"ComfyUI rejected the upscale workflow: {str(submitted['node_errors'])[:400]}")
+        prompt_id = submitted["prompt_id"]
+        deadline = time.monotonic() + (timeout or self.timeout_seconds)
+        while True:
+            history = self._call("GET", f"/history/{prompt_id}", timeout=10).json().get(prompt_id)
+            if history:
+                status = history.get("status") or {}
+                if status.get("status_str") == "error":
+                    messages = [m for m in status.get("messages", []) if m and m[0] == "execution_error"]
+                    detail = messages[0][1].get("exception_message") if messages else "execution error"
+                    raise ProviderError(f"ComfyUI failed to upscale the image: {str(detail)[:400]}")
+                images = [img for out in (history.get("outputs") or {}).values() for img in out.get("images", [])]
+                if images:
+                    break
+            if time.monotonic() > deadline:
+                raise ProviderTimeoutError("ComfyUI did not finish upscaling in time.")
+            sleep(poll)
+        image = images[0]
+        out = self._call("GET", "/view", timeout=120, params={
+            "filename": image["filename"], "subfolder": image.get("subfolder", ""), "type": image.get("type", "output"),
+        }).content
+        return {"image": out, "prompt_id": prompt_id, "duration_ms": int((time.perf_counter() - started) * 1000),
+                "graph": graph}
 
     # ------------------------------------------------------------ video (Phase 11)
     # Graphs are the ones verified on the RTX 3060 in the Phase 11.1 feasibility test (Wan2.2 TI2V-5B movement,

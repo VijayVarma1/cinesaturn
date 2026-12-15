@@ -8,6 +8,10 @@
 . (Join-Path $PSScriptRoot '_build-common.ps1')
 $py = Join-Path $BuildEnv 'python.exe'
 if (-not (Test-Path $py)) { throw "Packaging environment not found at $BuildEnv. Run setup-build-tools.ps1 first." }
+# Bring the packaging environment up to backend\requirements.txt (installs only what is missing, e.g. the Poster &
+# Banner Studio text libraries uharfbuzz and resvg-py added in 1.0.0).
+& $py -m pip install --disable-pip-version-check -q -r (Join-Path $Root 'backend\requirements.txt')
+if ($LASTEXITCODE -ne 0) { throw "pip install -r backend\requirements.txt failed ($LASTEXITCODE)" }
 $backend = Join-Path $Root 'backend'
 $work = Join-Path $backend 'build\pyinstaller'
 # Isolated build: only the packaging environment and Windows on PATH, no per-user site-packages. Without this,

@@ -33,3 +33,4 @@ Each file is the source of a diagram shown in the in-app tutorial and in the doc
 | [theme_flow.mmd](theme_flow.mmd) | Choosing a theme | Preview changes the whole application immediately; nothing is saved until you press Apply. Cancel preview returns to the active theme. |
 | [theme_tokens.mmd](theme_tokens.mmd) | How themes colour the application | Every colour in the interface is a named token. A theme is one value per token; the default theme leaves the original CineForge Violet colours in place. |
 | [custom_theme.mmd](custom_theme.mmd) | Custom theme lifecycle | Custom themes start from any theme. Contrast problems are reported with a suggested colour; the theme is never changed for you. |
+| [poster_pipeline.mmd](poster_pipeline.mmd) | Poster & Banner Studio pipeline | Artwork comes from the Image Studio engine without text; words are drawn by CineForge from bundled fonts. The editor preview and every export use the same SVG. |

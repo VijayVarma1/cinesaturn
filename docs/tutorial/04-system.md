@@ -8,17 +8,17 @@ Image models, engines, storage, GPU, backups — and what to leave alone.
 
 <a id="lesson-sys-models"></a>
 
-## 36. Image models: discovery, validation and the default
+## 37. Image models: discovery, validation and the default
 
 *About 4 minutes.* Module: **Settings**. Settings → Image engine → Image models lists every model CineForge found and lets you validate it and choose the default.
 
-### 36.1 What you see
+### 37.1 What you see
 
 Each model shows its display name, family, version, size, file name, status and a one-line reason. Details: location, SHA-256 (and whether it matches a published checksum), licence, source, settings and whether they are calibrated, recommended resolution, reference support, GPU memory, dependencies and the last validation.
 
 *Next:* open **Settings** in the app.
 
-### 36.2 Statuses
+### 37.2 Statuses
 
 Ready (selectable), Available – not validated yet, Validating, Missing dependencies, Unsupported architecture, Incompatible configuration, Failed to load, Temporarily unavailable, File not found.
 
@@ -47,29 +47,29 @@ flowchart TD
 
 *Discovery finds files that are already in ComfyUI's checkpoint folders; CineForge never downloads models. A model becomes selectable only after a real test generation passes.*
 
-### 36.3 Add a model (discovery, not download)
+### 37.3 Add a model (discovery, not download)
 
 Copy a compatible SDXL .safetensors file into ComfyUI's models/checkpoints folder (or a checkpoints folder in extra_model_paths.yaml), press "Refresh models", then "Validate": a real test image (plain and with a reference) runs on the GPU. CineForge never downloads or deletes model files.
 
 A model the catalogue does not know uses generic SDXL settings, shown as "not calibrated for this model".
 
-### 36.4 Default model
+### 37.4 Default model
 
 "Set as default" (Ready models only) decides the model for shots without their own choice. It never changes existing images or shots with a saved model. Juggernaut XL is the shipped default.
 
 <a id="lesson-sys-comfyui"></a>
 
-## 37. Image engine (ComfyUI) status and lifecycle
+## 38. Image engine (ComfyUI) status and lifecycle
 
 *About 2 minutes.* Module: **Settings**. How CineForge starts, reuses and stops ComfyUI, and what you may change.
 
-### 37.1 Status and controls
+### 38.1 Status and controls
 
 Settings → Image engine (ComfyUI) shows Starting / Online / Offline / Failed, the folder, its Python, the address and the start-up time-out; "Start ComfyUI automatically when CineForge starts"; "Stop ComfyUI (started by CineForge)".
 
 *Next:* open **Settings** in the app.
 
-### 37.2 Who owns the process
+### 38.2 Who owns the process
 
 A ComfyUI that already answers is reused and left running when CineForge closes. One that CineForge started is stopped when CineForge closes. Leave the folder and Python unchanged unless ComfyUI moved.
 
@@ -103,27 +103,27 @@ sequenceDiagram
 
 <a id="lesson-sys-ollama"></a>
 
-## 38. Ollama and the AI providers
+## 39. Ollama and the AI providers
 
 *About 2 minutes.* Module: **Settings**. Text, vision and embedding models run in Ollama; Settings shows their state.
 
-### 38.1 Providers and routing
+### 39.1 Providers and routing
 
 Settings → Providers lists Ollama, ComfyUI, Windows speech, Piper, Voice Studio and the disabled LM Studio / llama.cpp with Online/Offline. Models & task routing shows which model does which task (qwen3-14b for writing, qwen2.5vl-7b for vision, juggernaut-xl for storyboard frames by default). "Test text generation" checks Ollama.
 
 *Next:* open **Settings** in the app.
 
-### 38.2 Leave unchanged
+### 39.2 Leave unchanged
 
 Routing comes from ai_providers.json in the settings folder. Ordinary users should not edit it; remote providers are refused unless explicitly allowed.
 
 <a id="lesson-sys-voice"></a>
 
-## 39. Voice runtime
+## 40. Voice runtime
 
 *About 2 minutes.* Module: **Voice Studio**. Voice Studio's engine runs as a separate worker; its settings are in Voice Studio, not in Settings.
 
-### 39.1 Model & Runtime tab
+### 40.1 Model & Runtime tab
 
 Voice Studio → Model & Runtime shows the engines (Maya 2 Native; Qwen3-TTS evaluated, English experimental and manual only), their status, the measured language table, the runtime folder and the voice data folder.
 
@@ -133,27 +133,27 @@ Generation needs the optional voice runtime and an NVIDIA GPU; profiles and cons
 
 <a id="lesson-sys-storage"></a>
 
-## 40. Storage locations and clean-up
+## 41. Storage locations and clean-up
 
 *About 2 minutes.* Module: **Settings**. Where everything is kept and how to free space safely.
 
-### 40.1 Storage locations
+### 41.1 Storage locations
 
 Shows the projects and media, database, backups and settings folders, their free space and a warning if media is on the system drive. All your data lives under one storage root.
 
 *Next:* open **Settings** in the app.
 
-### 40.2 Clean-up
+### 41.2 Clean-up
 
 Storage clean-up finds superseded renders and duplicates and moves what you select to a recycle folder; nothing is deleted. Never edit or move files in the data folder by hand.
 
 <a id="lesson-sys-gpu"></a>
 
-## 41. GPU and runtime health
+## 42. GPU and runtime health
 
 *About 2 minutes.* Module: **Settings**. One engine owns the GPU at a time; Settings shows who, and how to recover.
 
-### 41.1 GPU panel
+### 42.1 GPU panel
 
 Settings → GPU shows memory use, loaded models, "Free GPU memory" and "Recover GPU" when the coordinator reports that recovery is required. Diagnostics lists engines, GPU, disk and recent failures.
 
@@ -179,7 +179,7 @@ flowchart TD
 
 *Next:* open **Settings** in the app.
 
-### 41.2 What a handover looks like
+### 42.2 What a handover looks like
 
 Measured on the studio's RTX 3060:
 
@@ -199,17 +199,17 @@ Measured on the studio's RTX 3060:
 *Conditions:* Studio GPU coordinator: image (RealVisXL) → Ollama → voice-engine owner → image (Juggernaut XL) → released. Handover times: to Ollama 2.2 s, to voice 2.8 s, back to image 0.2 s. The Maya worker itself was not started.  
 *Measured data:* `backend/data/test_output/imagecal/handover_20261211_145858 (11 Dec 2026)`
 
-### 41.3 Operating mode
+### 42.3 Operating mode
 
 GPU Production Mode (NVIDIA GPU with at least 8000 MiB) allows image and video generation; Standard Mode refuses them with a reason. Leave the mode on automatic unless told otherwise.
 
 <a id="lesson-sys-backup"></a>
 
-## 42. Backup and restore
+## 43. Backup and restore
 
 *About 2 minutes.* Module: **Settings**. Protect the whole studio and restore it if needed.
 
-### 42.1 Back up and verify
+### 43.1 Back up and verify
 
 Settings → Backups → "Back up now" writes a zip of the database, media and voice data with a SHA-256 for every file; "Verify" re-checks it. Copy backups to another drive.
 
@@ -231,33 +231,33 @@ flowchart TD
 
 *Next:* open **Settings** in the app.
 
-### 42.2 Restore
+### 43.2 Restore
 
 Close CineForge and run cineforge-backend.exe restore <zip> to check a backup; add --apply to restore it. What is replaced is kept beside it. Database upgrades are protected by an automatic verified backup.
 
 <a id="lesson-sys-about"></a>
 
-## 43. Application information and what to leave alone
+## 44. Application information and what to leave alone
 
 *About 2 minutes.* Module: **Settings**. Version, privacy and the settings ordinary users should not change.
 
-### 43.1 Version and privacy
+### 44.1 Version and privacy
 
 This tutorial documents CineForge AI Studio 1.0.0 (the version is shown in Settings and at the top of the tutorial). Network and privacy lists every connection: all to this computer (127.0.0.1); no telemetry, no cloud.
 
 *Next:* open **Settings** in the app.
 
-### 43.2 Usually leave unchanged
+### 44.2 Usually leave unchanged
 
 ai_providers.json and image_models.json, the ComfyUI folder and Python, the operating mode, the storage root (move it only with the relocate command), and the voice runtime folder. Change them only when an engine moved or support asked you to.
 
 <a id="lesson-sys-piper"></a>
 
-## 44. Piper text-to-speech: install, voices, licences
+## 45. Piper text-to-speech: install, voices, licences
 
 *About 6 minutes.* Module: **Settings**. Install Piper and voices from Settings, understand what Piper is and is not, and check licences.
 
-### 44.1 What Piper is
+### 45.1 What Piper is
 
 Piper is optional, offline text-to-speech with pre-trained voices, running on the CPU (onnxruntime). It complements Maya 2 Native (consent-based voice cloning, GPU) and Windows SAPI (built into Windows). It is not voice cloning.
 
@@ -280,7 +280,7 @@ flowchart TD
 
 *Next:* open **Settings** in the app.
 
-### 44.2 Install the runtime
+### 45.2 Install the runtime
 
 Settings → Piper text-to-speech → Install Piper. CineForge downloads the official Python 3.12.10 embeddable package (python.org) and piper-tts 1.9.0 with its packages (PyPI), checks every SHA-256 and installs them in the data folder (data\piper) — no administrator rights. Validate, Repair, Update and Uninstall runtime are on the same card; uninstalling keeps the voices.
 
@@ -308,17 +308,17 @@ flowchart TD
 
 *Downloads happen only when you press Install or Refresh. Every file is checked before use; a voice becomes selectable only after a real test phrase.*
 
-### 44.3 Voices
+### 45.3 Voices
 
 Refresh catalogue downloads the official voice list once (cached for offline use). Search, filter by language and quality, and Install only the voices you want. CineForge checks size and MD5, records SHA-256, reads the voice's config and synthesises a test phrase; only then is the voice Ready. Test, Validate and Remove are on each voice.
 
 Languages, regions, quality and speaker counts come from the catalogue and the voice's own configuration.
 
-### 44.4 Licences
+### 45.4 Licences
 
 Each voice has its own dataset licence, read from its MODEL_CARD: commercial use, attribution, share-alike, redistribution and the licence URL are shown, with "Not verified" when CineForge does not recognise the terms. Some voices are non-commercial (for example CC BY-NC-SA or research-only datasets). CineForge does not give legal advice: read the licence before publishing.
 
-### 44.5 Speed and resources
+### 45.5 Speed and resources
 
 Measured on this studio PC: see the chart. Piper uses the CPU and some RAM while it speaks and releases them when it finishes; it never occupies the GPU, so image, video and Maya work are not affected.
 
@@ -333,7 +333,7 @@ Measured on this studio PC: see the chart. Piper uses the CPU and some RAM while
 *Conditions:* Intel Core i9-12900K, 64 GB RAM, Windows 11, CPU only (onnxruntime CPUExecutionProvider), piper-tts 1.9.0; one paragraph per voice (English about 12 s of speech, Hindi about 6.7 s), 3 runs each, model load excluded (0.34-0.56 s per process). Peak RAM of the Piper process 223-252 MB.  
 *Measured data:* `backend/data/test_output/backend/data/test_output/piper_live/piper_live_report.json (11 Dec 2026)`
 
-### 44.6 Offline
+### 45.6 Offline
 
 After the runtime and a voice are installed, generating speech needs no internet. Only Install, Repair, Update and Refresh catalogue download, and only when you press them.
 

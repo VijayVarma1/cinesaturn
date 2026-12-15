@@ -108,6 +108,13 @@ def main():
         "package. Licence identifiers are as declared by each component; full licence texts are in each component's "
         "distribution (for Python packages, in the bundled *.dist-info folders).",
         "",
+        "## Bundled fonts (Poster & Banner Studio)",
+        "",
+        "Shipped in `app/design/fonts` with their licence files: Noto Sans, Noto Serif, Noto Sans Devanagari, Gujarati, "
+        "Bengali, Tamil, Telugu, Kannada, Malayalam, Gurmukhi, Oriya, Noto Serif Devanagari and Gujarati (The Noto "
+        "Project Authors), Poppins (The Poppins Project Authors), Bebas Neue (Dharma Type), Anton (The Anton Project "
+        "Authors) - all SIL Open Font License 1.1.",
+        "",
         "## Not bundled (installed separately, under their own licences)",
         "",
         "| Component | Licence | Why not bundled |",
@@ -117,6 +124,7 @@ def main():
         "| ComfyUI | GPL-3.0 | Optional image runtime; GPL-3.0 (B-30): not redistributed |",
         "| ComfyUI_IPAdapter_plus | GPL-3.0 | Optional custom node; GPL-3.0 (B-30): not redistributed |",
         "| AI model weights (Qwen, SDXL checkpoints, IP-Adapter, CLIP-ViT-H) | Their own model licences | Large, separately licensed; never bundled |",
+        "| Real-ESRGAN x4plus weights (Poster & Banner Studio upscaling; v0.1.0, SHA-256 4fa0d389...d682f1) | BSD-3-Clause (Xintao Wang) | Model file placed in ComfyUI's upscale_models folder by the user; not in the installer |",
         "| Piper runtime (optional; downloaded on request from Settings -> Piper text-to-speech, SHA-256 verified) | see below | Not in the installer; downloaded by the user from python.org and PyPI |",
         "| - piper-tts 1.9.0 | GPL-3.0-or-later | speech engine (github.com/OHF-Voice/piper1-gpl) |",
         "| - Python 3.12.10 embeddable (Windows x64) | PSF-2.0 | interpreter for the engine |",

@@ -28,6 +28,7 @@ import {
   Mic,
   GraduationCap,
   Palette,
+  FileImage,
 } from "lucide-react";
 
 import "./App.css";
@@ -52,6 +53,8 @@ import AssetLibrary from "./pages/AssetLibrary";
 import EditingStudio from "./pages/EditingStudio";
 import AudioStudio from "./pages/AudioStudio";
 import VoiceStudio from "./pages/VoiceStudio";
+import PosterStudio from "./pages/PosterStudio";
+import "./styles/poster.css";
 import Production from "./pages/Production";
 import LfiWorkspace from "./pages/LfiWorkspace";
 import "./styles/lfi.css";
@@ -63,7 +66,7 @@ import ThemeStudio from "./theme/ThemeStudio";
 import "./styles/theme.css";
 import type { Project, WorkflowSummary } from "./types";
 
-type Page = "dashboard" | "projects" | "workflows" | "ai-director" | "screenplay" | "storyboard" | "images" | "video" | "audio" | "voice" | "editing" | "assets" | "production" | "lfi" | "settings";
+type Page = "dashboard" | "projects" | "workflows" | "ai-director" | "screenplay" | "storyboard" | "images" | "video" | "audio" | "voice" | "editing" | "posters" | "assets" | "production" | "lfi" | "settings";
 
 const PAGE_TITLES: Record<Page, string> = {
   dashboard: "Dashboard",
@@ -79,6 +82,7 @@ const PAGE_TITLES: Record<Page, string> = {
   production: "Production",
   lfi: "LFI workspace",
   editing: "Editing Studio",
+  posters: "Poster & Banner Studio",
   assets: "Asset Library",
   settings: "Settings",
 };
@@ -382,6 +386,18 @@ function App() {
             </a>
 
             <a
+                className={`nav-item ${activePage === "posters" ? "active" : ""}`}
+                data-tutorial="nav-posters"
+                href="#"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setActivePage("posters");
+                }}
+            >
+              <FileImage size={18} /> Poster & Banner Studio
+            </a>
+
+            <a
                 className={`nav-item ${activePage === "assets" ? "active" : ""}`}
                 data-tutorial="nav-assets"
                 href="#"
@@ -538,6 +554,8 @@ function App() {
               <VoiceStudio projects={projects} />
           ) : activePage === "editing" ? (
               <EditingStudio projects={projects} projectsLoading={loading} projectsError={error} />
+          ) : activePage === "posters" ? (
+              <PosterStudio projects={projects} />
           ) : activePage === "assets" ? (
               <AssetLibrary projects={projects} onOpenImages={() => setActivePage("images")} />
           ) : activePage === "settings" ? (

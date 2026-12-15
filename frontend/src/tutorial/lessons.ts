@@ -28,7 +28,7 @@ export type TutorialStep = {
   lifecycleList?: boolean;
 };
 
-export type LessonGroup = "start" | "path" | "pane" | "system" | "trouble";
+export type LessonGroup = "start" | "path" | "pane" | "system" | "trouble" | "design";
 
 export type TutorialLesson = {
   id: string;
@@ -110,6 +110,7 @@ export const NAV_LABELS: Record<string, string> = {
   audio: "Audio Studio",
   voice: "Voice Studio",
   editing: "Editing Studio",
+  posters: "Poster & Banner Studio",
   assets: "Asset Library",
   production: "Production",
   lfi: "LFI workspace",

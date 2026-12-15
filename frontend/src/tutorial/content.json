@@ -27,6 +27,11 @@
    "id": "trouble",
    "title": "Troubleshooting",
    "description": "What to do when something is offline, refused or fails."
+  },
+  {
+   "id": "design",
+   "title": "Poster & Banner Studio (topics 1–15)",
+   "description": "Posters, banners and social designs: brief, artwork, multilingual text, checks, versions and export."
   }
  ],
  "example": {
@@ -1571,10 +1576,54 @@
    ]
   },
   {
+   "id": "posters",
+   "group": "pane",
+   "nav": "posters",
+   "title": "Poster & Banner Studio — posters, banners and social designs",
+   "minutes": 6,
+   "purpose": "Make posters, banners and social-media designs from a plain request: text-free artwork from your image models, exact editable text in any Indian language, checks, versions and exports.",
+   "steps": [
+    {
+     "title": "What the screen shows",
+     "body": [
+      "The design list (thumbnail, size, latest version and its status) and New design. Show filters by project; standalone designs belong to no project.",
+      "Opening a design shows three columns: Brief, Artwork and Layers on the left, the canvas in the middle (the same picture the export produces), and Properties, Checks, Versions and Export on the right."
+     ],
+     "target": "nav-posters",
+     "links": [
+      {
+       "page": "posters",
+       "label": "Open Poster & Banner Studio"
+      }
+     ]
+    },
+    {
+     "title": "How it works",
+     "body": [
+      "The image model paints the picture without any text. Every word is a text layer that CineForge draws itself with bundled fonts, so spelling is exactly what you typed — including Hindi, Gujarati, Bengali, Tamil, Telugu, Kannada, Malayalam, Punjabi and Odia.",
+      "Nothing is approved automatically: you save versions, run the checks and approve one."
+     ],
+     "diagram": "poster_pipeline",
+     "see": [
+      "ps01-open",
+      "ps07-artwork"
+     ]
+    },
+    {
+     "title": "Common mistakes",
+     "body": [
+      "Typing the headline into the picture description: the model is told not to paint text, so put words in the brief or a text layer.",
+      "Exporting the working copy for print: export an approved version, and read the resolution note in Checks first."
+     ]
+    }
+   ],
+   "number": 32
+  },
+  {
    "id": "assets",
    "group": "pane",
    "nav": "assets",
-   "number": 32,
+   "number": 33,
    "title": "Asset Library — every file and where it came from",
    "minutes": 4,
    "purpose": "Browse every generated or imported image, clip and audio file across projects, with its exact provenance.",
@@ -1618,7 +1667,7 @@
    "id": "production",
    "group": "pane",
    "nav": "production",
-   "number": 33,
+   "number": 34,
    "title": "Production — overview, completion and export",
    "minutes": 4,
    "purpose": "See a project's whole state in one place, bring its stages up to date, and export or archive it.",
@@ -1664,7 +1713,7 @@
    "id": "lfi",
    "group": "pane",
    "nav": "lfi",
-   "number": 34,
+   "number": 35,
    "title": "LFI workspace — Industrial Safety incident evidence",
    "minutes": 3,
    "purpose": "The extra sidebar item that appears once an Industrial Safety LFI project exists: documents, evidence, discrepancies, the incident intelligence record, the learning narrative and the approval history.",
@@ -1701,7 +1750,7 @@
    "id": "settings",
    "group": "pane",
    "nav": "settings",
-   "number": 35,
+   "number": 36,
    "title": "Settings — engines, storage, backups and diagnostics",
    "minutes": 7,
    "purpose": "Every setting that affects production, all on this computer.",
@@ -1771,7 +1820,7 @@
    "id": "sys-models",
    "group": "system",
    "nav": "settings",
-   "number": 36,
+   "number": 37,
    "title": "Image models: discovery, validation and the default",
    "minutes": 4,
    "purpose": "Settings → Image engine → Image models lists every model CineForge found and lets you validate it and choose the default.",
@@ -1815,7 +1864,7 @@
    "id": "sys-comfyui",
    "group": "system",
    "nav": "settings",
-   "number": 37,
+   "number": 38,
    "title": "Image engine (ComfyUI) status and lifecycle",
    "minutes": 2,
    "purpose": "How CineForge starts, reuses and stops ComfyUI, and what you may change.",
@@ -1846,7 +1895,7 @@
    "id": "sys-ollama",
    "group": "system",
    "nav": "settings",
-   "number": 38,
+   "number": 39,
    "title": "Ollama and the AI providers",
    "minutes": 2,
    "purpose": "Text, vision and embedding models run in Ollama; Settings shows their state.",
@@ -1875,7 +1924,7 @@
    "id": "sys-voice",
    "group": "system",
    "nav": "voice",
-   "number": 39,
+   "number": 40,
    "title": "Voice runtime",
    "minutes": 2,
    "purpose": "Voice Studio's engine runs as a separate worker; its settings are in Voice Studio, not in Settings.",
@@ -1899,7 +1948,7 @@
    "id": "sys-storage",
    "group": "system",
    "nav": "settings",
-   "number": 40,
+   "number": 41,
    "title": "Storage locations and clean-up",
    "minutes": 2,
    "purpose": "Where everything is kept and how to free space safely.",
@@ -1928,7 +1977,7 @@
    "id": "sys-gpu",
    "group": "system",
    "nav": "settings",
-   "number": 41,
+   "number": 42,
    "title": "GPU and runtime health",
    "minutes": 2,
    "purpose": "One engine owns the GPU at a time; Settings shows who, and how to recover.",
@@ -1965,7 +2014,7 @@
    "id": "sys-backup",
    "group": "system",
    "nav": "settings",
-   "number": 42,
+   "number": 43,
    "title": "Backup and restore",
    "minutes": 2,
    "purpose": "Protect the whole studio and restore it if needed.",
@@ -1996,7 +2045,7 @@
    "id": "sys-about",
    "group": "system",
    "nav": "settings",
-   "number": 43,
+   "number": 44,
    "title": "Application information and what to leave alone",
    "minutes": 2,
    "purpose": "Version, privacy and the settings ordinary users should not change.",
@@ -2079,13 +2128,13 @@
     }
    ],
    "minutes": 6,
-   "number": 44
+   "number": 45
   },
   {
    "id": "t-comfyui",
    "group": "trouble",
    "nav": "images",
-   "number": 45,
+   "number": 46,
    "title": "ComfyUI offline or failed",
    "minutes": 2,
    "purpose": "Image Studio says ComfyUI is Offline or Failed.",
@@ -2109,7 +2158,7 @@
    "id": "t-model-missing",
    "group": "trouble",
    "nav": "settings",
-   "number": 46,
+   "number": 47,
    "title": "Image model unavailable or not discovered",
    "minutes": 2,
    "purpose": "A model is missing from the selector or is not Ready.",
@@ -2132,7 +2181,7 @@
    "id": "t-validation",
    "group": "trouble",
    "nav": "settings",
-   "number": 47,
+   "number": 48,
    "title": "Model validation failed",
    "minutes": 2,
    "purpose": "Validate ended with Failed to load.",
@@ -2149,7 +2198,7 @@
    "id": "t-vram",
    "group": "trouble",
    "nav": "settings",
-   "number": 48,
+   "number": 49,
    "title": "Not enough GPU memory",
    "minutes": 2,
    "purpose": "A job says there is not enough VRAM, or the GPU needs recovery.",
@@ -2173,7 +2222,7 @@
    "id": "t-image-quality",
    "group": "trouble",
    "nav": "images",
-   "number": 49,
+   "number": 50,
    "title": "Image quality problems",
    "minutes": 2,
    "purpose": "Distorted, noisy or low-quality images.",
@@ -2197,7 +2246,7 @@
    "id": "t-reference",
    "group": "trouble",
    "nav": "images",
-   "number": 50,
+   "number": 51,
    "title": "Reference mismatch",
    "minutes": 2,
    "purpose": "A character, location or prop does not look like its reference.",
@@ -2220,7 +2269,7 @@
    "id": "t-video",
    "group": "trouble",
    "nav": "video",
-   "number": 51,
+   "number": 52,
    "title": "Video generation failed",
    "minutes": 2,
    "purpose": "A clip failed or is unavailable.",
@@ -2243,7 +2292,7 @@
    "id": "t-voice",
    "group": "trouble",
    "nav": "voice",
-   "number": 52,
+   "number": 53,
    "title": "Voice runtime failure",
    "minutes": 2,
    "purpose": "Voice Studio cannot generate.",
@@ -2266,7 +2315,7 @@
    "id": "t-render",
    "group": "trouble",
    "nav": "editing",
-   "number": 53,
+   "number": 54,
    "title": "Render failure",
    "minutes": 2,
    "purpose": "The preview or final render failed.",
@@ -2289,7 +2338,7 @@
    "id": "t-storage",
    "group": "trouble",
    "nav": "settings",
-   "number": 54,
+   "number": 55,
    "title": "Storage and backup issues",
    "minutes": 2,
    "purpose": "Low disk space, storage errors, or a backup that does not verify.",
@@ -2336,7 +2385,7 @@
     }
    ],
    "minutes": 2,
-   "number": 55
+   "number": 56
   },
   {
    "id": "t-theme",
@@ -2366,7 +2415,379 @@
     }
    ],
    "minutes": 2,
-   "number": 56
+   "number": 57
+  },
+  {
+   "id": "ps01-open",
+   "group": "design",
+   "nav": "posters",
+   "title": "Topic 1 — Opening Poster & Banner Studio",
+   "minutes": 2,
+   "purpose": "Find the studio and understand standalone versus project designs.",
+   "steps": [
+    {
+     "title": "Open it",
+     "body": [
+      "Click Poster & Banner Studio in the sidebar (between Editing Studio and Asset Library).",
+      "It works without any project. To use a design in a film, training or LFI project, choose that project when creating the design, or later in the editor's toolbar."
+     ],
+     "target": "nav-posters",
+     "links": [
+      {
+       "page": "posters",
+       "label": "Open Poster & Banner Studio"
+      }
+     ],
+     "check": "The design list, or “No designs yet”."
+    },
+    {
+     "title": "Why it matters",
+     "body": [
+      "Every design lives in its own folder under your storage root (data\\design\\design_<number>), so it is backed up with the studio and never mixed into another project's files."
+     ]
+    }
+   ],
+   "number": 58
+  },
+  {
+   "id": "ps02-brief",
+   "group": "design",
+   "nav": "posters",
+   "title": "Topic 2 — Creating a design brief",
+   "minutes": 5,
+   "purpose": "Turn a plain request into a structured brief without invented facts.",
+   "steps": [
+    {
+     "title": "Write the request",
+     "body": [
+      "In the Brief tab describe what the poster is for, who reads it and what it must say. Put exact wording in quotes; give dates, venue, prices and contacts yourself.",
+      "Choose the poster language, then Draft brief with AI (the local text model, Qwen3 14B by default) — or Write it myself to fill the fields by hand."
+     ],
+     "example": [
+      "“Hindi and English poster for Safety Week, 15/12/2026, plant canteen. Headline “सुरक्षा पहले”.”"
+     ]
+    },
+    {
+     "title": "The fact guard",
+     "body": [
+      "Any date, number, price, phone, e-mail or web address in the AI's brief must appear in your request. Anything else is removed and listed under “Removed (not in your request)”. The AI never invents details for you.",
+      "Edit any field, then Save brief or Accept and lay out."
+     ]
+    },
+    {
+     "title": "Common errors",
+     "body": [
+      "“The text model is not available”: Ollama is not running — use Write it myself.",
+      "A detail you need was removed: add it to your request (or type it into the field yourself)."
+     ],
+     "see": [
+      "t-comfyui"
+     ]
+    }
+   ],
+   "number": 59
+  },
+  {
+   "id": "ps03-category",
+   "group": "design",
+   "nav": "posters",
+   "title": "Topic 3 — Selecting a design category",
+   "minutes": 2,
+   "purpose": "Categories organise designs and set sensible defaults.",
+   "steps": [
+    {
+     "title": "Choose one",
+     "body": [
+      "New design → Category: 29 categories from event, safety, training and product promotion to festival greetings, recruitment, real estate, restaurant, travel, charity, infographic, website banners and social posts, plus Custom.",
+      "The category is shown in the list and sent to the brief writer; you can change it later."
+     ]
+    }
+   ],
+   "number": 60
+  },
+  {
+   "id": "ps04-size",
+   "group": "design",
+   "nav": "posters",
+   "title": "Topic 4 — Selecting output dimensions",
+   "minutes": 5,
+   "purpose": "Pick a print, digital, banner or social size — and understand print versus digital.",
+   "steps": [
+    {
+     "title": "Formats",
+     "body": [
+      "Print: A4, A3 (portrait/landscape), A2, A1, A0 with DPI, 3 mm bleed and a safe margin.",
+      "Digital posters (2:3, 3:4, 4:5, 3:2, 16:9 Full HD and 4K, square), banners (3:1, 4:1, 1:3, roll-up 850 × 2000 mm, exhibition and stage backdrops, website hero, e-mail header) and social sizes (Instagram, WhatsApp/Instagram story, Facebook, LinkedIn, YouTube, X).",
+      "Or Custom pixel size (16–20 000 px per side)."
+     ]
+    },
+    {
+     "title": "Print versus digital",
+     "body": [
+      "Print sizes are millimetres at a DPI: A4 at 300 dpi is 2480 × 3508 px plus bleed. The red dashed guide is the trim line (bleed is cut off), the green one the safe margin for important text.",
+      "Digital sizes are pixels; colours are sRGB for screens. Exports are RGB — CMYK conversion for presses is not part of this version, so ask your printer to convert, or proof a print first.",
+      "Social sizes are what each platform documented when the list was written; check the platform's current size before publishing. You can add or change sizes in design_presets.json in the config folder."
+     ]
+    }
+   ],
+   "number": 61
+  },
+  {
+   "id": "ps05-quality",
+   "group": "design",
+   "nav": "posters",
+   "title": "Topic 5 — Choosing SD, HD, Super HD or Ultra HD",
+   "minutes": 5,
+   "purpose": "What each quality level really produces on an RTX 3060.",
+   "steps": [
+    {
+     "title": "The levels",
+     "body": [
+      "SD: the artwork is generated at the model's native size, about 1 megapixel (for a 2:3 poster 832 × 1216 px).",
+      "HD, Super HD and Ultra HD: the same artwork is upscaled 2×, 3× or 4× with Real-ESRGAN x4plus (BSD-3-Clause). Upscaling sharpens edges; it does not invent new detail, and the result says “upscaled”, never “generated at”.",
+      "Text and shapes are vector: they are sharp at every size whatever the level."
+     ],
+     "chart": "poster_timing"
+    },
+    {
+     "title": "Hardware limits",
+     "body": [
+      "Measured on the RTX 3060 12 GB: a 832 × 1248 artwork took 77 s including model loading (peak 11.4 GB card memory); the 4× upscale to 3328 × 4992 took 14 s (peak 8.6 GB). Ultra HD is the maximum.",
+      "Very large prints (A0 at 300 dpi) are refused above 200 megapixels — choose a lower DPI. Checks report the effective DPI of the artwork on the page."
+     ]
+    }
+   ],
+   "number": 62
+  },
+  {
+   "id": "ps06-model",
+   "group": "design",
+   "nav": "posters",
+   "title": "Topic 6 — Selecting an image model",
+   "minutes": 3,
+   "purpose": "Use any image model that is Ready in Settings.",
+   "steps": [
+    {
+     "title": "Choose",
+     "body": [
+      "Artwork tab → Image model lists the models Settings → Image models marks Ready (for example Juggernaut XL, RealVisXL V5.0). Profile: Standard, GPU production or High quality, as in Image Studio.",
+      "Each artwork records the model, settings, seed and timings, so you can regenerate the same picture or switch model and compare."
+     ],
+     "see": [
+      "sys-models"
+     ]
+    }
+   ],
+   "number": 63
+  },
+  {
+   "id": "ps07-artwork",
+   "group": "design",
+   "nav": "posters",
+   "title": "Topic 7 — Generating artwork",
+   "minutes": 5,
+   "purpose": "Generate a text-free background picture, or use your own.",
+   "steps": [
+    {
+     "title": "Generate",
+     "body": [
+      "Leave the picture description empty to use the brief's “Picture (no text in it)”, or write your own. “Avoid” adds to the built-in list (text, letters, logos, watermarks…).",
+      "Generate artwork queues one job; it waits for the GPU, generates, upscales if needed and checks the file. Use in design puts it behind the text, or replaces the current artwork without touching the text."
+     ],
+     "diagram": "poster_pipeline"
+    },
+    {
+     "title": "Your own picture or logo",
+     "body": [
+      "Use my picture or Add logo (PNG, JPEG, WebP up to 40 MB). Files stay in the design's folder and are never uploaded anywhere."
+     ]
+    },
+    {
+     "title": "Common errors",
+     "body": [
+      "“Real-ESRGAN x4plus is not installed”: put RealESRGAN_x4plus.pth in ai-engine\\models\\upscale_models and restart ComfyUI, or choose SD.",
+      "Letters painted into the picture: regenerate (another seed) — Checks reminds you to look."
+     ],
+     "see": [
+      "t-comfyui",
+      "t-vram"
+     ]
+    }
+   ],
+   "number": 64
+  },
+  {
+   "id": "ps08-text",
+   "group": "design",
+   "nav": "posters",
+   "title": "Topic 8 — Adding and editing text",
+   "minutes": 5,
+   "purpose": "Exact, multilingual typography.",
+   "steps": [
+    {
+     "title": "Edit",
+     "body": [
+      "Accept and lay out creates the headline, subheading, details, call to action and contact as text layers. Layers → Text adds another.",
+      "Properties: text, role, font (Poppins, Noto Sans, Noto Serif, Bebas Neue, Anton — all SIL Open Font Licence), weight, size, line height, letter spacing, alignment, colour, shadow and outline."
+     ]
+    },
+    {
+     "title": "Indian languages",
+     "body": [
+      "Text is shaped with HarfBuzz, so conjuncts and matras are correct. If a font has no letters for a script, a matching Noto font draws them and a note says so; characters no font has are listed as an error, never silently dropped.",
+      "A red dashed box means the text does not fit: enlarge the box, shorten the text or use Fit box to text."
+     ]
+    }
+   ],
+   "number": 65
+  },
+  {
+   "id": "ps09-brand",
+   "group": "design",
+   "nav": "posters",
+   "title": "Topic 9 — Applying brand kits",
+   "minutes": 3,
+   "purpose": "What is available today for consistent branding.",
+   "steps": [
+    {
+     "title": "Today",
+     "body": [
+      "Brand kits (saved logos, colours and fonts applied in one click) are planned for the next phase and are not in this version.",
+      "Meanwhile: add your logo with Add logo (it is never inserted automatically), set colours and fonts on the text layers, and duplicate an approved design to reuse its look."
+     ]
+    }
+   ],
+   "number": 66
+  },
+  {
+   "id": "ps10-layers",
+   "group": "design",
+   "nav": "posters",
+   "title": "Topic 10 — Editing layers",
+   "minutes": 4,
+   "purpose": "Move, resize, order, lock and hide.",
+   "steps": [
+    {
+     "title": "On the canvas",
+     "body": [
+      "Click a layer to select it, drag to move, drag the corner handle to resize. Locked layers (the artwork by default) can be selected but not moved."
+     ]
+    },
+    {
+     "title": "In the Layers tab",
+     "body": [
+      "Top of the list is in front. Show/hide, lock, bring forward, send back, duplicate and delete. Panel and Gradient add shapes that make text readable over busy pictures.",
+      "Changes save automatically to the working copy (“saved” in the toolbar)."
+     ]
+    }
+   ],
+   "number": 67
+  },
+  {
+   "id": "ps11-checks",
+   "group": "design",
+   "nav": "posters",
+   "title": "Topic 11 — Running quality checks",
+   "minutes": 4,
+   "purpose": "Find problems before anyone else does.",
+   "steps": [
+    {
+     "title": "What is checked",
+     "body": [
+      "Text overflow and clipping, missing letters, text in the bleed or outside the safe margin, overlapping text, contrast measured from the rendered pixels (WCAG 3:1 for large and 4.5:1 for small text), effective DPI on print formats, stretched images, required text that is empty, and a reminder to look at generated artwork for stray letters.",
+      "Each finding has a suggested fix and Select layer. Checks never change or approve anything."
+     ]
+    }
+   ],
+   "number": 68
+  },
+  {
+   "id": "ps12-versions",
+   "group": "design",
+   "nav": "posters",
+   "title": "Topic 12 — Comparing versions",
+   "minutes": 4,
+   "purpose": "Save, review, approve, compare and restore.",
+   "steps": [
+    {
+     "title": "Versions",
+     "body": [
+      "Save version stores a numbered snapshot with its preview and check results. Approve, Reject or Reopen it; a version with check errors needs your confirmation that you checked them.",
+      "Tick two versions and Compare lists what changed per layer. Restore copies a version back into the working copy; no version is ever overwritten."
+     ]
+    }
+   ],
+   "number": 69
+  },
+  {
+   "id": "ps13-export",
+   "group": "design",
+   "nav": "posters",
+   "title": "Topic 13 — Exporting",
+   "minutes": 4,
+   "purpose": "PNG, JPEG, WebP or PDF with metadata.",
+   "steps": [
+    {
+     "title": "Export",
+     "body": [
+      "Choose format, the version (or the working copy) and size (¼×, ½×, full, 2×). JPEG and WebP have a quality setting.",
+      "Every export is opened again to verify it, and records size, DPI, render time, the version and the artwork used. PNG and JPEG carry this in their metadata; PDF is one page at the design's size with the rendered image."
+     ]
+    },
+    {
+     "title": "Common errors",
+     "body": [
+      "“… megapixels; the limit is 200”: choose a lower DPI or a smaller size.",
+      "Colours look different in print: exports are sRGB; ask the printer for a proof."
+     ]
+    }
+   ],
+   "number": 70
+  },
+  {
+   "id": "ps14-assets",
+   "group": "design",
+   "nav": "posters",
+   "title": "Topic 14 — Saving to the Asset Library",
+   "minutes": 2,
+   "purpose": "Use a design in a project.",
+   "steps": [
+    {
+     "title": "Add",
+     "body": [
+      "With the design linked to a project, tick “Add to … Asset Library” when exporting, or use Add to Asset Library on an existing export. The file is copied into the project's assets as a candidate and reviewed there like any other image."
+     ],
+     "links": [
+      {
+       "page": "assets",
+       "label": "Open Asset Library"
+      }
+     ]
+    }
+   ],
+   "number": 71
+  },
+  {
+   "id": "ps15-reuse",
+   "group": "design",
+   "nav": "posters",
+   "title": "Topic 15 — Reusing designs in other workflows",
+   "minutes": 3,
+   "purpose": "One studio for every workflow.",
+   "steps": [
+    {
+     "title": "Across workflows",
+     "body": [
+      "The studio is shared by all eight workflows — film, training, safety, LFI and the rest. Link a design to any project, or keep it standalone.",
+      "Approved exports in a project's Asset Library can be used wherever that project uses images (for example a title card or a cover)."
+     ],
+     "see": [
+      "posters",
+      "m15-assets"
+     ]
+    }
+   ],
+   "number": 72
   }
  ],
  "workflow_guidance": {
@@ -2639,6 +3060,30 @@
    "lesson": "sys-piper",
    "step": 3,
    "keywords": "piper licence license commercial"
+  },
+  {
+   "q": "How do I make a poster or banner?",
+   "lesson": "ps02-brief",
+   "step": 0,
+   "keywords": "poster banner flyer design make create"
+  },
+  {
+   "q": "Why is the text not painted by the AI?",
+   "lesson": "posters",
+   "step": 1,
+   "keywords": "spelling text typography hindi gujarati letters"
+  },
+  {
+   "q": "What do HD, Super HD and Ultra HD mean?",
+   "lesson": "ps05-quality",
+   "step": 0,
+   "keywords": "resolution upscale quality ultra hd 4k print"
+  },
+  {
+   "q": "How do I export a poster for printing?",
+   "lesson": "ps04-size",
+   "step": 1,
+   "keywords": "print a4 a3 dpi bleed pdf cmyk"
   }
  ],
  "diagrams": {
@@ -2776,6 +3221,11 @@
    "title": "Custom theme lifecycle",
    "caption": "Custom themes start from any theme. Contrast problems are reported with a suggested colour; the theme is never changed for you.",
    "source": "flowchart TD\n    B[any theme → Customise] --> E[edit colours: picker or HEX]\n    E --> PV[live preview on the whole app]\n    PV --> AC{contrast check}\n    AC -- issues --> SUG[failing token + suggested colour<br/>Use suggestion is your choice]\n    SUG --> E\n    AC -- ok --> SV[Save / Save as new]\n    SV --> AP[Apply]\n    SV --> DUP[Duplicate · rename · delete]\n    AP --> DEF[Restore default any time]"
+  },
+  "poster_pipeline": {
+   "title": "Poster & Banner Studio pipeline",
+   "caption": "Artwork comes from the Image Studio engine without text; words are drawn by CineForge from bundled fonts. The editor preview and every export use the same SVG.",
+   "source": "flowchart TD\n    R[Your request] --> B[\"Brief<br/>(AI organises, fact guard)\"]\n    B --> P[Picture description<br/>no text]\n    P --> G[\"Image model in ComfyUI<br/>(GPU, Image Studio engine)\"]\n    G --> U{Quality level}\n    U -->|SD| A[Artwork]\n    U -->|HD / Super HD / Ultra HD| E[Real-ESRGAN x4plus] --> A\n    B --> T[\"Text layers<br/>HarfBuzz shaping, OFL fonts\"]\n    A --> S[Design document]\n    T --> S\n    S --> Q[Checks] --> V[Versions and approval] --> X[\"Export PNG / JPEG / WebP / PDF\"]\n    X --> L[Asset Library]"
   }
  },
  "charts": {
@@ -3133,6 +3583,26 @@
     }
    ],
    "max": 10
+  },
+  "poster_timing": {
+   "title": "Artwork time on the RTX 3060 (Phase 0 measurement)",
+   "type": "bar",
+   "unit": "seconds",
+   "conditions": "One 832 × 1248 Juggernaut XL artwork (30 steps, includes loading the model), then a Real-ESRGAN x4plus upscale to 3328 × 4992; 15 Dec 2026.",
+   "source": "backend/data/test_output/poster_phase0/report.json",
+   "categories": [
+    "Generate artwork",
+    "4× upscale"
+   ],
+   "series": [
+    {
+     "name": "Seconds",
+     "values": [
+      77.1,
+      14.3
+     ]
+    }
+   ]
   }
  }
 }

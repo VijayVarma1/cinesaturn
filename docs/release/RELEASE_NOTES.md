@@ -68,6 +68,7 @@ library, an empty Voice Studio and no generated media.
 - **Theme & Colour Palette Studio**: a palette button beside *Tutorial*; 200 curated themes in 20 categories plus the
   default CineForge Violet (unchanged), Dark / Light / AMOLED, live preview on the whole app, favourites, compare,
   custom themes with WCAG 2.2 AA contrast checks; kept on this computer.
+- **Poster & Banner Studio**: posters, banners and social designs from a plain request, standalone or in any workflow. AI brief with a fact guard (no invented dates, prices or contacts); text-free artwork from the image models with SD, HD, Super HD and Ultra HD (Real-ESRGAN x4plus upscaling, labelled as such); every word drawn by CineForge with HarfBuzz shaping and bundled OFL fonts (English and nine Indian scripts); layers, checks (overflow, bleed, contrast, DPI), versions with approval and compare, PNG/JPEG/WebP/PDF export with verification, Asset Library. Brand kits, templates and CMYK are not in this version.
 - **Documentation**: README.md and docs/ARCHITECTURE.md rewritten from a code audit, with Mermaid diagrams.
 - **Desktop application**: per-user installer without administrator rights, portable build, one storage root that
   can be placed on any drive, single instance, local-only networking.

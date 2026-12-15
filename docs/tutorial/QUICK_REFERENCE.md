@@ -42,3 +42,7 @@
 - **How do I install Piper voices?** → [Piper text-to-speech: install, voices, licences — step 3](04-system.md#lesson-sys-piper)
 - **Is Piper voice cloning?** → [Piper text-to-speech: install, voices, licences — step 1](04-system.md#lesson-sys-piper)
 - **Can I use a Piper voice commercially?** → [Piper text-to-speech: install, voices, licences — step 4](04-system.md#lesson-sys-piper)
+- **How do I make a poster or banner?** → [Topic 2 — Creating a design brief — step 1](06-design.md#lesson-ps02-brief)
+- **Why is the text not painted by the AI?** → [Poster & Banner Studio — posters, banners and social designs — step 2](03-pane.md#lesson-posters)
+- **What do HD, Super HD and Ultra HD mean?** → [Topic 5 — Choosing SD, HD, Super HD or Ultra HD — step 1](06-design.md#lesson-ps05-quality)
+- **How do I export a poster for printing?** → [Topic 4 — Selecting output dimensions — step 2](06-design.md#lesson-ps04-size)

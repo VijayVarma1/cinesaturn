@@ -14,5 +14,6 @@ This folder is an index; the technical material lives in one place each, so noth
 | Voice engines: evaluation, decisions, tests | [../voice-studio/MODEL_EVALUATION.md](../voice-studio/MODEL_EVALUATION.md), [../voice-studio/DECISIONS.md](../voice-studio/DECISIONS.md), [../voice-studio/TEST_STRATEGY.md](../voice-studio/TEST_STRATEGY.md) |
 | Piper text-to-speech: source verification, files, measurements, limits | [PIPER.md](PIPER.md) |
 | Theme & Colour Palette Studio: files, default theme, accessibility method | [THEMES.md](THEMES.md) |
+| Poster & Banner Studio: document model, text shaping and fonts, quality levels and measurements, checks, export, storage, licences | [POSTER_STUDIO.md](POSTER_STUDIO.md); proposal: [../proposals/POSTER_BANNER_STUDIO_PROPOSAL.md](../proposals/POSTER_BANNER_STUDIO_PROPOSAL.md) |
 | Diagram sources (Mermaid) | [../diagrams/README.md](../diagrams/README.md) |
 | Tutorial content and its generator | `frontend/src/tutorial/content.json`, `scripts/release/export_tutorial_docs.py` → [../tutorial/README.md](../tutorial/README.md) |

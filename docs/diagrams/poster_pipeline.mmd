@@ -1,0 +1,14 @@
+%% Poster & Banner Studio pipeline — Artwork comes from the Image Studio engine without text; words are drawn by CineForge from bundled fonts. The editor preview and every export use the same SVG.
+%% Generated from frontend/src/tutorial/content.json by scripts/release/export_tutorial_docs.py. Do not edit by hand.
+flowchart TD
+    R[Your request] --> B["Brief<br/>(AI organises, fact guard)"]
+    B --> P[Picture description<br/>no text]
+    P --> G["Image model in ComfyUI<br/>(GPU, Image Studio engine)"]
+    G --> U{Quality level}
+    U -->|SD| A[Artwork]
+    U -->|HD / Super HD / Ultra HD| E[Real-ESRGAN x4plus] --> A
+    B --> T["Text layers<br/>HarfBuzz shaping, OFL fonts"]
+    A --> S[Design document]
+    T --> S
+    S --> Q[Checks] --> V[Versions and approval] --> X["Export PNG / JPEG / WebP / PDF"]
+    X --> L[Asset Library]

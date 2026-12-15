@@ -2,7 +2,7 @@
 
 <!-- Generated from frontend/src/tutorial/content.json by scripts/release/export_tutorial_docs.py. Do not edit by hand. -->
 
-The written form of the in-app **Help & Tutorial** (the *Tutorial* button in the top bar of every screen, next to the search icon). Both come from the same registry. 57 lessons, about 237 minutes; estimates are based on the lessons' length.
+The written form of the in-app **Help & Tutorial** (the *Tutorial* button in the top bar of every screen, next to the search icon). Both come from the same registry. 73 lessons, about 299 minutes; estimates are based on the lessons' length.
 
 Example project used throughout: **The Last Sunrise** (Creative Storytelling) — A short cinematic film about a person rediscovering hope after a difficult period in life.
 
@@ -41,7 +41,7 @@ From the Workflow Library to the exported film, in production order. (19 lessons
 
 ### [Left-pane reference](03-pane.md)
 
-Every sidebar item in its order: what it shows, what you can do, mistakes and next steps. (15 lessons, about 87 min)
+Every sidebar item in its order: what it shows, what you can do, mistakes and next steps. (16 lessons, about 93 min)
 
 - [21. Dashboard](03-pane.md#lesson-dashboard) — 6 min
 - [22. My Projects — the project, its pipeline and its brief](03-pane.md#lesson-projects) — 7 min
@@ -54,41 +54,62 @@ Every sidebar item in its order: what it shows, what you can do, mistakes and ne
 - [29. Audio Studio — voices, speech, music and the mix](03-pane.md#lesson-audio) — 5 min
 - [30. Voice Studio — authorised voices and narration](03-pane.md#lesson-voice) — 8 min
 - [31. Editing Studio — timeline, preview and the final film](03-pane.md#lesson-editing) — 8 min
-- [32. Asset Library — every file and where it came from](03-pane.md#lesson-assets) — 4 min
-- [33. Production — overview, completion and export](03-pane.md#lesson-production) — 4 min
-- [34. LFI workspace — Industrial Safety incident evidence](03-pane.md#lesson-lfi) — 3 min
-- [35. Settings — engines, storage, backups and diagnostics](03-pane.md#lesson-settings) — 7 min
+- [32. Poster & Banner Studio — posters, banners and social designs](03-pane.md#lesson-posters) — 6 min
+- [33. Asset Library — every file and where it came from](03-pane.md#lesson-assets) — 4 min
+- [34. Production — overview, completion and export](03-pane.md#lesson-production) — 4 min
+- [35. LFI workspace — Industrial Safety incident evidence](03-pane.md#lesson-lfi) — 3 min
+- [36. Settings — engines, storage, backups and diagnostics](03-pane.md#lesson-settings) — 7 min
 
 ### [Settings & system](04-system.md)
 
 Image models, engines, storage, GPU, backups — and what to leave alone. (9 lessons, about 24 min)
 
-- [36. Image models: discovery, validation and the default](04-system.md#lesson-sys-models) — 4 min
-- [37. Image engine (ComfyUI) status and lifecycle](04-system.md#lesson-sys-comfyui) — 2 min
-- [38. Ollama and the AI providers](04-system.md#lesson-sys-ollama) — 2 min
-- [39. Voice runtime](04-system.md#lesson-sys-voice) — 2 min
-- [40. Storage locations and clean-up](04-system.md#lesson-sys-storage) — 2 min
-- [41. GPU and runtime health](04-system.md#lesson-sys-gpu) — 2 min
-- [42. Backup and restore](04-system.md#lesson-sys-backup) — 2 min
-- [43. Application information and what to leave alone](04-system.md#lesson-sys-about) — 2 min
-- [44. Piper text-to-speech: install, voices, licences](04-system.md#lesson-sys-piper) — 6 min
+- [37. Image models: discovery, validation and the default](04-system.md#lesson-sys-models) — 4 min
+- [38. Image engine (ComfyUI) status and lifecycle](04-system.md#lesson-sys-comfyui) — 2 min
+- [39. Ollama and the AI providers](04-system.md#lesson-sys-ollama) — 2 min
+- [40. Voice runtime](04-system.md#lesson-sys-voice) — 2 min
+- [41. Storage locations and clean-up](04-system.md#lesson-sys-storage) — 2 min
+- [42. GPU and runtime health](04-system.md#lesson-sys-gpu) — 2 min
+- [43. Backup and restore](04-system.md#lesson-sys-backup) — 2 min
+- [44. Application information and what to leave alone](04-system.md#lesson-sys-about) — 2 min
+- [45. Piper text-to-speech: install, voices, licences](04-system.md#lesson-sys-piper) — 6 min
 
 ### [Troubleshooting](05-trouble.md)
 
 What to do when something is offline, refused or fails. (12 lessons, about 24 min)
 
-- [45. ComfyUI offline or failed](05-trouble.md#lesson-t-comfyui) — 2 min
-- [46. Image model unavailable or not discovered](05-trouble.md#lesson-t-model-missing) — 2 min
-- [47. Model validation failed](05-trouble.md#lesson-t-validation) — 2 min
-- [48. Not enough GPU memory](05-trouble.md#lesson-t-vram) — 2 min
-- [49. Image quality problems](05-trouble.md#lesson-t-image-quality) — 2 min
-- [50. Reference mismatch](05-trouble.md#lesson-t-reference) — 2 min
-- [51. Video generation failed](05-trouble.md#lesson-t-video) — 2 min
-- [52. Voice runtime failure](05-trouble.md#lesson-t-voice) — 2 min
-- [53. Render failure](05-trouble.md#lesson-t-render) — 2 min
-- [54. Storage and backup issues](05-trouble.md#lesson-t-storage) — 2 min
-- [55. Piper offline or a voice not selectable](05-trouble.md#lesson-t-piper) — 2 min
-- [56. Theme looks wrong or text is hard to read](05-trouble.md#lesson-t-theme) — 2 min
+- [46. ComfyUI offline or failed](05-trouble.md#lesson-t-comfyui) — 2 min
+- [47. Image model unavailable or not discovered](05-trouble.md#lesson-t-model-missing) — 2 min
+- [48. Model validation failed](05-trouble.md#lesson-t-validation) — 2 min
+- [49. Not enough GPU memory](05-trouble.md#lesson-t-vram) — 2 min
+- [50. Image quality problems](05-trouble.md#lesson-t-image-quality) — 2 min
+- [51. Reference mismatch](05-trouble.md#lesson-t-reference) — 2 min
+- [52. Video generation failed](05-trouble.md#lesson-t-video) — 2 min
+- [53. Voice runtime failure](05-trouble.md#lesson-t-voice) — 2 min
+- [54. Render failure](05-trouble.md#lesson-t-render) — 2 min
+- [55. Storage and backup issues](05-trouble.md#lesson-t-storage) — 2 min
+- [56. Piper offline or a voice not selectable](05-trouble.md#lesson-t-piper) — 2 min
+- [57. Theme looks wrong or text is hard to read](05-trouble.md#lesson-t-theme) — 2 min
+
+### [Poster & Banner Studio (topics 1–15)](06-design.md)
+
+Posters, banners and social designs: brief, artwork, multilingual text, checks, versions and export. (15 lessons, about 56 min)
+
+- [58. Topic 1 — Opening Poster & Banner Studio](06-design.md#lesson-ps01-open) — 2 min
+- [59. Topic 2 — Creating a design brief](06-design.md#lesson-ps02-brief) — 5 min
+- [60. Topic 3 — Selecting a design category](06-design.md#lesson-ps03-category) — 2 min
+- [61. Topic 4 — Selecting output dimensions](06-design.md#lesson-ps04-size) — 5 min
+- [62. Topic 5 — Choosing SD, HD, Super HD or Ultra HD](06-design.md#lesson-ps05-quality) — 5 min
+- [63. Topic 6 — Selecting an image model](06-design.md#lesson-ps06-model) — 3 min
+- [64. Topic 7 — Generating artwork](06-design.md#lesson-ps07-artwork) — 5 min
+- [65. Topic 8 — Adding and editing text](06-design.md#lesson-ps08-text) — 5 min
+- [66. Topic 9 — Applying brand kits](06-design.md#lesson-ps09-brand) — 3 min
+- [67. Topic 10 — Editing layers](06-design.md#lesson-ps10-layers) — 4 min
+- [68. Topic 11 — Running quality checks](06-design.md#lesson-ps11-checks) — 4 min
+- [69. Topic 12 — Comparing versions](06-design.md#lesson-ps12-versions) — 4 min
+- [70. Topic 13 — Exporting](06-design.md#lesson-ps13-export) — 4 min
+- [71. Topic 14 — Saving to the Asset Library](06-design.md#lesson-ps14-assets) — 2 min
+- [72. Topic 15 — Reusing designs in other workflows](06-design.md#lesson-ps15-reuse) — 3 min
 
 ## Diagrams
 
