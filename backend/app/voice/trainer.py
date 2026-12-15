@@ -1,5 +1,5 @@
 """
-Guided Voice Trainer: original recording scripts (written for CineForge) in 14 categories, with English, Hindi,
+Guided Voice Trainer: original recording scripts (written for Cinesaturn) in 14 categories, with English, Hindi,
 Gujarati and code-mixed lines, and a coverage report per profile.
 
 What the trainer does: collects clean, transcribed recordings of one speaker across languages and speaking styles,

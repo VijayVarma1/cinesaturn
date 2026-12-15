@@ -1,7 +1,7 @@
 # Backup and restore
 
 ## Automatic protection
-- **Before every database upgrade** (a later version with schema changes), CineForge:
+- **Before every database upgrade** (a later version with schema changes), Cinesaturn:
   - checks free space;
   - writes a backup to `backups\` and verifies it (integrity check and row counts);
   - applies the upgrade, then validates it (schema version, integrity, no table lost rows).
@@ -17,12 +17,12 @@ when the voice data folder is on another drive), with a SHA-256 for each file.
 approved storage yourself.
 
 ## Restore
-1. Close CineForge.
+1. Close Cinesaturn.
 2. Check the backup first (dry run):
    `& "$env:LOCALAPPDATA\CineForge AI Studio\backend\cineforge-backend.exe" restore "<path to backup.zip>"`
 3. Restore it:
    `& "$env:LOCALAPPDATA\CineForge AI Studio\backend\cineforge-backend.exe" restore "<path to backup.zip>" --apply`
-4. Start CineForge. The state you replaced is kept as `database\cineforge_before_restore_<time>.db` and
+4. Start Cinesaturn. The state you replaced is kept as `database\cineforge_before_restore_<time>.db` and
    `data_before_restore_<time>\`.
 
 ## Installing a later version

@@ -270,7 +270,7 @@ def test_test_synthesis_works_offline_and_reports_timing(proot, tmp_path, monkey
     def no_network(*a, **k):
         raise AssertionError("network used")
     monkeypatch.setattr(urllib.request, "urlopen", no_network)
-    r = piper.test_voice("en_GB-testvoice-medium", "Hello from CineForge.", {"speed": 1.0})
+    r = piper.test_voice("en_GB-testvoice-medium", "Hello from Cinesaturn.", {"speed": 1.0})
     assert r["seconds"] > 0.3 and r["sample_rate"] == 22050 and r["real_time_factor"] is not None
     assert piper.preview_path(r["file"]).exists()
 

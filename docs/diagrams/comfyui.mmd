@@ -1,7 +1,7 @@
-%% ComfyUI startup and shutdown — CineForge reuses a ComfyUI that is already running (and leaves it running); it only stops a ComfyUI it started itself.
+%% ComfyUI startup and shutdown — Cinesaturn reuses a ComfyUI that is already running (and leaves it running); it only stops a ComfyUI it started itself.
 %% Generated from frontend/src/tutorial/content.json by scripts/release/export_tutorial_docs.py. Do not edit by hand.
 sequenceDiagram
-    participant App as CineForge backend
+    participant App as Cinesaturn backend
     participant C as ComfyUI 127.0.0.1:8188
     App->>App: start-up (lifespan) → autostart() in background
     App->>C: GET /system_stats

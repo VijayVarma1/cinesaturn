@@ -6,7 +6,7 @@ They describe *how* an image is built, not whether it is beautiful: brightness a
 "edgy" pixels, high-frequency energy in the colour channels (chroma noise), and how much of the image survives a
 coarse downscale (a coherent picture keeps its structure; noise does not).
 
-Thresholds are calibrated on real CineForge output (see docs/release/IMAGE_QUALITY_CALIBRATION.md) and are used by
+Thresholds are calibrated on real Cinesaturn output (see docs/release/IMAGE_QUALITY_CALIBRATION.md) and are used by
 app.images.validation to *block* clearly corrupted images. They never approve anything: passing them only means the
 file is technically sound.
 """

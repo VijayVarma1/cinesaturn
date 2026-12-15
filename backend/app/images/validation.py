@@ -30,7 +30,7 @@ from app.models.gpu_asset import Asset
 
 VERSION = "1"
 
-# Calibrated on real CineForge output on the RTX 3060 (docs/release/IMAGE_QUALITY_CALIBRATION.md):
+# Calibrated on real Cinesaturn output on the RTX 3060 (docs/release/IMAGE_QUALITY_CALIBRATION.md):
 # good images: chroma_hf <= ~0.11, edgy_share <= ~0.31; pure-noise outputs: chroma_hf >= 0.18, edgy_share >= 0.39.
 FAIL = {"chroma_hf": 0.16, "edgy_share": 0.36}
 WARN = {"chroma_hf": 0.115, "edgy_share": 0.32}

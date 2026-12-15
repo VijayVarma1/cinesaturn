@@ -1,10 +1,10 @@
-# CineForge AI Studio 1.0.0 — documentation index
+# Cinesaturn 1.0.0 — documentation index
 
 | Document | Audience | Content |
 |---|---|---|
 | [../README.md](../README.md) | everyone | product overview, the eight workflows, lifecycle, models, speech engines (Piper), themes, requirements, installation, privacy, troubleshooting, limitations |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | developers, IT, reviewers | how the system is built, with diagrams (components, workflows, images and models, GPU, database, API, storage, security, testing, packaging) |
-| **Using CineForge** | | |
+| **Using Cinesaturn** | | |
 | [user-guide/README.md](user-guide/README.md) | users | the built-in Help & Tutorial and its written form: [tutorial lessons](tutorial/README.md), [diagrams](diagrams/README.md), [production lifecycle](user-guide/PROJECT_LIFECYCLE.md), [troubleshooting while producing](user-guide/TROUBLESHOOTING.md) |
 | [release/USER_GUIDE.md](release/USER_GUIDE.md) | users | first start, projects, stages, studios |
 | [voice-studio/USER_GUIDE.md](voice-studio/USER_GUIDE.md), [VOICE_TRAINER_GUIDE.md](voice-studio/VOICE_TRAINER_GUIDE.md) | users | Voice Studio |

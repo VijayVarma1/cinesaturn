@@ -8,6 +8,6 @@ flowchart TD
     C -- Keep / Skip --> R[Choice recorded · nothing moves]
     C -- Accept / Custom --> PL[Migration plan + checks]
     PL -- checks pass --> REC[Choice recorded · nothing moves yet]
-    REC --> MV[relocate with CineForge closed<br/>copy + SHA-256 verify]
+    REC --> MV[relocate with Cinesaturn closed<br/>copy + SHA-256 verify]
     MV --> NEW[New folder in use · old kept]
     NEW -. rollback-location .-> OLD[Previous folder in use]

@@ -1,4 +1,4 @@
-# Troubleshooting while producing a film (CineForge AI Studio 1.0.0)
+# Troubleshooting while producing a film (Cinesaturn 1.0.0)
 
 Most "unavailable" messages mean an earlier step is not approved yet, or an engine is not running. The studio shows the
 reason in words; this table explains what each one needs. For start-up, database, installer and storage problems see
@@ -23,7 +23,7 @@ First stop for any engine problem: **Settings → Diagnostics** (engines, GPU, d
 | Screenplay Studio cannot write | No approved production plan | AI Director → *Approve plan* | 4.6 |
 | Storyboards: shot planning disabled | Screenplay not approved, or identities not proposed/locked | Approve the screenplay; lock every identity | 6.1–6.3 |
 | Image Studio: "Approve a storyboard in Storyboard Studio first" | No approved storyboard | Storyboards → *Approve storyboard* | 6.4 |
-| Image Studio: "ComfyUI: Starting" | CineForge is starting ComfyUI (can take a few minutes the first time) | Wait; other studios keep working | 7.1 |
+| Image Studio: "ComfyUI: Starting" | Cinesaturn is starting ComfyUI (can take a few minutes the first time) | Wait; other studios keep working | 7.1 |
 | Image Studio: "ComfyUI: Failed" | ComfyUI folder or Python not found, port taken, or it crashed | Read the reason and log lines shown; fix in *Settings → Image engine (ComfyUI)*; *Try again* | 7.1, 14.4 |
 | GPU "recovery required" | An engine did not release GPU memory | Close the other engine, then *Settings → GPU → Recover GPU* | 7.1, 14.1 |
 | Image or video jobs fail with out-of-memory | Another engine holds the GPU | Wait for it, or *Unload* in Settings → GPU | 7.3 |

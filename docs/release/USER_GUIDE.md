@@ -1,12 +1,12 @@
-# CineForge AI Studio — User guide
+# Cinesaturn — User guide
 
-CineForge takes a film from idea to finished video on your own computer. The AI drafts; **you approve** every step.
+Cinesaturn takes a film from idea to finished video on your own computer. The AI drafts; **you approve** every step.
 
-> New to CineForge? Click **Tutorial** at the top right of any screen for the interactive guide, or read
+> New to Cinesaturn? Click **Tutorial** at the top right of any screen for the interactive guide, or read
 > [../user-guide/README.md](../user-guide/README.md).
 
 ## 1. First start
-1. Start **CineForge AI Studio**. A small window appears while the local studio service starts (a few seconds;
+1. Start **Cinesaturn**. A small window appears while the local studio service starts (a few seconds;
    longer after an update).
 2. Open **Settings** (bottom of the left sidebar) and check:
    - **Operating mode:** *GPU Production Mode* (NVIDIA GPU) or *Standard Mode*. The list shows which features are
@@ -56,16 +56,16 @@ evidence in the source report. Use synthetic material for training and testing.
 
 ## 5. Good practice
 - Keep the data folder on a drive with plenty of space.
-- Close CineForge before moving data or restoring a backup.
-- Do not edit files inside the data folder by hand. CineForge checks every file's fingerprint and will refuse
+- Close Cinesaturn before moving data or restoring a backup.
+- Do not edit files inside the data folder by hand. Cinesaturn checks every file's fingerprint and will refuse
   changed files.
 
 ### Adding an image model
 
 Copy a compatible SDXL checkpoint (`.safetensors`) into ComfyUI's `models/checkpoints` folder (or a checkpoints folder
 listed in ComfyUI's `extra_model_paths.yaml`), then open *Settings → Image engine → Image models* and press *Refresh
-models*. CineForge reads the file's header, checks its architecture and dependencies, and shows it as *Available*.
+models*. Cinesaturn reads the file's header, checks its architecture and dependencies, and shows it as *Available*.
 Press *Validate*: a real test image (plain and with a reference) is generated on the GPU; only then is the model
-*Ready* and selectable in Image Studio. Models that CineForge has no calibrated settings for use generic SDXL settings,
-shown as "not calibrated". CineForge never downloads or deletes model files itself.
+*Ready* and selectable in Image Studio. Models that Cinesaturn has no calibrated settings for use generic SDXL settings,
+shown as "not calibrated". Cinesaturn never downloads or deletes model files itself.
 

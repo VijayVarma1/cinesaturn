@@ -291,7 +291,7 @@ describe("TutorialPanel", () => {
 
   it("groups the modules and shows the recommended learning path with the version", async () => {
     const { user } = setup();
-    expect(screen.getByTestId("tutorial-version")).toHaveTextContent("CineForge AI Studio 1.0.0");
+    expect(screen.getByTestId("tutorial-version")).toHaveTextContent("Cinesaturn 1.0.0");
     expect(within(screen.getByTestId("tutorial-path")).getAllByRole("button")).toHaveLength(7);
     await user.click(screen.getByRole("button", { name: /Browse modules/ }));
     for (const g of TUTORIAL.groups) expect(screen.getByTestId(`tutorial-group-${g.id}`)).toBeInTheDocument();

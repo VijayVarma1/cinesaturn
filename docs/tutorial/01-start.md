@@ -2,19 +2,19 @@
 
 <!-- Generated from frontend/src/tutorial/content.json by scripts/release/export_tutorial_docs.py. Do not edit by hand. -->
 
-What CineForge is, how to learn it, and the whole lifecycle.
+What Cinesaturn is, how to learn it, and the whole lifecycle.
 
 [← Tutorial contents](README.md)
 
 <a id="lesson-welcome"></a>
 
-## 0. Welcome: what CineForge is and how to learn it
+## 0. Welcome: what Cinesaturn is and how to learn it
 
-*About 7 minutes.* CineForge AI Studio is a local-first studio for making complete films on your own Windows PC: one shared production engine, eight workflows, and a person who approves every creative step.
+*About 7 minutes.* Cinesaturn is a local-first studio for making complete films on your own Windows PC: one shared production engine, eight workflows, and a person who approves every creative step.
 
 ### 0.1 What you will build
 
-CineForge AI Studio 1.0.0 turns an idea, a brief or a source document into a finished, rendered film. Local AI models draft the concept, screenplay, storyboard, images, motion and speech on this computer; you review and approve each step.
+Cinesaturn 1.0.0 turns an idea, a brief or a source document into a finished, rendered film. Local AI models draft the concept, screenplay, storyboard, images, motion and speech on this computer; you review and approve each step.
 
 In this tutorial you produce one complete short film, "The Last Sunrise", from an empty project to an exported MP4.
 

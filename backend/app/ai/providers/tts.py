@@ -129,7 +129,7 @@ class WindowsSapiProvider(SpeechProvider):
 
 
 class PiperProvider(SpeechProvider):
-    """Piper voices managed by CineForge (app.voice.piper: runtime and voice library in Settings). CPU only.
+    """Piper voices managed by Cinesaturn (app.voice.piper: runtime and voice library in Settings). CPU only.
     Conventional text-to-speech with pre-trained voices - not voice cloning."""
 
     supports = {"rate": True, "pitch": False, "volume": True}

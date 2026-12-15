@@ -94,7 +94,7 @@ class ComfyUIProvider(BaseProvider):
             data = self._call("GET", "/system_stats", timeout=3).json()
         except ProviderError as exc:
             st = rt.status(check=False)
-            if st["state"] in (rt.STARTING, rt.FAILED):   # CineForge is starting it, or the start failed
+            if st["state"] in (rt.STARTING, rt.FAILED):   # Cinesaturn is starting it, or the start failed
                 return {"status": st["state"], "detail": st.get("error") or st.get("detail"), "managed": st.get("managed"),
                         "log_tail": st.get("log_tail")}
             return {"status": "offline", "detail": st.get("detail") if st.get("detail") and st["detail"] != "Not started yet."

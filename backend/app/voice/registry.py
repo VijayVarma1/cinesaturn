@@ -1,7 +1,7 @@
 """
 Engine registry and language routing.
 
-config/voice_engines.json (shipped with the program) lists each engine and CineForge's
+config/voice_engines.json (shipped with the program) lists each engine and Cinesaturn's
 MEASURED status per language (from docs/voice-studio/MODEL_EVALUATION.md):
     supported     passed the benchmark (intelligible, right language, identity kept) and human listening where noted
     experimental  works but with measured weaknesses; shown with a warning
@@ -33,7 +33,7 @@ class RoutingError(Exception):
 
 
 def _file() -> Path:
-    """The measured matrix ships with CineForge (config/voice_engines.json in the program folder) so an upgrade always
+    """The measured matrix ships with Cinesaturn (config/voice_engines.json in the program folder) so an upgrade always
     brings the latest measurements. A deliberate local override can be placed in the settings folder as
     voice_engines.override.json (e.g. after re-running the benchmark on another machine)."""
     override = CONFIG_DIR / "voice_engines.override.json"
@@ -95,7 +95,7 @@ def route(language: str, engine_id: str | None = None, allow_fallback: bool = Fa
     """-> (engine, status). Never returns an engine whose measured status for the language is not offered."""
     row = language_matrix().get(language)
     if row is None or row["status"] not in OFFERED:
-        raise RoutingError(f"{NAMES.get(language, language)} is not available: no installed engine passed CineForge's "
+        raise RoutingError(f"{NAMES.get(language, language)} is not available: no installed engine passed Cinesaturn's "
                            "tests for it.")
     if engine_id:
         st = row["engines"].get(engine_id)

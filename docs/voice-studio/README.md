@@ -2,7 +2,7 @@
 
 Voice Studio gives every workflow, Audio Studio and Editing Studio the voices of **authorised**
 speakers — your own voice and voices of people who gave you their consent — in the languages that passed
-CineForge's own tests: English and Hindi (supported) and Gujarati (experimental until validated by a Gujarati
+Cinesaturn's own tests: English and Hindi (supported) and Gujarati (experimental until validated by a Gujarati
 speaker). Everything runs on this computer.
 
 | Document | For |

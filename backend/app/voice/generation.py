@@ -495,7 +495,7 @@ def get(db: Session, asset_id: int) -> VoiceStudioAsset:
 def recover_interrupted(db: Session) -> int:
     n = 0
     for a in db.scalars(select(VoiceStudioAsset).where(VoiceStudioAsset.status.in_(["queued", "generating"]))):
-        a.status, a.error = "failed", "Interrupted (CineForge was closed). Use Retry; finished segments are kept."
+        a.status, a.error = "failed", "Interrupted (Cinesaturn was closed). Use Retry; finished segments are kept."
         a.segments = [dict(s, status="failed") if s["status"] == "pending" else s for s in a.segments]
         n += 1
     db.commit()

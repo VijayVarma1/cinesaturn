@@ -50,7 +50,7 @@ def discover() -> dict:
         return {"available": False, "path": None, "configured": configured,
                 "detail": "FFmpeg was not found. Install an approved FFmpeg and set its path in "
                           "Settings -> Renderer (stored as ffmpeg_path in render.json in the settings folder), "
-                          "or put it on PATH. FFmpeg is not bundled with CineForge."}
+                          "or put it on PATH. FFmpeg is not bundled with Cinesaturn."}
     sibling = Path(ffmpeg).with_name("ffprobe" + Path(ffmpeg).suffix)
     ffprobe = str(sibling) if sibling.exists() else shutil.which("ffprobe")
     try:

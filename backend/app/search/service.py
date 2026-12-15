@@ -1,6 +1,6 @@
 """Phase 11.8: search across a project's documents - keyword + meaning, combined, optionally re-ranked.
 
-The "local hybrid search RAG" pattern (awesome-llm-apps), rebuilt inside CineForge's own SQLite database:
+The "local hybrid search RAG" pattern (awesome-llm-apps), rebuilt inside Cinesaturn's own SQLite database:
   * keyword  - SQLite FTS5 with BM25 ranking (always available),
   * meaning  - embeddings from the local `text_embedding` model (optional; CPU),
   * combined - reciprocal rank fusion, so a passage found both ways rises to the top,

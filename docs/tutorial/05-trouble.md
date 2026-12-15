@@ -14,13 +14,13 @@ What to do when something is offline, refused or fails.
 
 ### 46.1 What to do
 
-Wait while it says Starting (up to the start-up time-out, 240 s by default). If Failed, read the reason and the log lines shown, fix the cause (wrong folder or Python, port in use) in Settings → Image engine and click Try again. A ComfyUI started outside CineForge must be running and reachable at 127.0.0.1:8188.
+Wait while it says Starting (up to the start-up time-out, 240 s by default). If Failed, read the reason and the log lines shown, fix the cause (wrong folder or Python, port in use) in Settings → Image engine and click Try again. A ComfyUI started outside Cinesaturn must be running and reachable at 127.0.0.1:8188.
 
 **ComfyUI startup and shutdown**
 
 ```mermaid
 sequenceDiagram
-    participant App as CineForge backend
+    participant App as Cinesaturn backend
     participant C as ComfyUI 127.0.0.1:8188
     App->>App: start-up (lifespan) → autostart() in background
     App->>C: GET /system_stats
@@ -42,7 +42,7 @@ sequenceDiagram
     end
 ```
 
-*CineForge reuses a ComfyUI that is already running (and leaves it running); it only stops a ComfyUI it started itself.*
+*Cinesaturn reuses a ComfyUI that is already running (and leaves it running); it only stops a ComfyUI it started itself.*
 
 *Next:* open **Settings** in the app.
 
@@ -66,7 +66,7 @@ Check the file is a .safetensors SDXL checkpoint in a checkpoints folder ComfyUI
 
 ### 48.1 What to do
 
-Open Details → Validation for the error. Checksum mismatch: the file is not the published one (download it again from its official source). Out of memory: close other GPU programs, then Validate again. A corrupted test image means the model is not usable with CineForge's settings.
+Open Details → Validation for the error. Checksum mismatch: the file is not the published one (download it again from its official source). Out of memory: close other GPU programs, then Validate again. A corrupted test image means the model is not usable with Cinesaturn's settings.
 
 <a id="lesson-t-vram"></a>
 

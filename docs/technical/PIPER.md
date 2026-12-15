@@ -1,4 +1,4 @@
-# Piper text-to-speech — technical reference (CineForge AI Studio 1.0.0)
+# Piper text-to-speech — technical reference (Cinesaturn 1.0.0)
 
 Architecture and diagrams: [../ARCHITECTURE.md §21](../ARCHITECTURE.md#21-piper-runtime-and-voice-management).
 User guide: the tutorial lesson "Piper text-to-speech" ([../tutorial/04-system.md](../tutorial/04-system.md)).

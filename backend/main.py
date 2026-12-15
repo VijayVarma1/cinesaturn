@@ -94,7 +94,7 @@ async def lifespan(_app: FastAPI):
         stop_worker()
     except Exception:  # pragma: no cover
         log.warning("stopping the voice engine failed", exc_info=True)
-    comfyui_runtime.shutdown()  # only a ComfyUI that CineForge started; an external one keeps running
+    comfyui_runtime.shutdown()  # only a ComfyUI that Cinesaturn started; an external one keeps running
     log.info("stopping")
 
 
@@ -196,7 +196,7 @@ def health(db: Session = Depends(get_db)):
 
     return {
         "status": "healthy" if database == "connected" else "degraded",
-        "service": "CineForge Backend",
+        "service": "Cinesaturn Backend",
         "database": database,
         "version": APP_VERSION,
         "schema_revision": current_revision(engine) if database == "connected" else None,

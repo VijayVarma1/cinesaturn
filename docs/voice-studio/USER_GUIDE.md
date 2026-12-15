@@ -29,12 +29,12 @@ problems (access refused, no device, device busy) are explained on screen — se
 VOICE_TRAINER_GUIDE.md.
 
 ## Listening acceptance
-CineForge never approves a voice by itself. Before using studio voices for real productions, a listener (for
+Cinesaturn never approves a voice by itself. Before using studio voices for real productions, a listener (for
 Gujarati, a Gujarati speaker) should go through a human acceptance package (built with `backend/tools/voice_listening_pack.py`: README.md, samples, FEEDBACK.csv) and
 record their decision in LANGUAGE_DECISIONS.md.
 
 ## 4. Text-to-Voice
-Choose a ready voice and a language. Only languages that passed CineForge's tests *and* are inside the speaker's
+Choose a ready voice and a language. Only languages that passed Cinesaturn's tests *and* are inside the speaker's
 consent are listed, each with its status (supported / experimental). Type or paste the script (up to 20,000
 characters; counts and segment preview shown), optionally add pronunciation corrections ("SOP" → "S O P"), then
 **Generate**. Long scripts are split into sentences, generated in order, and stitched with short pauses (longer at
@@ -63,6 +63,6 @@ main language). Each take records the voice version; if the profile changes late
 voice* — regenerate it yourself when you want the new voice. This works the same in all eight workflows.
 
 ## GPU
-Voice generation uses the GPU through CineForge's GPU coordinator: Ollama, ComfyUI and the voice engine never hold the
+Voice generation uses the GPU through Cinesaturn's GPU coordinator: Ollama, ComfyUI and the voice engine never hold the
 GPU at the same time. The voice engine is stopped automatically when another engine needs the GPU, or after 10 idle
 minutes.

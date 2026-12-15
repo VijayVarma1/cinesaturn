@@ -10,7 +10,7 @@ Rules
   * Ollama: released when /api/ps lists no loaded models.
   * ComfyUI: released when the device's measured free VRAM returns to the level
     recorded just before ComfyUI took the GPU ("baseline"), or - when no baseline
-    exists (ComfyUI used outside CineForge) - when free VRAM has settled after /free
+    exists (ComfyUI used outside Cinesaturn) - when free VRAM has settled after /free
     and the queue is empty.
 - ComfyUI's torch_vram_total is NOT a reliable ownership signal: with the
   cudaMallocAsync allocator (ComfyUI's default on this machine) it reports ~32 MiB

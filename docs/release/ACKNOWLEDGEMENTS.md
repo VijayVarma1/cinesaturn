@@ -2,19 +2,19 @@
 
 *Generated from `docs/credits/credits.json` by `scripts/release/make_credits.py` (inventory updated 2026-12-15). The same inventory drives About → Acknowledgements & Credits in the app.*
 
-CineForge would not exist without the work of thousands of people we have never met.
+Cinesaturn would not exist without the work of thousands of people we have never met.
 
 Every film, poster, voice and diagram made in this studio passes through models, libraries and tools that other people imagined, researched, built, trained, documented and gave to the world. The diffusion models that paint a frame, the language models that help shape a story, the speech models that give a narrator a voice, the codecs that turn pictures into a film, the shaping engine that writes a Gujarati conjunct correctly, the database that keeps a project safe: each of them is the result of years of careful, often unpaid, human effort.
 
 We are deeply grateful to the researchers who developed the underlying methods and published them openly; to the engineers who turned research into reliable software and keep maintaining it long after the first release; to the people and organisations who trained models at great cost and chose to release them; to the maintainers who answer issues, review patches and fix bugs at night and on weekends; and to the communities who write documentation, test on unusual hardware, translate, teach and help strangers get things working.
 
-CineForge's own contribution is the studio around these tools: the workflows, the approvals, the checks and the care for the person using it. The technologies themselves belong to their creators. CineForge stands on their shoulders, and we try to honour that by using their work as they intended, respecting every licence, and giving credit clearly and accurately.
+Cinesaturn's own contribution is the studio around these tools: the workflows, the approvals, the checks and the care for the person using it. The technologies themselves belong to their creators. Cinesaturn stands on their shoulders, and we try to honour that by using their work as they intended, respecting every licence, and giving credit clearly and accurately.
 
 Thank you.
 
 ## Credits
 
-Verification: **verified** = checked against the component's own licence file, model card or download manifest; **recorded** = taken from CineForge's licensing records (THIRD_PARTY_NOTICES.md, LICENSING_REVIEW.md, lockfiles, model catalogue); **unverified** = not yet checked. Legal notices and full licence texts: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Verification: **verified** = checked against the component's own licence file, model card or download manifest; **recorded** = taken from Cinesaturn's licensing records (THIRD_PARTY_NOTICES.md, LICENSING_REVIEW.md, lockfiles, model catalogue); **unverified** = not yet checked. Legal notices and full licence texts: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ### 1. AI model creators and researchers
 
@@ -33,7 +33,7 @@ Verification: **verified** = checked against the component's own licence file, m
 | [ComfyUI](https://github.com/comfyanonymous/ComfyUI) | comfyanonymous and Comfy Org | 0.46.0 | GPL-3.0 | Allowed under the GPL's terms · Not bundled (GPL-3.0, decision B-30) | Image, upscaling and video generation engine | recorded: docs/release/LICENSING_REVIEW.md; version from the installed comfyui_version.py |
 | [ComfyUI_IPAdapter_plus](https://github.com/cubiq/ComfyUI_IPAdapter_plus) | Matteo Spinelli (cubiq) | commit a0f451a (2025-04-14) | GPL-3.0 | Allowed under the GPL's terms · Not bundled | IP-Adapter nodes for reference images | recorded: LICENSE file in the installed custom node (GPL-3.0) and LICENSING_REVIEW.md; commit from its git history |
 | [PyTorch](https://pytorch.org) | PyTorch Foundation / Meta and contributors | as installed in the AI environments | BSD-3-Clause | Keep the licence notice · Allowed · Not bundled | Runs ComfyUI and the voice models on the GPU | recorded: THIRD_PARTY_NOTICES.md (voice environments) |
-| [Microsoft Edge WebView2](https://developer.microsoft.com/microsoft-edge/webview2/) | Microsoft | part of Windows 11 | Microsoft software licence | As licensed with Windows · Not redistributed | Displays the CineForge interface | recorded: THIRD_PARTY_NOTICES.md |
+| [Microsoft Edge WebView2](https://developer.microsoft.com/microsoft-edge/webview2/) | Microsoft | part of Windows 11 | Microsoft software licence | As licensed with Windows · Not redistributed | Displays the Cinesaturn interface | recorded: THIRD_PARTY_NOTICES.md |
 | [Tauri](https://tauri.app) | The Tauri Programme within The Commons Conservancy | 2.12.7 (+ tauri-plugin-single-instance 2.5.5) | Apache-2.0 OR MIT | Keep the licence notice · Allowed · Bundled (desktop shell) | The Windows desktop application | recorded: frontend/src-tauri/Cargo.lock and THIRD_PARTY_NOTICES.md (Rust crates) |
 | [Python](https://www.python.org) | Python Software Foundation | 3.12 | PSF-2.0 | Keep the licence notice · Allowed · Bundled (local service runtime) | The local service | recorded: THIRD_PARTY_NOTICES.md |
 | [PyInstaller (bootloader)](https://pyinstaller.org) | PyInstaller Development Team | 6.22.3 | GPL-2.0-or-later with the bootloader exception | The exception permits distributing the built program under any terms · Bootloader only | Packaging the local service | recorded: docs/release/LICENSING_REVIEW.md |
@@ -60,7 +60,7 @@ Verification: **verified** = checked against the component's own licence file, m
 
 | Component | Author / organisation | Version | Licence | Attribution · commercial use · redistribution | Used for | Verification |
 |---|---|---|---|---|---|---|
-| [Maya 2 Native](https://github.com/MayaResearch/maya2-native) | Maya Research | revision 87a83efd | Apache-2.0 | Keep the LICENSE file · Allowed under Apache-2.0; CineForge additionally requires the speaker's recorded consent · Not bundled; installed by install-voice-runtime.ps1 | Consent-based voice cloning in Voice Studio | verified: Model manifest of the installed voice runtime (licence and revision recorded from the hub) and the model's LICENSE file |
+| [Maya 2 Native](https://github.com/MayaResearch/maya2-native) | Maya Research | revision 87a83efd | Apache-2.0 | Keep the LICENSE file · Allowed under Apache-2.0; Cinesaturn additionally requires the speaker's recorded consent · Not bundled; installed by install-voice-runtime.ps1 | Consent-based voice cloning in Voice Studio | verified: Model manifest of the installed voice runtime (licence and revision recorded from the hub) and the model's LICENSE file |
 | [Mimi audio codec](https://huggingface.co/kyutai/mimi) | Kyutai | revision 89091b3e | CC-BY-4.0 | Required: credit Kyutai · Allowed with attribution · Not bundled | Audio codec used by Maya 2 Native | verified: Model manifest of the installed voice runtime |
 | [SpeechBrain ECAPA-TDNN (spkrec-ecapa-voxceleb)](https://huggingface.co/speechbrain/spkrec-ecapa-voxceleb) | SpeechBrain | revision 0f99f2d0 | Apache-2.0 | Keep the licence notice · Allowed under Apache-2.0 · Not bundled | Speaker similarity checks | verified: Model manifest of the installed voice runtime |
 | [Qwen3-TTS 12Hz 1.7B Base](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base) | Qwen team, Alibaba Cloud | revision fd4b2543 | Apache-2.0 | Keep the licence notice · Allowed under Apache-2.0 · Not bundled | Evaluated speech engine | verified: Model manifest of the installed voice runtime and the model's README (license: apache-2.0) |
@@ -117,7 +117,7 @@ Verification: **verified** = checked against the component's own licence file, m
 | Component | Author / organisation | Version | Licence | Attribution · commercial use · redistribution | Used for | Verification |
 |---|---|---|---|---|---|---|
 | [Comfy-Org repackaged Wan files](https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged) | Comfy Org | split_files | As the original Wan models (Apache-2.0) | As the original models · Not bundled | ComfyUI-ready copies of the Wan weights, downloaded by download-video-models.ps1 | unverified: Download source recorded in scripts; licence of the repackaging repository not checked |
-| [Hugging Face Hub](https://huggingface.co) | Hugging Face and its community | — | Hosting service (each model under its own licence) | — | Where most models used by CineForge are published | recorded: Download sources recorded in scripts and documentation |
+| [Hugging Face Hub](https://huggingface.co) | Hugging Face and its community | — | Hosting service (each model under its own licence) | — | Where most models used by Cinesaturn are published | recorded: Download sources recorded in scripts and documentation |
 | [Civitai community](https://civitai.com) | Civitai and model creators | — | Hosting service (each model under its own licence) | — | Where Juggernaut XL is published | recorded: backend/config/image_models.json |
 
 ### 12. Other verified third-party contributors

@@ -31,7 +31,7 @@ describe("ComfyUI status", () => {
     expect(await screen.findByText(/ComfyUI: Starting/)).toBeInTheDocument();
     expect(screen.getByText(/other studios stay available/)).toBeInTheDocument();
     await vi.advanceTimersByTimeAsync(3100);
-    expect(await screen.findByText(/ComfyUI: Online · 0.46.0 · started by CineForge/)).toBeInTheDocument();
+    expect(await screen.findByText(/ComfyUI: Online · 0.46.0 · started by Cinesaturn/)).toBeInTheDocument();
     await waitFor(() => expect(onOnline).toHaveBeenCalledTimes(1));
   });
 
@@ -48,7 +48,7 @@ describe("ComfyUI status", () => {
     expect(await screen.findByText(/ComfyUI: Starting/)).toBeInTheDocument();
   });
 
-  it("labels a ComfyUI started outside CineForge as external", async () => {
+  it("labels a ComfyUI started outside Cinesaturn as external", async () => {
     mocked.comfyuiStatus.mockResolvedValue(st({ state: "online", managed: false }));
     render(<ComfyUIStatusBar />);
     expect(await screen.findByText(/Online · external/)).toBeInTheDocument();
@@ -62,14 +62,14 @@ describe("ComfyUI status", () => {
     expect(screen.queryByRole("button", { name: /Start ComfyUI/ })).not.toBeInTheDocument();
   });
 
-  it("Settings: automatic start can be switched off; Stop appears only for a ComfyUI that CineForge started", async () => {
+  it("Settings: automatic start can be switched off; Stop appears only for a ComfyUI that Cinesaturn started", async () => {
     mocked.comfyuiStatus.mockResolvedValue(st({ state: "online", managed: true }));
     mocked.comfyuiSettings.mockResolvedValue(st({ state: "online", managed: true, auto_start: false }));
     mocked.comfyuiStop.mockResolvedValue({ stopped: true, status: st({}) });
     render(<ComfyUIPanel />);
     await userEvent.click(await screen.findByRole("checkbox", { name: /Start ComfyUI automatically/ }));
     await waitFor(() => expect(mocked.comfyuiSettings).toHaveBeenCalledWith({ auto_start: false }));
-    await userEvent.click(screen.getByRole("button", { name: /Stop ComfyUI \(started by CineForge\)/ }));
+    await userEvent.click(screen.getByRole("button", { name: /Stop ComfyUI \(started by Cinesaturn\)/ }));
     expect(mocked.comfyuiStop).toHaveBeenCalledTimes(1);
   });
 

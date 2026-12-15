@@ -1,6 +1,6 @@
-# CineForge AI Studio 1.0.0 — User guide and tutorial
+# Cinesaturn 1.0.0 — User guide and tutorial
 
-CineForge has a built-in, interactive **Help & Tutorial**. Open it with the **Tutorial** button (graduation cap) at the
+Cinesaturn has a built-in, interactive **Help & Tutorial**. Open it with the **Tutorial** button (graduation cap) at the
 top right of every screen, next to the search icon. This folder is the written version of the same material.
 
 | Document | What it covers |
@@ -17,7 +17,7 @@ Shorter reference material: [../release/USER_GUIDE.md](../release/USER_GUIDE.md)
 
 | You want to… | Use |
 |---|---|
-| Learn CineForge from scratch | **Start from the beginning** — 57 lessons in five groups (Getting started; Learning path, Modules 1–19; every screen in the left pane; Settings and system; Troubleshooting), about 4 hours in total, each with an estimated time |
+| Learn Cinesaturn from scratch | **Start from the beginning** — 57 lessons in five groups (Getting started; Learning path, Modules 1–19; every screen in the left pane; Settings and system; Troubleshooting), about 4 hours in total, each with an estimated time |
 | Pick up where you stopped | **Continue: …** — the guided position is saved on this computer and survives restarts |
 | Look something up | **Search** (for example "How do I render a film?") or the **Quick reference** questions |
 | Read about one module | **Modules** — reading from here does not move your saved position |

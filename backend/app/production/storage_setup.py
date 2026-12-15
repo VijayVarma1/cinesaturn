@@ -11,7 +11,7 @@ What this module does, and what it never does:
 - It **never moves, copies or deletes a file**. Moving the studio to another drive is a separate, explicit step:
   the migration plan lists source, destination, files, size, free space, an estimate, the backup recommendation,
   the validation (SHA-256 of every copied file) and the rollback, and the move itself is done by
-  `cineforge-backend relocate --to <folder>` while CineForge is closed. That command keeps the old folder, so
+  `cineforge-backend relocate --to <folder>` while Cinesaturn is closed. That command keeps the old folder, so
   rolling back is `cineforge-backend rollback-location`.
 """
 
@@ -138,12 +138,12 @@ def recommendation() -> dict:
 
 
 # What lives where. Sizes are measured on the reference installation (see README "Storage locations"); every entry
-# says whether CineForge can change the location itself.
+# says whether Cinesaturn can change the location itself.
 CATEGORIES = [
     {"key": "studio", "label": "Studio data (projects, media, database, settings, backups)", "media": "SSD preferred",
-     "movable": "yes - relocate", "note": "Everything CineForge itself writes. Grows with every project."},
+     "movable": "yes - relocate", "note": "Everything Cinesaturn itself writes. Grows with every project."},
     {"key": "models_comfyui", "label": "Image and video models (ComfyUI models folder)", "media": "SSD (load speed)",
-     "movable": "set in ComfyUI", "note": "About 60 GB for the full image + video set; CineForge only reads it."},
+     "movable": "set in ComfyUI", "note": "About 60 GB for the full image + video set; Cinesaturn only reads it."},
     {"key": "models_ollama", "label": "Text and vision models (Ollama)", "media": "SSD (load speed)",
      "movable": "OLLAMA_MODELS in Windows", "note": "About 15 GB for qwen3:14b + qwen2.5vl:7b + nomic-embed-text."},
     {"key": "piper", "label": "Piper runtime and voices", "media": "SSD or HDD",
@@ -191,8 +191,8 @@ def migration_plan(target: str) -> dict:
         "rollback": "The old folder is never deleted. To go back, run: cineforge-backend rollback-location "
                     "(it restores the previous location recorded by relocate).",
         "command": f'cineforge-backend relocate --to "{dest}"',
-        "how": "Close CineForge, open a Command Prompt in the CineForge installation folder and run the command. "
-               "Start CineForge again when it reports Done.",
+        "how": "Close Cinesaturn, open a Command Prompt in the Cinesaturn installation folder and run the command. "
+               "Start Cinesaturn again when it reports Done.",
     }
 
 

@@ -1026,7 +1026,7 @@ export type DocumentSearchView = {
     matched_by: string[]; relevance?: number }[];
 };
 
-/** ComfyUI lifecycle (GET /api/ai/comfyui): CineForge starts ComfyUI itself and stops only what it started. */
+/** ComfyUI lifecycle (GET /api/ai/comfyui): Cinesaturn starts ComfyUI itself and stops only what it started. */
 export type ComfyUIState = "starting" | "online" | "offline" | "failed";
 export interface ComfyUIStatus {
   state: ComfyUIState; managed: boolean; detail: string | null; error: string | null; log_tail?: string | null;

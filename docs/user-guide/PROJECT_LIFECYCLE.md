@@ -1,4 +1,4 @@
-# The complete production lifecycle (CineForge AI Studio 1.0.0)
+# The complete production lifecycle (Cinesaturn 1.0.0)
 
 This is the order in which a film is produced, using the tutorial's example project **"The Last Sunrise"**
 (Creative Storytelling). The in-app tutorial shows the same sequence under **Lifecycle** and in lesson 15.

@@ -53,7 +53,7 @@ def test_final_render_qa_and_human_approval(client, make_project, engines, speec
     pid, tl = ready_project(client, make_project, "Final")
     client.post(f"/api/projects/{pid}/timeline/{tl['id']}/approve", json={"acknowledge_warnings": True})
     r = client.post(f"/api/projects/{pid}/timeline/{tl['id']}/final",
-                    json={"intro_text": "CineForge test", "outro_text": "The end", "intro_seconds": 2, "outro_seconds": 2})
+                    json={"intro_text": "Cinesaturn test", "outro_text": "The end", "intro_seconds": 2, "outro_seconds": 2})
     assert r.status_code == 202, r.text
     job = next(j for j in client.get(f"/api/projects/{pid}/timeline").json()["renders"] if j["id"] == r.json()["id"])
     assert job["status"] == "succeeded", job["error"]

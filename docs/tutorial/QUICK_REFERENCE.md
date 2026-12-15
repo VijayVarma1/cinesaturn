@@ -38,7 +38,7 @@
 - **How do I approve the final film?** → [Module 14 — Final Film: render, QA, review, approval and export — step 2](02-path.md#lesson-m14-final)
 - **How do I back up the studio?** → [Backup and restore — step 1](04-system.md#lesson-sys-backup)
 - **What does the GPU badge mean?** → [GPU and runtime health — step 1](04-system.md#lesson-sys-gpu)
-- **How do I change the colours of CineForge?** → [Module 18 — Theme & Colour Palette Studio — step 1](02-path.md#lesson-m18-theme)
+- **How do I change the colours of Cinesaturn?** → [Module 18 — Theme & Colour Palette Studio — step 1](02-path.md#lesson-m18-theme)
 - **How do I install Piper voices?** → [Piper text-to-speech: install, voices, licences — step 3](04-system.md#lesson-sys-piper)
 - **Is Piper voice cloning?** → [Piper text-to-speech: install, voices, licences — step 1](04-system.md#lesson-sys-piper)
 - **Can I use a Piper voice commercially?** → [Piper text-to-speech: install, voices, licences — step 4](04-system.md#lesson-sys-piper)

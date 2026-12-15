@@ -1,4 +1,4 @@
-# CineForge AI Studio 1.0.0 — tutorial
+# Cinesaturn 1.0.0 — tutorial
 
 <!-- Generated from frontend/src/tutorial/content.json by scripts/release/export_tutorial_docs.py. Do not edit by hand. -->
 
@@ -10,9 +10,9 @@ Example project used throughout: **The Last Sunrise** (Creative Storytelling) �
 
 ### [Start here](01-start.md)
 
-What CineForge is, how to learn it, and the whole lifecycle. (2 lessons, about 11 min)
+What Cinesaturn is, how to learn it, and the whole lifecycle. (2 lessons, about 11 min)
 
-- [0. Welcome: what CineForge is and how to learn it](01-start.md#lesson-welcome) — 7 min
+- [0. Welcome: what Cinesaturn is and how to learn it](01-start.md#lesson-welcome) — 7 min
 - [1. The complete production lifecycle](01-start.md#lesson-lifecycle) — 4 min
 
 ### [Learning path: make a film (modules 1–19)](02-path.md)

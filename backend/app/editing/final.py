@@ -642,7 +642,7 @@ MIN_WATCHED_SHARE = 0.95   # share of the film the player must report as played
 
 
 def reviewer_identity() -> dict:
-    """CineForge has one local, personal workspace and no user accounts: the reviewer is recorded as the Windows
+    """Cinesaturn has one local, personal workspace and no user accounts: the reviewer is recorded as the Windows
     account that ran the app, in that workspace."""
     import getpass
     try:

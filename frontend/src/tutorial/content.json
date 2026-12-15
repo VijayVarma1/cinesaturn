@@ -1,12 +1,12 @@
 {
  "schema": 2,
- "title": "CineForge AI Studio — Help & Tutorial",
+ "title": "Cinesaturn — Help & Tutorial",
  "app_version": "1.0.0",
  "groups": [
   {
    "id": "start",
    "title": "Start here",
-   "description": "What CineForge is, how to learn it, and the whole lifecycle."
+   "description": "What Cinesaturn is, how to learn it, and the whole lifecycle."
   },
   {
    "id": "path",
@@ -63,14 +63,14 @@
    "group": "start",
    "nav": null,
    "number": 0,
-   "title": "Welcome: what CineForge is and how to learn it",
+   "title": "Welcome: what Cinesaturn is and how to learn it",
    "minutes": 7,
-   "purpose": "CineForge AI Studio is a local-first studio for making complete films on your own Windows PC: one shared production engine, eight workflows, and a person who approves every creative step.",
+   "purpose": "Cinesaturn is a local-first studio for making complete films on your own Windows PC: one shared production engine, eight workflows, and a person who approves every creative step.",
    "steps": [
     {
      "title": "What you will build",
      "body": [
-      "CineForge AI Studio 1.0.0 turns an idea, a brief or a source document into a finished, rendered film. Local AI models draft the concept, screenplay, storyboard, images, motion and speech on this computer; you review and approve each step.",
+      "Cinesaturn 1.0.0 turns an idea, a brief or a source document into a finished, rendered film. Local AI models draft the concept, screenplay, storyboard, images, motion and speech on this computer; you review and approve each step.",
       "In this tutorial you produce one complete short film, \"The Last Sunrise\", from an empty project to an exported MP4.",
       "The film uses the Creative Storytelling workflow: a narrated short story over illustrated (or animated) scenes, about a person rediscovering hope after a difficult period in life.",
       "Every lesson uses the same example, so each module builds on the previous one exactly as it would in a real production."
@@ -158,13 +158,13 @@
    "group": "path",
    "nav": "dashboard",
    "title": "Module 1 — Getting started: workspace, Dashboard, navigation and toolbar",
-   "purpose": "Find your way around the CineForge window before the first project.",
+   "purpose": "Find your way around the Cinesaturn window before the first project.",
    "steps": [
     {
      "title": "The window",
      "body": [
       "The left sidebar lists Dashboard, My Projects, Workflow Library, the studios in production order (AI Director, Screenplay Studio, Storyboards, Image Studio, Video Studio, Audio Studio, Voice Studio, Editing Studio), Asset Library and Production; \"LFI workspace\" appears when an Industrial Safety project exists. Settings is at the bottom, under the Studio storage card.",
-      "The top toolbar holds the Theme palette (Theme & Colour Palette Studio), Tutorial, the Search and Notifications icons (no action in 1.0.0) and the profile badge (\"Studio Creator · Personal workspace\": CineForge has no user accounts)."
+      "The top toolbar holds the Theme palette (Theme & Colour Palette Studio), Tutorial, the Search and Notifications icons (no action in 1.0.0) and the profile badge (\"Studio Creator · Personal workspace\": Cinesaturn has no user accounts)."
      ],
      "diagram": "toolbar",
      "target": "nav-dashboard",
@@ -577,7 +577,7 @@
      "title": "Clone, train, generate",
      "body": [
       "Quick Voice Clone: one clear 3–15 s clip with its exact transcript. Guided Voice Trainer: read prompts into the microphone and use the good takes. Then prepare the reference and use Text-to-Voice.",
-      "Languages measured by CineForge: English and Hindi supported, Gujarati experimental. Listen to every result.",
+      "Languages measured by Cinesaturn: English and Hindi supported, Gujarati experimental. Listen to every result.",
       "The Audio Library lists everything generated: export WAV/MP3 or save to a project."
      ],
      "see": [
@@ -801,7 +801,7 @@
     {
      "title": "Engines and health",
      "body": [
-      "Settings → Providers lists every engine with its health: Ollama (writing and vision), ComfyUI (images and video, started and stopped by CineForge), Windows SAPI and Piper (speech), the Voice Studio runtime (Maya 2 Native). Optional providers stay offline until installed."
+      "Settings → Providers lists every engine with its health: Ollama (writing and vision), ComfyUI (images and video, started and stopped by Cinesaturn), Windows SAPI and Piper (speech), the Voice Studio runtime (Maya 2 Native). Optional providers stay offline until installed."
      ],
      "target": "nav-settings",
      "links": [
@@ -814,7 +814,7 @@
     {
      "title": "GPU and resource coordination",
      "body": [
-      "One engine owns the GPU at a time; CineForge hands it over and measures that memory came back. Piper and Windows SAPI run on the CPU and never take the GPU. If a release fails: GPU → Recover GPU."
+      "One engine owns the GPU at a time; Cinesaturn hands it over and measures that memory came back. Piper and Windows SAPI run on the CPU and never take the GPU. If a release fails: GPU → Recover GPU."
      ],
      "diagram": "gpu"
     },
@@ -852,7 +852,7 @@
     {
      "title": "Open and browse",
      "body": [
-      "Click the palette icon beside Tutorial in the top toolbar. 200 built-in themes in 20 categories plus the default CineForge Violet; each card shows the theme's real backgrounds, surfaces, text, buttons, status and chart colours. Search by name, category, colour (\"gold\", \"ocean\") or mode; filter Dark / Light / AMOLED; Recommended, Favourites, Recently used and Custom collections."
+      "Click the palette icon beside Tutorial in the top toolbar. 200 built-in themes in 20 categories plus the default Cinesaturn Violet; each card shows the theme's real backgrounds, surfaces, text, buttons, status and chart colours. Search by name, category, colour (\"gold\", \"ocean\") or mode; filter Dark / Light / AMOLED; Recommended, Favourites, Recently used and Custom collections."
      ],
      "target": "header-theme",
      "links": [
@@ -927,7 +927,7 @@
     {
      "title": "Open the Dashboard",
      "body": [
-      "Click Dashboard at the top of the left sidebar. It opens every time CineForge starts.",
+      "Click Dashboard at the top of the left sidebar. It opens every time Cinesaturn starts.",
       "The header shows \"Workspace / Dashboard\". The large card offers \"Start creating\", and \"New Project\" at the top right creates a project with any workflow."
      ],
      "target": "nav-dashboard"
@@ -959,7 +959,7 @@
     {
      "title": "Before you start a project",
      "body": [
-      "Check three things once: Settings → Operating mode says GPU Production Mode (needed for images, video and Voice Studio's engine); Settings → Renderer (FFmpeg) says Ready (needed for editing and rendering); Settings → Image engine (ComfyUI) says Online or Starting (CineForge starts it for you).",
+      "Check three things once: Settings → Operating mode says GPU Production Mode (needed for images, video and Voice Studio's engine); Settings → Renderer (FFmpeg) says Ready (needed for editing and rendering); Settings → Image engine (ComfyUI) says Online or Starting (Cinesaturn starts it for you).",
       "Ollama must be running for the AI Director, screenplay and storyboard writing; Settings → Providers shows it Online.",
       "Then go to Workflow Library to choose the right workflow."
      ],
@@ -1081,7 +1081,7 @@
      "title": "Start the example project",
      "body": [
       "On the Creative Storytelling card, click \"Start project\". The \"Create a film project\" window opens with the workflow already selected and the genre set to the workflow's default.",
-      "Fill in the Project title and, optionally, the Project description, then create the project. CineForge opens the project's detail window at its Pipeline."
+      "Fill in the Project title and, optionally, the Project description, then create the project. Cinesaturn opens the project's detail window at its Pipeline."
      ],
      "example": [
       "Project title: The Last Sunrise",
@@ -1302,7 +1302,7 @@
     {
      "title": "ComfyUI starts by itself",
      "body": [
-      "Image Studio shows \"ComfyUI: Starting / Online / Offline / Failed\". CineForge starts ComfyUI automatically when it starts (and reuses one you started yourself); other studios stay usable meanwhile.",
+      "Image Studio shows \"ComfyUI: Starting / Online / Offline / Failed\". Cinesaturn starts ComfyUI automatically when it starts (and reuses one you started yourself); other studios stay usable meanwhile.",
       "If it says Failed, the reason and the last lines of the ComfyUI log are shown, with \"Try again\". The ComfyUI folder and Python are set in Settings → Image engine (ComfyUI).",
       "Image generation also needs GPU Production Mode. The GPU badge shows which engine owns the GPU; if it says \"recovery required\", use Settings → GPU → Recover GPU once the cause is solved."
      ],
@@ -1485,7 +1485,7 @@
     {
      "title": "Languages and quality",
      "body": [
-      "Only languages that passed CineForge's own tests are offered: English and Hindi are supported, Gujarati is experimental. Quality differs between languages and engines; listen to every result.",
+      "Only languages that passed Cinesaturn's own tests are offered: English and Hindi are supported, Gujarati is experimental. Quality differs between languages and engines; listen to every result.",
       "Model & Runtime shows the engines, their status, the measured language table, the runtime folder and the voice data folder."
      ]
     },
@@ -1565,7 +1565,7 @@
      "title": "Review and approve the final film",
      "body": [
       "Each final render is numbered (render v1, v2 …) and shows its state: Render completed — awaiting full-film review, Ready for approval, Final Film Approved, QA failed, or Approval invalidated because a newer render exists.",
-      "Three separate steps, none of which counts for another: 1. Contact-sheet review — open the contact sheet (one frame per second, marked moments) and tick that you looked through it. 2. Full-film review — play the complete film in the player; CineForge follows how much has actually played (skipping ahead does not count) and, at 95 % or more, lets you confirm \"I have watched the complete final film and reviewed it for visual quality, audio, continuity and content.\" 3. Approve Final Film — the button below the player approves this exact render and records the render, its file fingerprint, the time, the reviewer and the QA result.",
+      "Three separate steps, none of which counts for another: 1. Contact-sheet review — open the contact sheet (one frame per second, marked moments) and tick that you looked through it. 2. Full-film review — play the complete film in the player; Cinesaturn follows how much has actually played (skipping ahead does not count) and, at 95 % or more, lets you confirm \"I have watched the complete final film and reviewed it for visual quality, audio, continuity and content.\" 3. Approve Final Film — the button below the player approves this exact render and records the render, its file fingerprint, the time, the reviewer and the QA result.",
       "Critical QA problems block approval. QA warnings and spoken-line findings must be acknowledged. If the spoken-line check did not finish, \"Run the check again\" re-runs it. Then \"Complete Render & export stage\" completes stage 11; \"Download MP4\" saves the film.",
       "A new render always needs its own full-film review and approval; the earlier approval stays in the history but no longer counts."
      ],
@@ -1605,7 +1605,7 @@
     {
      "title": "How it works",
      "body": [
-      "The image model paints the picture without any text. Every word is a text layer that CineForge draws itself with bundled fonts, so spelling is exactly what you typed — including Hindi, Gujarati, Bengali, Tamil, Telugu, Kannada, Malayalam, Punjabi and Odia.",
+      "The image model paints the picture without any text. Every word is a text layer that Cinesaturn draws itself with bundled fonts, so spelling is exactly what you typed — including Hindi, Gujarati, Bengali, Tamil, Telugu, Kannada, Malayalam, Punjabi and Odia.",
       "Nothing is approved automatically: you save versions, run the checks and approve one."
      ],
      "diagram": "poster_pipeline",
@@ -1655,7 +1655,7 @@
     {
      "title": "Storage",
      "body": [
-      "Files live in the data folder shown in Settings → Storage locations; do not edit them by hand (CineForge checks fingerprints and refuses changed files).",
+      "Files live in the data folder shown in Settings → Storage locations; do not edit them by hand (Cinesaturn checks fingerprints and refuses changed files).",
       "Settings → Storage clean-up moves superseded renders and duplicates you select into a recycle folder; nothing is deleted."
      ]
     },
@@ -1688,7 +1688,7 @@
     {
      "title": "Where rendering happens",
      "body": [
-      "In CineForge 1.0.0 the final render settings (profile/resolution, aspect via the timeline format, frame rate via the timeline, codec, subtitles) are chosen in Editing Studio → Final film; the audio comes from the approved mix.",
+      "In Cinesaturn 1.0.0 the final render settings (profile/resolution, aspect via the timeline format, frame rate via the timeline, codec, subtitles) are chosen in Editing Studio → Final film; the audio comes from the approved mix.",
       "Production lists every render with its status and approval. An approved production asset (an image, clip or take), an editing timeline (the arrangement) and a final rendered film (one encoded MP4 with QA and approval) are three different things."
      ]
     },
@@ -1779,13 +1779,13 @@
      "title": "Storage locations and privacy",
      "body": [
       "Storage locations shows every folder (projects and media, database, backups, settings), its free space and a warning if media is on the system drive. All your generated data is in this storage root.",
-      "Network and privacy lists every connection CineForge makes: all to this computer (127.0.0.1); no telemetry, no cloud."
+      "Network and privacy lists every connection Cinesaturn makes: all to this computer (127.0.0.1); no telemetry, no cloud."
      ]
     },
     {
      "title": "Image engine and renderer",
      "body": [
-      "Image engine (ComfyUI): status, \"Start ComfyUI automatically when CineForge starts\", the ComfyUI folder, its Python, the start-up time-out, and Stop (only for a ComfyUI that CineForge started).",
+      "Image engine (ComfyUI): status, \"Start ComfyUI automatically when Cinesaturn starts\", the ComfyUI folder, its Python, the start-up time-out, and Stop (only for a ComfyUI that Cinesaturn started).",
       "Image models (below the image engine): every model found in ComfyUI's checkpoint folders with its status, Refresh models, Validate, Set as default and Details. See the Settings & system lessons.",
       "Renderer (FFmpeg): must say Ready; set the path to an approved ffmpeg.exe if it is not found."
      ],
@@ -1828,7 +1828,7 @@
    "number": 37,
    "title": "Image models: discovery, validation and the default",
    "minutes": 4,
-   "purpose": "Settings → Image engine → Image models lists every model CineForge found and lets you validate it and choose the default.",
+   "purpose": "Settings → Image engine → Image models lists every model Cinesaturn found and lets you validate it and choose the default.",
    "steps": [
     {
      "title": "What you see",
@@ -1853,7 +1853,7 @@
     {
      "title": "Add a model (discovery, not download)",
      "body": [
-      "Copy a compatible SDXL .safetensors file into ComfyUI's models/checkpoints folder (or a checkpoints folder in extra_model_paths.yaml), press \"Refresh models\", then \"Validate\": a real test image (plain and with a reference) runs on the GPU. CineForge never downloads or deletes model files.",
+      "Copy a compatible SDXL .safetensors file into ComfyUI's models/checkpoints folder (or a checkpoints folder in extra_model_paths.yaml), press \"Refresh models\", then \"Validate\": a real test image (plain and with a reference) runs on the GPU. Cinesaturn never downloads or deletes model files.",
       "A model the catalogue does not know uses generic SDXL settings, shown as \"not calibrated for this model\"."
      ]
     },
@@ -1872,12 +1872,12 @@
    "number": 38,
    "title": "Image engine (ComfyUI) status and lifecycle",
    "minutes": 2,
-   "purpose": "How CineForge starts, reuses and stops ComfyUI, and what you may change.",
+   "purpose": "How Cinesaturn starts, reuses and stops ComfyUI, and what you may change.",
    "steps": [
     {
      "title": "Status and controls",
      "body": [
-      "Settings → Image engine (ComfyUI) shows Starting / Online / Offline / Failed, the folder, its Python, the address and the start-up time-out; \"Start ComfyUI automatically when CineForge starts\"; \"Stop ComfyUI (started by CineForge)\"."
+      "Settings → Image engine (ComfyUI) shows Starting / Online / Offline / Failed, the folder, its Python, the address and the start-up time-out; \"Start ComfyUI automatically when Cinesaturn starts\"; \"Stop ComfyUI (started by Cinesaturn)\"."
      ],
      "target": "settings-comfyui",
      "links": [
@@ -1890,7 +1890,7 @@
     {
      "title": "Who owns the process",
      "body": [
-      "A ComfyUI that already answers is reused and left running when CineForge closes. One that CineForge started is stopped when CineForge closes. Leave the folder and Python unchanged unless ComfyUI moved."
+      "A ComfyUI that already answers is reused and left running when Cinesaturn closes. One that Cinesaturn started is stopped when Cinesaturn closes. Leave the folder and Python unchanged unless ComfyUI moved."
      ],
      "diagram": "comfyui"
     }
@@ -2041,7 +2041,7 @@
     {
      "title": "Restore",
      "body": [
-      "Close CineForge and run cineforge-backend.exe restore <zip> to check a backup; add --apply to restore it. What is replaced is kept beside it. Database upgrades are protected by an automatic verified backup."
+      "Close Cinesaturn and run cineforge-backend.exe restore <zip> to check a backup; add --apply to restore it. What is replaced is kept beside it. Database upgrades are protected by an automatic verified backup."
      ]
     }
    ]
@@ -2058,7 +2058,7 @@
     {
      "title": "Version and privacy",
      "body": [
-      "This tutorial documents CineForge AI Studio 1.0.0 (the version is shown in Settings and at the top of the tutorial). Network and privacy lists every connection: all to this computer (127.0.0.1); no telemetry, no cloud."
+      "This tutorial documents Cinesaturn 1.0.0 (the version is shown in Settings and at the top of the tutorial). Network and privacy lists every connection: all to this computer (127.0.0.1); no telemetry, no cloud."
      ],
      "links": [
       {
@@ -2099,7 +2099,7 @@
     {
      "title": "Install the runtime",
      "body": [
-      "Settings → Piper text-to-speech → Install Piper. CineForge downloads the official Python 3.12.10 embeddable package (python.org) and piper-tts 1.9.0 with its packages (PyPI), checks every SHA-256 and installs them in the data folder (data\\piper) — no administrator rights. Validate, Repair, Update and Uninstall runtime are on the same card; uninstalling keeps the voices.",
+      "Settings → Piper text-to-speech → Install Piper. Cinesaturn downloads the official Python 3.12.10 embeddable package (python.org) and piper-tts 1.9.0 with its packages (PyPI), checks every SHA-256 and installs them in the data folder (data\\piper) — no administrator rights. Validate, Repair, Update and Uninstall runtime are on the same card; uninstalling keeps the voices.",
       "The engine (piper-tts) is GPL-3.0-or-later and is downloaded by you, not bundled."
      ],
      "diagram": "piper"
@@ -2107,14 +2107,14 @@
     {
      "title": "Voices",
      "body": [
-      "Refresh catalogue downloads the official voice list once (cached for offline use). Search, filter by language and quality, and Install only the voices you want. CineForge checks size and MD5, records SHA-256, reads the voice's config and synthesises a test phrase; only then is the voice Ready. Test, Validate and Remove are on each voice.",
+      "Refresh catalogue downloads the official voice list once (cached for offline use). Search, filter by language and quality, and Install only the voices you want. Cinesaturn checks size and MD5, records SHA-256, reads the voice's config and synthesises a test phrase; only then is the voice Ready. Test, Validate and Remove are on each voice.",
       "Languages, regions, quality and speaker counts come from the catalogue and the voice's own configuration."
      ]
     },
     {
      "title": "Licences",
      "body": [
-      "Each voice has its own dataset licence, read from its MODEL_CARD: commercial use, attribution, share-alike, redistribution and the licence URL are shown, with \"Not verified\" when CineForge does not recognise the terms. Some voices are non-commercial (for example CC BY-NC-SA or research-only datasets). CineForge does not give legal advice: read the licence before publishing."
+      "Each voice has its own dataset licence, read from its MODEL_CARD: commercial use, attribution, share-alike, redistribution and the licence URL are shown, with \"Not verified\" when Cinesaturn does not recognise the terms. Some voices are non-commercial (for example CC BY-NC-SA or research-only datasets). Cinesaturn does not give legal advice: read the licence before publishing."
      ]
     },
     {
@@ -2147,7 +2147,7 @@
     {
      "title": "What to do",
      "body": [
-      "Wait while it says Starting (up to the start-up time-out, 240 s by default). If Failed, read the reason and the log lines shown, fix the cause (wrong folder or Python, port in use) in Settings → Image engine and click Try again. A ComfyUI started outside CineForge must be running and reachable at 127.0.0.1:8188."
+      "Wait while it says Starting (up to the start-up time-out, 240 s by default). If Failed, read the reason and the log lines shown, fix the cause (wrong folder or Python, port in use) in Settings → Image engine and click Try again. A ComfyUI started outside Cinesaturn must be running and reachable at 127.0.0.1:8188."
      ],
      "links": [
       {
@@ -2194,7 +2194,7 @@
     {
      "title": "What to do",
      "body": [
-      "Open Details → Validation for the error. Checksum mismatch: the file is not the published one (download it again from its official source). Out of memory: close other GPU programs, then Validate again. A corrupted test image means the model is not usable with CineForge's settings."
+      "Open Details → Validation for the error. Checksum mismatch: the file is not the published one (download it again from its official source). Out of memory: close other GPU programs, then Validate again. A corrupted test image means the model is not usable with Cinesaturn's settings."
      ]
     }
    ]
@@ -2806,9 +2806,9 @@
     {
      "title": "What it is and why it matters",
      "body": [
-      "CineForge's surfaces — sidebar, floating toolbar, cards, panels and dialogs — are frosted glass by default. They blur a soft glow made from the current theme's accent colours.",
+      "Cinesaturn's surfaces — sidebar, floating toolbar, cards, panels and dialogs — are frosted glass by default. They blur a soft glow made from the current theme's accent colours.",
       "The appearance is separate from the colour theme: every built-in and custom theme gets its own glass, derived from its colours. Choices: Glassmorphism (recommended) or Classic; intensity Subtle, Balanced (default) or Strong.",
-      "Why it matters: readability comes first. For each theme and intensity CineForge raises a surface's opacity until every checked text colour still meets 4.5:1 contrast, so the glass never makes text hard to read."
+      "Why it matters: readability comes first. For each theme and intensity Cinesaturn raises a surface's opacity until every checked text colour still meets 4.5:1 contrast, so the glass never makes text hard to read."
      ],
      "target": "header-theme",
      "diagram": "glass_layers",
@@ -2835,7 +2835,7 @@
      "body": [
       "Some themes look less transparent than others at the same intensity: this is the contrast protection, not a fault.",
       "The interface feels slow on a weak graphics chip: choose Classic (no blur).",
-      "Windows 'reduce transparency' is on: CineForge draws solid surfaces even in Glassmorphism.",
+      "Windows 'reduce transparency' is on: Cinesaturn draws solid surfaces even in Glassmorphism.",
       "Text hard to read: choose Subtle or Classic, or Restore default in Theme Studio."
      ],
      "see": [
@@ -2889,7 +2889,7 @@
    "number": 75,
    "title": "Topic 3 — The README viewer",
    "minutes": 4,
-   "purpose": "Read and search the user manual inside CineForge.",
+   "purpose": "Read and search the user manual inside Cinesaturn.",
    "steps": [
     {
      "title": "What it is and why it matters",
@@ -2913,7 +2913,7 @@
     {
      "title": "Common errors and troubleshooting",
      "body": [
-      "Web links are not opened automatically: CineForge shows the address with Copy so you can open it in your browser.",
+      "Web links are not opened automatically: Cinesaturn shows the address with Copy so you can open it in your browser.",
       "The window went off-screen: close it and open it again; it reopens in its default place.",
       "Search finds nothing: search matches the words as written in the document."
      ]
@@ -2961,13 +2961,13 @@
    "number": 77,
    "title": "Topic 5 — Acknowledgements and third-party credits",
    "minutes": 3,
-   "purpose": "See every open-source component, model and service CineForge uses, with licence and verification status.",
+   "purpose": "See every open-source component, model and service Cinesaturn uses, with licence and verification status.",
    "steps": [
     {
      "title": "What it is and why it matters",
      "body": [
       "About → Acknowledgements & Credits lists the components in 12 categories (application framework, AI runtimes, models, voices, fonts, media tools and others).",
-      "Each entry shows its licence, source and a status: verified (checked against the official source), recorded (from a manifest CineForge ships) or unverified. The appreciation text is kept separate from the facts.",
+      "Each entry shows its licence, source and a status: verified (checked against the official source), recorded (from a manifest Cinesaturn ships) or unverified. The appreciation text is kept separate from the facts.",
       "Why it matters: licences decide what you may do with your films — some models and voices are non-commercial. The credits tell you where to check."
      ],
      "target": "header-about"
@@ -2984,8 +2984,8 @@
     {
      "title": "Common errors and troubleshooting",
      "body": [
-      "An item is 'unverified': CineForge could not confirm its licence; check the official source yourself before commercial use.",
-      "CineForge does not give legal advice."
+      "An item is 'unverified': Cinesaturn could not confirm its licence; check the official source yourself before commercial use.",
+      "Cinesaturn does not give legal advice."
      ]
     }
    ]
@@ -3002,7 +3002,7 @@
     {
      "title": "What it is and why it matters",
      "body": [
-      "A provider is a local AI runtime that CineForge talks to: Ollama (text and vision), ComfyUI (images and video), Windows SAPI, Piper and the Voice Studio worker. LM Studio and llama.cpp are present but disabled and not used by any task in 1.0.0.",
+      "A provider is a local AI runtime that Cinesaturn talks to: Ollama (text and vision), ComfyUI (images and video), Windows SAPI, Piper and the Voice Studio worker. LM Studio and llama.cpp are present but disabled and not used by any task in 1.0.0.",
       "Statuses: Online (answered), Offline (enabled but not answering — the reason is shown), Disabled (switched off), and for ComfyUI also Starting and Failed.",
       "Why it matters: every AI feature depends on a provider; the status tells you exactly which engine is missing."
      ],
@@ -3028,7 +3028,7 @@
      "body": [
       "Ollama Offline: Ollama is not running — start it from the Start menu.",
       "Piper or Voice Studio Offline: the optional runtime is not installed; this is not an error.",
-      "An address was changed in ai_providers.json: restart CineForge; keep addresses on 127.0.0.1."
+      "An address was changed in ai_providers.json: restart Cinesaturn; keep addresses on 127.0.0.1."
      ],
      "see": [
       "sys-ollama",
@@ -3049,7 +3049,7 @@
     {
      "title": "What it is and why it matters",
      "body": [
-      "CineForge reads NVIDIA GPUs with nvidia-smi: memory used / total, utilisation and temperature.",
+      "Cinesaturn reads NVIDIA GPUs with nvidia-smi: memory used / total, utilisation and temperature.",
       "One engine owns the GPU at a time: text (Ollama), image (ComfyUI) or voice. A hand-over releases the previous owner and measures that memory came back (0.2–2.8 s measured on an RTX 3060).",
       "Installed models are on disk; loaded models are in GPU memory now. Ollama unloads after 5 minutes idle, or at once with Free GPU memory.",
       "Why it matters: a 12 GB card cannot hold the 14B text model and an SDXL model together; coordination prevents out-of-memory failures."
@@ -3076,7 +3076,7 @@
     {
      "title": "Common errors and troubleshooting",
      "body": [
-      "'nvidia-smi is not available': no NVIDIA driver/GPU — CineForge runs in Standard Mode.",
+      "'nvidia-smi is not available': no NVIDIA driver/GPU — Cinesaturn runs in Standard Mode.",
       "VRAM still occupied for a moment after unloading: drivers release memory slightly later; the coordinator waits and measures.",
       "recovery required keeps coming back: another program (a game, another AI tool) holds GPU memory."
      ],
@@ -3157,9 +3157,9 @@
      "title": "Step by step",
      "body": [
       "1. Open Settings → Operating mode and read the configured and effective mode.",
-      "2. To change it: close CineForge.",
+      "2. To change it: close Cinesaturn.",
       "3. Edit 'mode' in <storage root>\\settings.json (auto, standard or gpu) and save.",
-      "4. Start CineForge and confirm in Settings → Operating mode."
+      "4. Start Cinesaturn and confirm in Settings → Operating mode."
      ]
     },
     {
@@ -3231,9 +3231,9 @@
     {
      "title": "What it is and why it matters",
      "body": [
-      "ComfyUI runs the image and video models on your GPU. CineForge sends it fixed workflows (SDXL + IPAdapter Plus, Wan 2.2, Real-ESRGAN).",
+      "ComfyUI runs the image and video models on your GPU. Cinesaturn sends it fixed workflows (SDXL + IPAdapter Plus, Wan 2.2, Real-ESRGAN).",
       "Mandatory for images: ComfyUI with its Python, ComfyUI_IPAdapter_plus in custom_nodes, one SDXL checkpoint, the IP-Adapter Plus SDXL model and CLIP-ViT-H. Optional: the face IP-Adapter, Real-ESRGAN, the Wan 2.2 video models.",
-      "Why it matters: without ComfyUI there is no image or video generation; with automatic start CineForge starts and stops it for you and reuses an instance you already run."
+      "Why it matters: without ComfyUI there is no image or video generation; with automatic start Cinesaturn starts and stops it for you and reuses an instance you already run."
      ],
      "target": "settings-comfyui",
      "diagram": "comfyui",
@@ -3454,7 +3454,7 @@
      "title": "Common errors and troubleshooting",
      "body": [
       "NC (non-commercial) voice: do not use it for client, paid or monetised work.",
-      "'not verified' licence: CineForge did not recognise the terms; read the model card yourself.",
+      "'not verified' licence: Cinesaturn did not recognise the terms; read the model card yourself.",
       "Install failed: check the internet connection and free space, then try again."
      ]
     }
@@ -3467,12 +3467,12 @@
    "number": 88,
    "title": "Topic 16 — FFmpeg renderer",
    "minutes": 3,
-   "purpose": "Point CineForge at FFmpeg and read its readiness.",
+   "purpose": "Point Cinesaturn at FFmpeg and read its readiness.",
    "steps": [
     {
      "title": "What it is and why it matters",
      "body": [
-      "FFmpeg cuts, encodes and mixes the film; ffprobe measures it for QA. FFmpeg is not bundled in any packaging mode: CineForge uses the path you set, or ffmpeg on PATH.",
+      "FFmpeg cuts, encodes and mixes the film; ffprobe measures it for QA. FFmpeg is not bundled in any packaging mode: Cinesaturn uses the path you set, or ffmpeg on PATH.",
       "Required: libx264 and the xfade and zoompan filters. Used when present: libx265, h264_nvenc, hevc_nvenc. Output: MP4 in 16:9, 9:16 or 1:1 at 24, 25 or 30 fps.",
       "Why it matters: without a Ready renderer you cannot build timelines into films, render or run Production QA."
      ],
@@ -3541,7 +3541,7 @@
     {
      "title": "Common errors and troubleshooting",
      "body": [
-      "A firewall prompt: CineForge needs no inbound rule; it only listens on the local loopback address.",
+      "A firewall prompt: Cinesaturn needs no inbound rule; it only listens on the local loopback address.",
       "Other programs on the same PC can reach the loopback port (as with Ollama and ComfyUI)."
      ]
     }
@@ -3579,7 +3579,7 @@
       "2. Press Create backup (add a note).",
       "3. Press Verify on the new backup.",
       "4. Copy the zip to another disk.",
-      "5. To restore: close CineForge and run cineforge-backend restore <zip>, then add --apply."
+      "5. To restore: close Cinesaturn and run cineforge-backend restore <zip>, then add --apply."
      ]
     },
     {
@@ -3754,7 +3754,7 @@
       "1. Open About → README → Component download matrix.",
       "2. Decide which features you need (A to G).",
       "3. Install Ollama and pull the models; install ComfyUI and its models on an SSD.",
-      "4. Use the CineForge scripts where listed (download-model.ps1, download-video-models.ps1, install-voice-runtime.ps1); they check SHA-256.",
+      "4. Use the Cinesaturn scripts where listed (download-model.ps1, download-video-models.ps1, install-voice-runtime.ps1); they check SHA-256.",
       "5. Validate each component in Settings: Test text generation, Image models → Validate, Piper → Validate, Renderer Ready."
      ]
     },
@@ -3784,7 +3784,7 @@
     {
      "title": "What it is and why it matters",
      "body": [
-      "A new installation sees 'Where should CineForge keep your work?' on the Dashboard. Existing installations are detected (projects, a chosen location, portable mode or CINEFORGE_HOME) and are never asked; their paths are kept.",
+      "A new installation sees 'Where should Cinesaturn keep your work?' on the Dashboard. Existing installations are detected (projects, a chosen location, portable mode or CINEFORGE_HOME) and are never asked; their paths are kept.",
       "Choices: Accept recommended, Custom folder, Keep current locations, Skip for now. Recording a choice never moves a file. A move shows a migration plan: source, destination, files, size, free space, an estimate, backup advice, SHA-256 validation and rollback.",
       "Why it matters: a studio on the system drive can fill it; moving it is safe only with a verified copy and a way back."
      ],
@@ -3804,8 +3804,8 @@
       "2. Read the recommended folder and the reason.",
       "3. Choose Keep or Skip to leave everything as it is — or Accept / Check custom location.",
       "4. Read the migration plan; all checks must pass; press Record this choice.",
-      "5. Create a backup, close CineForge, run the relocate command shown, start CineForge again.",
-      "6. To go back: close CineForge and run cineforge-backend rollback-location."
+      "5. Create a backup, close Cinesaturn, run the relocate command shown, start Cinesaturn again.",
+      "6. To go back: close Cinesaturn and run cineforge-backend rollback-location."
      ]
     },
     {
@@ -4071,7 +4071,7 @@
    "keywords": "gpu owner recovery required vram"
   },
   {
-   "q": "How do I change the colours of CineForge?",
+   "q": "How do I change the colours of Cinesaturn?",
    "lesson": "m18-theme",
    "step": 0,
    "keywords": "theme colour color palette dark light amoled"
@@ -4182,7 +4182,7 @@
   },
   "discovery": {
    "title": "Automatic model discovery and validation",
-   "caption": "Discovery finds files that are already in ComfyUI's checkpoint folders; CineForge never downloads models. A model becomes selectable only after a real test generation passes.",
+   "caption": "Discovery finds files that are already in ComfyUI's checkpoint folders; Cinesaturn never downloads models. A model becomes selectable only after a real test generation passes.",
    "source": "flowchart TD\n    T[Startup · folder change watcher 60 s ·<br/>Refresh models · opening Image Studio] --> SCAN[Scan ComfyUI checkpoint folders<br/>models/checkpoints + extra_model_paths.yaml]\n    SCAN --> HDR[Read safetensors header only<br/>cached by size + date]\n    HDR --> ARCH{SDXL?}\n    ARCH -- \"SD 1.x · SD3 · FLUX · unknown\" --> UNS[Unsupported architecture]\n    ARCH -- yes --> FULL{UNet + text encoders?}\n    FULL -- no --> INC[Incompatible configuration]\n    FULL -- yes --> DEP{VAE, IPAdapter and<br/>CLIP vision present?}\n    DEP -- no --> MD[Missing dependencies]\n    DEP -- yes --> VAL{Validated for this<br/>exact file?}\n    VAL -- yes --> READY[Ready · selectable]\n    VAL -- no --> AV[Available - not validated yet]\n    AV --> RUN[Validate: SHA-256 + test image<br/>plain and with a reference]\n    RUN -- passes --> READY\n    RUN -- fails --> FL[Failed to load]\n    SCAN --> GONE[File gone → File not found]"
   },
   "regeneration": {
@@ -4197,8 +4197,8 @@
   },
   "comfyui": {
    "title": "ComfyUI startup and shutdown",
-   "caption": "CineForge reuses a ComfyUI that is already running (and leaves it running); it only stops a ComfyUI it started itself.",
-   "source": "sequenceDiagram\n    participant App as CineForge backend\n    participant C as ComfyUI 127.0.0.1:8188\n    App->>App: start-up (lifespan) → autostart() in background\n    App->>C: GET /system_stats\n    alt already answering\n        C-->>App: online → reuse, marked external\n    else not running and auto-start on\n        App->>C: launch main.py --listen 127.0.0.1 (own Python, Windows Job Object)\n        loop until online or time-out (default 240 s)\n            App->>C: GET /system_stats\n        end\n    end\n    Note over App,C: Starting · Online · Offline · Failed shown in Image Studio and Settings\n    App->>C: image job: gpu.acquire(\"image\") → ensure_ready()\n    App->>App: shutdown\n    alt started by CineForge\n        App->>C: interrupt, /free, terminate the job object\n    else external\n        App-->>C: left running\n    end"
+   "caption": "Cinesaturn reuses a ComfyUI that is already running (and leaves it running); it only stops a ComfyUI it started itself.",
+   "source": "sequenceDiagram\n    participant App as Cinesaturn backend\n    participant C as ComfyUI 127.0.0.1:8188\n    App->>App: start-up (lifespan) → autostart() in background\n    App->>C: GET /system_stats\n    alt already answering\n        C-->>App: online → reuse, marked external\n    else not running and auto-start on\n        App->>C: launch main.py --listen 127.0.0.1 (own Python, Windows Job Object)\n        loop until online or time-out (default 240 s)\n            App->>C: GET /system_stats\n        end\n    end\n    Note over App,C: Starting · Online · Offline · Failed shown in Image Studio and Settings\n    App->>C: image job: gpu.acquire(\"image\") → ensure_ready()\n    App->>App: shutdown\n    alt started by CineForge\n        App->>C: interrupt, /free, terminate the job object\n    else external\n        App-->>C: left running\n    end"
   },
   "gpu": {
    "title": "GPU orchestration and runtime handover",
@@ -4243,7 +4243,7 @@
   "startup": {
    "title": "Application startup and shutdown",
    "caption": "The desktop shell owns the backend process; the backend owns only the ComfyUI it started.",
-   "source": "sequenceDiagram\n    actor U as User\n    participant T as Tauri shell\n    participant B as cineforge-backend\n    participant DB as SQLite\n    participant C as ComfyUI\n    U->>T: start CineForge AI Studio\n    T->>B: serve --watch-stdin --parent-pid\n    B->>B: resolve storage root, instance lock, bind 127.0.0.1:38100-38149\n    B->>DB: safe migrations (verified backup first), recover interrupted jobs\n    B->>B: reconcile GPU owner, refresh project statuses\n    B->>C: autostart(): reuse if answering, else launch (background)\n    B->>B: image-model scan + folder watcher (background)\n    B-->>T: CINEFORGE_READY {url}\n    T->>T: main window (window.__CINEFORGE_API__)\n    U->>T: close window\n    T->>B: stdin \"shutdown\" (15 s, then kill)\n    B->>B: stop voice worker\n    B->>C: stop only if CineForge started it"
+   "source": "sequenceDiagram\n    actor U as User\n    participant T as Tauri shell\n    participant B as cineforge-backend\n    participant DB as SQLite\n    participant C as ComfyUI\n    U->>T: start Cinesaturn AI Studio\n    T->>B: serve --watch-stdin --parent-pid\n    B->>B: resolve storage root, instance lock, bind 127.0.0.1:38100-38149\n    B->>DB: safe migrations (verified backup first), recover interrupted jobs\n    B->>B: reconcile GPU owner, refresh project statuses\n    B->>C: autostart(): reuse if answering, else launch (background)\n    B->>B: image-model scan + folder watcher (background)\n    B-->>T: CINEFORGE_READY {url}\n    T->>T: main window (window.__CINEFORGE_API__)\n    U->>T: close window\n    T->>B: stdin \"shutdown\" (15 s, then kill)\n    B->>B: stop voice worker\n    B->>C: stop only if Cinesaturn started it"
   },
   "workflow_engine": {
    "title": "Shared workflow architecture",
@@ -4251,9 +4251,9 @@
    "source": "flowchart TD\n    DEF[\"app/workflows/definitions/*.json<br/>8 workflows: brief fields, required inputs,<br/>stages, approval flags, exit conditions\"] --> REGI[registry.py<br/>load + validate]\n    REGI --> PRJ[Project created<br/>project_stages rows]\n    PRJ --> SM[\"stages.py state machine<br/>not_started → in_progress → in_review →<br/>approved / completed / skipped\"]\n    SM --> COND[\"conditions.py<br/>exit conditions from real artefacts\"]\n    COND --> ENG[Shared engines and studios]\n    SM -- reopen --> NR[later started stages → needs_revision]\n    SM --> STAT[\"refresh_project_status<br/>Completed / In production\"]\n    HOOK[\"hooks.py<br/>named domain hooks (LFI)\"] -.-> SM"
   },
   "toolbar": {
-   "title": "The CineForge window",
+   "title": "The Cinesaturn window",
    "caption": "The left sidebar holds the studios in production order; the top toolbar holds the Theme & Colour Palette Studio and the Tutorial, which open beside your work without leaving it.",
-   "source": "flowchart TD\n    W[CineForge window] --> SB[Left sidebar<br/>Dashboard · My Projects · Workflow Library · studios · Asset Library · Production · Settings]\n    W --> TB[Top toolbar]\n    TB --> TH[Theme palette<br/>Theme & Colour Palette Studio]\n    TB --> TU[Tutorial<br/>Help & Tutorial]\n    TB --> SN[Search · Notifications icons<br/>no action in 1.0.0]\n    TB --> AV[Profile badge]\n    W --> MAIN[Main area: the open page or project]\n    TH -. opens beside .-> MAIN\n    TU -. opens beside .-> MAIN"
+   "source": "flowchart TD\n    W[Cinesaturn window] --> SB[Left sidebar<br/>Dashboard · My Projects · Workflow Library · studios · Asset Library · Production · Settings]\n    W --> TB[Top toolbar]\n    TB --> TH[Theme palette<br/>Theme & Colour Palette Studio]\n    TB --> TU[Tutorial<br/>Help & Tutorial]\n    TB --> SN[Search · Notifications icons<br/>no action in 1.0.0]\n    TB --> AV[Profile badge]\n    W --> MAIN[Main area: the open page or project]\n    TH -. opens beside .-> MAIN\n    TU -. opens beside .-> MAIN"
   },
   "voice_engines": {
    "title": "Which speech engine?",
@@ -4277,7 +4277,7 @@
   },
   "theme_tokens": {
    "title": "How themes colour the application",
-   "caption": "Every colour in the interface is a named token. A theme is one value per token; the default theme leaves the original CineForge Violet colours in place.",
+   "caption": "Every colour in the interface is a named token. A theme is one value per token; the default theme leaves the original Cinesaturn Violet colours in place.",
    "source": "flowchart TD\n    TH[Theme: one value per token] --> T[semantic tokens --cf-*<br/>backgrounds · text · accents · status · borders · charts]\n    T --> CSS[every stylesheet colour:<br/>var token, original colour]\n    T --> SVG[tutorial charts and diagrams]\n    T --> CAN[voice waveform]\n    STAT[status hues fixed:<br/>green success · amber warning · red error · blue info] --> T\n    A11Y[WCAG 2.2 AA check of text and controls] -.-> TH"
   },
   "custom_theme": {
@@ -4287,7 +4287,7 @@
   },
   "poster_pipeline": {
    "title": "Poster & Banner Studio pipeline",
-   "caption": "Artwork comes from the Image Studio engine without text; words are drawn by CineForge from bundled fonts. The editor preview and every export use the same SVG.",
+   "caption": "Artwork comes from the Image Studio engine without text; words are drawn by Cinesaturn from bundled fonts. The editor preview and every export use the same SVG.",
    "source": "flowchart TD\n    R[Your request] --> B[\"Brief<br/>(AI organises, fact guard)\"]\n    B --> P[Picture description<br/>no text]\n    P --> G[\"Image model in ComfyUI<br/>(GPU, Image Studio engine)\"]\n    G --> U{Quality level}\n    U -->|SD| A[Artwork]\n    U -->|HD / Super HD / Ultra HD| E[Real-ESRGAN x4plus] --> A\n    B --> T[\"Text layers<br/>HarfBuzz shaping, OFL fonts\"]\n    A --> S[Design document]\n    T --> S\n    S --> Q[Checks] --> V[Versions and approval] --> X[\"Export PNG / JPEG / WebP / PDF\"]\n    X --> L[Asset Library]"
   },
   "glass_layers": {
@@ -4302,18 +4302,18 @@
   },
   "storage_layout": {
    "title": "Storage locations",
-   "caption": "What CineForge keeps in its storage root, and what lives outside it.",
+   "caption": "What Cinesaturn keeps in its storage root, and what lives outside it.",
    "source": "flowchart TB\n    ROOT[Storage root] --> DB[database<br/>cineforge.db]\n    ROOT --> DATA[data<br/>assets · audio · renders · designs · piper · logs]\n    ROOT --> CFG[config + settings.json]\n    ROOT --> BK[backups]\n    ROOT --> TMP[temp · runtime]\n    OUT[Outside the root] --> MOD[ComfyUI models]\n    OUT --> OLL[Ollama models]\n    OUT --> VR[Voice runtime]\n    OUT --> FF[FFmpeg]"
   },
   "storage_setup": {
    "title": "Storage recommendations",
    "caption": "Existing installations are kept; a move is a separate, verified step with a rollback.",
-   "source": "flowchart TD\n    S[Start] --> E{Existing installation?}\n    E -- yes --> K[Keep paths · no prompt<br/>review later in Settings]\n    E -- no --> P[Dashboard card: recommendation]\n    P --> C{Choice}\n    C -- Keep / Skip --> R[Choice recorded · nothing moves]\n    C -- Accept / Custom --> PL[Migration plan + checks]\n    PL -- checks pass --> REC[Choice recorded · nothing moves yet]\n    REC --> MV[relocate with CineForge closed<br/>copy + SHA-256 verify]\n    MV --> NEW[New folder in use · old kept]\n    NEW -. rollback-location .-> OLD[Previous folder in use]"
+   "source": "flowchart TD\n    S[Start] --> E{Existing installation?}\n    E -- yes --> K[Keep paths · no prompt<br/>review later in Settings]\n    E -- no --> P[Dashboard card: recommendation]\n    P --> C{Choice}\n    C -- Keep / Skip --> R[Choice recorded · nothing moves]\n    C -- Accept / Custom --> PL[Migration plan + checks]\n    PL -- checks pass --> REC[Choice recorded · nothing moves yet]\n    REC --> MV[relocate with Cinesaturn closed<br/>copy + SHA-256 verify]\n    MV --> NEW[New folder in use · old kept]\n    NEW -. rollback-location .-> OLD[Previous folder in use]"
   },
   "components": {
    "title": "Components and what they enable",
    "caption": "The installer is only the application; each component adds features.",
-   "source": "flowchart LR\n    APP[CineForge application] --> BASIC[Projects · briefs · timelines · backups]\n    OL[Ollama + Qwen3 14B + Qwen2.5-VL] --> TXT[AI Director · screenplay · storyboard · checks]\n    CU[ComfyUI + IPAdapter + SDXL + CLIP-ViT-H] --> IMG[Image Studio · posters]\n    WAN[Wan 2.2 models] --> VID[Video Studio]\n    VS[Voice Studio runtime] --> CLONE[Voice cloning]\n    PI[Piper + voices] --> NAR[Offline narration]\n    FF[FFmpeg] --> FILM[Editing · render · QA]"
+   "source": "flowchart LR\n    APP[Cinesaturn application] --> BASIC[Projects · briefs · timelines · backups]\n    OL[Ollama + Qwen3 14B + Qwen2.5-VL] --> TXT[AI Director · screenplay · storyboard · checks]\n    CU[ComfyUI + IPAdapter + SDXL + CLIP-ViT-H] --> IMG[Image Studio · posters]\n    WAN[Wan 2.2 models] --> VID[Video Studio]\n    VS[Voice Studio runtime] --> CLONE[Voice cloning]\n    PI[Piper + voices] --> NAR[Offline narration]\n    FF[FFmpeg] --> FILM[Editing · render · QA]"
   }
  },
  "charts": {

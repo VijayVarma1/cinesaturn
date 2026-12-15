@@ -24,7 +24,7 @@ class ComfyUISettingsIn(BaseModel):
 
 @router.get("/comfyui")
 def comfyui_status():
-    """Starting / online / offline / failed, whether CineForge started it, and how it would be started."""
+    """Starting / online / offline / failed, whether Cinesaturn started it, and how it would be started."""
     from app.ai import comfyui_runtime
     return comfyui_runtime.status()
 
@@ -37,7 +37,7 @@ def comfyui_start():
 
 @router.post("/comfyui/stop")
 def comfyui_stop():
-    """Stops ComfyUI only when CineForge started it; an external ComfyUI is never stopped."""
+    """Stops ComfyUI only when Cinesaturn started it; an external ComfyUI is never stopped."""
     from app.ai import comfyui_runtime
     return {**comfyui_runtime.stop(), "status": comfyui_runtime.status()}
 

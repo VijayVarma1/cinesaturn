@@ -1,4 +1,4 @@
-# CineForge AI Studio 1.0.0 — technical documentation
+# Cinesaturn 1.0.0 — technical documentation
 
 This folder is an index; the technical material lives in one place each, so nothing is duplicated.
 

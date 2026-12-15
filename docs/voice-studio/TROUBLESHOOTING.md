@@ -3,7 +3,7 @@
 | Symptom | Cause / fix |
 |---|---|
 | "The voice runtime is not installed" | Run `scripts\windows\voice\install-voice-runtime.ps1`; in the desktop app set the Runtime folder (Model & Runtime). |
-| A language is missing from the list | Only languages that passed CineForge's tests are offered (MODEL_EVALUATION.md). It is not a setting. |
+| A language is missing from the list | Only languages that passed Cinesaturn's tests are offered (MODEL_EVALUATION.md). It is not a setting. |
 | "No active consent" / 403 | Record the speaker's consent in Voice Profiles (and include the language). Revoked or expired consent blocks the voice. |
 | Recording rejected | See VOICE_TRAINER_GUIDE.md: silence, clipping, noise, too short or low sample rate. The original is kept. |
 | "No recording is suitable as a reference" | A reference needs 3–15 s of clear speech after trimming, its exact transcript, and must pass the checks. |

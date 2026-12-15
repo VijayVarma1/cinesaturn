@@ -1,6 +1,6 @@
 # Poster & Banner Studio — technical reference
 
-CineForge AI Studio 1.0.0. Status: **Phase 1 implemented**; acceptance:
+Cinesaturn 1.0.0. Status: **Phase 1 implemented**; acceptance:
 [../release/POSTER_STUDIO_ACCEPTANCE.md](../release/POSTER_STUDIO_ACCEPTANCE.md) (approved proposal:
 [docs/proposals/POSTER_BANNER_STUDIO_PROPOSAL.md](../proposals/POSTER_BANNER_STUDIO_PROPOSAL.md)). Brand kits, templates,
 print-ready vector PDF with crop marks, CMYK and infographic blocks are Phase 2–3 and are **not** in this version.

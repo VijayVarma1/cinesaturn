@@ -14,11 +14,11 @@ Glass appearance, the About menu, every Settings section, components and storage
 
 ### 73.1 What it is and why it matters
 
-CineForge's surfaces — sidebar, floating toolbar, cards, panels and dialogs — are frosted glass by default. They blur a soft glow made from the current theme's accent colours.
+Cinesaturn's surfaces — sidebar, floating toolbar, cards, panels and dialogs — are frosted glass by default. They blur a soft glow made from the current theme's accent colours.
 
 The appearance is separate from the colour theme: every built-in and custom theme gets its own glass, derived from its colours. Choices: Glassmorphism (recommended) or Classic; intensity Subtle, Balanced (default) or Strong.
 
-Why it matters: readability comes first. For each theme and intensity CineForge raises a surface's opacity until every checked text colour still meets 4.5:1 contrast, so the glass never makes text hard to read.
+Why it matters: readability comes first. For each theme and intensity Cinesaturn raises a surface's opacity until every checked text colour still meets 4.5:1 contrast, so the glass never makes text hard to read.
 
 **Theme, appearance and glass tokens**
 
@@ -57,7 +57,7 @@ Some themes look less transparent than others at the same intensity: this is the
 
 The interface feels slow on a weak graphics chip: choose Classic (no blur).
 
-Windows 'reduce transparency' is on: CineForge draws solid surfaces even in Glassmorphism.
+Windows 'reduce transparency' is on: Cinesaturn draws solid surfaces even in Glassmorphism.
 
 Text hard to read: choose Subtle or Classic, or Restore default in Theme Studio.
 
@@ -113,7 +113,7 @@ Only one document window exists: opening another document replaces the one that 
 
 ## 75. Topic 3 — The README viewer
 
-*About 4 minutes.* Read and search the user manual inside CineForge.
+*About 4 minutes.* Read and search the user manual inside Cinesaturn.
 
 ### 75.1 What it is and why it matters
 
@@ -137,7 +137,7 @@ Why it matters: every Settings section, every component to download and every st
 
 ### 75.3 Common errors and troubleshooting
 
-Web links are not opened automatically: CineForge shows the address with Copy so you can open it in your browser.
+Web links are not opened automatically: Cinesaturn shows the address with Copy so you can open it in your browser.
 
 The window went off-screen: close it and open it again; it reopens in its default place.
 
@@ -173,13 +173,13 @@ A diagram shows an error box: the diagram text could not be drawn; the rest of t
 
 ## 77. Topic 5 — Acknowledgements and third-party credits
 
-*About 3 minutes.* See every open-source component, model and service CineForge uses, with licence and verification status.
+*About 3 minutes.* See every open-source component, model and service Cinesaturn uses, with licence and verification status.
 
 ### 77.1 What it is and why it matters
 
 About → Acknowledgements & Credits lists the components in 12 categories (application framework, AI runtimes, models, voices, fonts, media tools and others).
 
-Each entry shows its licence, source and a status: verified (checked against the official source), recorded (from a manifest CineForge ships) or unverified. The appreciation text is kept separate from the facts.
+Each entry shows its licence, source and a status: verified (checked against the official source), recorded (from a manifest Cinesaturn ships) or unverified. The appreciation text is kept separate from the facts.
 
 Why it matters: licences decide what you may do with your films — some models and voices are non-commercial. The credits tell you where to check.
 
@@ -195,9 +195,9 @@ Why it matters: licences decide what you may do with your films — some models 
 
 ### 77.3 Common errors and troubleshooting
 
-An item is 'unverified': CineForge could not confirm its licence; check the official source yourself before commercial use.
+An item is 'unverified': Cinesaturn could not confirm its licence; check the official source yourself before commercial use.
 
-CineForge does not give legal advice.
+Cinesaturn does not give legal advice.
 
 <a id="lesson-man-providers"></a>
 
@@ -207,7 +207,7 @@ CineForge does not give legal advice.
 
 ### 78.1 What it is and why it matters
 
-A provider is a local AI runtime that CineForge talks to: Ollama (text and vision), ComfyUI (images and video), Windows SAPI, Piper and the Voice Studio worker. LM Studio and llama.cpp are present but disabled and not used by any task in 1.0.0.
+A provider is a local AI runtime that Cinesaturn talks to: Ollama (text and vision), ComfyUI (images and video), Windows SAPI, Piper and the Voice Studio worker. LM Studio and llama.cpp are present but disabled and not used by any task in 1.0.0.
 
 Statuses: Online (answered), Offline (enabled but not answering — the reason is shown), Disabled (switched off), and for ComfyUI also Starting and Failed.
 
@@ -231,7 +231,7 @@ Ollama Offline: Ollama is not running — start it from the Start menu.
 
 Piper or Voice Studio Offline: the optional runtime is not installed; this is not an error.
 
-An address was changed in ai_providers.json: restart CineForge; keep addresses on 127.0.0.1.
+An address was changed in ai_providers.json: restart Cinesaturn; keep addresses on 127.0.0.1.
 
 *Next:* read [Ollama and the AI providers](04-system.md#lesson-sys-ollama); read [Topic 21 — Test text generation](07-manual.md#lesson-man-test-text).
 
@@ -243,7 +243,7 @@ An address was changed in ai_providers.json: restart CineForge; keep addresses o
 
 ### 79.1 What it is and why it matters
 
-CineForge reads NVIDIA GPUs with nvidia-smi: memory used / total, utilisation and temperature.
+Cinesaturn reads NVIDIA GPUs with nvidia-smi: memory used / total, utilisation and temperature.
 
 One engine owns the GPU at a time: text (Ollama), image (ComfyUI) or voice. A hand-over releases the previous owner and measures that memory came back (0.2–2.8 s measured on an RTX 3060).
 
@@ -287,7 +287,7 @@ flowchart TD
 
 ### 79.3 Common errors and troubleshooting
 
-'nvidia-smi is not available': no NVIDIA driver/GPU — CineForge runs in Standard Mode.
+'nvidia-smi is not available': no NVIDIA driver/GPU — Cinesaturn runs in Standard Mode.
 
 VRAM still occupied for a moment after unloading: drivers release memory slightly later; the coordinator waits and measures.
 
@@ -347,11 +347,11 @@ Why it matters: the mode decides which studios can generate; the panel lists eve
 
 1. Open Settings → Operating mode and read the configured and effective mode.
 
-2. To change it: close CineForge.
+2. To change it: close Cinesaturn.
 
 3. Edit 'mode' in <storage root>\settings.json (auto, standard or gpu) and save.
 
-4. Start CineForge and confirm in Settings → Operating mode.
+4. Start Cinesaturn and confirm in Settings → Operating mode.
 
 ### 81.3 Common errors and troubleshooting
 
@@ -388,7 +388,7 @@ flowchart TB
     OUT --> FF[FFmpeg]
 ```
 
-*What CineForge keeps in its storage root, and what lives outside it.*
+*What Cinesaturn keeps in its storage root, and what lives outside it.*
 
 *Next:* open **Settings** in the app.
 
@@ -420,17 +420,17 @@ Models are not in studio backups: keep their download sources (README component 
 
 ### 83.1 What it is and why it matters
 
-ComfyUI runs the image and video models on your GPU. CineForge sends it fixed workflows (SDXL + IPAdapter Plus, Wan 2.2, Real-ESRGAN).
+ComfyUI runs the image and video models on your GPU. Cinesaturn sends it fixed workflows (SDXL + IPAdapter Plus, Wan 2.2, Real-ESRGAN).
 
 Mandatory for images: ComfyUI with its Python, ComfyUI_IPAdapter_plus in custom_nodes, one SDXL checkpoint, the IP-Adapter Plus SDXL model and CLIP-ViT-H. Optional: the face IP-Adapter, Real-ESRGAN, the Wan 2.2 video models.
 
-Why it matters: without ComfyUI there is no image or video generation; with automatic start CineForge starts and stops it for you and reuses an instance you already run.
+Why it matters: without ComfyUI there is no image or video generation; with automatic start Cinesaturn starts and stops it for you and reuses an instance you already run.
 
 **ComfyUI startup and shutdown**
 
 ```mermaid
 sequenceDiagram
-    participant App as CineForge backend
+    participant App as Cinesaturn backend
     participant C as ComfyUI 127.0.0.1:8188
     App->>App: start-up (lifespan) → autostart() in background
     App->>C: GET /system_stats
@@ -452,7 +452,7 @@ sequenceDiagram
     end
 ```
 
-*CineForge reuses a ComfyUI that is already running (and leaves it running); it only stops a ComfyUI it started itself.*
+*Cinesaturn reuses a ComfyUI that is already running (and leaves it running); it only stops a ComfyUI it started itself.*
 
 *Next:* open **Settings** in the app.
 
@@ -513,7 +513,7 @@ flowchart TD
     SCAN --> GONE[File gone → File not found]
 ```
 
-*Discovery finds files that are already in ComfyUI's checkpoint folders; CineForge never downloads models. A model becomes selectable only after a real test generation passes.*
+*Discovery finds files that are already in ComfyUI's checkpoint folders; Cinesaturn never downloads models. A model becomes selectable only after a real test generation passes.*
 
 *Next:* open **Settings** in the app.
 
@@ -671,7 +671,7 @@ Why it matters: checking the licence before production avoids re-recording a fil
 
 NC (non-commercial) voice: do not use it for client, paid or monetised work.
 
-'not verified' licence: CineForge did not recognise the terms; read the model card yourself.
+'not verified' licence: Cinesaturn did not recognise the terms; read the model card yourself.
 
 Install failed: check the internet connection and free space, then try again.
 
@@ -679,11 +679,11 @@ Install failed: check the internet connection and free space, then try again.
 
 ## 88. Topic 16 — FFmpeg renderer
 
-*About 3 minutes.* Module: **Settings**. Point CineForge at FFmpeg and read its readiness.
+*About 3 minutes.* Module: **Settings**. Point Cinesaturn at FFmpeg and read its readiness.
 
 ### 88.1 What it is and why it matters
 
-FFmpeg cuts, encodes and mixes the film; ffprobe measures it for QA. FFmpeg is not bundled in any packaging mode: CineForge uses the path you set, or ffmpeg on PATH.
+FFmpeg cuts, encodes and mixes the film; ffprobe measures it for QA. FFmpeg is not bundled in any packaging mode: Cinesaturn uses the path you set, or ffmpeg on PATH.
 
 Required: libx264 and the xfade and zoompan filters. Used when present: libx265, h264_nvenc, hevc_nvenc. Output: MP4 in 16:9, 9:16 or 1:1 at 24, 25 or 30 fps.
 
@@ -737,7 +737,7 @@ Why it matters: your scripts, documents, voices and films never leave the comput
 
 ### 89.3 Common errors and troubleshooting
 
-A firewall prompt: CineForge needs no inbound rule; it only listens on the local loopback address.
+A firewall prompt: Cinesaturn needs no inbound rule; it only listens on the local loopback address.
 
 Other programs on the same PC can reach the loopback port (as with Ollama and ComfyUI).
 
@@ -783,7 +783,7 @@ flowchart TD
 
 4. Copy the zip to another disk.
 
-5. To restore: close CineForge and run cineforge-backend restore <zip>, then add --apply.
+5. To restore: close Cinesaturn and run cineforge-backend restore <zip>, then add --apply.
 
 ### 90.3 Common errors and troubleshooting
 
@@ -915,7 +915,7 @@ Why it matters: installing only what you need saves tens of gigabytes; installin
 
 ```mermaid
 flowchart LR
-    APP[CineForge application] --> BASIC[Projects · briefs · timelines · backups]
+    APP[Cinesaturn application] --> BASIC[Projects · briefs · timelines · backups]
     OL[Ollama + Qwen3 14B + Qwen2.5-VL] --> TXT[AI Director · screenplay · storyboard · checks]
     CU[ComfyUI + IPAdapter + SDXL + CLIP-ViT-H] --> IMG[Image Studio · posters]
     WAN[Wan 2.2 models] --> VID[Video Studio]
@@ -936,7 +936,7 @@ flowchart LR
 
 3. Install Ollama and pull the models; install ComfyUI and its models on an SSD.
 
-4. Use the CineForge scripts where listed (download-model.ps1, download-video-models.ps1, install-voice-runtime.ps1); they check SHA-256.
+4. Use the Cinesaturn scripts where listed (download-model.ps1, download-video-models.ps1, install-voice-runtime.ps1); they check SHA-256.
 
 5. Validate each component in Settings: Test text generation, Image models → Validate, Piper → Validate, Renderer Ready.
 
@@ -956,7 +956,7 @@ A licence forbids commercial use: choose another model or voice for professional
 
 ### 95.1 What it is and why it matters
 
-A new installation sees 'Where should CineForge keep your work?' on the Dashboard. Existing installations are detected (projects, a chosen location, portable mode or CINEFORGE_HOME) and are never asked; their paths are kept.
+A new installation sees 'Where should Cinesaturn keep your work?' on the Dashboard. Existing installations are detected (projects, a chosen location, portable mode or CINEFORGE_HOME) and are never asked; their paths are kept.
 
 Choices: Accept recommended, Custom folder, Keep current locations, Skip for now. Recording a choice never moves a file. A move shows a migration plan: source, destination, files, size, free space, an estimate, backup advice, SHA-256 validation and rollback.
 
@@ -973,7 +973,7 @@ flowchart TD
     C -- Keep / Skip --> R[Choice recorded · nothing moves]
     C -- Accept / Custom --> PL[Migration plan + checks]
     PL -- checks pass --> REC[Choice recorded · nothing moves yet]
-    REC --> MV[relocate with CineForge closed<br/>copy + SHA-256 verify]
+    REC --> MV[relocate with Cinesaturn closed<br/>copy + SHA-256 verify]
     MV --> NEW[New folder in use · old kept]
     NEW -. rollback-location .-> OLD[Previous folder in use]
 ```
@@ -992,9 +992,9 @@ flowchart TD
 
 4. Read the migration plan; all checks must pass; press Record this choice.
 
-5. Create a backup, close CineForge, run the relocate command shown, start CineForge again.
+5. Create a backup, close Cinesaturn, run the relocate command shown, start Cinesaturn again.
 
-6. To go back: close CineForge and run cineforge-backend rollback-location.
+6. To go back: close Cinesaturn and run cineforge-backend rollback-location.
 
 ### 95.3 Common errors and troubleshooting
 

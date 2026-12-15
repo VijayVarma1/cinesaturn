@@ -1,5 +1,5 @@
 """
-Restore a CineForge studio backup (offline). Usage, with the backend STOPPED:
+Restore a Cinesaturn studio backup (offline). Usage, with the backend STOPPED:
 
     conda activate cineforge
     cd backend

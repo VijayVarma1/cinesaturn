@@ -5,7 +5,7 @@ Start with *Settings → Diagnostics*: it lists engines, GPU, disk space and rec
 
 | Symptom | Cause | What to do |
 |---|---|---|
-| "CineForge could not start its local service" page | The service could not start. The page shows the reason. | Close the window and start CineForge again. If it says *already running*, use the open window. Check the log. |
+| "Cinesaturn could not start its local service" page | The service could not start. The page shows the reason. | Close the window and start Cinesaturn again. If it says *already running*, use the open window. Check the log. |
 | …"No free local port in 38100-38149" | Other programs use all 50 ports | Close them, or set another `port` in `settings.json` |
 | …"Not enough free disk space to upgrade the database safely" | An upgrade needs room for a verified backup | Free space or relocate your data, then start again. Nothing was changed. |
 | …"Database upgrade … failed and the previous database was restored" | An upgrade did not validate | Your data is as it was before. Send the log and the report in `backups\upgrade_reports\`. |

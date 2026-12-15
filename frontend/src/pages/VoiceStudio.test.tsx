@@ -83,7 +83,7 @@ describe("Voice Studio", () => {
     expect(body.scope.clone).toBe(true);
   });
 
-  it("offers only languages that passed CineForge's tests and are inside the consent", async () => {
+  it("offers only languages that passed Cinesaturn's tests and are inside the consent", async () => {
     const ready = summary({ status: "ready", consent: { id: 1, speaker_name: "Asha", relationship: "self", recorded_by: "Asha",
       statement: "x", method: "typed_attestation", scope: { clone: true, generate: true, languages: ["en", "gu", "ta"], uses: [] },
       granted_at: "", expires_at: null, revoked_at: null, revoked_reason: "", state: "active" } });
@@ -114,7 +114,7 @@ describe("Voice Studio", () => {
   });
 
   it("shows an error state when the backend is unreachable", async () => {
-    api.profiles.mockRejectedValue(new Error("Could not connect to the CineForge backend."));
+    api.profiles.mockRejectedValue(new Error("Could not connect to the Cinesaturn backend."));
     render(<VoiceStudio projects={[]} />);
     expect(await screen.findByRole("alert")).toHaveTextContent(/Could not connect/);
   });

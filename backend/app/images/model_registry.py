@@ -1,7 +1,7 @@
 """
 Image-model registry (multi-model image generation, Dec 2026).
 
-CineForge discovers image-generation checkpoints in the ComfyUI model folders it is configured with (ComfyUI's own
+Cinesaturn discovers image-generation checkpoints in the ComfyUI model folders it is configured with (ComfyUI's own
 models/checkpoints and every `checkpoints` entry of ComfyUI's extra_model_paths.yaml). Nothing is hard-coded: a new
 compatible file placed there is found on the next scan (at startup, when Image Studio or Settings opens or refreshes
 the model list, or on an explicit rescan), inspected, and offered for selection only after a real generation test on
@@ -353,7 +353,7 @@ def _record(name: str, path: Path, cached: dict, validation: dict | None, entry:
         status, detail = FAILED, f"The file could not be read: {cached['error']}"
     elif arch not in SUPPORTED_ARCHITECTURES:
         status = UNSUPPORTED
-        detail = (f"{ARCH_LABELS.get(arch, arch)} checkpoints are not supported: CineForge's image workflow (SDXL with "
+        detail = (f"{ARCH_LABELS.get(arch, arch)} checkpoints are not supported: Cinesaturn's image workflow (SDXL with "
                   "IPAdapter Plus character, location and prop references) cannot drive this architecture.")
     elif not info.get("has_unet") or not info.get("has_text_encoders"):
         status, detail = INCOMPATIBLE, "This file is not a complete checkpoint (UNet, text encoders and VAE expected)."

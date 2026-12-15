@@ -64,7 +64,7 @@ def render(content: dict) -> dict[Path, str]:
 
     # index
     total = sum(l["minutes"] for l in lessons)
-    idx = [f"# CineForge AI Studio {content['app_version']} — tutorial", "", HEADER, "",
+    idx = [f"# Cinesaturn {content['app_version']} — tutorial", "", HEADER, "",
            "The written form of the in-app **Help & Tutorial** (the *Tutorial* button in the top bar of every screen, "
            f"next to the search icon). Both come from the same registry. {len(lessons)} lessons, about {total} minutes; "
            "estimates are based on the lessons' length.", "",

@@ -19,7 +19,7 @@ function state(over: Partial<StorageSetupState> = {}): StorageSetupState {
     recommendation: {
       root: "E:\\CineForgeData", same_as_current: false, reason: "Drive E: has 800 GB free and is not the Windows system drive.",
       drives: [{ drive: "C:", path: "C:\\", free_gb: 40, total_gb: 250, system: true }, { drive: "E:", path: "E:\\", free_gb: 800, total_gb: 1000, system: false }],
-      categories: [{ key: "studio", label: "Studio data", media: "SSD preferred", movable: "yes - relocate", note: "Everything CineForge writes." }],
+      categories: [{ key: "studio", label: "Studio data", media: "SSD preferred", movable: "yes - relocate", note: "Everything Cinesaturn writes." }],
     },
     ...over,
   };
@@ -30,7 +30,7 @@ const plan: StoragePlan = {
   free_gb: 800, estimate_seconds: 5, estimate_note: "Estimate only.", excluded: ["runtime", "temp"],
   checks: [{ ok: true, text: "800 GB free; 0.5 GB needed" }], ready: true,
   backup: "Create a studio backup first.", validation: "SHA-256 of every file.", rollback: "cineforge-backend rollback-location",
-  command: 'cineforge-backend relocate --to "E:\\CineForgeData"', how: "Close CineForge first.",
+  command: 'cineforge-backend relocate --to "E:\\CineForgeData"', how: "Close Cinesaturn first.",
 };
 
 beforeEach(() => vi.clearAllMocks());
@@ -50,7 +50,7 @@ describe("Storage recommendations", () => {
       plan: null, state: state({ show_prompt: false }),
     });
     render(<StorageSetup mode="prompt" />);
-    expect(await screen.findByText(/Where should CineForge keep your work/)).toBeInTheDocument();
+    expect(await screen.findByText(/Where should Cinesaturn keep your work/)).toBeInTheDocument();
     expect(screen.getByText(/800 GB free and is not the Windows system drive/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Skip for now" }));
     await waitFor(() => expect(mocked.storageSetupDecide).toHaveBeenCalledWith("skip", undefined));

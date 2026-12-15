@@ -109,7 +109,7 @@ def main():
     py, npm = python_rows(), npm_rows()
     rust = rust_rows(args.cargo_metadata) if args.cargo_metadata else None
     parts = [
-        "# CineForge AI Studio - third-party notices",
+        "# Cinesaturn - third-party notices",
         "",
         f"Generated {date.today().isoformat()} by scripts/release/make_notices.py from the components that ship in the "
         "package. Licence identifiers are as declared by each component; full licence texts are in each component's "

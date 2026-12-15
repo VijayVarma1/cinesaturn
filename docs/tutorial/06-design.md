@@ -161,7 +161,7 @@ flowchart TD
     X --> L[Asset Library]
 ```
 
-*Artwork comes from the Image Studio engine without text; words are drawn by CineForge from bundled fonts. The editor preview and every export use the same SVG.*
+*Artwork comes from the Image Studio engine without text; words are drawn by Cinesaturn from bundled fonts. The editor preview and every export use the same SVG.*
 
 ### 64.2 Your own picture or logo
 
