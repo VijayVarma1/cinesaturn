@@ -23,7 +23,14 @@ NOT_SHIPPED_PY = {"pip", "setuptools", "wheel", "pytest", "iniconfig", "pluggy",
                   "psycopg", "psycopg-binary"}
 
 
+# Packages whose metadata declares no licence, checked by hand against the LICENSE file they ship.
+VERIFIED_LICENCES = {"resvg-py": "MIT (LICENSE file in the wheel; resvg itself: Apache-2.0 OR MIT)"}
+
+
 def py_license(dist) -> str:
+    name = (dist.metadata.get("Name") or "").lower().replace("_", "-")
+    if name in VERIFIED_LICENCES:
+        return VERIFIED_LICENCES[name]
     meta = dist.metadata
     expr = meta.get("License-Expression")
     if expr:

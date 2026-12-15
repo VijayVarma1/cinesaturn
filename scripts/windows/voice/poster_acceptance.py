@@ -203,7 +203,7 @@ with TestClient(main.app) as c:
             s["artwork"] = a["id"]
             return {"artwork_id": a["id"], "model": a["model_name"], "native": a["native"], "size": a["size"],
                     "label": a["label"], "timings": a["timings"], "upscale": a["upscale"],
-                    "validation_ok": (a.get("validation") or {}).get("ok"), "gpu_peak_mib": peak}
+                    "validation": (a.get("validation") or {}).get("status"), "gpu_peak_mib": peak}
         step(sc, "artwork", art)
         if s.get("regenerate"):
             def regen(s=s):

@@ -1,6 +1,10 @@
 # CineForge AI Studio - third-party notices
 
-Generated 2026-12-11 by scripts/release/make_notices.py from the components that ship in the package. Licence identifiers are as declared by each component; full licence texts are in each component's distribution (for Python packages, in the bundled *.dist-info folders).
+Generated 2026-12-15 by scripts/release/make_notices.py from the components that ship in the package. Licence identifiers are as declared by each component; full licence texts are in each component's distribution (for Python packages, in the bundled *.dist-info folders).
+
+## Bundled fonts (Poster & Banner Studio)
+
+Shipped in `app/design/fonts` with their licence files: Noto Sans, Noto Serif, Noto Sans Devanagari, Gujarati, Bengali, Tamil, Telugu, Kannada, Malayalam, Gurmukhi, Oriya, Noto Serif Devanagari and Gujarati (The Noto Project Authors), Poppins (The Poppins Project Authors), Bebas Neue (Dharma Type), Anton (The Anton Project Authors) - all SIL Open Font License 1.1.
 
 ## Not bundled (installed separately, under their own licences)
 
@@ -11,6 +15,7 @@ Generated 2026-12-11 by scripts/release/make_notices.py from the components that
 | ComfyUI | GPL-3.0 | Optional image runtime; GPL-3.0 (B-30): not redistributed |
 | ComfyUI_IPAdapter_plus | GPL-3.0 | Optional custom node; GPL-3.0 (B-30): not redistributed |
 | AI model weights (Qwen, SDXL checkpoints, IP-Adapter, CLIP-ViT-H) | Their own model licences | Large, separately licensed; never bundled |
+| Real-ESRGAN x4plus weights (Poster & Banner Studio upscaling; v0.1.0, SHA-256 4fa0d389...d682f1) | BSD-3-Clause (Xintao Wang) | Model file placed in ComfyUI's upscale_models folder by the user; not in the installer |
 | Piper runtime (optional; downloaded on request from Settings -> Piper text-to-speech, SHA-256 verified) | see below | Not in the installer; downloaded by the user from python.org and PyPI |
 | - piper-tts 1.9.0 | GPL-3.0-or-later | speech engine (github.com/OHF-Voice/piper1-gpl) |
 | - Python 3.12.10 embeddable (Windows x64) | PSF-2.0 | interpreter for the engine |
@@ -33,7 +38,7 @@ Generated 2026-12-11 by scripts/release/make_notices.py from the components that
 
 PyInstaller 6.22.3 (GPL-2.0-or-later **with the bootloader exception**, which permits distributing the built executable under any terms), Rust/Cargo (MIT/Apache-2.0), Tauri CLI (MIT/Apache-2.0), Vite, TypeScript, ESLint, Vitest (MIT/Apache-2.0 family).
 
-## Python packages in the local service (33)
+## Python packages in the local service (35)
 
 The Python runtime itself is distributed under the PSF License.
 
@@ -66,11 +71,13 @@ The Python runtime itself is distributed under the PSF License.
 | python-dotenv | 1.2.4 | BSD-3-Clause |
 | python-multipart | 0.0.34 | Apache-2.0 |
 | reportlab | 5.1.0 | BSD License |
+| resvg_py | 0.5.0 | MIT (LICENSE file in the wheel; resvg itself: Apache-2.0 OR MIT) |
 | SQLAlchemy | 2.1.9 | MIT |
 | starlette | 1.10.0 | BSD-3-Clause |
 | typing-inspection | 0.4.5 | MIT |
 | typing_extensions | 4.16.0 | PSF-2.0 |
 | tzdata | 2026.6 | Apache-2.0 |
+| uharfbuzz | 0.57.0 | Apache License 2.0 |
 | uvicorn | 0.54.0 | BSD-3-Clause |
 
 ## JavaScript packages compiled into the user interface (118)

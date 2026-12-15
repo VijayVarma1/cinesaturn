@@ -447,6 +447,10 @@ def run_artwork(artwork_id: int, session_factory=SessionLocal, sleep=time.sleep)
                 timings["generate_ms"] = int((time.perf_counter() - t0) * 1000)
                 data = result["image"]
                 check = technical_check(data, (a.native_width, a.native_height))
+                if check["status"] == "failed":     # a blank or noise-corrupted generation is never offered for use
+                    raise ProviderError("The generated picture failed the technical check: " +
+                                        " ".join(check["reasons"]) + " Generate again (another seed or model).",
+                                        code="validation_failed")
                 art_dir = folder(a.design_id) / "artwork"
                 art_dir.mkdir(parents=True, exist_ok=True)
                 native = art_dir / f"artwork_{a.id}_native.png"

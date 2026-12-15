@@ -27,6 +27,7 @@
 | [release/FINAL_FILM_AND_STORYBOARD_ACCEPTANCE.md](release/FINAL_FILM_AND_STORYBOARD_ACCEPTANCE.md) | reviewers | final-film approval and Storyboard card layout: root causes, tests, Sunrise live acceptance |
 | [release/TUTORIAL_AND_CONCEPTS_ACCEPTANCE.md](release/TUTORIAL_AND_CONCEPTS_ACCEPTANCE.md) | reviewers | Help & Tutorial and AI Director concept editing: tests, live Qwen3 run, packaged install |
 | [release/PIPER_THEMES_DOCS_ACCEPTANCE.md](release/PIPER_THEMES_DOCS_ACCEPTANCE.md) | reviewers | Piper, Theme Studio, documentation and tutorial: tests, live checks, installed-app checks, coverage matrix |
+| [release/POSTER_STUDIO_ACCEPTANCE.md](release/POSTER_STUDIO_ACCEPTANCE.md) | reviewers | Poster & Banner Studio: Phase 0 measurements, tests, the ten acceptance scenarios on the RTX 3060, installed-app check |
 | [release/ACCEPTANCE_REPORT.md](release/ACCEPTANCE_REPORT.md) | reviewers | 1.0.0 acceptance, including the ComfyUI lifecycle (PASS / FAIL / PARTIAL / NOT TESTED) |
 | [voice-studio/MODEL_EVALUATION.md](voice-studio/MODEL_EVALUATION.md), [DECISIONS.md](voice-studio/DECISIONS.md), [TEST_STRATEGY.md](voice-studio/TEST_STRATEGY.md) | developers | voice engine evaluation and decisions |
 | [cleanup/V1_CLEAN_SLATE_INVENTORY.md](cleanup/V1_CLEAN_SLATE_INVENTORY.md), [cleanup/V1_CLEAN_SLATE_VERIFICATION.md](cleanup/V1_CLEAN_SLATE_VERIFICATION.md) | reviewers | the 1.0.0 clean slate: what was removed and kept, and its verification |

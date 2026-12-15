@@ -1,6 +1,7 @@
 # Poster & Banner Studio — technical reference
 
-CineForge AI Studio 1.0.0. Status: **Phase 1 implemented** (approved proposal:
+CineForge AI Studio 1.0.0. Status: **Phase 1 implemented**; acceptance:
+[../release/POSTER_STUDIO_ACCEPTANCE.md](../release/POSTER_STUDIO_ACCEPTANCE.md) (approved proposal:
 [docs/proposals/POSTER_BANNER_STUDIO_PROPOSAL.md](../proposals/POSTER_BANNER_STUDIO_PROPOSAL.md)). Brand kits, templates,
 print-ready vector PDF with crop marks, CMYK and infographic blocks are Phase 2–3 and are **not** in this version.
 
@@ -16,7 +17,8 @@ the eight workflows. One design goes through:
    fills the brief without the AI.
 2. **Artwork.** A text-free picture from the existing Image Studio engine (same image task, model registry, quality
    profiles, ComfyUI provider and cache isolation, GPU coordinator, technical validation). The negative prompt always
-   includes text, letters, logos and watermarks. Optional upscaling with Real-ESRGAN x4plus. The user's own picture
+   includes text, letters, logos and watermarks. A generation that fails the technical check (blank or
+   noise-corrupted) is marked failed with the reasons and never offered. Optional upscaling with Real-ESRGAN x4plus. The user's own picture
    or logo can be used instead.
 3. **Layout.** "Accept and lay out" places the artwork full-bleed, gradient shades for legibility and every text field
    of the brief as a separate text layer. Everything is editable.

@@ -11,9 +11,12 @@ from app.design import brief as briefs
 from app.design import document, fonts, presets, qa, render, service, textlayout
 
 
-def png(w, h, color=(30, 60, 90)):
+def png(w, h, color=(30, 60, 90), flat=True):
     buf = io.BytesIO()
-    Image.new("RGB", (w, h), color).save(buf, "PNG")
+    im = Image.new("RGB", (w, h), color)
+    if not flat:                       # a smooth gradient: passes the technical check like a real picture
+        im = Image.linear_gradient("L").resize((w, h)).convert("RGB")
+    im.save(buf, "PNG")
     return buf.getvalue()
 
 
@@ -249,6 +252,7 @@ class FakeComfy:
     def __init__(self, upscaler=True):
         self.calls = []
         self.upscaler = upscaler
+        self.good = True
 
     def upscale_models(self):
         return [service.UPSCALER["file"]] if self.upscaler else []
@@ -256,12 +260,13 @@ class FakeComfy:
     def generate_image(self, spec, checkpoint, settings, filename_prefix, sleep=None, **kw):
         self.calls.append(("generate", spec, checkpoint, settings))
         assert "reference" not in settings and "text" in spec["negative_prompt"]
-        return {"image": png(spec["width"], spec["height"]), "prompt_id": "p1", "duration_ms": 5, "graph": {}}
+        return {"image": png(spec["width"], spec["height"], flat=not self.good), "prompt_id": "p1", "duration_ms": 5,
+                "graph": {}}
 
     def upscale_image(self, data, model_name, filename_prefix, sleep=None):
         self.calls.append(("upscale", model_name))
         w, h = Image.open(io.BytesIO(data)).size
-        return {"image": png(w * 4, h * 4), "prompt_id": "p2", "duration_ms": 3, "graph": {}}
+        return {"image": png(w * 4, h * 4, flat=False), "prompt_id": "p2", "duration_ms": 3, "graph": {}}
 
 
 @pytest.fixture
@@ -358,3 +363,12 @@ def test_auto_layout_drops_repeated_details_and_scales_type_for_banners(client):
         head = next(l for l in doc["layers"] if l["name"] == "Headline")
         size[d["id"]] = head["text"]["size"] / doc["canvas"]["height"]
     assert size[wide["id"]] > 0.12 and 0.05 < size[tall["id"]] < 0.07
+
+
+def test_a_corrupted_or_blank_generation_is_never_offered(client, design, fake_engine):
+    fake_engine.good = False                       # a flat colour frame, like a failed generation
+    did = design["id"]
+    a = client.post(f"/api/design/{did}/artwork", json={"quality": "sd"}).json()
+    service.run_artwork(a["id"])
+    art = next(x for x in client.get(f"/api/design/{did}").json()["artworks"] if x["id"] == a["id"])
+    assert art["status"] == "failed" and "technical check" in art["error"] and art["file"] is None
