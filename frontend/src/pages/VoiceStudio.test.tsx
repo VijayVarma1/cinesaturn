@@ -16,7 +16,7 @@ vi.mock("../api/voice", () => ({
 const api = vi.mocked(voiceApi);
 
 const status = (over: Partial<VoiceRuntimeStatus> = {}): VoiceRuntimeStatus => ({
-  runtime_dir: "G:\\cf\\ai-engine\\voice", installed: true, worker: { running: false }, data_dir: "G:\\cf\\data\\voice_studio",
+  runtime_dir: "D:\\cf\\ai-engine\\voice", installed: true, worker: { running: false }, data_dir: "D:\\cf\\data\\voice_studio",
   data_on_system_drive: false, runtime_on_system_drive: false, limits: {}, transcription: false, ffmpeg: true, settings: {},
   engines: [{ id: "maya2-native", label: "Maya 2 Native", environment: true, models_missing: [], installed: true, revisions: {},
     cpu: false, test_only: false, languages: { en: "supported", hi: "supported", gu: "experimental", ta: "untested" }, measured: {} }],

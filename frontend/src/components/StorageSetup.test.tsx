@@ -91,7 +91,7 @@ describe("Storage recommendations", () => {
   it("keeps the current locations on request", async () => {
     mocked.storageSetup.mockResolvedValue(state({ existing: { existing: true, reasons: ["storage root chosen earlier (saved location)"], projects: 0 }, show_prompt: false }));
     mocked.storageSetupDecide.mockResolvedValue({
-      decision: { decision: "keep", target: null, at: "2026-12-16T00:00:00Z", root_at_decision: "G:", moved: false },
+      decision: { decision: "keep", target: null, at: "2026-12-16T00:00:00Z", root_at_decision: "D:", moved: false },
       plan: null, state: state({ show_prompt: false }),
     });
     render(<StorageSetup mode="settings" />);
