@@ -31,6 +31,9 @@ import type {
   RendererHealth,
   OperatingMode,
   StoragePaths,
+  StorageDecision,
+  StoragePlan,
+  StorageSetupState,
   CleanupResult,
   Diagnostics,
   LfiEvidence,
@@ -460,6 +463,12 @@ export const api = {
   diagnostics: () => request<Diagnostics>("/api/system/diagnostics"),
   operatingMode: () => request<OperatingMode>("/api/system/mode"),
   storagePaths: () => request<StoragePaths>("/api/system/paths"),
+  storageSetup: () => request<StorageSetupState>("/api/system/storage-setup"),
+  storageSetupPlan: (target: string) =>
+    request<StoragePlan>("/api/system/storage-setup/plan", { method: "POST", body: JSON.stringify({ target }) }),
+  storageSetupDecide: (decision: StorageDecision, target?: string) =>
+    request<{ decision: NonNullable<StorageSetupState["decision"]>; plan: StoragePlan | null; state: StorageSetupState }>(
+      "/api/system/storage-setup/decision", { method: "POST", body: JSON.stringify({ decision, target: target ?? null }) }),
   networkPolicy: () => request<NetworkPolicy>("/api/system/network"),
   rendererHealth: () => request<RendererHealth>("/api/render/health?refresh=true"),
   setFfmpegPath: (path: string | null) =>

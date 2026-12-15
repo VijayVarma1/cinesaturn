@@ -148,7 +148,7 @@ export function CleanupPanel() {
 
   const chosenBytes = report?.candidates.filter((c) => selected.has(c.id)).reduce((n, c) => n + c.bytes, 0) ?? 0;
   return (
-    <div className="cf-au-panel" data-testid="cleanup-panel">
+    <div className="cf-au-panel" data-testid="cleanup-panel" data-tutorial="settings-cleanup">
       <h2><Trash2 size={16} /> Storage clean-up</h2>
       <p className="cf-muted">Finds files that are safe to set aside. Selected items are <strong>moved</strong> to a recycle folder with a manifest of their original paths — nothing is deleted, and approved work is never listed.</p>
       <div className="cf-dir-controls">
@@ -215,7 +215,7 @@ export function DiagnosticsPanel() {
   }, []);
 
   return (
-    <div className="cf-au-panel" data-testid="diagnostics-panel">
+    <div className="cf-au-panel" data-testid="diagnostics-panel" data-tutorial="settings-diagnostics">
       <h2><Activity size={16} /> Diagnostics</h2>
       <div className="cf-dir-controls">
         <button className="cf-stage-btn" disabled={busy} onClick={load}>{busy ? <LoaderCircle className="cf-spinner" size={13} /> : <RefreshCw size={13} />} Check again</button>
@@ -249,7 +249,7 @@ export function OperatingModePanel() {
     return () => { cancelled = true; };
   }, []);
   return (
-    <div className="cf-au-panel" data-testid="mode-panel">
+    <div className="cf-au-panel" data-testid="mode-panel" data-tutorial="settings-mode">
       <h2><Cpu size={16} /> Operating mode</h2>
       {error && <small className="cf-stage-error">{error}</small>}
       {m && (
@@ -282,7 +282,7 @@ export function StorageLocationsPanel() {
     return () => { cancelled = true; };
   }, []);
   return (
-    <div className="cf-au-panel" data-testid="storage-panel">
+    <div className="cf-au-panel" data-testid="storage-panel" data-tutorial="settings-storage">
       <h2><FolderOpen size={16} /> Storage locations</h2>
       {error && <small className="cf-stage-error">{error}</small>}
       {p && (
@@ -314,7 +314,7 @@ export function NetworkPolicyPanel() {
     return () => { cancelled = true; };
   }, []);
   return (
-    <div className="cf-au-panel" data-testid="network-panel">
+    <div className="cf-au-panel" data-testid="network-panel" data-tutorial="settings-network">
       <h2><Globe size={16} /> Network and privacy</h2>
       {error && <small className="cf-stage-error">{error}</small>}
       {n && (
@@ -358,7 +358,7 @@ export function RendererPanel() {
     }
   }
   return (
-    <div className="cf-au-panel" data-testid="renderer-panel">
+    <div className="cf-au-panel" data-testid="renderer-panel" data-tutorial="settings-renderer">
       <h2><Clapperboard size={16} /> Renderer (FFmpeg)</h2>
       {h && (
         <p>

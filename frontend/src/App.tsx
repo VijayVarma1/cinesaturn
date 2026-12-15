@@ -70,6 +70,7 @@ import AboutMenu from "./components/AboutMenu";
 import type { AboutTarget } from "./components/AboutMenu";
 import DocViewer from "./components/DocViewer";
 import type { DocRequest } from "./components/DocViewer";
+import { StorageSetup } from "./components/StorageSetup";
 import DashboardMetrics from "./components/DashboardMetrics";
 import type { Project, WorkflowSummary } from "./types";
 
@@ -651,6 +652,7 @@ function App() {
               </div>
             </div>
 
+            <StorageSetup mode="prompt" />
             <DashboardMetrics refreshKey={refreshKey + projects.length} />
 
             <div className="section-heading projects-heading">

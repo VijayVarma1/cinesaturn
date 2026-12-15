@@ -1,3 +1,4 @@
+import { StorageSetup } from "../components/StorageSetup";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Cpu,
@@ -201,7 +202,7 @@ export default function Settings() {
         )
       ) : (
         <>
-          <h2 className="cf-settings-heading"><Server size={17} /> Providers</h2>
+          <h2 className="cf-settings-heading" data-tutorial="settings-providers"><Server size={17} /> Providers</h2>
           <div className="cf-settings-grid">
             {snapshot.providers.map((provider) => (
               <div key={provider.id} className={`cf-settings-card ${provider.enabled ? "" : "disabled"}`}>
@@ -225,7 +226,7 @@ export default function Settings() {
             ))}
           </div>
 
-          <h2 className="cf-settings-heading"><Cpu size={17} /> GPU</h2>
+          <h2 className="cf-settings-heading" data-tutorial="settings-gpu"><Cpu size={17} /> GPU</h2>
           <div className="cf-settings-card">
             {snapshot.runtime.gpus?.length ? (
               snapshot.runtime.gpus.map((gpu) => {
@@ -250,7 +251,7 @@ export default function Settings() {
             )}
 
             <div className="cf-loaded">
-              <strong>Loaded models</strong>
+              <strong data-tutorial="settings-loaded-models">Loaded models</strong>
               {snapshot.runtime.loaded_models.length === 0 ? (
                 <small>None — GPU memory is free for other work.</small>
               ) : (
@@ -273,6 +274,7 @@ export default function Settings() {
             <DiagnosticsPanel />
             <OperatingModePanel />
             <StorageLocationsPanel />
+            <StorageSetup mode="settings" />
             <ComfyUIPanel />
             <ImageModelsPanel />
             <PiperPanel />
@@ -287,7 +289,7 @@ export default function Settings() {
             )}
           </div>
 
-          <h2 className="cf-settings-heading"><Zap size={17} /> Models & task routing</h2>
+          <h2 className="cf-settings-heading" data-tutorial="settings-models"><Zap size={17} /> Models & task routing</h2>
           <div className="cf-project-table">
             <div className="cf-model-row cf-project-row-head">
               <span>Model</span><span>Provider</span><span>Capabilities</span><span>VRAM</span><span>Installed</span>
@@ -318,7 +320,7 @@ export default function Settings() {
             ))}
           </div>
 
-          <h2 className="cf-settings-heading"><Play size={17} /> Test text generation</h2>
+          <h2 className="cf-settings-heading" data-tutorial="settings-test"><Play size={17} /> Test text generation</h2>
           <div className="cf-settings-card">
             <textarea
               className="cf-test-prompt"

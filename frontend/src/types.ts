@@ -848,6 +848,24 @@ export type StorageLocation = {
   label: string; path: string; holds: string; exists: boolean; writable: boolean; free_gb: number | null;
   total_gb: number | null; on_system_drive: boolean; warnings: string[]; file?: string;
 };
+export type StorageDecision = "accept" | "custom" | "keep" | "skip";
+export type StorageCheck = { ok: boolean; text: string };
+export type StoragePlan = {
+  source: string; destination: string; files: number; bytes: number; gb: number; free_gb: number | null;
+  estimate_seconds: number; estimate_note: string; excluded: string[]; checks: StorageCheck[]; ready: boolean;
+  backup: string; validation: string; rollback: string; command: string; how: string;
+};
+export type StorageSetupState = {
+  root: string; source: string;
+  existing: { existing: boolean; reasons: string[]; projects: number };
+  decision: { decision: StorageDecision; target: string | null; at: string; root_at_decision: string; moved: boolean } | null;
+  show_prompt: boolean;
+  recommendation: {
+    root: string; same_as_current: boolean; reason: string;
+    drives: { drive: string; path: string; free_gb: number; total_gb: number; system: boolean }[];
+    categories: { key: string; label: string; media: string; movable: string; note: string }[];
+  };
+};
 export type StoragePaths = { root: string | null; frozen: boolean; locations: StorageLocation[] };
 export type NetworkPolicy = {
   offline_mode: boolean; allow_remote_providers: boolean; remote_enabled: number; telemetry: string; updates: string;

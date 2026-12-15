@@ -61,7 +61,7 @@ export default function ImageModelsPanel() {
   }
 
   return (
-    <div className="cf-au-panel" data-testid="image-models-panel">
+    <div className="cf-au-panel" data-testid="image-models-panel" data-tutorial="settings-image-models">
       <h2><Layers size={16} /> Image models</h2>
       <p className="cf-muted">
         Found automatically in ComfyUI's checkpoint folders{folders.length ? <> (<code>{folders.join("; ")}</code>)</> : null}.

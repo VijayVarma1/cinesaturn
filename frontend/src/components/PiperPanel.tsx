@@ -101,7 +101,7 @@ export default function PiperPanel() {
   const t = s?.task;
   const pct = t?.total ? Math.round(((t.done ?? 0) / t.total) * 100) : null;
   return (
-    <div className="cf-au-panel" data-testid="piper-panel">
+    <div className="cf-au-panel" data-testid="piper-panel" data-tutorial="settings-piper">
       <h2><AudioLines size={16} /> Piper text-to-speech</h2>
       <p className="cf-muted">
         Optional, offline text-to-speech with pre-trained voices, running on the CPU. Piper is not voice cloning:

@@ -8,6 +8,7 @@ run by hand for administration. Development keeps using `uvicorn main:app`.
     cineforge-backend paths                                                  show where data is kept (JSON)
     cineforge-backend check                                                  configuration and runtime checks (JSON)
     cineforge-backend relocate --to D:\\CineForgeData                         copy all data to a new folder and use it
+    cineforge-backend rollback-location                                      go back to the folder used before relocate
     cineforge-backend restore <backup.zip> [--apply]                         verify / restore a studio backup
     cineforge-backend version
 
@@ -294,6 +295,7 @@ def serve(args) -> int:
     settings = read_settings(root)
     clean_own_temp(paths["temp"])
     apply_environment(root, settings)
+    os.environ["CINEFORGE_HOME_SOURCE"] = source   # lets the storage setup tell a new installation from an existing one
     try:
         sock = bind_loopback(args.port or int(settings.get("port") or DEFAULT_PORT))
     except OSError as exc:
@@ -449,6 +451,28 @@ def cmd_relocate(args) -> int:
     return 0
 
 
+def cmd_rollback_location(args) -> int:
+    """Undo a relocate: point CineForge back at the previous folder recorded by relocate. Copies and deletes nothing."""
+    root, _ = resolve_root(args.home)
+    pointer = pointer_file()
+    try:
+        saved = json.loads(pointer.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        print("Nothing to roll back: no location was saved by relocate.")
+        return EXIT_FAILED
+    previous = saved.get("previous_root")
+    if not previous or not (Path(previous) / "database").exists():
+        print(f"REFUSED: the previous folder {previous!r} is not available. Nothing changed.")
+        return EXIT_FAILED
+    if held_by_another(root):
+        print("REFUSED: CineForge is running. Close the application first.")
+        return EXIT_RUNNING
+    pointer.write_text(json.dumps({"root": previous, "previous_root": saved.get("root"),
+                                   "rolled_back_at": datetime.now().isoformat()}, indent=2), encoding="utf-8")
+    print(f"Done: CineForge uses {previous} again. {saved.get('root')} was not deleted.")
+    return 0
+
+
 def cmd_restore(args) -> int:
     root, _ = resolve_root(args.home)
     prepare(root)
@@ -473,6 +497,7 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("version")
     r = sub.add_parser("relocate")
     r.add_argument("--to", required=True)
+    sub.add_parser("rollback-location")
     b = sub.add_parser("restore")
     b.add_argument("backup")
     b.add_argument("--apply", action="store_true")
@@ -488,7 +513,7 @@ def main(argv=None) -> int:
         print(_version())
         return 0
     return {"serve": serve, "paths": cmd_paths, "check": cmd_check, "relocate": cmd_relocate,
-            "restore": cmd_restore}[command](args)
+            "rollback-location": cmd_rollback_location, "restore": cmd_restore}[command](args)
 
 
 if __name__ == "__main__":
