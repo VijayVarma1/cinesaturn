@@ -1124,3 +1124,7 @@ button {
     grid-template-columns: 1fr;
   }
 }
+
+/* Dashboard production overview: real counts, as many tiles as fit */
+.stats-grid.dashboard-stats { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+.storage-stat .storage-bar { margin-top: 10px; }

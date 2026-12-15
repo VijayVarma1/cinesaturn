@@ -5,6 +5,7 @@ import {
   findTheme, isHex, loadState, luminance, matches, newCustomTheme, PRINCIPAL_TOKENS, RECOMMENDED, saveState,
   TOKEN_LABELS, type Theme, type ThemeState,
 } from "./theme";
+import { loadAppearance, saveAppearance, type AppearanceState } from "./appearance";
 
 type Tab = "all" | "recommended" | "favourites" | "recent" | "custom" | "compare" | "customise";
 type ModeFilter = "all" | "dark" | "light" | "amoled";
@@ -52,9 +53,15 @@ export default function ThemeStudio({ open, onClose }: { open: boolean; onClose:
   const [compare, setCompare] = useState<string[]>([]);
   const [draft, setDraft] = useState<Theme | null>(null);
   const [message, setMessage] = useState("");
+  const [look, setLook] = useState<AppearanceState>(() => loadAppearance());
   const panelRef = useRef<HTMLElement>(null);
 
   const themes = useMemo(() => allThemes(state), [state]);
+  function changeLook(next: AppearanceState) {
+    setLook(next);
+    saveAppearance(next);
+    applyTokens(preview ?? effectiveTheme(state));     // same colour theme, new appearance
+  }
   const active = findTheme(state, state.active);
   useEffect(() => {
     if (open) panelRef.current?.focus();
@@ -197,6 +204,25 @@ export default function ThemeStudio({ open, onClose }: { open: boolean; onClose:
           )}
           {!active.default && <button className="cf-stage-btn" onClick={() => apply(DEFAULT_THEME)}>Restore default</button>}
         </div>
+      </div>
+
+      <div className="cf-th-look" data-testid="appearance-controls">
+        <div className="cf-th-seg" role="group" aria-label="Interface appearance">
+          {(["glass", "classic"] as const).map((a) => (
+            <button key={a} aria-pressed={look.appearance === a} className={look.appearance === a ? "active" : ""}
+              onClick={() => changeLook({ ...look, appearance: a })}>
+              {a === "glass" ? "Glassmorphism (recommended)" : "Classic"}</button>
+          ))}
+        </div>
+        <div className="cf-th-seg" role="group" aria-label="Glass intensity">
+          {(["subtle", "balanced", "strong"] as const).map((i) => (
+            <button key={i} aria-pressed={look.intensity === i} className={look.intensity === i ? "active" : ""}
+              disabled={look.appearance !== "glass"} onClick={() => changeLook({ ...look, intensity: i })}>
+              {i[0].toUpperCase() + i.slice(1)}</button>
+          ))}
+        </div>
+        <small>Appearance works with every colour theme and with Dark, Light and AMOLED. Glass keeps text at WCAG 2.2 AA
+          contrast by making a surface more opaque where needed.</small>
       </div>
 
       {preview && (

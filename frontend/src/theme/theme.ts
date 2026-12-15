@@ -11,6 +11,7 @@
  * (key `cineforge.theme.v1`), like the tutorial progress, and never in a project or the database.
  */
 import registry from "./themes.json";
+import { GLASS_VARS, glassFor, loadAppearance } from "./appearance";
 
 export type ThemeMode = "dark" | "light" | "amoled";
 export interface ContrastCheck { fg: string; bg: string; ratio: number; min: number }
@@ -171,10 +172,26 @@ export const THEME_EVENT = "cineforge-theme";
 /** Set the theme's tokens on <html>. The default theme removes them (the stylesheets' own colours show). */
 export function applyTokens(theme: Theme, root: HTMLElement = document.documentElement): void {
   const style = root.style;
+  // Glass appearance (independent of the colour theme): translucent surface tokens derived from this theme
+  const look = loadAppearance();
+  const glass = look.appearance === "glass" ? glassFor(theme, look.intensity) : null;
   for (const key of TOKENS) {
-    if (theme.default) style.removeProperty(`--cf-${key}`);
-    else style.setProperty(`--cf-${key}`, theme.tokens[key]);
+    const g = glass?.tokens[key];
+    if (g) {
+      style.setProperty(`--cf-${key}`, g);
+      style.setProperty(`--cf-solid-${key}`, theme.tokens[key]);   // opaque value for canvas, SVG and diagrams
+    } else {
+      style.removeProperty(`--cf-solid-${key}`);
+      if (theme.default) style.removeProperty(`--cf-${key}`);
+      else style.setProperty(`--cf-${key}`, theme.tokens[key]);
+    }
   }
+  for (const v of GLASS_VARS) {
+    if (glass) style.setProperty(v, glass.vars[v]);
+    else style.removeProperty(v);
+  }
+  root.dataset.cfAppearance = look.appearance;
+  root.dataset.cfIntensity = look.intensity;
   root.dataset.cfTheme = theme.id;
   root.dataset.cfMode = theme.mode;
   root.style.colorScheme = theme.mode === "light" ? "light" : "dark";
@@ -198,7 +215,8 @@ export function effectiveTheme(state: ThemeState): Theme {
 /** Current value of a token as the page shows it (for canvas, SVG and diagram colours). */
 export function tokenValue(name: string, fallback: string): string {
   try {
-    const v = getComputedStyle(document.documentElement).getPropertyValue(`--cf-${name}`).trim();
+    const css = getComputedStyle(document.documentElement);
+    const v = css.getPropertyValue(`--cf-solid-${name}`).trim() || css.getPropertyValue(`--cf-${name}`).trim();
     return v || fallback;
   } catch {
     return fallback;

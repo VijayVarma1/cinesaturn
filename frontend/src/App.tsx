@@ -64,6 +64,13 @@ import TutorialPanel from "./tutorial/TutorialPanel";
 import "./styles/tutorial.css";
 import ThemeStudio from "./theme/ThemeStudio";
 import "./styles/theme.css";
+import "./styles/glass.css";
+import "./styles/about.css";
+import AboutMenu from "./components/AboutMenu";
+import type { AboutTarget } from "./components/AboutMenu";
+import DocViewer from "./components/DocViewer";
+import type { DocRequest } from "./components/DocViewer";
+import DashboardMetrics from "./components/DashboardMetrics";
 import type { Project, WorkflowSummary } from "./types";
 
 type Page = "dashboard" | "projects" | "workflows" | "ai-director" | "screenplay" | "storyboard" | "images" | "video" | "audio" | "voice" | "editing" | "posters" | "assets" | "production" | "lfi" | "settings";
@@ -134,6 +141,9 @@ function App() {
   // Help & Tutorial drawer. Opening it never changes activePage, so the current page (and any unsaved edit) stays mounted.
   const [tutorialOpen, setTutorialOpen] = useState(false);
   const [themeOpen, setThemeOpen] = useState(false);
+  const [docRequest, setDocRequest] = useState<{ seq: number; req: DocRequest } | null>(null);
+  const openAbout = (target: AboutTarget) => setDocRequest((d) => ({ seq: (d?.seq ?? 0) + 1,
+    req: target === "credits" ? { kind: "credits" } : { kind: "md", path: target === "readme" ? "README.md" : "docs/ARCHITECTURE.md" } }));
 
   const [workflows, setWorkflows] = useState<WorkflowSummary[]>([]);
   const [workflowsLoading, setWorkflowsLoading] = useState(true);
@@ -480,6 +490,7 @@ function App() {
               >
                 <Palette size={19} />
               </button>
+              <AboutMenu onOpen={openAbout} />
               <button
                 className={`tutorial-button ${tutorialOpen ? "active" : ""}`}
                 aria-label="Help & Tutorial"
@@ -636,47 +647,11 @@ function App() {
             <div className="section-heading">
               <div>
                 <h2>Production overview</h2>
-                <p>Your creative activity at a glance.</p>
+                <p>Counted from your studio - nothing here is estimated.</p>
               </div>
             </div>
 
-            <div className="stats-grid">
-              <div className="stat-card">
-                <div className="stat-icon purple-icon">
-                  <Film />
-                </div>
-                <span>Total projects</span>
-                <h3>{loading ? "..." : String(projects.length).padStart(2, "0")}</h3>
-                <small>Across your workspace</small>
-              </div>
-
-              <div className="stat-card">
-                <div className="stat-icon blue-icon">
-                  <Video />
-                </div>
-                <span>Scenes created</span>
-                <h3>00</h3>
-                <small>Ready for production</small>
-              </div>
-
-              <div className="stat-card">
-                <div className="stat-icon orange-icon">
-                  <Clock3 />
-                </div>
-                <span>Production time</span>
-                <h3>00h</h3>
-                <small>Time invested</small>
-              </div>
-
-              <div className="stat-card">
-                <div className="stat-icon green-icon">
-                  <Sparkles />
-                </div>
-                <span>AI generations</span>
-                <h3>00</h3>
-                <small>Images and video clips</small>
-              </div>
-            </div>
+            <DashboardMetrics refreshKey={refreshKey + projects.length} />
 
             <div className="section-heading projects-heading">
               <div>
@@ -779,6 +754,8 @@ function App() {
         )}
 
         <ThemeStudio open={themeOpen} onClose={() => setThemeOpen(false)} />
+
+        {docRequest && <DocViewer key={docRequest.seq} request={docRequest.req} onClose={() => setDocRequest(null)} />}
 
         {showCreateModal && (
             <div

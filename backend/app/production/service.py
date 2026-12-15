@@ -70,6 +70,34 @@ def studio_storage(db: Session) -> dict:
                          for p in db.scalars(select(Project).order_by(Project.id))]}
 
 
+# ---------------------------------------------------------------- workspace summary (Dashboard)
+
+def workspace_summary(db: Session) -> dict:
+    """Real counts for the Dashboard tiles. Every number is a COUNT over the studio database; nothing is estimated."""
+    from app.models.design import DesignDocument, DesignExport
+    from app.models.screenplay import ScreenplayScene
+
+    def count(q) -> int:
+        return int(db.scalar(q) or 0)
+
+    active = count(select(func.count()).select_from(Project).where(Project.archived_at.is_(None)))
+    by_kind = dict(db.execute(select(Asset.kind, func.count()).group_by(Asset.kind)).all())
+    approved = dict(db.execute(select(Asset.kind, func.count()).where(Asset.status == "approved")
+                               .group_by(Asset.kind)).all())
+    return {
+        "projects": count(select(func.count()).select_from(Project)),
+        "projects_active": active,
+        "scenes": count(select(func.count()).select_from(ScreenplayScene)),
+        "images": int(by_kind.get("image", 0)), "images_approved": int(approved.get("image", 0)),
+        "video_clips": int(by_kind.get("video", 0)), "audio_files": int(by_kind.get("audio", 0)),
+        "ai_jobs_succeeded": count(select(func.count()).select_from(GenerationJob)
+                                   .where(GenerationJob.status == "succeeded")),
+        "final_renders": count(select(func.count()).select_from(RenderJob).where(RenderJob.status == "succeeded")),
+        "designs": count(select(func.count()).select_from(DesignDocument)),
+        "design_exports": count(select(func.count()).select_from(DesignExport)),
+    }
+
+
 # ---------------------------------------------------------------- overview
 
 def _stages(db: Session, project: Project) -> list[dict]:

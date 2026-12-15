@@ -87,6 +87,12 @@ def diagnostics(db: Session = Depends(get_db)):
     return diag.report(db)
 
 
+@router.get("/api/system/summary")
+def summary(db: Session = Depends(get_db)):
+    """Real counts for the Dashboard (projects, scenes, images, clips, audio, AI jobs, final films, designs)."""
+    return service.workspace_summary(db)
+
+
 @router.get("/api/system/storage")
 def storage(db: Session = Depends(get_db)):
     return service.studio_storage(db)

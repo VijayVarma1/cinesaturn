@@ -1,0 +1,201 @@
+/*
+ * Glassmorphism appearance (html[data-cf-appearance="glass"]). Classic appearance ignores this file entirely.
+ *
+ * Colours: the surface tokens are already translucent in glass mode (theme/appearance.ts derives them from the active
+ * theme and guards their contrast), so every studio follows automatically. This file adds what tokens cannot:
+ * the atmospheric background, frosted layers, glass borders and highlights, glows and transitions.
+ *
+ * Performance (RTX 3060 and ordinary desktops): one fixed, static background layer (no animation); backdrop-filter
+ * only on the sidebar, the toolbar, dialogs, dropdowns and the side and document windows - never on cards, lists or
+ * anything inside a scrolling area. Without backdrop-filter support the frosted layers become solid.
+ */
+
+html[data-cf-appearance="glass"] .studio {
+  position: relative;
+  isolation: isolate;
+  background: var(--cf-bg-app, #0b0a10);
+}
+
+/* the atmosphere: static gradients from the theme's own accents, drawn once */
+html[data-cf-appearance="glass"] .studio::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(1200px 760px at 82% -6%, var(--cf-glass-glow-1), transparent 64%),
+    radial-gradient(1000px 700px at 8% 108%, var(--cf-glass-glow-2), transparent 62%),
+    radial-gradient(820px 560px at 52% 56%, var(--cf-glass-glow-3), transparent 72%),
+    linear-gradient(180deg, transparent 55%, color-mix(in srgb, var(--cf-solid-bg-app, #000000) 40%, transparent)),
+    var(--cf-bg-app, #0b0a10);
+}
+
+/* ---------------------------------------------------------------- sidebar */
+html[data-cf-appearance="glass"] .sidebar {
+  background: var(--cf-glass-sidebar);
+  border-right: 1px solid var(--cf-glass-border);
+  box-shadow: inset -1px 0 0 var(--cf-glass-highlight), 8px 0 32px color-mix(in srgb, var(--cf-solid-bg-app, #000000) 25%, transparent);
+  backdrop-filter: blur(var(--cf-glass-blur-md)) saturate(140%);
+  z-index: 20;
+}
+html[data-cf-appearance="glass"] .brand-icon {
+  box-shadow: 0 0 0 1px var(--cf-glass-border-strong), 0 6px 22px var(--cf-glass-glow);
+}
+html[data-cf-appearance="glass"] .nav-item {
+  position: relative;
+  border: 1px solid transparent;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+html[data-cf-appearance="glass"] .nav-item:hover {
+  background: color-mix(in srgb, var(--cf-text, #f4f2fa) 7%, transparent);
+  border-color: var(--cf-glass-border);
+  color: var(--cf-text, #f4f2fa);
+}
+html[data-cf-appearance="glass"] .nav-item.active {
+  color: var(--cf-text, #f4f2fa);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--cf-solid-accent, var(--cf-accent, #8052eb)) 30%, transparent),
+              color-mix(in srgb, var(--cf-solid-accent, var(--cf-accent, #8052eb)) 8%, transparent));
+  border-color: var(--cf-glass-border-active);
+  box-shadow: 0 0 22px var(--cf-glass-glow-hover);
+}
+html[data-cf-appearance="glass"] .nav-item.active::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: 22%;
+  bottom: 22%;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--cf-accent, #8052eb);
+  box-shadow: 0 0 10px var(--cf-glass-glow);
+}
+html[data-cf-appearance="glass"] .nav-item.active svg { color: var(--cf-accent-text, #c3aaff); }
+html[data-cf-appearance="glass"] .storage-card,
+html[data-cf-appearance="glass"] .profile {
+  background: var(--cf-glass-surface-2);
+  border: 1px solid var(--cf-glass-border);
+  box-shadow: inset 0 1px 0 var(--cf-glass-highlight);
+}
+
+/* ---------------------------------------------------------------- floating toolbar */
+html[data-cf-appearance="glass"] .topbar {
+  position: sticky;
+  top: 12px;
+  z-index: 30;
+  margin: 12px 18px 0;
+  height: 64px;
+  padding: 0 24px;
+  border: 1px solid var(--cf-glass-border);
+  border-radius: 16px;
+  background: var(--cf-glass-toolbar);
+  box-shadow: inset 0 1px 0 var(--cf-glass-highlight), var(--cf-glass-shadow-float);
+  backdrop-filter: blur(var(--cf-glass-blur-lg)) saturate(150%);
+}
+html[data-cf-appearance="glass"] .top-actions .icon-button,
+html[data-cf-appearance="glass"] .top-actions .tutorial-button {
+  border-radius: 10px;
+  border: 1px solid transparent;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+html[data-cf-appearance="glass"] .top-actions .icon-button:hover,
+html[data-cf-appearance="glass"] .top-actions .icon-button.active,
+html[data-cf-appearance="glass"] .top-actions .tutorial-button:hover,
+html[data-cf-appearance="glass"] .top-actions .tutorial-button.active {
+  background: color-mix(in srgb, var(--cf-text, #f4f2fa) 9%, transparent);
+  border-color: var(--cf-glass-border-strong);
+  color: var(--cf-text, #f4f2fa);
+}
+
+/* ---------------------------------------------------------------- surfaces everywhere */
+html[data-cf-appearance="glass"] .hero-card {
+  border-color: var(--cf-glass-border-active);
+  background:
+    radial-gradient(ellipse at 82% 40%, color-mix(in srgb, var(--cf-solid-accent, var(--cf-accent, #8052eb)) 34%, transparent) 0%, transparent 45%),
+    radial-gradient(ellipse at 60% 120%, color-mix(in srgb, var(--cf-solid-accent-2, var(--cf-accent-2, #78b7ff)) 22%, transparent) 0%, transparent 50%),
+    linear-gradient(115deg, var(--cf-glass-elevated), var(--cf-glass-surface) 70%);
+  box-shadow: inset 0 1px 0 var(--cf-glass-highlight), var(--cf-glass-shadow-float);
+}
+html[data-cf-appearance="glass"] .stat-card,
+html[data-cf-appearance="glass"] .project-card {
+  background: linear-gradient(180deg, var(--cf-glass-highlight), transparent 42%), var(--cf-surface, #121019);
+  border-color: var(--cf-glass-border);
+  box-shadow: inset 0 1px 0 var(--cf-glass-highlight), var(--cf-glass-shadow);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+html[data-cf-appearance="glass"] .stat-card:hover,
+html[data-cf-appearance="glass"] .project-card:hover {
+  border-color: var(--cf-glass-border-active);
+  box-shadow: inset 0 1px 0 var(--cf-glass-highlight), var(--cf-glass-shadow), 0 0 26px var(--cf-glass-glow-hover);
+}
+/* cards, panels and list rows in every studio: glass edge and top highlight (colours come from the tokens) */
+html[data-cf-appearance="glass"] :is(.cf-card, .cf-panel, .cf-stage-card, .cf-vs-card, .cf-ps-card, .cf-ps-card-form,
+  .cf-ps-left, .cf-ps-right, .cf-ps-art, .storyboard-card, .shot-card, .image-card, .asset-card, .cf-section) {
+  border-color: var(--cf-glass-border);
+  box-shadow: inset 0 1px 0 var(--cf-glass-highlight);
+}
+
+/* media stays sharp and opaque: previews, players, waveforms, timelines and the Poster Studio canvas */
+html[data-cf-appearance="glass"] :is(img, video, canvas, .cf-ps-artboard, .cf-ps-svg) {
+  backdrop-filter: none;
+}
+
+/* ---------------------------------------------------------------- dialogs, side windows, dropdowns */
+html[data-cf-appearance="glass"] .cf-modal-backdrop {
+  background: var(--cf-glass-overlay);
+  backdrop-filter: blur(var(--cf-glass-blur-sm));
+}
+html[data-cf-appearance="glass"] .cf-modal {
+  background: var(--cf-glass-modal);
+  border: 1px solid var(--cf-glass-border-strong);
+  box-shadow: inset 0 1px 0 var(--cf-glass-highlight), var(--cf-glass-shadow-modal);
+  backdrop-filter: blur(var(--cf-glass-blur-modal)) saturate(140%);
+}
+html[data-cf-appearance="glass"] :is(.cf-th-panel, .cf-tut-panel, .cf-about-menu, .cf-doc-window) {
+  /* long reading and dense controls: nearly opaque, so the page behind never competes with the text */
+  background: color-mix(in srgb, var(--cf-solid-surface-modal, var(--cf-surface-modal, #121019)) 95%, transparent);
+  border-color: var(--cf-glass-border-strong);
+  box-shadow: inset 1px 0 0 var(--cf-glass-highlight), var(--cf-glass-shadow-modal);
+  backdrop-filter: blur(var(--cf-glass-blur-modal)) saturate(140%);
+}
+
+/* ---------------------------------------------------------------- controls */
+html[data-cf-appearance="glass"] .primary-button {
+  box-shadow: 0 6px 22px var(--cf-glass-glow-hover);
+}
+html[data-cf-appearance="glass"] .primary-button:hover:not(:disabled) {
+  box-shadow: 0 8px 28px var(--cf-glass-glow);
+}
+html[data-cf-appearance="glass"] :is(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--cf-glass-focus);
+  outline-offset: 2px;
+}
+html[data-cf-appearance="glass"] :is(button, input, select, textarea):disabled {
+  opacity: 0.55;
+}
+
+/* ---------------------------------------------------------------- fallbacks */
+/* no backdrop-filter: frosted layers become solid in the theme's colours */
+@supports not (backdrop-filter: blur(1px)) {
+  html[data-cf-appearance="glass"] .sidebar { background: var(--cf-solid-bg-sidebar, var(--cf-bg-sidebar)); }
+  html[data-cf-appearance="glass"] .topbar { background: var(--cf-solid-bg-header, var(--cf-bg-header)); }
+  html[data-cf-appearance="glass"] :is(.cf-modal, .cf-th-panel, .cf-tut-panel, .cf-about-menu, .cf-doc-window) {
+    background: var(--cf-solid-surface-modal, var(--cf-surface-modal));
+  }
+}
+/* Windows "Transparency effects" off, or the user asks for less transparency */
+@media (prefers-reduced-transparency: reduce) {
+  html[data-cf-appearance="glass"] :is(.sidebar, .topbar, .cf-modal, .cf-th-panel, .cf-tut-panel, .cf-about-menu, .cf-doc-window) {
+    backdrop-filter: none;
+  }
+  html[data-cf-appearance="glass"] .sidebar { background: var(--cf-solid-bg-sidebar, var(--cf-bg-sidebar)); }
+  html[data-cf-appearance="glass"] .topbar { background: var(--cf-solid-bg-header, var(--cf-bg-header)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-cf-appearance="glass"] :is(.nav-item, .stat-card, .project-card, .icon-button, .tutorial-button) {
+    transition: none;
+  }
+}
+@media (max-width: 900px) {
+  html[data-cf-appearance="glass"] .topbar { margin: 8px 8px 0; padding: 0 14px; top: 8px; }
+}

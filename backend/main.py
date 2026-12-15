@@ -34,6 +34,7 @@ from app.api.workflows import router as workflows_router
 from app.api.voice import router as voice_router
 from app.api.piper import router as piper_router
 from app.api.design import router as design_router
+from app.api.docs import router as docs_router
 from app.core.config import ALLOWED_HOSTS, CORS_ORIGINS, DATABASE_URL  # noqa: F401  (re-export)
 from app.core.database import Base, SessionLocal, engine, get_db  # noqa: F401  (re-export)
 from app.core.logging import configure_logging, get_logger, request_id
@@ -129,6 +130,7 @@ app.include_router(quality_router)
 app.include_router(voice_router)
 app.include_router(piper_router)
 app.include_router(design_router)
+app.include_router(docs_router)
 
 @app.middleware("http")
 async def request_logging(request: Request, call_next):

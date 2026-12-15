@@ -24,9 +24,12 @@ datas = [
     (str(BACKEND / "config" / "previous_defaults.json"), "config"),   # lets the launcher refresh unedited settings
     (str(BACKEND / "config" / "voice_engines.json"), "config"),       # Voice Studio: measured language matrix
     (str(BACKEND / "config" / "image_models.json"), "config"),        # image-model catalogue (calibrated settings, licences)
-    (str(BACKEND / "voice_runtime"), "voice_runtime"),
+    (str(BACKEND / "voice_runtime"), "voice_runtime"),                # Voice Studio worker; runs in the separate voice env
     (str(BACKEND / "app" / "design" / "fonts"), "app/design/fonts"),          # Poster & Banner Studio: OFL fonts
-    (str(BACKEND / "app" / "design" / "presets.json"), "app/design"),         # formats, categories, quality levels                # Voice Studio worker; runs in the separate voice env
+    (str(BACKEND / "app" / "design" / "presets.json"), "app/design"),         # formats, categories, quality levels
+    # About → README / Architecture / Acknowledgements: the real documents, shown by /api/docs
+    (str(BACKEND.parent / "README.md"), "docs_bundle"),
+    (str(BACKEND.parent / "docs"), "docs_bundle/docs"),
 ]
 datas += collect_data_files("reportlab") + collect_data_files("docx") + collect_data_files("alembic")
 

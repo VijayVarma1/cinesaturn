@@ -21,14 +21,17 @@ beforeEach(() => {
 });
 
 describe("Theme Studio in the app shell", () => {
-  it("sits in the toolbar immediately before Tutorial and opens without leaving the page", async () => {
+  it("sits in the toolbar as [Theme Palette] [About] [Tutorial] [Search] [Notifications] and opens without leaving the page", async () => {
     const user = userEvent.setup();
     render(<App />);
     const header = document.querySelector(".top-actions") as HTMLElement;
     const buttons = within(header).getAllByRole("button");
     const palette = within(header).getByRole("button", { name: "Theme & Colour Palette Studio" });
     const tutorial = within(header).getByRole("button", { name: "Help & Tutorial" });
-    expect(buttons.indexOf(palette) + 1).toBe(buttons.indexOf(tutorial));
+    const about = within(header).getByRole("button", { name: "About CineForge" });
+    const search = within(header).getByRole("button", { name: "Search" });
+    const bell = within(header).getByRole("button", { name: "Notifications" });
+    expect([palette, about, tutorial, search, bell].map((b) => buttons.indexOf(b))).toEqual([0, 1, 2, 3, 4]);
 
     await user.click(document.querySelector('[data-tutorial="nav-settings"]') as HTMLElement);
     const crumb = document.querySelector(".breadcrumb")?.textContent;
