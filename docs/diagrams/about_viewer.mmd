@@ -1,0 +1,11 @@
+%% About menu and document viewer — Three entries, one document window, links stay inside the viewer.
+%% Generated from frontend/src/tutorial/content.json by scripts/release/export_tutorial_docs.py. Do not edit by hand.
+flowchart LR
+    B[ⓘ About] --> M{Menu}
+    M --> R[README]
+    M --> A[Architecture]
+    M --> C[Acknowledgements & Credits]
+    R & A --> V[Document window<br/>contents · search · back · print]
+    C --> CV[Credits view<br/>categories · licence · status]
+    V -- relative link --> V
+    V -- web link --> CP[Address shown with Copy]

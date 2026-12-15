@@ -28,7 +28,7 @@ export type TutorialStep = {
   lifecycleList?: boolean;
 };
 
-export type LessonGroup = "start" | "path" | "pane" | "system" | "trouble" | "design";
+export type LessonGroup = "start" | "path" | "pane" | "system" | "trouble" | "design" | "manual";
 
 export type TutorialLesson = {
   id: string;

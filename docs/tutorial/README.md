@@ -2,7 +2,7 @@
 
 <!-- Generated from frontend/src/tutorial/content.json by scripts/release/export_tutorial_docs.py. Do not edit by hand. -->
 
-The written form of the in-app **Help & Tutorial** (the *Tutorial* button in the top bar of every screen, next to the search icon). Both come from the same registry. 73 lessons, about 299 minutes; estimates are based on the lessons' length.
+The written form of the in-app **Help & Tutorial** (the *Tutorial* button in the top bar of every screen, next to the search icon). Both come from the same registry. 96 lessons, about 380 minutes; estimates are based on the lessons' length.
 
 Example project used throughout: **The Last Sunrise** (Creative Storytelling) — A short cinematic film about a person rediscovering hope after a difficult period in life.
 
@@ -110,6 +110,34 @@ Posters, banners and social designs: brief, artwork, multilingual text, checks, 
 - [70. Topic 13 — Exporting](06-design.md#lesson-ps13-export) — 4 min
 - [71. Topic 14 — Saving to the Asset Library](06-design.md#lesson-ps14-assets) — 2 min
 - [72. Topic 15 — Reusing designs in other workflows](06-design.md#lesson-ps15-reuse) — 3 min
+
+### [Settings manual & appearance (topics 1–23)](07-manual.md)
+
+Glass appearance, the About menu, every Settings section, components and storage — with steps and troubleshooting. (23 lessons, about 81 min)
+
+- [73. Topic 1 — Glassmorphism and appearance settings](07-manual.md#lesson-man-glass) — 4 min
+- [74. Topic 2 — The About menu](07-manual.md#lesson-man-about) — 2 min
+- [75. Topic 3 — The README viewer](07-manual.md#lesson-man-readme) — 4 min
+- [76. Topic 4 — The Architecture viewer](07-manual.md#lesson-man-architecture) — 3 min
+- [77. Topic 5 — Acknowledgements and third-party credits](07-manual.md#lesson-man-credits) — 3 min
+- [78. Topic 6 — Providers](07-manual.md#lesson-man-providers) — 4 min
+- [79. Topic 7 — GPU and loaded models](07-manual.md#lesson-man-gpu) — 5 min
+- [80. Topic 8 — Diagnostics](07-manual.md#lesson-man-diagnostics) — 3 min
+- [81. Topic 9 — Operating modes](07-manual.md#lesson-man-mode) — 3 min
+- [82. Topic 10 — Storage locations](07-manual.md#lesson-man-storage) — 4 min
+- [83. Topic 11 — Image engine and ComfyUI](07-manual.md#lesson-man-comfyui) — 4 min
+- [84. Topic 12 — Image models](07-manual.md#lesson-man-image-models) — 4 min
+- [85. Topic 13 — Piper installation](07-manual.md#lesson-man-piper) — 4 min
+- [86. Topic 14 — Installed voices](07-manual.md#lesson-man-voices) — 3 min
+- [87. Topic 15 — Voice library](07-manual.md#lesson-man-voice-library) — 4 min
+- [88. Topic 16 — FFmpeg renderer](07-manual.md#lesson-man-ffmpeg) — 3 min
+- [89. Topic 17 — Network and privacy](07-manual.md#lesson-man-network) — 3 min
+- [90. Topic 18 — Backups](07-manual.md#lesson-man-backups) — 3 min
+- [91. Topic 19 — Storage clean-up](07-manual.md#lesson-man-cleanup) — 3 min
+- [92. Topic 20 — Models and task routing](07-manual.md#lesson-man-routing) — 3 min
+- [93. Topic 21 — Test text generation](07-manual.md#lesson-man-test-text) — 2 min
+- [94. Topic 22 — Downloading and installing optional components](07-manual.md#lesson-man-components) — 5 min
+- [95. Topic 23 — Accepting, skipping or customising storage recommendations](07-manual.md#lesson-man-storage-setup) — 5 min
 
 ## Diagrams
 

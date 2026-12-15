@@ -1,0 +1,12 @@
+%% Storage locations — What CineForge keeps in its storage root, and what lives outside it.
+%% Generated from frontend/src/tutorial/content.json by scripts/release/export_tutorial_docs.py. Do not edit by hand.
+flowchart TB
+    ROOT[Storage root] --> DB[database<br/>cineforge.db]
+    ROOT --> DATA[data<br/>assets · audio · renders · designs · piper · logs]
+    ROOT --> CFG[config + settings.json]
+    ROOT --> BK[backups]
+    ROOT --> TMP[temp · runtime]
+    OUT[Outside the root] --> MOD[ComfyUI models]
+    OUT --> OLL[Ollama models]
+    OUT --> VR[Voice runtime]
+    OUT --> FF[FFmpeg]

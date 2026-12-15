@@ -1,0 +1,10 @@
+%% Theme, appearance and glass tokens — The theme gives the colours; the appearance turns surfaces into glass with a contrast guard.
+%% Generated from frontend/src/tutorial/content.json by scripts/release/export_tutorial_docs.py. Do not edit by hand.
+flowchart LR
+    TH[Theme<br/>61 colour tokens] --> AP{Appearance}
+    AP -- Classic --> SOL[Solid surfaces<br/>original tokens]
+    AP -- Glassmorphism --> GL[glassFor theme, intensity]
+    GL --> GUARD[Contrast guard<br/>raise opacity until 4.5:1]
+    GUARD --> TOK[Translucent surface tokens<br/>+ glow from accents]
+    TOK --> UI[Sidebar · toolbar · cards · panels · dialogs]
+    SOL --> UI

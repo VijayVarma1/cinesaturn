@@ -58,7 +58,7 @@ describe("lesson registry", () => {
     expect(LESSONS.some((l) => l.id === "sys-piper")).toBe(true);
     expect(path.map((l) => l.title)).toEqual(path.map((_, i) => expect.stringContaining(`Module ${i + 1} —`)));
     expect(LESSONS[0].id).toBe("welcome");
-    expect(TUTORIAL.groups.map((g) => g.id)).toEqual(["start", "path", "pane", "system", "trouble", "design"]);
+    expect(TUTORIAL.groups.map((g) => g.id)).toEqual(["start", "path", "pane", "system", "trouble", "design", "manual"]);
     for (const g of TUTORIAL.groups) expect(LESSONS.some((l) => l.group === g.id)).toBe(true);
     expect(LESSONS.map((l) => l.number)).toEqual(LESSONS.map((_, i) => i));
     for (const l of LESSONS) {
@@ -72,6 +72,20 @@ describe("lesson registry", () => {
         for (const id of s.see ?? []) expect(findLesson(id), id).toBeTruthy();
       }
     }
+  });
+
+  it("has the 23-topic Settings manual with purpose, steps, why it matters and troubleshooting", () => {
+    const manual = LESSONS.filter((l) => l.group === "manual");
+    expect(manual).toHaveLength(23);
+    expect(manual.map((l) => l.title)).toEqual(manual.map((_, i) => expect.stringContaining(`Topic ${i + 1} —`)));
+    for (const l of manual) {
+      expect(l.purpose.length).toBeGreaterThan(10);
+      expect(l.steps.map((s) => s.title)).toEqual(["What it is and why it matters", "Step by step", "Common errors and troubleshooting"]);
+      expect(l.steps[0].body.some((b) => b.startsWith("Why it matters:"))).toBe(true);
+      expect(l.steps[1].body.length).toBeGreaterThan(1);
+      expect(l.steps[2].body.length).toBeGreaterThan(0);
+    }
+    expect(manual.find((l) => l.id === "man-voice-library")!.steps[1].body).toHaveLength(10);
   });
 
   it("has the sixteen lifecycle diagrams and charts of measured data with units and sources", () => {
@@ -278,7 +292,7 @@ describe("TutorialPanel", () => {
   it("groups the modules and shows the recommended learning path with the version", async () => {
     const { user } = setup();
     expect(screen.getByTestId("tutorial-version")).toHaveTextContent("CineForge AI Studio 1.0.0");
-    expect(within(screen.getByTestId("tutorial-path")).getAllByRole("button")).toHaveLength(6);
+    expect(within(screen.getByTestId("tutorial-path")).getAllByRole("button")).toHaveLength(7);
     await user.click(screen.getByRole("button", { name: /Browse modules/ }));
     for (const g of TUTORIAL.groups) expect(screen.getByTestId(`tutorial-group-${g.id}`)).toBeInTheDocument();
     expect(within(screen.getByTestId("tutorial-group-path")).getAllByRole("listitem")).toHaveLength(19);

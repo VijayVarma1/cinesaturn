@@ -1,0 +1,13 @@
+%% Storage recommendations — Existing installations are kept; a move is a separate, verified step with a rollback.
+%% Generated from frontend/src/tutorial/content.json by scripts/release/export_tutorial_docs.py. Do not edit by hand.
+flowchart TD
+    S[Start] --> E{Existing installation?}
+    E -- yes --> K[Keep paths · no prompt<br/>review later in Settings]
+    E -- no --> P[Dashboard card: recommendation]
+    P --> C{Choice}
+    C -- Keep / Skip --> R[Choice recorded · nothing moves]
+    C -- Accept / Custom --> PL[Migration plan + checks]
+    PL -- checks pass --> REC[Choice recorded · nothing moves yet]
+    REC --> MV[relocate with CineForge closed<br/>copy + SHA-256 verify]
+    MV --> NEW[New folder in use · old kept]
+    NEW -. rollback-location .-> OLD[Previous folder in use]

@@ -46,3 +46,8 @@
 - **Why is the text not painted by the AI?** → [Poster & Banner Studio — posters, banners and social designs — step 2](03-pane.md#lesson-posters)
 - **What do HD, Super HD and Ultra HD mean?** → [Topic 5 — Choosing SD, HD, Super HD or Ultra HD — step 1](06-design.md#lesson-ps05-quality)
 - **How do I export a poster for printing?** → [Topic 4 — Selecting output dimensions — step 2](06-design.md#lesson-ps04-size)
+- **How do I switch between glass and classic appearance?** → [Topic 1 — Glassmorphism and appearance settings — step 2](07-manual.md#lesson-man-glass)
+- **Where is the README / user manual?** → [Topic 3 — The README viewer — step 2](07-manual.md#lesson-man-readme)
+- **Where are the licences and credits?** → [Topic 5 — Acknowledgements and third-party credits — step 2](07-manual.md#lesson-man-credits)
+- **How do I move my studio to another drive?** → [Topic 23 — Accepting, skipping or customising storage recommendations — step 2](07-manual.md#lesson-man-storage-setup)
+- **What do I need to download?** → [Topic 22 — Downloading and installing optional components — step 2](07-manual.md#lesson-man-components)

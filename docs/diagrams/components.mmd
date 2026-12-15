@@ -1,0 +1,10 @@
+%% Components and what they enable — The installer is only the application; each component adds features.
+%% Generated from frontend/src/tutorial/content.json by scripts/release/export_tutorial_docs.py. Do not edit by hand.
+flowchart LR
+    APP[CineForge application] --> BASIC[Projects · briefs · timelines · backups]
+    OL[Ollama + Qwen3 14B + Qwen2.5-VL] --> TXT[AI Director · screenplay · storyboard · checks]
+    CU[ComfyUI + IPAdapter + SDXL + CLIP-ViT-H] --> IMG[Image Studio · posters]
+    WAN[Wan 2.2 models] --> VID[Video Studio]
+    VS[Voice Studio runtime] --> CLONE[Voice cloning]
+    PI[Piper + voices] --> NAR[Offline narration]
+    FF[FFmpeg] --> FILM[Editing · render · QA]
