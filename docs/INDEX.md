@@ -28,4 +28,4 @@
 | [voice-studio/MODEL_EVALUATION.md](voice-studio/MODEL_EVALUATION.md), [DECISIONS.md](voice-studio/DECISIONS.md), [TEST_STRATEGY.md](voice-studio/TEST_STRATEGY.md) | developers | voice engine evaluation and decisions |
 
 
-Internal acceptance and clean-up records with machine-specific evidence are kept privately and listed in [internal/RECORDS_INDEX.md](internal/RECORDS_INDEX.md) (not part of the public repository).
+Internal acceptance and clean-up records with machine-specific evidence are kept privately by the maintainers and are not part of the public repository; public summaries are linked above.
