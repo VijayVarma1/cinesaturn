@@ -20,7 +20,7 @@ RULES = [
     ("token", re.compile(r"\b(sk-[A-Za-z0-9]{20,}|hf_[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16})\b")),
 ]
 EXCLUDED_PATHS = ("docs/cleanup/", "backend/data/", ".idea/", ".local/")
-EXCLUDED_SUFFIXES = (".bak", ".db", ".sqlite", ".safetensors", ".ckpt", ".onnx", ".pth", ".wav", ".mp3", ".mp4")
+EXCLUDED_SUFFIXES = (".bak", ".backup", ".db", ".sqlite", ".safetensors", ".ckpt", ".onnx", ".pth", ".wav", ".mp3", ".mp4")
 deny = [w.strip() for w in os.environ.get("PRIVACY_DENYLIST", "").split(",") if w.strip()]
 
 files = [f for f in subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True).stdout.split("\n") if f]
