@@ -56,7 +56,7 @@ library, an empty Voice Studio and no generated media.
   Validate, Set as default); a model is selectable only after a real test generation on the GPU has passed. See
   `MULTI_MODEL_IMAGE_GENERATION.md`.
 - **Help & Tutorial**: a *Tutorial* button at the top right of every screen opens an interactive guide inside the app —
-  57 lessons in five groups: Start here, a 19-module learning path through one example film ("The Last Sunrise",
+  57 lessons in five groups: Start here, a 19-module learning path through one example film ("The Lighthouse at Dawn",
   Creative Storytelling), every screen of the left pane in sidebar order, Settings & system, and Troubleshooting; 27
   diagrams and 8 charts from measured data; search, quick reference, highlights on the real controls, "Open …" links,
   and progress saved on this computer (separate from projects; works offline). Written form:

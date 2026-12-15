@@ -126,7 +126,7 @@ describe("ConceptEditor", () => {
     const save = screen.getByRole("button", { name: /Save as new version/ });
     expect(save).toBeDisabled();
     await user.clear(screen.getByRole("textbox", { name: "Concept title" }));
-    await user.type(screen.getByRole("textbox", { name: "Concept title" }), "The Last Sunrise");
+    await user.type(screen.getByRole("textbox", { name: "Concept title" }), "The Lighthouse at Dawn");
     const narrative = screen.getByRole("textbox", { name: "Full narrative / story" });
     await user.clear(narrative);
     await user.type(narrative, "A long narrative.");
@@ -136,7 +136,7 @@ describe("ConceptEditor", () => {
     expect(screen.getByText("Unsaved changes")).toBeInTheDocument();
     await user.click(save);
     const [saved, note] = onSave.mock.calls[0];
-    expect(saved).toMatchObject({ title: "The Last Sunrise", synopsis: "A long narrative.", tone: "Hopeful", key_scenes: ["Control room", "Flare stack"] });
+    expect(saved).toMatchObject({ title: "The Lighthouse at Dawn", synopsis: "A long narrative.", tone: "Hopeful", key_scenes: ["Control room", "Flare stack"] });
     expect(note).toBe("New title");
   });
 

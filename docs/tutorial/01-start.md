@@ -16,13 +16,13 @@ What Cinesaturn is, how to learn it, and the whole lifecycle.
 
 Cinesaturn 1.0.0 turns an idea, a brief or a source document into a finished, rendered film. Local AI models draft the concept, screenplay, storyboard, images, motion and speech on this computer; you review and approve each step.
 
-In this tutorial you produce one complete short film, "The Last Sunrise", from an empty project to an exported MP4.
+In this tutorial you produce one complete short film, "The Lighthouse at Dawn", from an empty project to an exported MP4.
 
 The film uses the Creative Storytelling workflow: a narrated short story over illustrated (or animated) scenes, about a person rediscovering hope after a difficult period in life.
 
 Every lesson uses the same example, so each module builds on the previous one exactly as it would in a real production.
 
-> **In "The Last Sunrise":** Project: The Last Sunrise · Workflow: Creative Storytelling · About 3 minutes · 16:9 · English narration. Main character: Mira, a painter. Locations: her cottage, the coastal path, the cliff top at dawn. All fictional.
+> **In "The Lighthouse at Dawn":** Project: The Lighthouse at Dawn · Workflow: Creative Storytelling · About 3 minutes · 16:9 · English narration. Main character: Mira, a painter. Locations: her cottage, the coastal path, the cliff top at dawn. All fictional.
 
 ### 0.2 One engine, eight workflows
 
@@ -132,6 +132,6 @@ Final QA and your approval of the watched film come before release.
 
 ### 1.3 What you have produced
 
-"The Last Sunrise": an approved brief, concept and plan, screenplay, locked identities, storyboard, a frame per shot, a few animated sunrise clips, narration in an authorised voice, a licensed music bed, an approved mix and timeline, and a QA-checked, approved MP4 exported with its project package.
+"The Lighthouse at Dawn": an approved brief, concept and plan, screenplay, locked identities, storyboard, a frame per shot, a few animated sunrise clips, narration in an authorised voice, a licensed music bed, an approved mix and timeline, and a QA-checked, approved MP4 exported with its project package.
 
 The same path produces a film in any of the eight workflows; only the brief, rules and gates change.

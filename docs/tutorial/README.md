@@ -4,7 +4,7 @@
 
 The written form of the in-app **Help & Tutorial** (the *Tutorial* button in the top bar of every screen, next to the search icon). Both come from the same registry. 96 lessons, about 380 minutes; estimates are based on the lessons' length.
 
-Example project used throughout: **The Last Sunrise** (Creative Storytelling) — A short cinematic film about a person rediscovering hope after a difficult period in life.
+Example project used throughout: **The Lighthouse at Dawn** (Creative Storytelling) — A short cinematic film about a person rediscovering hope after a difficult period in life.
 
 ## Contents
 

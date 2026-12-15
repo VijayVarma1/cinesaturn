@@ -8,7 +8,7 @@ import raw from "./content.json";
 export type TutorialStep = {
   title: string;
   body: string[];
-  /** How this step looks in the running example, "The Last Sunrise". */
+  /** How this step looks in the running example, "The Lighthouse at Dawn". */
   example?: string[];
   /** data-tutorial marker of the real control that "Show me" highlights. */
   target?: string;

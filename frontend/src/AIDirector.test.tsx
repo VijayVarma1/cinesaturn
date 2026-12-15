@@ -17,7 +17,7 @@ vi.mock("./api/client", () => ({
 const mocked = vi.mocked(api);
 
 const project: Project = {
-  id: 5, title: "The Last Sunrise", genre: "Short Film", description: "", status: "active", created_at: "2026-12-09T00:00:00Z",
+  id: 5, title: "The Lighthouse at Dawn", genre: "Short Film", description: "", status: "active", created_at: "2026-12-09T00:00:00Z",
   workflow_id: "creative_storytelling", workflow_name: "Creative Storytelling", updated_at: null, archived_at: null,
   progress: 10, current_stage: "story_development",
 };

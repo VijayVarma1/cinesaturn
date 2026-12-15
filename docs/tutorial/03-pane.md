@@ -48,7 +48,7 @@ Ollama must be running for the AI Director, screenplay and storyboard writing; S
 
 Then go to Workflow Library to choose the right workflow.
 
-> **In "The Last Sunrise":** For "The Last Sunrise" you need all four: Ollama (writing), ComfyUI (frames and clips), a voice engine (narration) and FFmpeg (rendering).
+> **In "The Lighthouse at Dawn":** For "The Lighthouse at Dawn" you need all four: Ollama (writing), ComfyUI (frames and clips), a voice engine (narration) and FFmpeg (rendering).
 
 ### 21.6 Common mistakes and where to go next
 
@@ -70,7 +70,7 @@ Filter by workflow with "All workflows", tick "Show archived" to include archive
 
 "Open" opens a project's detail window. Active projects have a current stage; a finished project shows its final stage as done (100 %). Archived projects are read-only.
 
-> **In "The Last Sunrise":** Find "The Last Sunrise" (workflow Creative Storytelling, current stage Creative brief) and click Open.
+> **In "The Lighthouse at Dawn":** Find "The Lighthouse at Dawn" (workflow Creative Storytelling, current stage Creative brief) and click Open.
 
 ### 22.2 The project window: Pipeline
 
@@ -90,7 +90,7 @@ Click "Save new version" (an optional revision note is kept in History). The bri
 
 Back in Pipeline, click "Submit for review" and then "Approve". The AI Director only works from an approved brief.
 
-> **In "The Last Sunrise":** Story idea: Mira, a lighthouse painter who stopped painting after a hard year, climbs the coastal path one last time before moving away and watches the sunrise she used to paint. The light changes her mind. Form: Short story · Audience: Adults · Themes: hope; starting again; small daily courage Visual style: Cinematic realism · Duration: 3 minutes · Frame format: 16:9 · Language: English
+> **In "The Lighthouse at Dawn":** Story idea: Mira, a lighthouse painter who stopped painting after a hard year, climbs the coastal path one last time before moving away and watches the sunrise she used to paint. The light changes her mind. Form: Short story · Audience: Adults · Themes: hope; starting again; small daily courage Visual style: Cinematic realism · Duration: 3 minutes · Frame format: 16:9 · Language: English
 
 **You should see:** Creative brief shows Approved in the Pipeline; progress rises.
 
@@ -146,7 +146,7 @@ On the Creative Storytelling card, click "Start project". The "Create a film pro
 
 Fill in the Project title and, optionally, the Project description, then create the project. Cinesaturn opens the project's detail window at its Pipeline.
 
-> **In "The Last Sunrise":** Project title: The Last Sunrise Project description: A short cinematic film about a person rediscovering hope after a difficult period in life. Production workflow: Creative Storytelling (pre-selected).
+> **In "The Lighthouse at Dawn":** Project title: The Lighthouse at Dawn Project description: A short cinematic film about a person rediscovering hope after a difficult period in life. Production workflow: Creative Storytelling (pre-selected).
 
 **You should see:** The project appears on the Dashboard and in My Projects with progress 0 %.
 
@@ -178,7 +178,7 @@ Each concept shows its logline, structure, key scenes, visual style, the AI's ow
 
 The workflow's rules are applied: Creative Storytelling asks for original stories, a simple arc, at most three main characters and content suited to the audience.
 
-> **In "The Last Sunrise":** Ask for 3 concepts. Direction: "Keep it quiet and hopeful; most of the story is told by a narrator over images."
+> **In "The Lighthouse at Dawn":** Ask for 3 concepts. Direction: "Keep it quiet and hopeful; most of the story is told by a narrator over images."
 
 ### 24.3 Review and edit a concept
 
@@ -188,7 +188,7 @@ Edit opens a full-width editor for every field: title, short summary, the full n
 
 "Save as new version" keeps the earlier versions; the original AI concept is always recoverable. If the concept changed since you opened the editor, the save is refused instead of overwriting.
 
-> **In "The Last Sunrise":** Open C1, rename it, rewrite the narrative in your own words, set the tone to quiet pride and warmth, and save: C1 becomes version 2 (User-edited).
+> **In "The Lighthouse at Dawn":** Open C1, rename it, rewrite the narrative in your own words, set the tone to quiet pride and warmth, and save: C1 becomes version 2 (User-edited).
 
 ### 24.4 Improve with AI or regenerate one concept
 
@@ -196,7 +196,7 @@ Edit opens a full-width editor for every field: title, short summary, the full n
 
 "Regenerate" replaces just that concept with a new AI version; the other concepts are untouched and the replaced one stays in its history. "Duplicate" starts a new concept (C4, C5…) from a version to try a variation.
 
-> **In "The Last Sunrise":** Ask the AI to make C1's ending more impactful, review the proposed version 3 and accept it. Regenerate C2 if you dislike it; C1 and C3 stay as they are.
+> **In "The Lighthouse at Dawn":** Ask the AI to make C1's ending more impactful, review the proposed version 3 and accept it. Regenerate C2 if you dislike it; C1 and C3 stay as they are.
 
 ### 24.5 Compare versions and approve one
 
@@ -244,7 +244,7 @@ Each scene has a heading and elements: action, narration, character and dialogue
 
 Speaker names in dialogue and narration matter: Audio Studio later gives each speaker a voice, and lip-sync uses them.
 
-> **In "The Last Sunrise":** Scene 1 — Cottage, before dawn: the narrator introduces Mira and the unused easel. Scene 2 — Coastal path: Mira climbs; a short line of dialogue to herself. Scene 3 — Cliff top, sunrise: the light returns; the narrator closes on hope.
+> **In "The Lighthouse at Dawn":** Scene 1 — Cottage, before dawn: the narrator introduces Mira and the unused easel. Scene 2 — Coastal path: Mira climbs; a short line of dialogue to herself. Scene 3 — Cliff top, sunrise: the light returns; the narrator closes on hope.
 
 ### 25.3 Warnings and approval
 
@@ -278,7 +278,7 @@ Click Storyboards and choose the project. Under Visual identities, click "Propos
 
 This is the Characters & locations stage: Start it in the Pipeline. When every identity is locked, click Mark complete (or use Production → Bring stages up to date).
 
-> **In "The Last Sunrise":** Identities for the example: Mira (character), Cottage interior, Coastal path, Cliff top at dawn.
+> **In "The Lighthouse at Dawn":** Identities for the example: Mira (character), Cottage interior, Coastal path, Cliff top at dawn.
 
 ### 26.2 Reference images and locking
 
@@ -294,7 +294,7 @@ Per scene, "Re-plan scene" with revision notes changes only that scene; "Retry t
 
 Each shot carries an image-ready specification (the frozen prompt Image Studio uses). Downloads: "Image specs (JSON)" and "Shot list (CSV)".
 
-> **In "The Last Sunrise":** Scene 3, shot 2: medium close-up, Mira's face lit by the first sun, slow push-in, 5 s.
+> **In "The Lighthouse at Dawn":** Scene 3, shot 2: medium close-up, Mira's face lit by the first sun, slow push-in, 5 s.
 
 ### 26.4 Approve the storyboard
 
@@ -370,7 +370,7 @@ Choose the project and click "Animate n shot(s)", or tick selected shots. Each s
 
 Each clip takes several minutes on the GPU (about 4–6 min on an RTX 3060); text and image work wait meanwhile. Queue a batch and come back later.
 
-> **In "The Last Sunrise":** Animate only the cliff-top sunrise shots (waves, wind in Mira's hair). Keep the cottage scenes as stills.
+> **In "The Lighthouse at Dawn":** Animate only the cliff-top sunrise shots (waves, wind in Mira's hair). Keep the cottage scenes as stills.
 
 ### 28.3 Lip sync for speaking shots
 
@@ -406,7 +406,7 @@ Under Voices, click "Set up a voice for each speaker". For each speaker choose a
 
 If you want a studio voice (for example your own narrator voice), prepare it in Voice Studio first (next lesson) and come back.
 
-> **In "The Last Sunrise":** NARRATOR → voice-studio, profile "Narrator"; MIRA → a female SAPI or Piper voice, or a second authorised profile.
+> **In "The Lighthouse at Dawn":** NARRATOR → voice-studio, profile "Narrator"; MIRA → a female SAPI or Piper voice, or a second authorised profile.
 
 ### 29.2 Speech lines from the screenplay
 
@@ -420,7 +420,7 @@ Under "Music, ambience & effects", choose a file, its category and the licence b
 
 Approve the imports you want to use.
 
-> **In "The Last Sunrise":** Import a self-composed or licensed light orchestral piece as Music; a sea-and-wind ambience as Ambience.
+> **In "The Lighthouse at Dawn":** Import a self-composed or licensed light orchestral piece as Music; a sea-and-wind ambience as Ambience.
 
 ### 29.4 The mix (after the timeline exists)
 
@@ -458,7 +458,7 @@ Click "Record consent": who agreed, what they agreed to (cloning, generation), w
 
 "Revoke" ends the consent at once and blocks the voice; every consent, block, generation, export and deletion is logged (without audio or text).
 
-> **In "The Last Sunrise":** Profile "Narrator" for your own voice, speaker: you, language English, consent recorded by you for cloning and generation in English.
+> **In "The Lighthouse at Dawn":** Profile "Narrator" for your own voice, speaker: you, language English, consent recorded by you for cloning and generation in English.
 
 ### 30.3 Quick clone or guided training
 
@@ -482,7 +482,7 @@ The Audio Library lists every result: play, rename, Export (WAV or MP3 to a fold
 
 For the film itself, the simplest path is to select the profile as the NARRATOR's voice in Audio Studio; the screenplay's narration lines are then spoken in that voice.
 
-> **In "The Last Sunrise":** Generate a test paragraph of Mira's narration, listen, then set NARRATOR → voice-studio / Narrator in Audio Studio.
+> **In "The Lighthouse at Dawn":** Generate a test paragraph of Mira's narration, listen, then set NARRATOR → voice-studio / Narrator in Audio Studio.
 
 **You should see:** Narration takes in Audio Studio are made with the Voice Studio profile.
 
@@ -626,7 +626,7 @@ Click Asset Library. Filter by project and by status (all, approved, candidates,
 
 Images, video clips, speech takes and imported audio of a project all appear here; Voice Studio results become project assets when you save them to a project or use a studio voice in Audio Studio.
 
-> **In "The Last Sunrise":** Choose "The Last Sunrise" to see its frames, sunrise clips and narration takes.
+> **In "The Lighthouse at Dawn":** Choose "The Lighthouse at Dawn" to see its frames, sunrise clips and narration takes.
 
 ### 33.2 Provenance and integrity
 
@@ -674,7 +674,7 @@ Production lists every render with its status and approval. An approved producti
 
 A project is complete when every stage, including Quality review and Render & export, is approved or completed (progress 100 %).
 
-> **In "The Last Sunrise":** Export "The Last Sunrise" package as your archive copy and keep the MP4 for viewing.
+> **In "The Lighthouse at Dawn":** Export "The Lighthouse at Dawn" package as your archive copy and keep the MP4 for viewing.
 
 **You should see:** Progress 100 %; the film and the package are on your disk.
 

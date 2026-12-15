@@ -30,7 +30,7 @@ marked complete; **Restart the tutorial** goes back to lesson 0 and **Reset prog
 (after confirmation). Progress is kept in the app's local storage on this computer, separate from your projects: no
 project, database or file is changed by the tutorial. Everything works offline.
 
-## The example project: "The Last Sunrise"
+## The example project: "The Lighthouse at Dawn"
 
 All lessons follow one fictional film so each module builds on the previous one:
 
@@ -41,7 +41,7 @@ All lessons follow one fictional film so each module builds on the previous one:
 - **Brief:** Short story · Adults · Cinematic realism · 3 minutes · 16:9 · English
 
 **Practice mode.** The tutorial never creates or changes a project by itself. If you want to follow along, create the
-project yourself (*Workflow Library → Creative Storytelling → Start project*, title "The Last Sunrise"). It is an ordinary
+project yourself (*Workflow Library → Creative Storytelling → Start project*, title "The Lighthouse at Dawn"). It is an ordinary
 project: the tutorial's home page then offers to open it, and you can remove it from the active lists at any time with
 *Production → Archive* (read-only, nothing deleted, can be restored).
 

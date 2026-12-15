@@ -82,7 +82,7 @@ The table is read from this installation. Seven workflows share the standard 11 
 
 A workflow fixes the brief's questions, the AI's rules and the approval gates for the whole project. A project cannot be switched to another workflow later.
 
-The tutorial's example, "The Last Sunrise", is a narrated emotional short story: Creative Storytelling fits.
+The tutorial's example, "The Lighthouse at Dawn", is a narrated emotional short story: Creative Storytelling fits.
 
 *Next:* read [Workflow Library — choose the right workflow](03-pane.md#lesson-workflows).
 
