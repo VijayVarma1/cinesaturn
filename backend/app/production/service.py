@@ -29,6 +29,13 @@ from app.models.project import utc_now
 
 STUDIO_BACKUPS = BACKUP_DIR / "studio"
 _backup_lock = threading.Lock()
+# Progress of the running (or last) studio backup, read by the shared progress view:
+# {"state", "stage", "done_bytes", "total_bytes", "started", "updated", "finished", "error", "result"}
+BACKUP_PROGRESS: dict = {}
+
+
+def _bp(**kw) -> None:
+    BACKUP_PROGRESS.update(kw, updated=utc_now().isoformat())
 
 
 class ProductionError(Exception):
@@ -357,14 +364,19 @@ def create_backup(note: str = "") -> Path:
     """Consistent snapshot: SQLite online-backup API (safe while running) + every file under DATA_DIR."""
     if not _backup_lock.acquire(blocking=False):
         raise ProductionError("A backup is already running.")
+    BACKUP_PROGRESS.clear()
+    _bp(state="running", stage="preparing", done_bytes=0, total_bytes=None, started=utc_now().isoformat(),
+        finished=None, error=None, result=None)
     try:
         STUDIO_BACKUPS.mkdir(parents=True, exist_ok=True)
         data_bytes, _ = _dir_size(DATA_DIR)
+        _bp(total_bytes=data_bytes)
         if shutil.disk_usage(STUDIO_BACKUPS).free < data_bytes * 1.2 + 500 * 1024**2:
             raise ProductionError("Not enough free disk space for a studio backup.")
         stamp = utc_now().strftime("%Y%m%d-%H%M%S")
         out = STUDIO_BACKUPS / f"cineforge_studio_{stamp}_{uuid.uuid4().hex[:6]}.zip"
         snapshot = STUDIO_BACKUPS / f".snapshot_{stamp}.db"
+        _bp(stage="snapshot")
         src = sqlite3.connect(_sqlite_path())
         dst = sqlite3.connect(snapshot)
         with dst:
@@ -376,6 +388,7 @@ def create_backup(note: str = "") -> Path:
         # written under a temporary name and renamed when complete, so a backup in progress is never listed
         # (or verified) as if it were finished
         partial = STUDIO_BACKUPS / f".writing_{out.name}"
+        _bp(stage="writing")
         with zipfile.ZipFile(partial, "w", zipfile.ZIP_STORED, allowZip64=True) as z:
             z.write(snapshot, "cineforge.db")
             files.append({"path": "cineforge.db", "sha256": _sha256(snapshot), "bytes": snapshot.stat().st_size})
@@ -385,6 +398,7 @@ def create_backup(note: str = "") -> Path:
                     rel = f.relative_to(DATA_DIR).as_posix()
                     z.write(f, f"data/{rel}")
                     files.append({"path": f"data/{rel}", "sha256": _sha256(f), "bytes": f.stat().st_size})
+                    _bp(done_bytes=BACKUP_PROGRESS["done_bytes"] + files[-1]["bytes"])
             # Voice Studio: the voice data folder may be on another drive; it is backed up too
             vdir = voice_storage.data_dir()
             if vdir.exists() and DATA_DIR.resolve() not in vdir.resolve().parents:
@@ -393,13 +407,18 @@ def create_backup(note: str = "") -> Path:
                         rel = f.relative_to(vdir).as_posix()
                         z.write(f, f"voice_data/{rel}")
                         files.append({"path": f"voice_data/{rel}", "sha256": _sha256(f), "bytes": f.stat().st_size})
+            _bp(stage="finalising")
             z.writestr("manifest.json", json.dumps({
                 "format": "cineforge.studio_backup", "format_version": 1, "app_version": APP_VERSION,
                 "schema_revision": revision, "created_at": utc_now().isoformat(), "note": note[:500],
                 "files": files}, indent=1))
         os.replace(partial, out)
         snapshot.unlink(missing_ok=True)
+        _bp(state="completed", stage="completed", finished=utc_now().isoformat(), result=out.name)
         return out
+    except Exception as exc:
+        _bp(state="failed", finished=utc_now().isoformat(), error=getattr(exc, "message", None) or str(exc))
+        raise
     finally:
         _backup_lock.release()
 

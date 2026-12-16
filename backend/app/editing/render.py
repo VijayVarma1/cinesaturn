@@ -117,7 +117,14 @@ def run_render(job_id: str, session_factory=SessionLocal) -> None:
                 _processes.pop(job_id, None)
 
 
+def set_stage(db: Session, job: RenderJob, stage: str) -> None:
+    """Record the step a render has actually reached (read by the shared progress view; no new column)."""
+    job.output = {**(job.output or {}), "stage": stage}
+    db.commit()
+
+
 def _render(db: Session, job: RenderJob) -> None:
+    set_stage(db, job, "preparing")
     project = db.get(Project, job.project_id)
     tl = db.get(Timeline, job.timeline_id)
     clips = [c for c in tl.content["clips"] if job.scene is None or c["scene"] == job.scene]
@@ -130,6 +137,7 @@ def _render(db: Session, job: RenderJob) -> None:
     # integrity: the exact approved bytes the timeline references (animated clip or still), nothing else
     from app.editing.media import resolve
 
+    set_stage(db, job, "resolving")
     sources, clips = resolve(db, clips)
     tool = ffmpeg.discover()
     if not tool["available"]:
@@ -148,6 +156,7 @@ def _render(db: Session, job: RenderJob) -> None:
             job.progress = round(value, 3)
             db.commit()
 
+    set_stage(db, job, "encoding")
     try:
         log = ffmpeg.run(args, expected, progress, register=lambda p: _processes.__setitem__(job.id, p))
     finally:
@@ -156,6 +165,7 @@ def _render(db: Session, job: RenderJob) -> None:
     if job.id in _cancelled or job.status == "cancelled":
         out.unlink(missing_ok=True)
         return
+    set_stage(db, job, "verifying")
     info = ffmpeg.probe(tool["ffprobe"], out)
     video = info["video"] or {}
     problems = []

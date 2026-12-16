@@ -405,7 +405,9 @@ def run_final(job_id: str, session_factory=None) -> None:
 def _final(db: Session, job: RenderJob, work: Path) -> None:
     from app.audio import mix as mixes
     from app.audio.mix import AudioMix
+    from app.editing.render import set_stage
 
+    set_stage(db, job, "preparing")
     project = db.get(Project, job.project_id)
     tl = db.get(Timeline, job.timeline_id)
     mix = db.get(AudioMix, job.settings["audio_mix_id"])
@@ -419,6 +421,7 @@ def _final(db: Session, job: RenderJob, work: Path) -> None:
         t += c["duration"] - (c["transition_duration"] if c["transition"] != "cut" and i + 1 < len(tl.content["clips"]) else 0)
     line_starts = {c["asset_id"]: c["start"] for c in mix.content["clips"]
                    if c["track"] in ("narration", "dialogue") and c.get("asset_id") and not c.get("muted")}
+    set_stage(db, job, "resolving")
     sources, resolved = resolve(db, tl.content["clips"], line_starts, clip_starts)
     wav = DATA_DIR / mix.render["relative_path"]
     if _sha256(wav) != mix.render["sha256"]:
@@ -439,6 +442,7 @@ def _final(db: Session, job: RenderJob, work: Path) -> None:
             job.progress = round(value * 0.9, 3)  # last 10% = QA
             db.commit()
 
+    set_stage(db, job, "encoding")
     log = _run_in(args, expected, progress, work, job.id)
     db.refresh(job)
     if job.status == "cancelled":
@@ -448,10 +452,12 @@ def _final(db: Session, job: RenderJob, work: Path) -> None:
     s = job.settings
     out = folder / (f"film_t{tl.version:03d}_m{mix.version:03d}_{s['profile']}_{s['codec']}_"
                     f"{utc_now().strftime('%Y%m%d-%H%M%S')}_{job.id[:8]}.mp4")
+    set_stage(db, job, "writing")
     shutil.move(str(work / "out.mp4"), out)
     speech = [(c["start"] + (s["intro_seconds"] if s.get("intro_text") else 0),
                c["start"] + c["duration"] + (s["intro_seconds"] if s.get("intro_text") else 0), c.get("line_key") or c["id"])
               for c in mix.content["clips"] if c["track"] in ("narration", "dialogue") and c.get("asset_id")]
+    set_stage(db, job, "verifying")
     qa = production_qa(tool, out, s, expected, timing, tl.content, speech, srt is not None and s["subtitles"] == "soft")
     job.relative_path = out.relative_to(DATA_DIR).as_posix()
     job.output = {**qa["probe"], "expected_duration": expected, "sha256": _sha256(out), "qa": qa,
