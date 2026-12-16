@@ -8,6 +8,7 @@ import type { Project } from "../types";
 import { designApi, fmtBytes } from "../api/design";
 import type { Artwork, Brief, BriefResult, Design, DesignDoc, DesignOptions, DesignSummary, Finding, Layer,
   LayoutInfo, QaReport, Version } from "../api/design";
+import DeleteButton from "../components/DeleteDialog";
 
 const msg = (e: unknown) => (e instanceof Error ? e.message : "Something went wrong.");
 const newId = () => Math.random().toString(16).slice(2, 12);
@@ -244,6 +245,8 @@ function DesignEditor({ id, options, projects, onBack }: { id: number; options: 
     <section className="content cf-ps cf-ps-editor" aria-label={`Design ${design.title}`}>
       <div className="cf-ps-toolbar">
         <button className="icon-button" onClick={onBack} aria-label="Back to designs"><ArrowLeft size={16} /></button>
+        <DeleteButton items={[{ kind: "design", id }]} title={`Move design "${design.title}" to Trash`}
+          className="icon-button cf-delete-btn" label="" onDeleted={onBack} />
         <input className="cf-ps-title" value={design.title} maxLength={200} aria-label="Design title"
           onChange={(e) => setDesign({ ...design, title: e.target.value })}
           onBlur={(e) => designApi.patch(id, { title: e.target.value }).then(setDesign).catch((x) => setError(msg(x)))} />
@@ -854,6 +857,8 @@ function ExportPanel({ design, onChanged }: { design: Design; onChanged: () => P
               {e.details.verified.ok ? " verified" : " NOT verified"}{e.asset_id ? ` · in Asset Library (#${e.asset_id})` : ""}</small>
             {design.project_id && !e.asset_id && e.format !== "pdf" && <button className="cf-ps-link" onClick={async () => {
               try { await designApi.toAsset(design.id, e.id); await onChanged(); } catch (x) { setError(msg(x)); } }}>Add to Asset Library</button>}
+            <DeleteButton items={[{ kind: "design_export", id: e.id }]} title="Move this exported file to Trash"
+              onDeleted={() => void onChanged()} />
           </li>))}
       </ul>
     </div>

@@ -4,6 +4,7 @@ import { CheckCircle2, ExternalLink, FolderOpen, LoaderCircle, Search, ShieldAle
 import { api, API_URL } from "../api/client";
 import type { AssetDetail, AssetLibraryPage, Project } from "../types";
 import { takeRequestedProject } from "../navigation";
+import DeleteButton from "../components/DeleteDialog";
 
 type Props = {
   projects: Project[];
@@ -36,12 +37,16 @@ export default function AssetLibrary({ projects, onOpenImages }: Props) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [openId, setOpenId] = useState<number | null>(null);
+  const [selected, setSelected] = useState<Set<number>>(new Set());
+  const [reloadKey, setReloadKey] = useState(0);
 
-  const filters = useMemo(() => ({ projectId: projectId === "" ? undefined : projectId, status, search: query }), [projectId, status, query]);
+  const filters = useMemo(() => ({ projectId: projectId === "" ? undefined : projectId, status, search: query, reloadKey }),
+    [projectId, status, query, reloadKey]);
+  const toggle = (id: number) => setSelected((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
 
   useEffect(() => {
     let cancelled = false;
-    api.assets({ ...filters, limit: PAGE, offset: 0 })
+    api.assets({ projectId: filters.projectId, status: filters.status, search: filters.search, limit: PAGE, offset: 0 })
       .then((next) => { if (!cancelled) { setPage(next); setError(""); } })
       .catch((err) => { if (!cancelled) setError(err instanceof Error ? err.message : "Unable to load assets."); })
       .finally(() => { if (!cancelled) setLoading(false); });
@@ -57,7 +62,8 @@ export default function AssetLibrary({ projects, onOpenImages }: Props) {
     if (!page) return;
     setLoading(true);
     try {
-      const next = await api.assets({ ...filters, limit: PAGE, offset: page.items.length });
+      const next = await api.assets({ projectId: filters.projectId, status: filters.status, search: filters.search,
+        limit: PAGE, offset: page.items.length });
       setPage({ ...next, items: [...page.items, ...next.items] });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to load assets.");
@@ -110,9 +116,21 @@ export default function AssetLibrary({ projects, onOpenImages }: Props) {
           </div>
         ) : (
           <>
+            <div className="cf-asset-select" role="toolbar" aria-label="Selection">
+              <button className="text-button" onClick={() => setSelected(new Set(page.items.filter((a) => a.status !== "approved").map((a) => a.id)))}>
+                Select all shown (not approved)</button>
+              <button className="text-button" onClick={() => setSelected(new Set())} disabled={!selected.size}>Deselect all</button>
+              <span className="cf-muted" data-testid="asset-selection-count">{selected.size} selected</span>
+              <DeleteButton items={[...selected].map((id) => ({ kind: "asset" as const, id }))}
+                label={`Delete selected (${selected.size})`} title="Move the selected assets to Trash"
+                onDeleted={() => { setSelected(new Set()); setReloadKey((k) => k + 1); }} />
+            </div>
             <div className="cf-asset-grid">
               {page.items.map((a) => (
-                <button key={a.id} className={`cf-asset-card ${a.status}`} onClick={() => setOpenId(a.id)}>
+                <div key={a.id} className="cf-asset-cell">
+                <input type="checkbox" className="cf-asset-check" checked={selected.has(a.id)} onChange={() => toggle(a.id)}
+                  aria-label={`Select ${a.shot_id} v${a.variant}`} />
+                <button className={`cf-asset-card ${a.status}`} onClick={() => setOpenId(a.id)}>
                   {a.kind === "audio" ? <span className="cf-asset-audio">♪ {String((a as unknown as { spec?: Record<string, unknown> }).spec?.category ?? "audio")}</span>
                     : <img src={`${API_URL}/api/assets/${a.id}/file`} alt={`${a.shot_id} v${a.variant}`} loading="lazy" />}
                   <span className="cf-asset-meta">
@@ -121,6 +139,7 @@ export default function AssetLibrary({ projects, onOpenImages }: Props) {
                   </span>
                   <small>{a.project_title}</small>
                 </button>
+                </div>
               ))}
             </div>
             <div className="cf-asset-footer">

@@ -44,6 +44,9 @@ import AIDirector from "./AIDirector";
 import { api, type WorkspaceTarget } from "./api/client";
 import GlobalSearch from "./components/GlobalSearch";
 import NotificationCenter from "./components/NotificationCenter";
+import ActiveJobs from "./components/ActiveJobs";
+import StorageManager from "./pages/StorageManager";
+import "./styles/storage.css";
 import { requestProject } from "./navigation";
 import ProjectTabs from "./components/ProjectTabs";
 import MyProjects from "./pages/MyProjects";
@@ -77,7 +80,7 @@ import { StorageSetup } from "./components/StorageSetup";
 import DashboardMetrics from "./components/DashboardMetrics";
 import type { Project, WorkflowSummary } from "./types";
 
-type Page = "dashboard" | "projects" | "workflows" | "ai-director" | "screenplay" | "storyboard" | "images" | "video" | "audio" | "voice" | "editing" | "posters" | "assets" | "production" | "lfi" | "settings";
+type Page = "dashboard" | "projects" | "workflows" | "ai-director" | "screenplay" | "storyboard" | "images" | "video" | "audio" | "voice" | "editing" | "posters" | "assets" | "production" | "lfi" | "settings" | "storage";
 
 const PAGE_TITLES: Record<Page, string> = {
   dashboard: "Dashboard",
@@ -96,6 +99,7 @@ const PAGE_TITLES: Record<Page, string> = {
   posters: "Poster & Banner Studio",
   assets: "Asset Library",
   settings: "Settings",
+  storage: "Storage Manager",
 };
 
 const GENRES = [
@@ -489,7 +493,7 @@ function App() {
 
 
           <div className="sidebar-bottom">
-            <StorageCard />
+            <StorageCard onOpen={() => { setSelectedProject(null); setActivePage("storage"); }} />
 
             <a
                 className={`nav-item ${activePage === "settings" ? "active" : ""}`}
@@ -547,6 +551,7 @@ function App() {
                 <Search size={19} />
               </button>
               <NotificationCenter onOpen={(t) => void openTarget(t)} />
+              <ActiveJobs onOpen={(t) => void openTarget(t)} />
               <div className="avatar small-avatar" aria-label="Cinesaturn">CS</div>
             </div>
           </header>
@@ -609,6 +614,8 @@ function App() {
               <PosterStudio projects={projects} />
           ) : activePage === "assets" ? (
               <AssetLibrary projects={projects} onOpenImages={() => setActivePage("images")} />
+          ) : activePage === "storage" ? (
+              <StorageManager />
           ) : activePage === "settings" ? (
               <SettingsPage />
           ) : activePage === "projects" ? (

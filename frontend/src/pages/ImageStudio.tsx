@@ -228,7 +228,8 @@ export default function ImageStudio({ projects, projectsLoading, projectsError, 
                               onEnlarge={setEnlarged}
                               onReview={(decision, ack) => act(() => ack ? api.reviewAsset(a.id, decision, "", true) : api.reviewAsset(a.id, decision))}
                               onRegenerate={(reason, identity, model, prof) => act(() => api.regenerateAsset(a.id, reason, identity, model, prof))}
-                              onToggleCompare={() => setCompare((prev) => prev.includes(a.id) ? prev.filter((x) => x !== a.id) : [...prev, a.id].slice(-2))} />
+                              onToggleCompare={() => setCompare((prev) => prev.includes(a.id) ? prev.filter((x) => x !== a.id) : [...prev, a.id].slice(-2))}
+                              onDeleted={() => void act(async () => undefined)} />
                           ))}
                         </div>
                       </article>

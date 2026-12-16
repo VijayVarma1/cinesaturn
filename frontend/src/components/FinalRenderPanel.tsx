@@ -4,6 +4,7 @@ import { Check, CheckCircle2, CircleDashed, Download, Film, Grid3x3, LoaderCircl
 import { api, API_URL } from "../api/client";
 import type { EditingState, RenderJobView } from "../types";
 import ContactSheet from "./ContactSheet";
+import DeleteButton from "./DeleteDialog";
 
 type Props = {
   projectId: number;
@@ -170,6 +171,10 @@ export function FinalRenderCard({ projectId, render: r, working, refresh }: {
         )}
         {(r.status === "failed" || r.status === "cancelled") && (
           <button className="cf-stage-btn" disabled={disabled} onClick={() => run(() => api.retryRender(projectId, r.id))}><RefreshCw size={12} /> Retry</button>
+        )}
+        {(r.status === "failed" || r.status === "cancelled" || (r.status === "succeeded" && !current && state !== "approved")) && (
+          <DeleteButton items={[{ kind: "render", id: r.id }]} title="Move this film render to Trash" disabled={disabled}
+            onDeleted={() => void refresh()} />
         )}
       </div>
       {r.error && <small className="cf-stage-error">{r.error.slice(0, 400)}</small>}

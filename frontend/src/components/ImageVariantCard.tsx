@@ -2,6 +2,7 @@ import { useState } from "react";
 import { AlertTriangle, Check, ChevronDown, ChevronUp, Columns2, RotateCcw, ShieldCheck, ShieldX, X } from "lucide-react";
 
 import { API_URL } from "../api/client";
+import DeleteButton from "./DeleteDialog";
 import type { ConsistencyResult, ImageAsset, ImageModel, ImageProfile, RegenerationReason } from "../types";
 
 const STATE_LABEL: Record<string, string> = {
@@ -51,9 +52,11 @@ type Props = {
   models?: ImageModel[];
   profiles?: ImageProfile[];
   onToggleCompare: () => void;
+  /** Reload after this variant was moved to Trash (Storage Manager). */
+  onDeleted?: () => void;
 };
 
-export default function ImageVariantCard({ asset: a, locked, working, compareSelected, onEnlarge, onReview, onRegenerate, onToggleCompare, models = [], profiles = [] }: Props) {
+export default function ImageVariantCard({ asset: a, locked, working, compareSelected, onEnlarge, onReview, onRegenerate, onToggleCompare, models = [], profiles = [], onDeleted }: Props) {
   const [details, setDetails] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [regenOpen, setRegenOpen] = useState(false);
@@ -193,6 +196,9 @@ export default function ImageVariantCard({ asset: a, locked, working, compareSel
         )}
         {!locked && a.status !== "rejected" && (
           <button className="cf-stage-btn" disabled={working} onClick={() => onReview("reject", false)}><X size={12} /> Reject</button>
+        )}
+        {!locked && a.status !== "approved" && onDeleted && (
+          <DeleteButton items={[{ kind: "asset", id: a.id }]} title="Move this image to Trash" onDeleted={onDeleted} />
         )}
         {!locked && (a.generation as { provider?: string })?.provider !== "text_card" && (
           <button className="cf-stage-btn" disabled={working} onClick={() => setRegenOpen((v) => !v)}><RotateCcw size={12} /> Regenerate</button>

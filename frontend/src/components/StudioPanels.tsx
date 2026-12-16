@@ -6,7 +6,7 @@ import type { BackupInfo, CleanupKind, CleanupReport, Diagnostics, NetworkPolicy
 import { bytes } from "../utils/format";
 
 /** Sidebar card: real disk usage of the studio data folder and free space on its drive. */
-export function StorageCard() {
+export function StorageCard({ onOpen }: { onOpen?: () => void } = {}) {
   const [s, setS] = useState<StudioStorage | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -17,7 +17,10 @@ export function StorageCard() {
     return () => { cancelled = true; window.clearInterval(id); };
   }, []);
   return (
-    <div className="storage-card" data-tutorial="storage-card" title={s ? `${s.data_dir}\nBackups: ${s.backup_dir}` : undefined}>
+    <div className={`storage-card ${onOpen ? "clickable" : ""}`} data-tutorial="storage-card"
+      title={s ? `${s.data_dir}\nBackups: ${s.backup_dir}${onOpen ? "\nOpen Storage Manager" : ""}` : undefined}
+      {...(onOpen ? { role: "button", tabIndex: 0, "aria-label": "Open Storage Manager", onClick: onOpen,
+        onKeyDown: (e: React.KeyboardEvent) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(); } } } : {})}>
       <div className="storage-title">
         <span>Studio storage</span>
         <span>{s ? `${s.drive_used_percent}%` : "—"}</span>

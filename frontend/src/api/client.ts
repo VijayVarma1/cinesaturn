@@ -525,7 +525,68 @@ export const api = {
   markNotificationsRead: (ids: string[]) =>
     request<{ marked: number }>("/api/notifications/read", { method: "POST", body: JSON.stringify({ ids }) }),
   markAllNotificationsRead: () => request<{ marked: number }>("/api/notifications/read-all", { method: "POST" }),
+
+  // Storage Manager and Trash (local files only).
+  storageReport: (models = true) => request<StorageReport>(`/api/storage/report?models=${models}`),
+  deletePreview: (items: DeleteRef[]) =>
+    request<DeletePreview>("/api/storage/preview", { method: "POST", body: JSON.stringify({ items }) }),
+  moveToTrash: (items: DeleteRef[]) =>
+    request<TrashResult>("/api/storage/trash", { method: "POST", body: JSON.stringify({ items, confirm: true }) }),
+  listTrash: () => request<TrashList>("/api/storage/trash"),
+  restoreTrash: (ids: number[]) =>
+    request<{ restored: number; results: { id: number; ok: boolean; reason?: string; label?: string }[] }>(
+      "/api/storage/trash/restore", { method: "POST", body: JSON.stringify({ ids }) }),
+  purgeTrash: (ids: number[]) =>
+    request<PurgeResult>("/api/storage/trash/purge", { method: "POST", body: JSON.stringify({ ids, confirm: true }) }),
+  emptyTrash: (confirm: string) =>
+    request<PurgeResult>("/api/storage/trash/empty", { method: "POST", body: JSON.stringify({ confirm }) }),
+  unusedAssets: () => request<UnusedList>("/api/storage/unused"),
+  temporaryFiles: () => request<TempList>("/api/storage/temporary"),
+  cleanTemporary: (ids: string[]) =>
+    request<{ removed: number; freed_bytes: number; skipped: { id: string; reason: string }[] }>(
+      "/api/storage/temporary/clean", { method: "POST", body: JSON.stringify({ ids, confirm: true }) }),
+
+  // Shared processing progress (read from the backend's job records).
+  jobs: () => request<JobList>("/api/jobs"),
+  cancelJob: (id: string) => request<{ job: JobEntry | null }>(`/api/jobs/${encodeURIComponent(id)}/cancel`, { method: "POST" }),
 };
+
+export type DeleteRef = { kind: "asset" | "render" | "timeline" | "design" | "design_export" | "project"; id: number | string };
+export type DeletePlan = {
+  kind: string; id: string; label: string; type: string; project_id: number | null; project: string; location: string;
+  bytes: number; files: number; ok: boolean; reason: string; warnings: string[]; details: Record<string, number | boolean | string | null>;
+};
+export type DeletePreview = { items: DeletePlan[]; count: number; bytes: number; refused: number };
+export type TrashResult = { trashed: (DeletePlan & { trash_id: number })[]; refused: DeletePlan[]; bytes: number };
+export type TrashEntry = {
+  id: number; kind: string; ref_id: string; label: string; type: string; project_id: number | null; project: string;
+  location: string; bytes: number; files: number; status: string; note: string; deleted_at: string | null;
+};
+export type TrashList = { items: TrashEntry[]; count: number; bytes: number; on_disk_bytes: number; location: string };
+export type PurgeResult = { purged: number; freed_bytes: number; results: { id: number; ok: boolean; reason?: string }[] };
+export type StorageCategory = { key: string; label: string; count: number; bytes: number; note: string; path: string };
+export type StorageReport = {
+  drive: { total: number; used: number; free: number; path: string }; managed_bytes: number; data_dir: string;
+  backup_dir: string; categories: StorageCategory[];
+  models: { key: string; label: string; bytes: number; count: number; paths: string[] }[];
+};
+export type UnusedItem = {
+  kind: "asset" | "file"; id: number | null; name: string; type: string; path: string; bytes: number;
+  modified: string | null; project: string; status: string; reason: string; safe: boolean; missing?: boolean;
+};
+export type UnusedList = { items: UnusedItem[]; safe_count: number; safe_bytes: number; uncertain_count: number };
+export type TempItem = { id: string; kind: string; name: string; path: string; bytes: number; modified: string; reason: string };
+export type TempList = { items: TempItem[]; bytes: number };
+export type JobStatus = "queued" | "starting" | "preparing" | "processing" | "validating" | "finalising" | "completed" | "failed" | "cancelled";
+export type JobEntry = {
+  id: string; source: string; project_id: number | null; project: string; operation: string; module: string;
+  status: JobStatus; stage: string; percent: number | null; done: number | null; total: number | null; unit: string;
+  started_at: string | null; updated_at: string | null; finished_at: string | null; elapsed_s: number | null;
+  eta_s: number | null; error: string | null; result: string | null; can_cancel: boolean; retry: string | null;
+  partial: string | null; items: { label: string; status: string }[]; stalled: boolean; active: boolean;
+  target: WorkspaceTarget;
+};
+export type JobList = { items: JobEntry[]; active: number; server_time: string };
 
 /** Where a search result or notification leads: a studio page and, when it belongs to one, a project. */
 export type WorkspaceTarget = { page: string; project_id: number | null };

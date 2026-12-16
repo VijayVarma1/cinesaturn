@@ -5,6 +5,7 @@ import { api, API_URL } from "../api/client";
 import { ComfyUIStatusBar } from "../components/ComfyUIStatus";
 import type { DialogueCoverage, Project, VideoClip, VideoShot, VideoState } from "../types";
 import { takeRequestedProject } from "../navigation";
+import DeleteButton from "../components/DeleteDialog";
 
 type Props = {
   projects: Project[];
@@ -72,6 +73,8 @@ function ClipCard({ clip, shot, locked, working, act }: {
             })}><Eye size={12} /> I watched it — approve</button>}
           {clip.status !== "rejected" && <button className="cf-stage-btn" disabled={working}
             onClick={() => act(() => api.reviewAsset(clip.id, "reject"))}><X size={12} /> Reject</button>}
+          {clip.status !== "approved" && <DeleteButton items={[{ kind: "asset", id: clip.id }]}
+            title="Move this clip to Trash" onDeleted={() => act(async () => undefined)} />}
         </div>
       )}
     </figure>

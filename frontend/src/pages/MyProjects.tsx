@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Archive, ArchiveRestore, Film, FolderOpen, LoaderCircle, Play, Plus, RefreshCw } from "lucide-react";
 
 import { api } from "../api/client";
+import DeleteButton from "../components/DeleteDialog";
 import type { Project, WorkflowSummary } from "../types";
 
 type Props = {
@@ -152,6 +153,8 @@ export default function MyProjects({ workflows, refreshKey, onOpen, onCreate, on
                 >
                   {project.archived_at ? <ArchiveRestore size={17} /> : <Archive size={17} />}
                 </button>
+                <DeleteButton items={[{ kind: "project", id: project.id }]} label="" className="icon-button cf-delete-btn"
+                  title={`Delete project ${project.title}`} onDeleted={() => { void load(); onChanged(); }} />
                 <button className="cf-stage-btn primary" onClick={() => onOpen(project)}>
                   <Play size={13} /> Open
                 </button>

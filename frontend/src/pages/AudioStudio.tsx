@@ -4,6 +4,7 @@ import { AudioLines, Check, Download, LoaderCircle, Lock, LockOpen, Mic, Play, R
 import { api, API_URL } from "../api/client";
 import type { AudioState, MixClip, MixContent, MixView, Project, VoiceProfileView } from "../types";
 import { takeRequestedProject } from "../navigation";
+import DeleteButton from "../components/DeleteDialog";
 
 type Props = { projects: Project[]; projectsLoading: boolean; projectsError: string };
 
@@ -229,6 +230,8 @@ export default function AudioStudio({ projects, projectsLoading, projectsError }
                                 onClick={() => act(() => api.reviewAsset(t.id, "approve"), true)}><Check size={11} /> Approve</button>}
                               {!locked && t.status !== "rejected" && <button className="cf-stage-btn" disabled={working}
                                 onClick={() => act(() => api.reviewAsset(t.id, "reject"), true)}><X size={11} /> Reject</button>}
+                              {!locked && t.status !== "approved" && <DeleteButton items={[{ kind: "asset", id: t.id }]}
+                                title="Move this take to Trash" onDeleted={() => act(async () => undefined, true)} />}
                             </div>
                           ))}
                           {l.takes.length > 0 && !locked && (
@@ -264,6 +267,8 @@ export default function AudioStudio({ projects, projectsLoading, projectsError }
                     <span className={`cf-brief-pill ${a.status === "approved" ? "approved" : a.status === "rejected" ? "pending" : ""}`}>{a.status}</span>
                     {!locked && a.status !== "approved" && <button className="cf-stage-btn primary" disabled={working} onClick={() => act(() => api.reviewAsset(a.id, "approve"), true)}><Check size={11} /> Approve</button>}
                     {!locked && a.status !== "rejected" && <button className="cf-stage-btn" disabled={working} onClick={() => act(() => api.reviewAsset(a.id, "reject"), true)}><X size={11} /> Reject</button>}
+                    {!locked && a.status !== "approved" && <DeleteButton items={[{ kind: "asset", id: a.id }]}
+                      title="Move this imported audio to Trash" onDeleted={() => act(async () => undefined, true)} />}
                   </div>
                 ))}
               </div>

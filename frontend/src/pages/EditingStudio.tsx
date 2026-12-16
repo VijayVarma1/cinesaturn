@@ -5,6 +5,7 @@ import { api, API_URL } from "../api/client";
 import FinalRenderPanel from "../components/FinalRenderPanel";
 import type { EditingState, Project, TimelineClip, TimelineContent, TimelineView } from "../types";
 import { takeRequestedProject } from "../navigation";
+import DeleteButton from "../components/DeleteDialog";
 
 type Props = {
   projects: Project[];
@@ -306,6 +307,9 @@ export default function EditingStudio({ projects, projectsLoading, projectsError
                         )}
                         {r.status === "succeeded" && <small>{r.output.duration?.toFixed(2)} s · {Math.round((r.output.size ?? 0) / 1024)} KB</small>}
                         {r.error && <small className="cf-stage-error">{r.error.slice(0, 240)}</small>}
+                        {(r.status === "succeeded" || r.status === "failed" || r.status === "cancelled") && (
+                          <DeleteButton items={[{ kind: "render", id: r.id }]} title="Move this preview render to Trash"
+                            onDeleted={() => act(async () => undefined, true)} />)}
                       </div>
                     ))}
                     {lastRender && (
@@ -323,6 +327,9 @@ export default function EditingStudio({ projects, projectsLoading, projectsError
                           <strong>v{h.version}</strong> <span className={`cf-brief-pill ${h.status === "approved" ? "approved" : ""}`}>{h.status}</span>{" "}
                           {h.source} · {h.clips} clips · {fmtTime(h.duration)} · {new Date(h.created_at).toLocaleString()}
                           {h.note && <> — <em>{h.note}</em></>}
+                          {h.status !== "approved" && h.id !== latest.id && (
+                            <> <DeleteButton items={[{ kind: "timeline", id: h.id }]} title={`Delete timeline v${h.version}`}
+                              onDeleted={() => act(async () => undefined, true)} /></>)}
                         </li>
                       ))}
                     </ul>
