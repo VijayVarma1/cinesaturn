@@ -119,8 +119,10 @@ def temporary(db: Session) -> dict:
             add(work, "render_work", "Working folder of a finished or failed render")
     temp = data.parent / "temp"
     if temp.exists() and temp != data:
+        from app.production.environment import PROBE_NAME  # the write probe is kept on purpose; never list it
         for f in temp.iterdir():
-            add(f, "app_temp", "Cinesaturn temporary file")
+            if f.name != PROBE_NAME:
+                add(f, "app_temp", "Cinesaturn temporary file")
     try:
         from app.voice import storage as voice_storage
         vt = voice_storage.data_dir() / "Temporary"

@@ -313,3 +313,15 @@ def test_temporary_cleanup_protects_running_jobs(client, make_project):
     assert item["bytes"] == 300
     res = client.post("/api/storage/temporary/clean", json={"ids": [item["id"]], "confirm": True}).json()
     assert res["removed"] == 1 and res["freed_bytes"] == 300 and not work.exists()
+
+
+def test_temporary_list_never_offers_the_write_probe(client):
+    from app.production.environment import PROBE_NAME
+    temp_dir = DATA.parent / "temp"
+    temp_dir.mkdir(parents=True, exist_ok=True)
+    probe = temp_dir / PROBE_NAME
+    probe.write_bytes(b"ok")
+    old = 1_000_000_000
+    os.utime(probe, (old, old))
+    names = [i["name"] for i in client.get("/api/storage/temporary").json()["items"]]
+    assert PROBE_NAME not in names and probe.exists()
