@@ -36,6 +36,7 @@ from app.api.piper import router as piper_router
 from app.api.design import router as design_router
 from app.api.docs import router as docs_router
 from app.api.workspace import router as workspace_router
+from app.api.storage import router as storage_router
 from app.core.config import ALLOWED_HOSTS, CORS_ORIGINS, DATABASE_URL  # noqa: F401  (re-export)
 from app.core.database import Base, SessionLocal, engine, get_db  # noqa: F401  (re-export)
 from app.core.logging import configure_logging, get_logger, request_id
@@ -133,6 +134,7 @@ app.include_router(piper_router)
 app.include_router(design_router)
 app.include_router(docs_router)
 app.include_router(workspace_router)
+app.include_router(storage_router)
 
 @app.middleware("http")
 async def request_logging(request: Request, call_next):
@@ -242,7 +244,7 @@ def get_projects(
     workflow_id: str | None = None,
     db: Session = Depends(get_db),
 ):
-    query = select(Project).order_by(Project.id.desc())
+    query = select(Project).where(Project.deleted_at.is_(None)).order_by(Project.id.desc())   # Trash hides projects
     if not include_archived:
         query = query.where(Project.archived_at.is_(None))
     if workflow_id:
@@ -255,7 +257,7 @@ def get_projects(
 def get_project(project_id: int, db: Session = Depends(get_db)):
     project = db.get(Project, project_id)
 
-    if not project:
+    if not project or project.deleted_at is not None:
         raise HTTPException(status_code=404, detail="Project not found")
 
     return serialize_project(db, project)

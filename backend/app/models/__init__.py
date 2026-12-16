@@ -11,7 +11,8 @@ from app.models.editing import RenderJob, Timeline
 from app.models.audio import AudioMix, DialogueAssignment, VoiceProfile
 from app.models.lfi import Discrepancy, EvidenceItem, LfiOutput
 from app.models.design import DesignArtwork, DesignDocument, DesignExport, DesignVersion
+from app.models.trash import TrashItem
 from app.models.voice_studio import (VoiceStudioAsset, VoiceStudioAudit, VoiceStudioConsent, VoiceStudioProfile,
                                      VoiceStudioProfileVersion, VoiceStudioRecording, VoiceStudioReference)
 
-__all__ = ["Project", "ProjectStage", "ProjectBrief", "ProjectDocument", "DocumentChunk", "GenerationJob", "DirectorOutput", "DirectorConceptVersion", "Screenplay", "ScreenplayScene", "Storyboard", "StoryboardScene", "VisualIdentity", "Asset", "GpuState", "ShotImageSetting", "Timeline", "RenderJob", "AudioMix", "VoiceProfile", "DialogueAssignment", "EvidenceItem", "Discrepancy", "LfiOutput", "VoiceStudioProfile", "VoiceStudioConsent", "VoiceStudioRecording", "VoiceStudioReference", "VoiceStudioProfileVersion", "VoiceStudioAsset", "VoiceStudioAudit", "DesignDocument", "DesignVersion", "DesignArtwork", "DesignExport"]
+__all__ = ["Project", "ProjectStage", "ProjectBrief", "ProjectDocument", "DocumentChunk", "GenerationJob", "DirectorOutput", "DirectorConceptVersion", "Screenplay", "ScreenplayScene", "Storyboard", "StoryboardScene", "VisualIdentity", "Asset", "GpuState", "ShotImageSetting", "Timeline", "RenderJob", "AudioMix", "VoiceProfile", "DialogueAssignment", "EvidenceItem", "Discrepancy", "LfiOutput", "VoiceStudioProfile", "VoiceStudioConsent", "VoiceStudioRecording", "VoiceStudioReference", "VoiceStudioProfileVersion", "VoiceStudioAsset", "VoiceStudioAudit", "DesignDocument", "DesignVersion", "DesignArtwork", "DesignExport", "TrashItem"]

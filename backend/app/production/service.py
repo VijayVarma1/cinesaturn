@@ -67,7 +67,7 @@ def studio_storage(db: Session) -> dict:
             "drive_used_percent": round(100 * (usage.total - usage.free) / usage.total, 1) if usage.total else 0,
             "low_space": usage.free < 10 * 1024**3,
             "projects": [{"id": p.id, "title": p.title, **project_storage(p.id)}
-                         for p in db.scalars(select(Project).order_by(Project.id))]}
+                         for p in db.scalars(select(Project).where(Project.deleted_at.is_(None)).order_by(Project.id))]}
 
 
 # ---------------------------------------------------------------- workspace summary (Dashboard)
@@ -80,12 +80,13 @@ def workspace_summary(db: Session) -> dict:
     def count(q) -> int:
         return int(db.scalar(q) or 0)
 
-    active = count(select(func.count()).select_from(Project).where(Project.archived_at.is_(None)))
+    live = Project.deleted_at.is_(None)          # projects in Trash are not counted
+    active = count(select(func.count()).select_from(Project).where(Project.archived_at.is_(None), live))
     by_kind = dict(db.execute(select(Asset.kind, func.count()).group_by(Asset.kind)).all())
     approved = dict(db.execute(select(Asset.kind, func.count()).where(Asset.status == "approved")
                                .group_by(Asset.kind)).all())
     return {
-        "projects": count(select(func.count()).select_from(Project)),
+        "projects": count(select(func.count()).select_from(Project).where(live)),
         "projects_active": active,
         "scenes": count(select(func.count()).select_from(ScreenplayScene)),
         "images": int(by_kind.get("image", 0)), "images_approved": int(approved.get("image", 0)),

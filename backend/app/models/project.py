@@ -34,6 +34,8 @@ class Project(Base):
     archived_at: Mapped[datetime | None] = mapped_column(
         UTCDateTime, nullable=True
     )
+    # Set while the project is in Trash (Storage Manager); its rows stay so a restore is exact.
+    deleted_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
 
     stages: Mapped[list["ProjectStage"]] = relationship(  # noqa: F821
         back_populates="project",

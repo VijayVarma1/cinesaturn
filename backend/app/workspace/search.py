@@ -50,7 +50,7 @@ def search(db: Session, query: str) -> dict:
     if len(q) < MIN_QUERY:
         return {"query": q, "groups": groups, "total": 0}
     pat, ql = _like(q), q.lower()
-    projects = {p.id: p for p in db.scalars(select(Project))}
+    projects = {p.id: p for p in db.scalars(select(Project).where(Project.deleted_at.is_(None)))}   # not Trash
 
     def proj_label(pid: int | None) -> str:
         p = projects.get(pid) if pid is not None else None
@@ -140,5 +140,8 @@ def search(db: Session, query: str) -> dict:
         {"id": f"design-{d.id}", "title": d.title, "description": f"{d.category.replace('_', ' ')} · "
          + proj_label(d.project_id), "target": {"page": "posters", "project_id": None}} for d in designs]})
 
+    trashed = set(db.scalars(select(Project.id).where(Project.deleted_at.is_not(None))))
+    for g in groups:                                   # nothing from a project in Trash
+        g["results"] = [r for r in g["results"] if r["target"].get("project_id") not in trashed]
     groups = [g for g in groups if g["results"]]
     return {"query": q, "groups": groups, "total": sum(len(g["results"]) for g in groups)}

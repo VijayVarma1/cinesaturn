@@ -130,7 +130,7 @@ def collect(db: Session) -> list[dict]:
     from app.production.service import pending_approvals
 
     items: list[dict] = []
-    projects = {p.id: p for p in db.scalars(select(Project))}
+    projects = {p.id: p for p in db.scalars(select(Project).where(Project.deleted_at.is_(None)))}   # not Trash
     active = {pid: p for pid, p in projects.items() if p.archived_at is None}
 
     for p in active.values():
