@@ -1,4 +1,5 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Maximize2, X } from "lucide-react";
 
 import type { TutorialChart, TutorialDiagram } from "./lessons";
@@ -52,6 +53,23 @@ export function MermaidDiagram({ diagram, id }: { diagram: TutorialDiagram; id: 
   const [error, setError] = useState<string | null>(null);
   const [zoom, setZoom] = useState(false);
   const themeKey = useThemeKey();
+  const enlargeRef = useRef<HTMLButtonElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  // Full-screen view: Escape closes it; focus moves to Close and returns to the enlarge button afterwards.
+  useEffect(() => {
+    if (!zoom) return;
+    const trigger = enlargeRef.current;
+    closeRef.current?.focus({ preventScroll: true });
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); setZoom(false); }
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => {
+      window.removeEventListener("keydown", onKey, true);
+      trigger?.focus({ preventScroll: true });   // back where the reader was; the panel never re-renders or scrolls
+    };
+  }, [zoom]);
 
   useEffect(() => {
     let cancelled = false;
@@ -67,7 +85,7 @@ export function MermaidDiagram({ diagram, id }: { diagram: TutorialDiagram; id: 
       <figcaption className="cf-tut-figtitle">
         <strong>{diagram.title}</strong>
         {svg && (
-          <button className="icon-button" aria-label={`Enlarge diagram: ${diagram.title}`} onClick={() => setZoom(true)}>
+          <button ref={enlargeRef} className="icon-button" aria-label={`Enlarge diagram: ${diagram.title}`} onClick={() => setZoom(true)}>
             <Maximize2 size={14} />
           </button>
         )}
@@ -80,13 +98,21 @@ export function MermaidDiagram({ diagram, id }: { diagram: TutorialDiagram; id: 
         <div className="cf-tut-diagram loading">Drawing the diagram…</div>
       )}
       <p className="cf-tut-caption">{diagram.caption}</p>
-      {zoom && svg && (
-        <div className="cf-tut-zoom" role="dialog" aria-label={diagram.title} onMouseDown={() => setZoom(false)}>
+      {/* Rendered at the document root: the glass tutorial panel has a backdrop-filter, which would otherwise make
+          it the containing block of this fixed overlay and squeeze the "full-screen" view into the panel. */}
+      {zoom && svg && createPortal(
+        <div className="cf-tut-zoom" role="dialog" aria-modal="true" aria-label={diagram.title} data-testid="tutorial-diagram-zoom"
+          onMouseDown={() => setZoom(false)}>
           <div className="cf-tut-zoom-inner" onMouseDown={(e) => e.stopPropagation()}>
-            <button className="icon-button" aria-label="Close enlarged diagram" onClick={() => setZoom(false)}><X size={16} /></button>
-            <div className="cf-tut-diagram" dangerouslySetInnerHTML={{ __html: svg }} />
+            <div className="cf-tut-zoom-bar">
+              <strong>{diagram.title}</strong>
+              <button ref={closeRef} className="icon-button cf-tut-zoom-close" aria-label="Close enlarged diagram"
+                title="Close (Esc)" onClick={() => setZoom(false)}><X size={18} /></button>
+            </div>
+            <div className="cf-tut-zoom-diagram" dangerouslySetInnerHTML={{ __html: svg }} />
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </figure>
   );

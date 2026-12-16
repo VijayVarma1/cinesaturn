@@ -1,4 +1,4 @@
-import { act, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -307,6 +307,42 @@ describe("TutorialPanel", () => {
     expect(fig).toHaveTextContent(/Each shot uses its own saved model/);
     await user.click(within(fig).getByRole("button", { name: /Enlarge diagram/ }));
     expect(screen.getByRole("dialog", { name: "Multi-model image generation" })).toBeInTheDocument();
+  });
+
+  it("enlarges a diagram to a full-window overlay outside the side panel; Close, Escape and the backdrop return to the lesson", async () => {
+    const { user, props } = setup();
+    await user.click(screen.getByRole("button", { name: /Browse modules/ }));
+    await user.click(screen.getByTestId("tutorial-lesson-man-image-models"));
+    const fig = await screen.findByTestId("tutorial-diagram-discovery");
+    await within(fig).findByTestId("mermaid-svg");
+    const panel = screen.getByTestId("tutorial-panel");
+    const enlarge = within(fig).getByRole("button", { name: "Enlarge diagram: Automatic model discovery and validation" });
+
+    await user.click(enlarge);
+    let zoom = screen.getByTestId("tutorial-diagram-zoom");
+    expect(zoom.parentElement).toBe(document.body);            // portalled: not constrained by the side panel
+    expect(panel.contains(zoom)).toBe(false);
+    expect(zoom).toHaveAttribute("aria-modal", "true");
+    expect(within(zoom).getByTestId("mermaid-svg")).toBeInTheDocument();
+    const close = within(zoom).getByRole("button", { name: "Close enlarged diagram" });
+    expect(close).toHaveFocus();
+    await user.click(within(zoom).getByTestId("mermaid-svg")); // clicking the diagram keeps it open
+    expect(screen.getByTestId("tutorial-diagram-zoom")).toBeInTheDocument();
+    await user.click(close);
+    expect(screen.queryByTestId("tutorial-diagram-zoom")).not.toBeInTheDocument();
+    expect(enlarge).toHaveFocus();
+
+    await user.click(enlarge);
+    await user.keyboard("{Escape}");                            // closes only the diagram, not the tutorial
+    expect(screen.queryByTestId("tutorial-diagram-zoom")).not.toBeInTheDocument();
+    expect(props.onClose).not.toHaveBeenCalled();
+
+    await user.click(enlarge);
+    zoom = screen.getByTestId("tutorial-diagram-zoom");
+    fireEvent.mouseDown(zoom);                                  // backdrop
+    expect(screen.queryByTestId("tutorial-diagram-zoom")).not.toBeInTheDocument();
+    expect(screen.getByTestId("tutorial-panel")).toBe(panel);   // same panel, same lesson
+    expect(screen.getByTestId("tutorial-diagram-discovery")).toBe(fig);
   });
 
   it("shows measured charts with unit, conditions, source and the values", async () => {
