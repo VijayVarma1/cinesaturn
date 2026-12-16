@@ -14,7 +14,9 @@ function useSelection<T extends string | number>() {
   return { sel, toggle, set: (ids: T[]) => setSel(new Set(ids)), clear: () => setSel(new Set()) };
 }
 
-function Overview({ report, onRefresh, loading }: { report: StorageReport | null; onRefresh: () => void; loading: boolean }) {
+function Overview({ report, onRefresh, loading, measuringModels = false }: {
+  report: StorageReport | null; onRefresh: () => void; loading: boolean; measuringModels?: boolean;
+}) {
   if (!report) return <p className="cf-muted"><LoaderCircle className="cf-spinner" size={16} /> Measuring storage…</p>;
   const d = report.drive;
   const pct = d.total ? (100 * d.used) / d.total : 0;
@@ -46,7 +48,9 @@ function Overview({ report, onRefresh, loading }: { report: StorageReport | null
         <tbody>{report.models.length ? report.models.map((m) => (
           <tr key={m.key}><td>{m.label}</td><td>{m.count}</td><td>{bytes(m.bytes)}</td>
             <td><small><code>{m.paths.join(" · ")}</code></small></td></tr>))
-          : <tr><td colSpan={4}><small className="cf-muted">No models or runtimes found.</small></td></tr>}</tbody>
+          : <tr><td colSpan={4}><small className="cf-muted">{measuringModels
+            ? "Measuring models and runtimes (large folders can take a while)…"
+            : "No models or runtimes found."}</small></td></tr>}</tbody>
       </table>
     </div>
   );
@@ -227,17 +231,25 @@ export default function StorageManager() {
   const [report, setReport] = useState<StorageReport | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [measuringModels, setMeasuringModels] = useState(true);
+  // Studio data is measured first (fast); models and runtimes can hold >100,000 files, so they follow separately.
+  const load = useCallback((alive: () => boolean, done?: () => void) => {
+    api.storageReport(false).then((r) => {
+      if (!alive()) return;
+      setReport(r); setError(null); setMeasuringModels(true);
+      return api.storageReport(true).then((full) => { if (alive()) setReport(full); });
+    }).catch((e) => { if (alive()) setError(e instanceof Error ? e.message : String(e)); })
+      .finally(() => { if (alive()) { setMeasuringModels(false); done?.(); } });
+  }, []);
   const refresh = useCallback(() => {
     setLoading(true);
-    api.storageReport().then((r) => { setReport(r); setError(null); })
-      .catch((e) => setError(e instanceof Error ? e.message : String(e))).finally(() => setLoading(false));
-  }, []);
+    load(() => true, () => setLoading(false));
+  }, [load]);
   useEffect(() => {
     let live = true;
-    api.storageReport().then((r) => { if (live) setReport(r); })
-      .catch((e) => { if (live) setError(e instanceof Error ? e.message : String(e)); });
+    load(() => live);
     return () => { live = false; };
-  }, []);
+  }, [load]);
   const trashCat = useMemo(() => report?.categories.find((c) => c.key === "trash"), [report]);
   const tabs: [Tab, string][] = [["overview", "Overview"], ["trash", `Trash${trashCat ? ` (${trashCat.count})` : ""}`],
     ["unused", "Unused assets"], ["temporary", "Temporary files"]];
@@ -254,7 +266,8 @@ export default function StorageManager() {
             onClick={() => setTab(id)}>{label}</button>))}
       </div>
       {error && <p className="cf-alert" role="alert">{error}</p>}
-      {tab === "overview" && <Overview report={report} onRefresh={refresh} loading={loading} />}
+      {tab === "overview" && <Overview report={report} onRefresh={refresh} loading={loading}
+        measuringModels={measuringModels} />}
       {tab === "trash" && <TrashView onChanged={refresh} />}
       {tab === "unused" && <UnusedView onChanged={refresh} />}
       {tab === "temporary" && <TemporaryView onChanged={refresh} />}

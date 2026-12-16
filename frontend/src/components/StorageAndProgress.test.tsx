@@ -6,7 +6,7 @@ import type { JobEntry } from "../api/client";
 
 const calls = vi.hoisted(() => ({
   trash: [] as unknown[], restore: [] as unknown[], purge: [] as unknown[], empty: [] as string[], cancel: [] as string[],
-  clean: [] as unknown[], jobs: null as unknown, trashItems: null as unknown,
+  clean: [] as unknown[], jobs: null as unknown, trashItems: null as unknown, report: [] as unknown[],
 }));
 
 const job = (over: Partial<JobEntry>): JobEntry => ({
@@ -34,12 +34,13 @@ vi.mock("../api/client", () => {
     restoreTrash: ((ids: number[]) => { calls.restore.push(ids); return Promise.resolve({ restored: ids.length, results: ids.map((id) => ({ id, ok: true })) }); }) as never,
     purgeTrash: ((ids: number[]) => { calls.purge.push(ids); return Promise.resolve({ purged: ids.length, freed_bytes: 5000, results: [] }); }) as never,
     emptyTrash: ((c: string) => { calls.empty.push(c); return Promise.resolve({ purged: 2, freed_bytes: 9000, results: [] }); }) as never,
-    storageReport: () => Promise.resolve({
+    storageReport: ((models?: boolean) => { calls.report.push(models); return Promise.resolve({
       drive: { total: 1000 * 1024 ** 3, used: 400 * 1024 ** 3, free: 600 * 1024 ** 3, path: "D:\\CinesaturnData\\data" },
       managed_bytes: 5 * 1024 ** 3, data_dir: "D:\\CinesaturnData\\data", backup_dir: "D:\\CinesaturnData\\backups",
       categories: [{ key: "image", label: "Images", count: 12, bytes: 300 * 1024 ** 2, note: "", path: "D:\\x" },
         { key: "trash", label: "Trash", count: 2, bytes: 9000, note: "", path: "D:\\t" }],
-      models: [{ key: "ollama", label: "Ollama text and vision models", bytes: 9 * 1024 ** 3, count: 20, paths: ["C:\\m"] }] }),
+      models: models === false ? []
+        : [{ key: "ollama", label: "Ollama text and vision models", bytes: 9 * 1024 ** 3, count: 20, paths: ["C:\\m"] }] }); }) as never,
     unusedAssets: () => Promise.resolve({ safe_count: 1, safe_bytes: 2048, uncertain_count: 1, items: [
       { kind: "asset", id: 11, name: "rej.png", type: "image", path: "D:\\r", bytes: 2048, modified: "2026-12-01T00:00:00",
         project: "Harbour Film", status: "rejected", reason: "Rejected by the reviewer and not used anywhere", safe: true },
@@ -62,7 +63,7 @@ import StorageManager from "../pages/StorageManager";
 
 beforeEach(() => {
   window.localStorage.clear();
-  Object.assign(calls, { trash: [], restore: [], purge: [], empty: [], cancel: [], clean: [] });
+  Object.assign(calls, { trash: [], restore: [], purge: [], empty: [], cancel: [], clean: [], report: [] });
   calls.trashItems = { count: 2, bytes: 9000, on_disk_bytes: 9000, location: "D:\\CinesaturnData\\data\\trash", items: [
     { id: 1, kind: "asset", ref_id: "5", label: "old.png", type: "Image", project_id: 7, project: "Harbour Film",
       location: "Image Studio", bytes: 5000, files: 1, status: "trashed", note: "", deleted_at: "2026-12-15T10:00:00Z" },
@@ -169,8 +170,10 @@ describe("storage manager", () => {
     const cats = await screen.findByTestId("storage-categories");
     expect(within(cats).getByText("Images")).toBeInTheDocument();
     expect(within(cats).getByText("300.0 MB")).toBeInTheDocument();
-    expect(within(screen.getByTestId("storage-models")).getByText("Ollama text and vision models")).toBeInTheDocument();
+    expect(await within(screen.getByTestId("storage-models")).findByText("Ollama text and vision models")).toBeInTheDocument();
     expect(screen.getByText(/400.0 GB used of 1000.0 GB/)).toBeInTheDocument();
+    // Studio data first (fast), then the slow model and runtime folders.
+    expect(calls.report).toEqual([false, true]);
   });
 
   it("Trash: restore, permanent delete and Empty Trash with typed confirmation", async () => {
