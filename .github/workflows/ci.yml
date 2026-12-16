@@ -38,6 +38,32 @@ jobs:
         working-directory: backend
         run: python -m pytest -p no:cacheprovider
 
+  backend-linux:
+    # Portability X1: the backend unit tests on Linux with every runtime mocked. This checks that the code stays
+    # portable; it does NOT mean Linux is a supported product platform (see docs/technical/PORTABILITY.md).
+    name: Backend unit tests on Linux (portability check)
+    runs-on: ubuntu-latest
+    env:
+      CINEFORGE_COMFYUI_AUTOSTART: "0"
+      CINEFORGE_IMAGE_MODEL_WATCH: "0"
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Install FFmpeg (free, from the distribution) so media tests run instead of skipping
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      - name: Install dependencies
+        run: python -m pip install -r backend/requirements.txt
+      - name: Migration check
+        run: python scripts/ci/check_migrations.py
+      - name: Tests (skips are listed in the log)
+        working-directory: backend
+        run: python -m pytest -p no:cacheprovider -rs
+
   frontend:
     name: Frontend (typecheck, lint, tests, build)
     runs-on: windows-latest

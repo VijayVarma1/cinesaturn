@@ -17,9 +17,10 @@ from pathlib import Path
 
 from app.ai.base import BaseProvider, ProviderError, ProviderUnavailableError
 from app.core.config import CONFIG_DIR
+from app.portability import system_tts
+from app.portability.process import NO_WINDOW as _NO_WINDOW   # 0 outside Windows
 
 AUDIO_CONFIG = CONFIG_DIR / "audio.json"
-_NO_WINDOW = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
 
 
 def audio_settings() -> dict:
@@ -84,7 +85,7 @@ class WindowsSapiProvider(SpeechProvider):
 
     def _powershell(self, script: str, env: dict | None = None, timeout: float = 120) -> str:
         exe = powershell_exe()
-        if os.name != "nt" or not exe:
+        if not system_tts.supported() or not exe:
             raise ProviderUnavailableError("Windows speech (SAPI) is only available on Windows.", code="unavailable")
         try:
             out = subprocess.run([exe, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", script],

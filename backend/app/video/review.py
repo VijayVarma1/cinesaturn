@@ -35,10 +35,10 @@ from app.editing import ffmpeg
 from app.models import GenerationJob
 from app.models.gpu_asset import Asset
 from app.models.project import utc_now
+from app.portability.process import NO_WINDOW as _NO_WINDOW   # 0 outside Windows
 
 TASK = "image_understanding"
 CLIP_KIND, FILM_KIND = "clip_check", "film_review"
-_NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 CLIP_SCHEMA = {"type": "object", "properties": {
     "people_start": {"type": "integer"}, "people_middle": {"type": "integer"}, "people_end": {"type": "integer"},

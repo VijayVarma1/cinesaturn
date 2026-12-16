@@ -55,8 +55,8 @@ def bundle_dir() -> Path:
 
 
 def pointer_file() -> Path:
-    base = os.environ.get("LOCALAPPDATA") or str(Path.home() / ".local" / "share")
-    return Path(base) / APP_FOLDER / "location.json"
+    from app.portability.paths import storage_pointer_file   # same location as 1.0.0 (LOCALAPPDATA or ~/.local/share)
+    return storage_pointer_file()
 
 
 def resolve_root(cli_home: str | None = None) -> tuple[Path, str]:

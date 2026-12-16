@@ -44,9 +44,9 @@ from pathlib import Path
 
 from app.core.config import DATA_DIR
 from app.core.logging import get_logger
+from app.portability.process import NO_WINDOW as _NO_WINDOW   # 0 outside Windows
 
 _log = get_logger("voice.piper")
-_NO_WINDOW = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
 
 PIPER_VERSION = "1.9.0"
 RUNTIME_ID = f"piper-tts-{PIPER_VERSION}+cp312-win_amd64"

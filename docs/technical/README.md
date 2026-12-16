@@ -15,5 +15,6 @@ This folder is an index; the technical material lives in one place each, so noth
 | Piper text-to-speech: source verification, files, measurements, limits | [PIPER.md](PIPER.md) |
 | Theme & Colour Palette Studio: files, default theme, accessibility method | [THEMES.md](THEMES.md) |
 | Poster & Banner Studio: document model, text shaping and fonts, quality levels and measurements, checks, export, storage, licences | [POSTER_STUDIO.md](POSTER_STUDIO.md); proposal: [../proposals/POSTER_BANNER_STUDIO_PROPOSAL.md](../proposals/POSTER_BANNER_STUDIO_PROPOSAL.md) |
+| Portability foundations (X1): platform abstractions, Linux unit-test job, what is and is not supported | [PORTABILITY.md](PORTABILITY.md) |
 | Diagram sources (Mermaid) | [../diagrams/README.md](../diagrams/README.md) |
 | Tutorial content and its generator | `frontend/src/tutorial/content.json`, `scripts/release/export_tutorial_docs.py` → [../tutorial/README.md](../tutorial/README.md) |

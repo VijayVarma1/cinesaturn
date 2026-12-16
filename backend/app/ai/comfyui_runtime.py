@@ -42,6 +42,7 @@ import httpx
 
 from app.core import config as cfg
 from app.core.logging import get_logger
+from app.portability import process as _process
 
 _log = get_logger("comfyui.runtime")
 SETTINGS_FILE = "comfyui.json"
@@ -259,54 +260,11 @@ def log_tail(lines: int = 15) -> str:
 
 def _job_for(pid: int):
     """Assign the (suspended) child to a Job Object that kills the whole tree when its handle closes."""
-    import ctypes
-    from ctypes import wintypes
-
-    k32 = ctypes.WinDLL("kernel32", use_last_error=True)
-
-    class IO_COUNTERS(ctypes.Structure):
-        _fields_ = [(n, ctypes.c_ulonglong) for n in ("r", "w", "o", "rb", "wb", "ob")]
-
-    class BASIC(ctypes.Structure):
-        _fields_ = [("PerProcessUserTimeLimit", ctypes.c_int64), ("PerJobUserTimeLimit", ctypes.c_int64),
-                    ("LimitFlags", wintypes.DWORD), ("MinimumWorkingSetSize", ctypes.c_size_t),
-                    ("MaximumWorkingSetSize", ctypes.c_size_t), ("ActiveProcessLimit", wintypes.DWORD),
-                    ("Affinity", ctypes.c_size_t), ("PriorityClass", wintypes.DWORD), ("SchedulingClass", wintypes.DWORD)]
-
-    class EXTENDED(ctypes.Structure):
-        _fields_ = [("Basic", BASIC), ("Io", IO_COUNTERS), ("ProcessMemoryLimit", ctypes.c_size_t),
-                    ("JobMemoryLimit", ctypes.c_size_t), ("PeakProcessMemoryUsed", ctypes.c_size_t),
-                    ("PeakJobMemoryUsed", ctypes.c_size_t)]
-
-    k32.CreateJobObjectW.restype = wintypes.HANDLE
-    k32.OpenProcess.restype = wintypes.HANDLE
-    h = k32.OpenProcess(0x0100 | 0x0001 | 0x0800 | 0x1000, False, pid)  # SET_QUOTA|TERMINATE|SUSPEND_RESUME|QUERY_LIMITED
-    job, ok = None, False
-    try:
-        job = k32.CreateJobObjectW(None, None)
-        info = EXTENDED()
-        info.Basic.LimitFlags = 0x2000  # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
-        k32.SetInformationJobObject(wintypes.HANDLE(job), 9, ctypes.byref(info), ctypes.sizeof(info))
-        ok = bool(k32.AssignProcessToJobObject(wintypes.HANDLE(job), wintypes.HANDLE(h)))
-    finally:   # the child was created suspended: always let it run, job or not
-        ctypes.WinDLL("ntdll").NtResumeProcess(wintypes.HANDLE(h))
-        k32.CloseHandle(wintypes.HANDLE(h))
-    if not ok:
-        _log.warning("could not assign ComfyUI to a job object (error %s); it will be stopped by PID",
-                     ctypes.get_last_error())
-        if job:
-            k32.CloseHandle(wintypes.HANDLE(job))
-        return None
-    return job
+    return _process.assign_kill_on_close_job(pid, _log, "ComfyUI")
 
 
 def _close_job(job, kill: bool) -> None:
-    import ctypes
-    from ctypes import wintypes
-    k32 = ctypes.WinDLL("kernel32")
-    if kill:
-        k32.TerminateJobObject(wintypes.HANDLE(job), 1)
-    k32.CloseHandle(wintypes.HANDLE(job))
+    _process.close_job(job, kill)
 
 
 # ------------------------------------------------------------------ lifecycle
@@ -379,9 +337,7 @@ def _launch(timeout: float) -> None:
             except OSError:
                 pass                                  # still open elsewhere: append to it instead
         logf = open(_log_path(), "ab")
-        flags = 0
-        if _IS_WIN:
-            flags = subprocess.CREATE_NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP | 0x00000004  # CREATE_SUSPENDED
+        flags = _process.background_flags(new_group=True, suspended=True)   # 0 outside Windows
         args = [str(py), "main.py", "--listen", host, "--port", str(port), "--disable-auto-launch"]
         proc = subprocess.Popen(args, cwd=str(folder), env=_child_env(py), stdin=subprocess.DEVNULL, stdout=logf,
                                 stderr=subprocess.STDOUT, creationflags=flags, start_new_session=not _IS_WIN)
@@ -515,28 +471,15 @@ def _stop_owned(reason: str, timeout: float = 20.0) -> dict:
             httpx.post(f"{url}/free", json={"unload_models": True, "free_memory": True}, timeout=3)
         except (httpx.HTTPError, ComfyUIStartError):
             pass
-        if _IS_WIN:
-            if job:
-                _close_job(job, kill=True)
-                job = None
-            else:
-                subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"], capture_output=True,
-                               creationflags=subprocess.CREATE_NO_WINDOW)
+        if _IS_WIN and job:
+            _close_job(job, kill=True)
+            job = None
         else:
-            import signal
-            try:
-                os.killpg(proc.pid, signal.SIGTERM)
-            except (ProcessLookupError, PermissionError):
-                pass
+            _process.terminate_tree(proc)          # taskkill /T /F on Windows, SIGTERM to the group elsewhere
         try:
             proc.wait(timeout)
         except subprocess.TimeoutExpired:
-            if not _IS_WIN:
-                import signal
-                try:
-                    os.killpg(proc.pid, signal.SIGKILL)
-                except (ProcessLookupError, PermissionError):
-                    pass
+            _process.force_kill_group(proc)        # SIGKILL to the group outside Windows
             proc.kill()
             proc.wait(10)
     if job:
