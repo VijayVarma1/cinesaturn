@@ -61,7 +61,7 @@ export default function PosterStudio({ projects }: { projects: Project[] }) {
         <div>
           <div className="eyebrow"><FileImage size={15} /> POSTER & BANNER STUDIO</div>
           <h1>Posters and banners</h1>
-          <p className="cf-ps-help">Describe what you need. CineForge drafts a brief, paints text-free artwork with your
+          <p className="cf-ps-help">Describe what you need. Cinesaturn drafts a brief, paints text-free artwork with your
             image models, and sets every word as exact, editable text, so spelling is always correct, in any Indian
             language. Works on its own or inside any project.</p>
         </div>

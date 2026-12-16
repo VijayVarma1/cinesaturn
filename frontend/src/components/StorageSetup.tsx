@@ -3,7 +3,7 @@
 // New installations see a one-time card on the Dashboard; existing installations never do, and their locations are
 // never changed. Settings always shows the same choices so anyone can revisit them. Recording a choice never moves a
 // file: a move to another folder is shown as a separate migration plan and done with `cineforge-backend relocate`
-// while CineForge is closed (the old folder is kept, and `rollback-location` goes back).
+// while Cinesaturn is closed (the old folder is kept, and `rollback-location` goes back).
 import { useEffect, useState } from "react";
 import { CheckCircle2, Copy, FolderInput, HardDrive, LoaderCircle, XCircle } from "lucide-react";
 
@@ -102,7 +102,7 @@ export function StorageSetup({ mode }: Props) {
   return (
     <div className={`cf-au-panel cf-storage-setup ${mode}`} data-testid={`storage-setup-${mode}`}
       data-tutorial={mode === "settings" ? "settings-storage-setup" : "storage-setup-prompt"}>
-      <h2><HardDrive size={16} /> {mode === "prompt" ? "Where should CineForge keep your work?" : "Storage recommendations"}</h2>
+      <h2><HardDrive size={16} /> {mode === "prompt" ? "Where should Cinesaturn keep your work?" : "Storage recommendations"}</h2>
       {error && <small className="cf-stage-error" role="alert">{error}</small>}
       {!state && !error && <small className="cf-muted"><LoaderCircle className="cf-spinner" size={12} /> Checking drives…</small>}
       {state && rec && (
@@ -169,7 +169,7 @@ export function StorageSetup({ mode }: Props) {
                   <li key={c.text} className={c.ok ? "ok" : "bad"}>{c.ok ? <CheckCircle2 size={13} /> : <XCircle size={13} />} {c.text}</li>
                 ))}
               </ul>
-              <p className="cf-muted">Recording this choice does not move anything. The move happens only when you run the command shown next, with CineForge closed.</p>
+              <p className="cf-muted">Recording this choice does not move anything. The move happens only when you run the command shown next, with Cinesaturn closed.</p>
               <div className="cf-storage-actions">
                 <button className="primary-button" disabled={busy || !pending.plan.ready}
                   onClick={() => void record(pending.decision, pending.target)}>

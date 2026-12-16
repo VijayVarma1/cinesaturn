@@ -2,7 +2,7 @@
 Live multi-model acceptance (RTX 3060, real ComfyUI) through CineForge's own HTTP API.
 
 Runs the real backend in-process against an ISOLATED studio (its own database, data and settings folders under
-backend/data/test_output/live_multimodel/<run>/) - the user's G:\\CineForgeData and the Sunrise project are never
+backend/data/test_output/live_multimodel/<run>/) - the user's storage root and existing projects are never
 opened. Image generation, model discovery and model validation use the real ComfyUI and the real model folders;
 only the screenplay/storyboard text comes from the test suite's scripted language model, so the run takes minutes
 instead of an hour of LLM work. Reference portraits are the test suite's synthetic portraits.

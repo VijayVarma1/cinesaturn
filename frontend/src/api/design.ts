@@ -85,7 +85,7 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
       ...init, headers: isForm ? init?.headers : { "Content-Type": "application/json", ...(init?.headers ?? {}) },
     });
   } catch {
-    throw new ApiError("Could not connect to the CineForge backend.", 0);
+    throw new ApiError("Could not connect to the Cinesaturn backend.", 0);
   }
   const body = await r.json().catch(() => null);
   if (!r.ok) {

@@ -1,6 +1,6 @@
 # ComfyUI lifecycle (automatic start and stop)
 
-CineForge starts the local ComfyUI itself. Nobody needs to open PowerShell, run a batch file or start
+Cinesaturn starts the local ComfyUI itself. Nobody needs to open PowerShell, run a batch file or start
 ComfyUI by hand. Code: `backend/app/ai/comfyui_runtime.py`; API `GET /api/ai/comfyui`, `POST /api/ai/comfyui/start`,
 `POST /api/ai/comfyui/stop`, `PUT /api/ai/comfyui/settings`; UI: Image Studio, Video Studio and
 *Settings → Image engine (ComfyUI)*.
@@ -8,11 +8,11 @@ ComfyUI by hand. Code: `backend/app/ai/comfyui_runtime.py`; API `GET /api/ai/com
 ## What happens
 | When | Behaviour |
 |---|---|
-| CineForge starts | In the background (the window and every other studio, Voice Studio included, are usable at once): if ComfyUI already answers at the configured address it is **reused** (marked *external*); otherwise, when automatic start is on and the installation is found, CineForge launches it as a **managed** child process and polls ComfyUI's readiness endpoint `/system_stats` until it answers or the start-up time-out expires. |
+| Cinesaturn starts | In the background (the window and every other studio, Voice Studio included, are usable at once): if ComfyUI already answers at the configured address it is **reused** (marked *external*); otherwise, when automatic start is on and the installation is found, Cinesaturn launches it as a **managed** child process and polls ComfyUI's readiness endpoint `/system_stats` until it answers or the start-up time-out expires. |
 | States | **Starting**, **Online** (managed or external), **Offline** (not running / automatic start off / not set up), **Failed** (with the reason and the last lines of the ComfyUI log). |
 | An image or video job while ComfyUI is starting or has stopped | The GPU coordinator waits for the start (or starts it again when automatic start is on), then hands the GPU over as before (Ollama, Maya and ComfyUI never hold the GPU together). |
-| CineForge closes | A managed ComfyUI is interrupted, asked to free its memory and then ended with its whole process tree (ComfyUI has no shutdown command). An **external** ComfyUI is never stopped. |
-| CineForge is killed or crashes | On Windows the managed ComfyUI runs in a Job Object that ends it when the CineForge service ends: no orphaned Python processes. |
+| Cinesaturn closes | A managed ComfyUI is interrupted, asked to free its memory and then ended with its whole process tree (ComfyUI has no shutdown command). An **external** ComfyUI is never stopped. |
+| Cinesaturn is killed or crashes | On Windows the managed ComfyUI runs in a Job Object that ends it when the Cinesaturn service ends: no orphaned Python processes. |
 
 ## How ComfyUI is started
 - Folder: the existing ComfyUI installation (the folder with `main.py`). Development checkout: `ai-engine\ComfyUI`
@@ -47,7 +47,7 @@ ComfyUI by hand. Code: `backend/app/ai/comfyui_runtime.py`; API `GET /api/ai/com
 | "ComfyUI stopped unexpectedly" | It crashed after starting; *Try again* restarts it. |
 
 ## Limitations
-- ComfyUI has no graceful shutdown command; CineForge interrupts the current job, frees memory and then terminates
+- ComfyUI has no graceful shutdown command; Cinesaturn interrupts the current job, frees memory and then terminates
   the process tree. A job running at that moment is lost (as when closing ComfyUI's own window).
 - With `uvicorn --reload` in development, every reload restarts ComfyUI (about 30–60 s). Set
   `CINEFORGE_COMFYUI_AUTOSTART=0` while editing code and start ComfyUI yourself; it is then reused.

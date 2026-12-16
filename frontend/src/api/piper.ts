@@ -39,7 +39,7 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
   try {
     r = await fetch(`${API_URL}/api/piper${path}`, { ...init, headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) } });
   } catch {
-    throw new ApiError("Could not connect to the CineForge backend.", 0);
+    throw new ApiError("Could not connect to the Cinesaturn backend.", 0);
   }
   const body = await r.json().catch(() => null);
   if (!r.ok) {

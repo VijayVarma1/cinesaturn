@@ -25,7 +25,7 @@ describe("built-in theme registry", () => {
     }
   });
 
-  it("keeps the original CineForge Violet palette as the one default", () => {
+  it("keeps the original Cinesaturn Violet palette as the one default", () => {
     expect(BUILT_IN.filter((t) => t.default)).toHaveLength(1);
     expect(DEFAULT_THEME.tokens.accent).toBe("#8052eb");
     expect(DEFAULT_THEME.tokens["bg-app"]).toBe("#0b0a10");

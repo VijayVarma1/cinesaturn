@@ -1,4 +1,4 @@
-# Multi-model image generation (CineForge AI Studio 1.0.0)
+# Multi-model image generation (Cinesaturn 1.0.0)
 
 December 2026. Measured on the studio PC: NVIDIA GeForce RTX 3060 12 GB, ComfyUI 0.46.0, PyTorch 2.11.0+cu128.
 Raw reports and every image are in `backend/data/test_output/imagecal/` and `backend/data/test_output/live_multimodel/`
@@ -41,7 +41,7 @@ overwrites. Juggernaut XL was not touched.
 | Technical check | 8 passed, 1 warning (D steel grating, as before) | 9 passed |
 | High Quality profile (F, 2016×1152) | 40 s (earlier suite) | 157 s |
 
-Both sets are in `model_compare_AI.jpg`. CineForge does not rank the models; the filmmaker chooses per shot.
+Both sets are in `model_compare_AI.jpg`. Cinesaturn does not rank the models; the filmmaker chooses per shot.
 Observed by eye: RealVisXL keeps the vest's orange and gives softer, more natural skin; Juggernaut XL is crisper and
 more contrasty and about 1.8× faster.
 

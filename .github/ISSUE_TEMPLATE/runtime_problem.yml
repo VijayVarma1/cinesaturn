@@ -1,0 +1,19 @@
+name: Model or runtime problem
+description: Ollama, ComfyUI, Piper, FFmpeg or the voice runtime does not work with Cinesaturn.
+labels: [runtime]
+body:
+  - type: dropdown
+    id: component
+    attributes: { label: Component, options: [Ollama, ComfyUI, ComfyUI custom node, Image model (checkpoint), Video model, Piper, Windows SAPI, Voice Studio runtime, FFmpeg] }
+    validations: { required: true }
+  - type: input
+    id: component_version
+    attributes: { label: Component version and model file name }
+  - type: textarea
+    id: status
+    attributes: { label: Status shown in Settings (Providers / Image models / Piper / Renderer) and validation result }
+    validations: { required: true }
+  - type: textarea
+    id: details
+    attributes: { label: What happened }
+    validations: { required: true }

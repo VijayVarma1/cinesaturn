@@ -62,7 +62,7 @@ the reference is in another language (0.76–0.86). Inflated by the reference bi
 
 **Speed and resources (Maya, GPU):** real-time factor **0.37** (22 s of compute per minute of speech), load 39 s
 (first run, includes CUDA graph capture), peak torch-reserved 7.2 GB, ~7.5 GB used by the process on the card;
-reference preparation 0.2–2.3 s. In-process unload left 2.9 GB reserved → CineForge releases the GPU by stopping the
+reference preparation 0.2–2.3 s. In-process unload left 2.9 GB reserved → Cinesaturn releases the GPU by stopping the
 process (D-7). Repeated generation: 33/33 succeeded; acceptance runs added ~20 more (0 failures).
 
 ## 4. Results — Qwen3-TTS 1.7B Base
@@ -75,7 +75,7 @@ process (D-7). Repeated generation: 33/33 succeeded; acceptance runs added ~20 m
 | Memory | peak torch-reserved 5.4 GB; load 5.5 s |
 
 ## 5. Decisions (language matrix shipped in `config/voice_engines.json`)
-| Language | Status in CineForge | Engine | Why |
+| Language | Status in Cinesaturn | Engine | Why |
 |---|---|---|---|
 | English | **supported** | Maya 2 Native | CER 0.00 incl. numbers and 670-char text, language 100 % |
 | Hindi | **supported** | Maya 2 Native | CER 0.02–0.08, language 100 %, EN words in HI lines spoken |
@@ -90,7 +90,7 @@ There is no cloud engine. **CPU mode:** none for the selected engine; Qwen runs 
 slower than real time — offered only as a manual, experimental choice.
 
 ## 6. Not measured / open
-* **Human listening** (naturalness, identity, pronunciation) — the acceptance criterion; not done by CineForge and
+* **Human listening** (naturalness, identity, pronunciation) — the acceptance criterion; not done by Cinesaturn and
   never marked approved automatically. `backend/tools/voice_listening_pack.py` builds a human acceptance package
   (every clip with its text, language, profile, reference, engine revision and settings and what to listen for;
   FEEDBACK.csv; LANGUAGE_DECISIONS.md). Status:
@@ -98,6 +98,6 @@ slower than real time — offered only as a manual, experimental choice.
   validates naturalness, pronunciation and long-form output.
 * **The owner's own voice** — no human recording was used; record one through Quick Voice Clone or the Guided Trainer.
 * Integration on the workstation (real ComfyUI ↔ Maya handover, Maya speech in a rendered film, Maya through the
-  packaged backend): see [../release/ACCEPTANCE_REPORT.md](../release/ACCEPTANCE_REPORT.md).
+  packaged backend): see [../release/TEST_SUMMARY.md](../release/TEST_SUMMARY.md).
 * Peak system RAM and exact disk use of the environments (models: 13.1 GB, verified).
 * Other Maya languages; Indic Parler-TTS.

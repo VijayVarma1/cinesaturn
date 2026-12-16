@@ -26,7 +26,7 @@ function film(over: Partial<RenderJobView> = {}, output: Partial<RenderJobView["
   };
 }
 
-const reviewer = { account: "studio-user", workspace: "Personal workspace" };
+const reviewer = { account: "example-user", workspace: "Personal workspace" };
 const sheetDone = { reviewed_at: "2026-12-11T01:00:00Z", reviewer, note: "" };
 const fullDone = { confirmed_at: "2026-12-11T01:05:00Z", reviewer, statement: "s", tracking: "player" as const, watched_seconds: 60,
   film_seconds: 60, coverage: 1, note: "" };
@@ -159,7 +159,7 @@ describe("final-film review and approval", () => {
     const banner = screen.getByTestId("film-approved");
     expect(banner).toHaveTextContent("Final Film Approved");
     expect(banner).toHaveTextContent("render v2 (5cf9c178)");
-    expect(banner).toHaveTextContent("by studio-user");
+    expect(banner).toHaveTextContent("by example-user");
     expect(screen.queryByTestId("approve-final-film")).not.toBeInTheDocument();
     await user.click(screen.getByTestId("complete-stage-11"));
     await waitFor(() => expect(mocked.updateStage).toHaveBeenCalledWith(1, "final_export", "completed"));

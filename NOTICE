@@ -1,0 +1,28 @@
+Cinesaturn
+Copyright 2026 The Cinesaturn Authors
+
+This product includes software developed by the Cinesaturn authors and
+contributors (originally developed under the working name "CineForge AI Studio").
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-party software
+--------------------
+Cinesaturn's own source code is covered by the Apache License 2.0. It is
+distributed together with, or depends on, third-party software that remains
+under its own licence:
+
+* Bundled fonts (backend/app/design/fonts/): SIL Open Font License 1.1. The
+  licence texts and copyright statements are kept beside the font files.
+* Python and JavaScript/Rust dependencies used to build the application:
+  see docs/release/THIRD_PARTY_NOTICES.md for names, versions and licences.
+* Acknowledgements, with licence and verification status for every
+  component, model and service: docs/release/ACKNOWLEDGEMENTS.md.
+
+Not distributed with Cinesaturn
+-------------------------------
+AI models and voices (for example SDXL checkpoints, IP-Adapter, CLIP-ViT-H,
+Wan 2.2, Qwen models, Piper voices), ComfyUI and its custom nodes, Ollama,
+the Piper engine, FFmpeg and the Voice Studio runtime are installed separately
+by the user and are governed by their own licences, some of which restrict
+commercial use. The Apache License 2.0 does not change those terms.

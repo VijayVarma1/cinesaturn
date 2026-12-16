@@ -1,16 +1,96 @@
-# CineForge AI Studio — User Manual
+# Cinesaturn
 
-**Version 1.0.0** · Windows desktop application · local-first AI filmmaking and video-production studio
+**Free, open-source AI film production with human approval at every step.**
 
-CineForge AI Studio takes a film from an idea, a brief or a source document to a finished, rendered and approved
-film, on your own Windows PC. Local AI models draft the concept, screenplay, storyboard, images, motion and speech;
-a person reviews and approves every creative step. Nothing is sent to a cloud service.
+Version 1.0.0 · Apache License 2.0 · Windows 10/11 x64 (validated on Windows 11) · local-first, no account, no
+subscription, no telemetry
 
-This README is the complete user manual. It is also available inside the application: **About (ⓘ in the toolbar)
-→ README**. The technical description is [ARCHITECTURE](docs/ARCHITECTURE.md); the interactive tutorial (toolbar →
-Tutorial) teaches the same material step by step.
+Cinesaturn takes a film from an idea, a brief or a source document to a finished, reviewed and approved film on your
+own computer. Local AI models draft the concept, screenplay, storyboard, images, motion and narration; **a person
+reviews and approves every creative step**, and the final approval records the exact film file.
 
-> **How to read this manual.** Part A gets CineForge installed and tells you exactly what to download. Part B walks
+> Cinesaturn was developed under the working name *CineForge AI Studio*. Version 1.0.0 still uses that name for its
+> installer, Start-menu entry, program folder, executables and storage folders, so existing installations keep
+> working.
+
+## Why Cinesaturn
+
+- **Eight production workflows, one shared engine** — AI Filmmaking, Product Explainer, Corporate Films, Education &
+  Training, Documentaries, Marketing & Promotional, Creative Storytelling and **Industrial Safety LFI** (learning from
+  incidents, with evidence verification before any creative work). Each workflow decides what the brief asks for,
+  which rules the AI must follow and where a person must sign off.
+- **Human approval and traceability** — approval gates in every project pipeline, per-asset approval, and an
+  exact-file final-film approval. Every generated item records its model, settings, seed and SHA-256.
+- **Image, video, voice, audio and editing** — SDXL images with reference consistency and per-shot model choice,
+  Wan 2.2 movement and lip-sync clips, consent-based voice cloning, Piper and Windows voices, timelines, rendering,
+  and production QA (black frames, freezes, silence, loudness) on the finished film.
+- **Local-first** — text with Ollama, images and video with ComfyUI, speech with Piper or Windows SAPI, rendering with
+  FFmpeg, all on your computer. The application makes network requests only when you start a download.
+
+## Free and open source
+
+- Cinesaturn's code is licensed under the [Apache License 2.0](LICENSE) ([NOTICE](NOTICE)): use, study, modify, fork
+  and redistribute it, including commercially.
+- **No subscription, paid API, cloud account or credits are required.** See the
+  [free and open-source policy](docs/policy/FREE_AND_OPEN_SOURCE_POLICY.md).
+- **Models, voices and runtimes are not part of Cinesaturn and keep their own licences.** Some restrict commercial
+  use (for example CC BY-NC-SA Piper voices) or carry use-based restrictions (for example SDXL's CreativeML Open
+  RAIL++-M). Check each licence before professional use — see the
+  [component inventory](docs/policy/COMPONENT_INVENTORY.md).
+
+## Supported systems and hardware
+
+| | Status |
+|---|---|
+| Windows 11 x64 | **validated** (standard user, no administrator rights) |
+| Windows 10 22H2 x64 | expected to work, **not tested** |
+| Linux, macOS | **not supported yet** — see the portability roadmap |
+| GPU for image and video generation | NVIDIA with at least 8000 MiB enables GPU Production Mode; **tested on an RTX 3060 12 GB**; smaller cards are untested for SDXL with references, and not every model runs on every GPU |
+| Without a suitable GPU | Standard Mode: everything except image and video generation (text generation is slower on a CPU) |
+| Disk | about 80 MB for the application; the full measured set of models and runtimes is about 110 GB plus the ComfyUI runtime |
+
+Not every workflow step is offline on a fresh install: models, the Piper runtime and voices are downloaded once.
+After that, generation, editing and rendering run without an internet connection.
+
+## Quick start
+
+1. Install Cinesaturn from a release (installers are published only after clean-machine acceptance) or build it from
+   source (below).
+2. Set **FFmpeg** in Settings → Renderer; install **Ollama** and pull `qwen3:14b` and `qwen2.5vl:7b`.
+3. For images and video: install **ComfyUI** with the IPAdapter Plus nodes and at least one SDXL checkpoint.
+4. Open the Workflow Library and start a project. The rest of this README is the full user manual.
+
+## Build from source
+
+```powershell
+git clone <repository URL>
+cd cinesaturn
+conda create -n cineforge python=3.12 ; conda activate cineforge   # the helper scripts expect this env name
+pip install -r backend\requirements.txt
+cd frontend ; npm ci ; cd ..
+.\scripts\windows\start-backend.ps1      # local service on http://127.0.0.1:8000
+.\scripts\windows\start-frontend.ps1     # interface on http://localhost:5173
+# without conda: (in a Python 3.12 venv) cd backend ; python -m uvicorn main:app --host 127.0.0.1 --port 8000
+```
+
+Desktop packaging (Tauri + PyInstaller) uses `scripts\windows\build\`. Tests and checks: see
+[CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Contributing
+
+Contributions are welcome — read [CONTRIBUTING.md](CONTRIBUTING.md) (development setup, tests, DCO sign-off,
+licence rules) and the [Code of Conduct](CODE_OF_CONDUCT.md). Report security problems privately as described in
+[SECURITY.md](SECURITY.md). Changes are recorded in [CHANGELOG.md](CHANGELOG.md).
+
+---
+
+# User manual
+
+This user manual is also available inside the application: **About (ⓘ in the toolbar) → README**. The technical
+description is [ARCHITECTURE](docs/ARCHITECTURE.md); the interactive tutorial (toolbar → Tutorial) teaches the same
+material step by step.
+
+> **How to read this manual.** Part A gets Cinesaturn installed and tells you exactly what to download. Part B walks
 > through making a film. Part C covers appearance and help. Part D explains every Settings section in detail. Part E
 > is reference: troubleshooting, limitations, credits.
 
@@ -83,7 +163,7 @@ Tutorial) teaches the same material step by step.
 
 ## 1. Product overview
 
-CineForge is a **studio**, not a single generator. One shared set of production engines — AI Director, screenplay,
+Cinesaturn is a **studio**, not a single generator. One shared set of production engines — AI Director, screenplay,
 storyboard, image, video, voice, audio, editing, rendering and quality checks — serves eight production workflows.
 
 - **End to end.** Brief → concept → production plan → screenplay → storyboard → images → (video) → speech and music
@@ -100,7 +180,7 @@ storyboard, image, video, voice, audio, editing, rendering and quality checks �
 
 ```mermaid
 flowchart LR
-    Idea[Idea · brief · source document] --> CF[CineForge AI Studio<br/>workflow · stages · approvals]
+    Idea[Idea · brief · source document] --> CF[Cinesaturn<br/>workflow · stages · approvals]
     CF --> Film[Approved film<br/>MP4 + project package]
     CF <--> RT[Local AI on this PC<br/>Ollama · ComfyUI · Voice worker · Piper · FFmpeg]
     You((You)) -- review and approve --> CF
@@ -110,7 +190,7 @@ flowchart LR
 
 The installer contains **only the application** (about 80 MB): the desktop window, the local service, the database
 and the bundled fonts and documents. AI models and runtimes are separate downloads that you choose (§5). Without any
-of them CineForge still runs: projects, briefs, storyboard editing, timelines, subtitles, backups and the asset
+of them Cinesaturn still runs: projects, briefs, storyboard editing, timelines, subtitles, backups and the asset
 library work immediately; each AI feature tells you which component it needs.
 
 ## 2. System requirements
@@ -121,23 +201,24 @@ library work immediately; each AI feature tells you which component it needs.
 | Rights | standard user, no administrator rights | |
 | GPU (GPU Production Mode) | NVIDIA GeForce RTX 3060 12 GB (tested; image generation peaks at about 11.5 GB of the card) | an NVIDIA GPU with ≥ 8000 MiB enables image and video generation; less than 12 GB is **untested** for SDXL with references |
 | CPU / RAM | Intel i9-12900K, 64 GB RAM (the studio PC used for all measurements) | not measured |
-| Disk | see §6 — the full image + video + voice set measured about 130 GB of models and runtimes | the application alone: about 80 MB |
+| Disk | see §6 — the full set of image, video, voice and text models measured about 110 GB, plus the ComfyUI runtime (not measured) | the application alone: about 80 MB |
 | Standard Mode | no suitable GPU: everything except image and video generation (text needs Ollama, slower on CPU; Voice Studio's engine needs an NVIDIA GPU; Piper and Windows SAPI run on the CPU) | |
 
 The RTX 3060 12 GB is the **tested example, not a requirement**. On that card the 14B text model (about 9.4 GB) and
-an SDXL checkpoint with references (about 7 GB plus working memory) do not fit together, so CineForge gives the GPU
+an SDXL checkpoint with references (about 7 GB plus working memory) do not fit together, so Cinesaturn gives the GPU
 to one engine at a time (§29). Expect model hand-overs of a few seconds between writing and image generation.
 
 ## 3. Installation
 
-**To install CineForge:**
+**To install Cinesaturn:**
 
 1. Download `CineForge-AI-Studio_1.0.0_x64-setup.exe` and `SHA256SUMS.txt` from the same release folder.
 2. Open PowerShell in that folder and run `Get-FileHash .\CineForge-AI-Studio_1.0.0_x64-setup.exe`. The hash must
    equal the line for the installer in `SHA256SUMS.txt`. If it does not, do not run it.
 3. Run the installer as yourself. It installs per user, needs no administrator rights and shows no UAC prompt. It is
    not code-signed, so Windows SmartScreen may ask once (*More info → Run anyway*).
-4. Start **CineForge AI Studio** from the Start menu or the desktop shortcut.
+4. Start the application from the Start menu or the desktop shortcut. In 1.0.0 the entry is still named
+   **CineForge AI Studio** (the installer identity is unchanged so that existing installations upgrade in place).
 
 **Portable alternative:** unzip the portable build and run `CineForge AI Studio.exe`. Its data is kept in a
 `CineForgeData` folder beside the program (a `portable.flag` file switches this on).
@@ -147,9 +228,9 @@ to one engine at a time (§29). Expect model hand-overs of a few seconds between
 
 ## 4. First-time setup
 
-1. **Storage.** A new installation shows *Where should CineForge keep your work?* on the Dashboard (§34). Accept the
+1. **Storage.** A new installation shows *Where should Cinesaturn keep your work?* on the Dashboard (§34). Accept the
    recommendation, choose your own folder, keep the default, or skip. Existing installations are never asked.
-2. **Renderer.** Settings → *Renderer (FFmpeg)*: point CineForge at an approved `ffmpeg.exe` (§40) until it says
+2. **Renderer.** Settings → *Renderer (FFmpeg)*: point Cinesaturn at an approved `ffmpeg.exe` (§40) until it says
    *Ready*. Without it you cannot edit, render or check films.
 3. **Text AI.** Install Ollama, start it, then run `ollama pull qwen3:14b` and `ollama pull qwen2.5vl:7b` (§5 B).
    Settings → *Test text generation* → *Run test* must return a sentence (§45).
@@ -163,15 +244,15 @@ to one engine at a time (§29). Expect model hand-overs of a few seconds between
 
 ## 5. Component download matrix
 
-The CineForge installer is **not** the AI. Everything below except row A1 is optional for starting CineForge, but
+The Cinesaturn installer is **not** the AI. Everything below except row A1 is optional for starting Cinesaturn, but
 each enables features. Sizes are file sizes measured on the reference studio PC unless marked "as listed" (taken from
-the publisher's page). Download sources are the official repositories the CineForge scripts use; the scripts check
+the publisher's page). Download sources are the official repositories the Cinesaturn scripts use; the scripts check
 SHA-256 where a published checksum exists.
 
 | # | Component | Mandatory or optional | Purpose | Download source | Approx. size | Recommended storage | Required for |
 |---|---|---|---|---|---|---|---|
 | **A. Core application** | | | | | | | |
-| A1 | CineForge AI Studio (desktop shell, local service, frontend, SQLite database, fonts) | **mandatory** | the application | CineForge release folder (installer or portable zip + `SHA256SUMS.txt`) | about 80 MB | default program folder (SSD) | everything |
+| A1 | Cinesaturn (desktop shell, local service, frontend, SQLite database, fonts) | **mandatory** | the application | Cinesaturn release folder (installer or portable zip + `SHA256SUMS.txt`) | about 80 MB | default program folder (SSD) | everything |
 | **B. Text and reasoning AI** | | | | | | | |
 | B1 | Ollama | mandatory for AI writing | runs the text and vision models on `127.0.0.1:11434` | [ollama.com/download](https://ollama.com/download) | installer, size varies by version | default (its models: see B2) | AI Director, screenplay, storyboard, LFI, poster brief, checks |
 | B2 | `qwen3:14b` (Qwen3 14B, Apache-2.0) | mandatory for AI writing | writing, structured output | `ollama pull qwen3:14b` | 9.3 GB (as listed) | Ollama models folder on SSD | concepts, plan, screenplay, storyboard |
@@ -203,12 +284,12 @@ SHA-256 where a published checksum exists.
 | F1 | FFmpeg + ffprobe (a build with libx264, `xfade`, `zoompan`) | **mandatory for editing and rendering** | editing, rendering, QA | an approved FFmpeg build of your choice (FFmpeg is **not bundled**) | varies by build | any folder; set the path in Settings | Editing Studio, Final Film |
 | **G. Optional utilities** | | | | | | | |
 | G1 | `nomic-embed-text` | optional | semantic search | see B4 | | | document search |
-| G2 | OCR | not provided | — | CineForge 1.0.0 has no OCR engine; scanned PDFs without a text layer are not read | | | |
+| G2 | OCR | not provided | — | Cinesaturn 1.0.0 has no OCR engine; scanned PDFs without a text layer are not read | | | |
 
 **Licences and commercial use.** Model licences differ and some forbid commercial use or attach conditions. The
-licences CineForge could verify are listed in *About → Acknowledgements & Credits* and in
+licences Cinesaturn could verify are listed in *About → Acknowledgements & Credits* and in
 [THIRD_PARTY_NOTICES](docs/release/THIRD_PARTY_NOTICES.md). Check each model's licence on its official page before
-professional work; CineForge does not give legal advice.
+professional work; Cinesaturn does not give legal advice.
 
 **Verifying a download.** `download-model.ps1` installs a checkpoint only if its SHA-256 matches; Settings → Image
 models → *Validate* runs a real test image. Piper checks every file against the published SHA-256 or MD5. For files
@@ -220,7 +301,7 @@ Renderer. Video models: re-run the download script (it skips files that are alre
 
 ## 6. Recommended storage architecture
 
-CineForge does **not** require particular drive letters. The layout below is a recommendation for a typical Windows
+Cinesaturn does **not** require particular drive letters. The layout below is a recommendation for a typical Windows
 PC with one fast system SSD and a second drive; adapt it to your drives.
 
 | Category | Recommended | Why |
@@ -230,22 +311,21 @@ PC with one fast system SSD and a second drive; adapt it to your drives.
 | Image and video models (ComfyUI `models`) | an SSD | a 7 GB checkpoint loads in seconds from an SSD, much slower from an HDD |
 | Ollama models | an SSD (set `OLLAMA_MODELS` in Windows if not on C:) | text models load on every hand-over |
 | Voice Studio runtime | an SSD | about 35 GB, loaded per session |
-| Temporary files | inside the studio data folder (`temp`) — automatic | removed by CineForge after a day |
+| Temporary files | inside the studio data folder (`temp`) — automatic | removed by Cinesaturn after a day |
 | Backups | an **HDD or external disk** in addition to the studio folder | large, written rarely; a backup on the same disk does not protect against a disk failure |
 
 **SSD versus HDD.** Use SSDs where loading speed matters (models, runtimes, active projects). Use an HDD for archives
-and backup copies. Keep at least 20 GB free on every drive CineForge writes to: Settings warns below that.
+and backup copies. Keep at least 20 GB free on every drive Cinesaturn writes to: Settings warns below that.
 
-**Example — the reference studio PC (labelled example, not a recommendation for your PC).** Studio data at
-`G:\CineForgeData` (database 3 MB, assets 299 MB, renders 515 MB, Piper 346 MB, backups 211 MB at the time of
-measurement); the repository and its `ai-engine` folder on the same drive with ComfyUI models in
-`ai-engine\models` (checkpoints 20 GB for three SDXL files, diffusion models 25 GB, text encoders 6.3 GB, CLIP vision
-2.4 GB, IP-Adapter 1.6 GB, VAE 1.6 GB, LoRA 1.2 GB, upscaler 64 MB).
+**Example — the reference studio PC (an illustration, not a recommendation for your PC).** Studio data on a
+second drive (for example `D:\CinesaturnData`); ComfyUI models on the same drive (checkpoints 20 GB for three SDXL
+files, diffusion models 25 GB, text encoders 6.3 GB, CLIP vision 2.4 GB, IP-Adapter 1.6 GB, VAE 1.6 GB, LoRA 1.2 GB,
+upscaler 64 MB). A studio with one finished short film used about 1.2 GB of studio data.
 
 ```mermaid
 flowchart TB
     subgraph SSD1[System SSD]
-      APP[CineForge program]
+      APP[Cinesaturn program]
     end
     subgraph SSD2[Data SSD]
       ROOT[Studio data folder<br/>database · data · config · backups · temp · runtime]
@@ -272,7 +352,7 @@ The Workflow Library lists the eight workflows with their stages, approval gates
 1. Open **Workflow Library** in the sidebar.
 2. Read each workflow's intended use and required inputs (§9).
 3. Press **Start project** on the workflow you want, give the project a title and genre.
-4. CineForge opens the project in **My Projects** with its Pipeline and Creative brief.
+4. Cinesaturn opens the project in **My Projects** with its Pipeline and Creative brief.
 
 The workflow cannot be changed later; *Duplicate setup* in Production copies a project's brief into a new project.
 
@@ -378,7 +458,7 @@ mood. The checks catch broken files; the cinematic judgement is yours.
 
 Measured on the RTX 3060 at 1344 × 768 with references: Juggernaut XL 33.7–43.1 s per image; RealVisXL V5.0
 59.4–71.4 s. Details: [MULTI_MODEL_IMAGE_GENERATION.md](docs/release/MULTI_MODEL_IMAGE_GENERATION.md),
-[IMAGE_QUALITY_CALIBRATION.md](docs/release/IMAGE_QUALITY_CALIBRATION.md).
+[IMAGE_QUALITY.md](docs/release/IMAGE_QUALITY.md).
 
 ## 14. Video Studio
 
@@ -463,7 +543,7 @@ Sidebar item between Editing Studio and Asset Library; a design stands alone or 
 2. **Size**: A4–A0 with DPI, bleed and safe margin; digital posters; banners; social sizes; custom pixel sizes.
 3. **Artwork** from your *Ready* image models, always **without text**: SD (native), HD, Super HD, Ultra HD
    (2×, 3×, 4× with Real-ESRGAN, labelled "upscaled"). Or use your own picture and logo.
-4. **Text** is drawn by CineForge with bundled OFL fonts (English and nine Indian scripts), so spelling is exact.
+4. **Text** is drawn by Cinesaturn with bundled OFL fonts (English and nine Indian scripts), so spelling is exact.
 5. **Checks** (overflow, missing letters, bleed, overlap, measured contrast, effective DPI) must pass; **Approve** a
    version; **Export** PNG/JPEG/WebP/PDF; *Add to Asset Library*.
 
@@ -475,7 +555,7 @@ Details: [POSTER_STUDIO.md](docs/technical/POSTER_STUDIO.md).
 
 ## 23. Theme Studio
 
-Palette icon in the toolbar, on every screen. 201 themes (CineForge Violet default + 200 curated themes in 20
+Palette icon in the toolbar, on every screen. 201 themes (Cinesaturn Violet default + 200 curated themes in 20
 categories); dark, light and AMOLED. *Preview* recolours the whole app; *Apply* saves it on this computer; *Cancel
 preview*, *Restore previous*, *Restore default*; *Compare* up to four themes with contrast ratios; *Customise* to
 make custom themes. Every built-in theme meets WCAG 2.2 AA (4.5:1) for the checked pairs; custom themes list failing
@@ -483,7 +563,7 @@ pairs with suggestions. Details: [THEMES.md](docs/technical/THEMES.md).
 
 ## 24. Glassmorphism appearance
 
-Since this release CineForge's surfaces are **frosted glass** by default: the sidebar, the floating toolbar, cards,
+Since this release Cinesaturn's surfaces are **frosted glass** by default: the sidebar, the floating toolbar, cards,
 panels and dialogs are translucent and blur a soft glow drawn from your theme's accent colours. The look is separate
 from the colour theme — every one of the 201 themes (and your custom themes) gets its own glass, derived from its
 colours.
@@ -495,13 +575,13 @@ colours.
    **Strong** (most translucent, strongest glow).
 4. The choice applies immediately and is remembered on this computer. Changing the theme or Dark/Light/AMOLED keeps it.
 
-**Readability is protected.** For each theme and intensity CineForge raises the opacity of a surface until every
+**Readability is protected.** For each theme and intensity Cinesaturn raises the opacity of a surface until every
 checked text and control colour still meets 4.5:1 over the brightest backdrop it can sit on — so some themes look
 less transparent than others at the same intensity. Image, video and timeline previews are never placed under glass
 tint; reading panels (documents, the tutorial, Theme Studio) use nearly solid glass.
 
 **Performance and accessibility.** Blur is applied only to a handful of large surfaces (sidebar, toolbar, panels,
-dialogs). If Windows asks apps to reduce transparency, CineForge draws solid surfaces; if the system has *reduce
+dialogs). If Windows asks apps to reduce transparency, Cinesaturn draws solid surfaces; if the system has *reduce
 motion* on, the glow does not animate. On a computer where the blur is slow, choose **Classic**.
 
 ## 25. About menu
@@ -513,7 +593,7 @@ The **ⓘ About** button sits in the toolbar after the palette: *[Theme] [About]
 |---|---|
 | **README** | this manual, in a document window |
 | **Architecture** | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), with its diagrams drawn |
-| **Acknowledgements & Credits** | every open-source component, model and service CineForge uses, by category, with licence, source and verification status |
+| **Acknowledgements & Credits** | every open-source component, model and service Cinesaturn uses, by category, with licence, source and verification status |
 
 **Keyboard:** Tab to the button, Enter or Space opens the menu, arrow keys and Home/End move, Enter opens, Escape
 closes and returns focus to the button.
@@ -524,12 +604,12 @@ window is open at a time (opening another document replaces it).
 - **Contents** on the left (headings), **Search** with *n of m* and next/previous, **Back** after following a link.
 - Drag the title bar to move it; drag the corner to **resize**; **Minimise** to a small chip, **Maximise**, **Close**.
 - **Copy** copies the selected text; **Print** prints the document only.
-- Links inside the documents open in the same window. Web links are never opened automatically: CineForge shows the
+- Links inside the documents open in the same window. Web links are never opened automatically: Cinesaturn shows the
   address with a *Copy* button so you can open it yourself.
 - Mermaid diagrams are drawn in the current theme's colours.
 
 **Acknowledgements & Credits** lists 55 components in 12 categories. Each entry says whether its licence was
-*verified* (checked against the official source), *recorded* (taken from a manifest CineForge ships) or *unverified*.
+*verified* (checked against the official source), *recorded* (taken from a manifest Cinesaturn ships) or *unverified*.
 The appreciation text is separate from the factual inventory. The same list is in
 [ACKNOWLEDGEMENTS.md](docs/release/ACKNOWLEDGEMENTS.md).
 
@@ -569,8 +649,8 @@ buttons that change something say exactly what they change. In order:
 
 ## 28. Providers
 
-A **provider** is a local AI runtime that CineForge talks to over `127.0.0.1` or by starting a local process.
-CineForge does not contain the AI itself: providers let you install, update and replace each engine independently, and
+A **provider** is a local AI runtime that Cinesaturn talks to over `127.0.0.1` or by starting a local process.
+Cinesaturn does not contain the AI itself: providers let you install, update and replace each engine independently, and
 let one engine fail without stopping the rest of the studio.
 
 | Provider id | Kind | Default | Address | Used for |
@@ -593,14 +673,14 @@ offered as ready for use** in 1.0.0.
 | **Online** (with version) | the provider answered its health check | nothing |
 | **Offline** | enabled but not answering (not started, not installed, wrong address); the reason is shown under the card | start or install it (Ollama: start the Ollama app; Piper/Voice: install the runtime) |
 | **Disabled** | switched off in `ai_providers.json` | nothing; it is not used |
-| **Starting** | (ComfyUI only) CineForge launched it and is waiting for it to answer (up to 240 s by default) | wait |
+| **Starting** | (ComfyUI only) Cinesaturn launched it and is waiting for it to answer (up to 240 s by default) | wait |
 | **Failed** | (ComfyUI only) the launch did not come up; the reason and log lines are shown | fix the folder or Python in §35, then *Try again* |
 
 **To check provider status:** Settings → *Providers* (cards), or Settings → *Diagnostics* (all engines in one list).
 
 **To configure a provider:** providers are defined in `ai_providers.json` in your settings folder
 (`<storage root>\config`). Change an address only if you run the engine on another port; keep it on `127.0.0.1`.
-CineForge never overwrites a file you edited; restart CineForge after editing. ComfyUI's folder and automatic start
+Cinesaturn never overwrites a file you edited; restart Cinesaturn after editing. ComfyUI's folder and automatic start
 are set in the UI (§35); Piper is managed entirely in the UI (§37).
 
 **To validate a provider:** Ollama — *Test text generation* (§45). ComfyUI — *Image models → Validate* (§36). Piper —
@@ -608,9 +688,9 @@ are set in the UI (§35); Piper is managed entirely in the UI (§37).
 
 ## 29. GPU
 
-**Detection.** CineForge reads the GPU through `nvidia-smi` (installed with the NVIDIA driver). Settings → *GPU*
+**Detection.** Cinesaturn reads the GPU through `nvidia-smi` (installed with the NVIDIA driver). Settings → *GPU*
 shows each NVIDIA card with memory used / total (MiB), utilisation and temperature. If `nvidia-smi` is not available
-the card says so and CineForge runs in Standard Mode. Only NVIDIA GPUs are supported for image, video and voice
+the card says so and Cinesaturn runs in Standard Mode. Only NVIDIA GPUs are supported for image, video and voice
 cloning; AMD and Intel GPUs are not used.
 
 **Ownership.** Only **one engine owns the GPU at a time**: *text* (Ollama), *image* (ComfyUI, also video) or *voice*
@@ -668,7 +748,7 @@ error codes only, never your text or media).
 
 ## 32. Operating mode
 
-CineForge has exactly **two** operating modes and an automatic choice between them:
+Cinesaturn has exactly **two** operating modes and an automatic choice between them:
 
 | Setting (`mode` in `<storage root>\settings.json`) | Effect |
 |---|---|
@@ -687,8 +767,8 @@ Settings → *Operating mode* lists every capability with *available* or the rea
 modes are local; no remote provider is enabled by default. `offline: true` in `settings.json` additionally blocks
 remote providers even if one is configured.
 
-**To change the mode safely:** close CineForge, edit `mode` in `<storage root>\settings.json` (`auto`, `standard` or
-`gpu`), save, start CineForge, and confirm in Settings → Operating mode. Nothing in your projects changes.
+**To change the mode safely:** close Cinesaturn, edit `mode` in `<storage root>\settings.json` (`auto`, `standard` or
+`gpu`), save, start Cinesaturn, and confirm in Settings → Operating mode. Nothing in your projects changes.
 
 ## 33. Storage locations
 
@@ -698,7 +778,7 @@ warnings (less than 20 GB free, not writable, media on the system drive). The **
 
 | Category | Contains | Mandatory | Relocatable | Size (measured example) | SSD / HDD | In studio backup | User-selectable | If unavailable |
 |---|---|---|---|---|---|---|---|---|
-| Installation directory | program files, bundled docs and fonts | yes | reinstall elsewhere | about 80 MB | either | no | installer choice | CineForge does not start |
+| Installation directory | program files, bundled docs and fonts | yes | reinstall elsewhere | about 80 MB | either | no | installer choice | Cinesaturn does not start |
 | Configuration (`config`, `settings.json`) | `ai_providers.json`, `comfyui.json`, `image_models.json`, `render.json`, `voice_studio.json`, … | yes | with the root | under 1 MB | either | **no** — copy it yourself (§42) | with the root | missing defaults are recreated; your edits are lost unless you kept a copy |
 | User data directory (`data`) | assets, audio, renders, designs, logs, Piper, voice studio files | yes | with the root (`relocate`) | grows: 1.2 GB on the reference PC | SSD | yes | yes | service refuses to start ("storage unavailable") |
 | Database (`database\cineforge.db`) | every project, version, approval | yes | with the root | 3 MB on the reference PC | SSD | yes (consistent snapshot) | with the root | service refuses to start |
@@ -717,13 +797,13 @@ warnings (less than 20 GB free, not writable, media on the system drive). The **
 | Logs | `data\logs\cineforge.log` (rotated) | automatic | with the root | under 1 MB | either | yes | no | logging stops; app continues |
 
 **To move all studio data to another drive:** use §34 (recommended), which shows the full migration plan; the move
-itself is `cineforge-backend relocate --to <folder>` with CineForge closed. Every file is copied and verified by
+itself is `cineforge-backend relocate --to <folder>` with Cinesaturn closed. Every file is copied and verified by
 SHA-256; the old folder is kept.
 
 ## 34. Storage recommendations
 
 A **new installation** (no projects, default location, no earlier choice) shows a card on the Dashboard: *Where
-should CineForge keep your work?* An **existing installation** is detected (projects in the database, a location
+should Cinesaturn keep your work?* An **existing installation** is detected (projects in the database, a location
 chosen earlier, portable mode or `CINEFORGE_HOME`) and is **never asked** — its paths are kept exactly as they are.
 Everyone can review the same choices later in **Settings → Storage recommendations**.
 
@@ -746,18 +826,18 @@ inside the current folder, and is empty. Only then can you *Record this choice*.
 
 **To move after recording:**
 1. Settings → Backups → *Create backup*, and copy the backup to another disk.
-2. Close CineForge.
-3. Open a Command Prompt in the CineForge installation folder.
+2. Close Cinesaturn.
+3. Open a Command Prompt in the Cinesaturn installation folder.
 4. Run the command shown, e.g. `cineforge-backend relocate --to "E:\CineForgeData"`.
-5. When it prints *Done*, start CineForge and check Settings → Storage locations.
+5. When it prints *Done*, start Cinesaturn and check Settings → Storage locations.
 6. Delete the old folder yourself only after checking your projects.
 
-**Rollback:** with CineForge closed, run `cineforge-backend rollback-location`. CineForge uses the previous folder again
+**Rollback:** with Cinesaturn closed, run `cineforge-backend rollback-location`. Cinesaturn uses the previous folder again
 (which was never deleted); nothing is copied or deleted.
 
 ## 35. Image engine (ComfyUI)
 
-**What it does.** ComfyUI runs the image and video models on your GPU. CineForge sends it fixed, versioned workflows
+**What it does.** ComfyUI runs the image and video models on your GPU. Cinesaturn sends it fixed, versioned workflows
 (SDXL + IPAdapter Plus for images; Wan 2.2 for video; Real-ESRGAN for upscaling) and reads the results back. You
 never edit ComfyUI graphs.
 
@@ -769,8 +849,8 @@ never edit ComfyUI graphs.
    mandatory), `upscale_models` (C8 optional), and the video folders (D, optional).
 4. Settings → **Image engine (ComfyUI)** → choose the ComfyUI folder (saved in `comfyui.json`).
 
-**Lifecycle.** With *automatic start* on (default), CineForge reuses a ComfyUI that already answers on port 8188 (an
-*external* instance — left running when CineForge closes) or launches the configured one and stops it again on exit.
+**Lifecycle.** With *automatic start* on (default), Cinesaturn reuses a ComfyUI that already answers on port 8188 (an
+*external* instance — left running when Cinesaturn closes) or launches the configured one and stops it again on exit.
 Status: *Starting* / *Online* / *Offline* / *Failed* (with reason and log lines). *Start* and *Stop* are available.
 The GPU hand-over (§29) frees ComfyUI's memory before text or voice jobs.
 
@@ -786,7 +866,7 @@ with "node not found" → IPAdapter Plus is missing. [COMFYUI_LIFECYCLE.md](docs
 | **RealVisXL V5.0** (fp16) | alternative | dpmpp_sde karras, 30 steps, CFG 5 (calibrated) | 59.4–71.4 s | check the model page's licence |
 | **SDXL 1.0 Base** | discovered example | generic SDXL settings, labelled *not calibrated* | 30.4 s (one image) | CreativeML Open RAIL++-M use restrictions |
 
-- **Discovery, not downloading.** CineForge scans ComfyUI's `checkpoints` folders at start-up, every 60 s, when Image
+- **Discovery, not downloading.** Cinesaturn scans ComfyUI's `checkpoints` folders at start-up, every 60 s, when Image
   Studio or Settings opens and on **Refresh models**. It reads only the file header. It never downloads or deletes.
 - **Validation.** A discovered model is *Available* until **Validate** runs a real test image (plain and with a
   reference) and checks the SHA-256 against a published checksum when one is known; then it is **Ready** and
@@ -797,7 +877,7 @@ with "node not found" → IPAdapter Plus is missing. [COMFYUI_LIFECYCLE.md](docs
 - **To add a compatible model:** copy an SDXL `.safetensors` checkpoint with built-in VAE and text encoders into a
   checkpoints folder (or use `download-model.ps1`), press *Refresh models*, then *Validate*.
 - **To stop using or remove a model:** first make another *Ready* model the default (*Set as default*) and change
-  any shots that chose it. CineForge has no delete button and never deletes model files: remove the file yourself in
+  any shots that chose it. Cinesaturn has no delete button and never deletes model files: remove the file yourself in
   Windows; the model then shows *File not found* and cannot be selected, while existing images keep their record.
   Only SDXL checkpoints are supported; SD 1.x, SD 3, FLUX and UNet-only files are listed but not selectable.
 
@@ -811,7 +891,7 @@ on the CPU. Unlike Voice Studio cloning, it does not imitate a specific person a
 voice has its own licence.
 
 **To install Piper:**
-1. Settings → **Piper text-to-speech** → **Install Piper**. CineForge downloads the official Python 3.12.10
+1. Settings → **Piper text-to-speech** → **Install Piper**. Cinesaturn downloads the official Python 3.12.10
    embeddable package (python.org) and piper-tts 1.9.0 with its packages (PyPI) — about 72 MB, each file checked
    against its published SHA-256 — into `<storage root>\data\piper\runtime` (about 164 MB). No administrator rights.
 2. The runtime card shows version, folder, size and problems. **Validate** checks it; **Repair** reinstalls damaged
@@ -832,7 +912,7 @@ Output is **WAV**, stored in the Audio Library (export WAV/MP3; *Save to project
 
 > ⛔ **A film narrated with a non-commercial (NC) voice must not be used commercially** — not for clients, paid
 > products, advertising or monetised channels. Check the licence on the voice card before any professional
-> production. CineForge shows the licence it read from the voice's model card and marks unrecognised terms "not
+> production. Cinesaturn shows the licence it read from the voice's model card and marks unrecognised terms "not
 > verified"; it does not give legal advice.
 
 **Troubleshooting.** *Not installed* → Install (needs internet once). *Damaged* → Repair. A Visual C++ runtime message
@@ -871,9 +951,9 @@ a commercial production is a licence breach that you would have to fix by re-rec
 
 ## 40. Renderer (FFmpeg)
 
-**What it does.** FFmpeg cuts, encodes and mixes the film; ffprobe measures it for QA. CineForge requires a build with
+**What it does.** FFmpeg cuts, encodes and mixes the film; ffprobe measures it for QA. Cinesaturn requires a build with
 the `libx264` encoder and the `xfade` and `zoompan` filters; `libx265`, `h264_nvenc`, `hevc_nvenc` are used when
-present. **FFmpeg is not bundled in any packaging mode** (installer, portable or development): CineForge uses the path
+present. **FFmpeg is not bundled in any packaging mode** (installer, portable or development): Cinesaturn uses the path
 you set, or `ffmpeg` on PATH if no path is set.
 
 **To set it up:**
@@ -898,7 +978,7 @@ executable; render failures show the FFmpeg error on the render.
   Face; checksums verified). Generating text, images, video, speech and films is offline.
 - **Remote APIs:** none enabled. `allow_remote_providers` in `ai_providers.json` would be needed to enable one, and
   offline mode blocks it regardless.
-- **Firewall:** CineForge needs no inbound rule. Other programs on the same PC can reach the loopback port (as with
+- **Firewall:** Cinesaturn needs no inbound rule. Other programs on the same PC can reach the loopback port (as with
   Ollama and ComfyUI); there is no per-session token.
 - **Content and documents** stay in your storage root. **Logs** contain paths and error codes, never prompts, scripts,
   document text, audio or transcripts. **Voice recordings** need a recorded consent (§15).
@@ -920,7 +1000,7 @@ models or runtimes** — after a restore on a new PC, install them again (§5).
 - **Frequency:** backups are made when you press the button, and automatically before every database upgrade. There
   is no schedule; make one after each important approval.
 - **Verify:** *Verify* re-reads the zip and checks every SHA-256. A backup that fails verification must not be used.
-- **Restore:** close CineForge; `cineforge-backend restore <backup.zip>` checks it; add `--apply` to restore. The
+- **Restore:** close Cinesaturn; `cineforge-backend restore <backup.zip>` checks it; add `--apply` to restore. The
   replaced data is kept, not deleted.
 - **Limits:** zip files are **not encrypted**. A backup on the same disk does not protect against disk failure — copy
   it elsewhere. [BACKUP_AND_RESTORE.md](docs/release/BACKUP_AND_RESTORE.md).
@@ -943,7 +1023,7 @@ yourself: delete old recycle folders after checking, copy old backups to an HDD,
 
 ## 44. Models and task routing
 
-CineForge keeps a **model registry** (what each model can do, which provider runs it, its VRAM) and a **task
+Cinesaturn keeps a **model registry** (what each model can do, which provider runs it, its VRAM) and a **task
 registry** (which model each task uses). Settings → *Models & task routing* shows both, and whether each Ollama model
 is installed (hover *No* for the `ollama pull` command).
 
@@ -1012,7 +1092,7 @@ log `<storage root>\data\logs\cineforge.log` · Settings → Diagnostics.
 - Video clips are a few seconds long; faces can drift; lip sync is approximate.
 - Voice cloning is measured for English and Hindi; Gujarati is experimental.
 - Piper voices speak only their own language; some are non-commercial; the first install needs internet.
-- Storage recommendations record your choice; the move itself is a command run with CineForge closed (no in-app
+- Storage recommendations record your choice; the move itself is a command run with Cinesaturn closed (no in-app
   move button). Rollback is a command too.
 - Glassmorphism blur cost was not measured on low-end integrated graphics; use *Classic* if the interface feels slow.
 - Theme Studio and glass recolour the interface, not generated media.
@@ -1024,7 +1104,7 @@ log `<storage root>\data\logs\cineforge.log` · Settings → Diagnostics.
 
 ## 48. Acknowledgements
 
-CineForge is built on the work of many open-source projects, model authors and dataset contributors. The full,
+Cinesaturn is built on the work of many open-source projects, model authors and dataset contributors. The full,
 categorised inventory with licences and verification status is in the application (*About → Acknowledgements &
 Credits*) and in [ACKNOWLEDGEMENTS.md](docs/release/ACKNOWLEDGEMENTS.md).
 
@@ -1047,7 +1127,7 @@ Licence texts and notices: [THIRD_PARTY_NOTICES.md](docs/release/THIRD_PARTY_NOT
 | [COMFYUI_LIFECYCLE.md](docs/release/COMFYUI_LIFECYCLE.md) | automatic ComfyUI start/stop |
 | [BACKUP_AND_RESTORE.md](docs/release/BACKUP_AND_RESTORE.md) | backups and restore |
 | [docs/voice-studio/](docs/voice-studio/README.md) | Voice Studio |
-| [RELEASE_NOTES.md](docs/release/RELEASE_NOTES.md), [ACCEPTANCE_REPORT.md](docs/release/ACCEPTANCE_REPORT.md), [docs/INDEX.md](docs/INDEX.md) | release and acceptance records |
+| [RELEASE_NOTES.md](docs/release/RELEASE_NOTES.md), [TEST_SUMMARY.md](docs/release/TEST_SUMMARY.md), [docs/INDEX.md](docs/INDEX.md) | release and acceptance records |
 
 ## 51. Development, testing and release
 

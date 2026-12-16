@@ -38,7 +38,7 @@ In the Brief tab describe what the poster is for, who reads it and what it must 
 
 Choose the poster language, then Draft brief with AI (the local text model, Qwen3 14B by default) — or Write it myself to fill the fields by hand.
 
-> **In "The Last Sunrise":** “Hindi and English poster for Safety Week, 15/12/2026, plant canteen. Headline “सुरक्षा पहले”.”
+> **In "The Lighthouse at Dawn":** “Hindi and English poster for Safety Week, 15/12/2026, plant canteen. Headline “सुरक्षा पहले”.”
 
 ### 59.2 The fact guard
 
@@ -161,7 +161,7 @@ flowchart TD
     X --> L[Asset Library]
 ```
 
-*Artwork comes from the Image Studio engine without text; words are drawn by CineForge from bundled fonts. The editor preview and every export use the same SVG.*
+*Artwork comes from the Image Studio engine without text; words are drawn by Cinesaturn from bundled fonts. The editor preview and every export use the same SVG.*
 
 ### 64.2 Your own picture or logo
 

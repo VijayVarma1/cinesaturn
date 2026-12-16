@@ -1,4 +1,4 @@
-//! CineForge AI Studio desktop shell (Phase 9).
+//! Cinesaturn desktop shell (Phase 9).
 //!
 //! Starts the bundled local service (backend\cineforge-backend.exe), waits for its READY line, then opens the
 //! studio window pointed at http://127.0.0.1:<port>. The service is bound to loopback only and stops when this
@@ -37,7 +37,7 @@ fn backend_exe(app: &AppHandle) -> Result<PathBuf, String> {
     if exe.exists() {
         Ok(exe)
     } else {
-        Err(format!("The CineForge service was not found at {}. Please reinstall CineForge AI Studio.", exe.display()))
+        Err(format!("The Cinesaturn service was not found at {}. Please reinstall Cinesaturn.", exe.display()))
     }
 }
 
@@ -73,9 +73,9 @@ fn start_backend(app: &AppHandle) -> Result<(Child, ChildStdin, mpsc::Receiver<S
         use std::os::windows::process::CommandExt;
         cmd.creation_flags(0x0800_0000); // CREATE_NO_WINDOW: no console window for the service
     }
-    let mut child = cmd.spawn().map_err(|e| format!("Could not start the CineForge service: {e}"))?;
-    let stdin = child.stdin.take().ok_or("The CineForge service has no input pipe.")?;
-    let stdout = child.stdout.take().ok_or("The CineForge service has no output pipe.")?;
+    let mut child = cmd.spawn().map_err(|e| format!("Could not start the Cinesaturn service: {e}"))?;
+    let stdin = child.stdin.take().ok_or("The Cinesaturn service has no input pipe.")?;
+    let stdout = child.stdout.take().ok_or("The Cinesaturn service has no output pipe.")?;
     let (tx, rx) = mpsc::channel();
     std::thread::spawn(move || {
         let mut sent = false;
@@ -98,7 +98,7 @@ fn start_backend(app: &AppHandle) -> Result<(Child, ChildStdin, mpsc::Receiver<S
             }
         }
         if !sent {
-            let _ = tx.send(Startup::Failed("The CineForge service stopped during start-up.".into()));
+            let _ = tx.send(Startup::Failed("The Cinesaturn service stopped during start-up.".into()));
         }
     });
     Ok((child, stdin, rx))
@@ -139,7 +139,7 @@ fn open_main(app: &AppHandle, outcome: Result<serde_json::Value, String>) {
         ),
     };
     let built = WebviewWindowBuilder::new(app, "main", WebviewUrl::App(page.into()))
-        .title("CineForge AI Studio")
+        .title("Cinesaturn")
         .inner_size(1440.0, 900.0)
         .min_inner_size(1024.0, 680.0)
         .initialization_script(&script)
@@ -164,7 +164,7 @@ fn main() {
         .manage(Backend { child: Mutex::new(None), stdin: Mutex::new(None) })
         .setup(|app| {
             WebviewWindowBuilder::new(app, "splash", WebviewUrl::App("starting.html".into()))
-                .title("CineForge AI Studio")
+                .title("Cinesaturn")
                 .inner_size(460.0, 280.0)
                 .resizable(false)
                 .center()
@@ -179,7 +179,7 @@ fn main() {
                         match rx.recv_timeout(START_TIMEOUT) {
                             Ok(Startup::Ready(info)) => Ok(info),
                             Ok(Startup::Failed(message)) => Err(message),
-                            Err(_) => Err("The CineForge service did not start within 5 minutes.".into()),
+                            Err(_) => Err("The Cinesaturn service did not start within 5 minutes.".into()),
                         }
                     }
                     Err(message) => Err(message),
@@ -190,7 +190,7 @@ fn main() {
             Ok(())
         })
         .build(tauri::generate_context!())
-        .expect("CineForge could not start its window")
+        .expect("Cinesaturn could not start its window")
         .run(|app, event| {
             if let RunEvent::Exit = event {
                 stop_backend(app);

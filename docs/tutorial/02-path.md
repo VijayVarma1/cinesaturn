@@ -10,19 +10,19 @@ From the Workflow Library to the exported film, in production order.
 
 ## 2. Module 1 — Getting started: workspace, Dashboard, navigation and toolbar
 
-*About 5 minutes.* Module: **Dashboard**. Find your way around the CineForge window before the first project.
+*About 5 minutes.* Module: **Dashboard**. Find your way around the Cinesaturn window before the first project.
 
 ### 2.1 The window
 
 The left sidebar lists Dashboard, My Projects, Workflow Library, the studios in production order (AI Director, Screenplay Studio, Storyboards, Image Studio, Video Studio, Audio Studio, Voice Studio, Editing Studio), Asset Library and Production; "LFI workspace" appears when an Industrial Safety project exists. Settings is at the bottom, under the Studio storage card.
 
-The top toolbar holds the Theme palette (Theme & Colour Palette Studio), Tutorial, the Search and Notifications icons (no action in 1.0.0) and the profile badge ("Studio Creator · Personal workspace": CineForge has no user accounts).
+The top toolbar holds the Theme palette (Theme & Colour Palette Studio), Tutorial, the Search and Notifications icons (no action in 1.0.0) and the profile badge ("Studio Creator · Personal workspace": Cinesaturn has no user accounts).
 
-**The CineForge window**
+**The Cinesaturn window**
 
 ```mermaid
 flowchart TD
-    W[CineForge window] --> SB[Left sidebar<br/>Dashboard · My Projects · Workflow Library · studios · Asset Library · Production · Settings]
+    W[Cinesaturn window] --> SB[Left sidebar<br/>Dashboard · My Projects · Workflow Library · studios · Asset Library · Production · Settings]
     W --> TB[Top toolbar]
     TB --> TH[Theme palette<br/>Theme & Colour Palette Studio]
     TB --> TU[Tutorial<br/>Help & Tutorial]
@@ -82,7 +82,7 @@ The table is read from this installation. Seven workflows share the standard 11 
 
 A workflow fixes the brief's questions, the AI's rules and the approval gates for the whole project. A project cannot be switched to another workflow later.
 
-The tutorial's example, "The Last Sunrise", is a narrated emotional short story: Creative Storytelling fits.
+The tutorial's example, "The Lighthouse at Dawn", is a narrated emotional short story: Creative Storytelling fits.
 
 *Next:* read [Workflow Library — choose the right workflow](03-pane.md#lesson-workflows).
 
@@ -495,7 +495,7 @@ flowchart TD
 
 Quick Voice Clone: one clear 3–15 s clip with its exact transcript. Guided Voice Trainer: read prompts into the microphone and use the good takes. Then prepare the reference and use Text-to-Voice.
 
-Languages measured by CineForge: English and Hindi supported, Gujarati experimental. Listen to every result.
+Languages measured by Cinesaturn: English and Hindi supported, Gujarati experimental. Listen to every result.
 
 The Audio Library lists everything generated: export WAV/MP3 or save to a project.
 
@@ -703,13 +703,13 @@ flowchart TD
 
 ### 18.1 Engines and health
 
-Settings → Providers lists every engine with its health: Ollama (writing and vision), ComfyUI (images and video, started and stopped by CineForge), Windows SAPI and Piper (speech), the Voice Studio runtime (Maya 2 Native). Optional providers stay offline until installed.
+Settings → Providers lists every engine with its health: Ollama (writing and vision), ComfyUI (images and video, started and stopped by Cinesaturn), Windows SAPI and Piper (speech), the Voice Studio runtime (Maya 2 Native). Optional providers stay offline until installed.
 
 *Next:* open **Settings** in the app.
 
 ### 18.2 GPU and resource coordination
 
-One engine owns the GPU at a time; CineForge hands it over and measures that memory came back. Piper and Windows SAPI run on the CPU and never take the GPU. If a release fails: GPU → Recover GPU.
+One engine owns the GPU at a time; Cinesaturn hands it over and measures that memory came back. Piper and Windows SAPI run on the CPU and never take the GPU. If a release fails: GPU → Recover GPU.
 
 **GPU orchestration and runtime handover**
 
@@ -751,7 +751,7 @@ Install Piper and its voices in Settings → Piper text-to-speech (only when you
 
 ### 19.1 Open and browse
 
-Click the palette icon beside Tutorial in the top toolbar. 200 built-in themes in 20 categories plus the default CineForge Violet; each card shows the theme's real backgrounds, surfaces, text, buttons, status and chart colours. Search by name, category, colour ("gold", "ocean") or mode; filter Dark / Light / AMOLED; Recommended, Favourites, Recently used and Custom collections.
+Click the palette icon beside Tutorial in the top toolbar. 200 built-in themes in 20 categories plus the default Cinesaturn Violet; each card shows the theme's real backgrounds, surfaces, text, buttons, status and chart colours. Search by name, category, colour ("gold", "ocean") or mode; filter Dark / Light / AMOLED; Recommended, Favourites, Recently used and Custom collections.
 
 **Choosing a theme**
 
@@ -789,7 +789,7 @@ flowchart TD
     A11Y[WCAG 2.2 AA check of text and controls] -.-> TH
 ```
 
-*Every colour in the interface is a named token. A theme is one value per token; the default theme leaves the original CineForge Violet colours in place.*
+*Every colour in the interface is a named token. A theme is one value per token; the default theme leaves the original Cinesaturn Violet colours in place.*
 
 ### 19.3 Compare and customise
 

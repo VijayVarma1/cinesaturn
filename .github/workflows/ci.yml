@@ -1,0 +1,114 @@
+# Routine CI. Windows is the only validated platform, so the test jobs run on Windows.
+# AI runtimes (Ollama, ComfyUI, Piper, FFmpeg, the voice runtime) are mocked by the test suites; live acceptance on
+# real hardware stays in scripts/windows/ and is run by maintainers.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (pytest, migrations)
+    runs-on: windows-latest
+    env:
+      CINEFORGE_COMFYUI_AUTOSTART: "0"
+      CINEFORGE_IMAGE_MODEL_WATCH: "0"
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r backend/requirements.txt
+      - name: Migration check
+        run: python scripts/ci/check_migrations.py
+      - name: Tests
+        working-directory: backend
+        run: python -m pytest -p no:cacheprovider
+
+  backend-linux:
+    # Portability X1: the backend unit tests on Linux with every runtime mocked. This checks that the code stays
+    # portable; it does NOT mean Linux is a supported product platform (see docs/technical/PORTABILITY.md).
+    name: Backend unit tests on Linux (portability check)
+    runs-on: ubuntu-latest
+    env:
+      CINEFORGE_COMFYUI_AUTOSTART: "0"
+      CINEFORGE_IMAGE_MODEL_WATCH: "0"
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Install FFmpeg (free, from the distribution) so media tests run instead of skipping
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      - name: Install dependencies
+        run: python -m pip install -r backend/requirements.txt
+      - name: Migration check
+        run: python scripts/ci/check_migrations.py
+      - name: Tests (skips are listed in the log)
+        working-directory: backend
+        run: python -m pytest -p no:cacheprovider -rs
+
+  frontend:
+    name: Frontend (typecheck, lint, tests, build)
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: TypeScript
+        run: npx tsc -b
+      - name: ESLint
+        run: npx eslint src
+      - name: Vitest
+        run: npx vitest run
+      - name: Production build
+        run: npx vite build
+
+  docs:
+    name: Documentation, generated content and privacy
+    runs-on: windows-latest
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tutorial export is up to date
+        run: python scripts/release/export_tutorial_docs.py --check
+      - name: Credits are valid and rendered
+        run: python scripts/release/make_credits.py --check
+      - name: Documentation links
+        run: python scripts/ci/check_links.py
+      - name: Licence files
+        run: python scripts/ci/check_license.py
+      - name: Ignore rules keep required files tracked
+        run: python scripts/ci/check_gitignore.py
+      - name: Privacy scan of tracked files
+        env:
+          # optional repository secret with comma-separated private words (never committed)
+          PRIVACY_DENYLIST: ${{ secrets.PRIVACY_DENYLIST }}
+        run: python scripts/ci/privacy_scan.py

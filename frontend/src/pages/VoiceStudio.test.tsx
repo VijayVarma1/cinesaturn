@@ -16,7 +16,7 @@ vi.mock("../api/voice", () => ({
 const api = vi.mocked(voiceApi);
 
 const status = (over: Partial<VoiceRuntimeStatus> = {}): VoiceRuntimeStatus => ({
-  runtime_dir: "G:\\cf\\ai-engine\\voice", installed: true, worker: { running: false }, data_dir: "G:\\cf\\data\\voice_studio",
+  runtime_dir: "D:\\cf\\ai-engine\\voice", installed: true, worker: { running: false }, data_dir: "D:\\cf\\data\\voice_studio",
   data_on_system_drive: false, runtime_on_system_drive: false, limits: {}, transcription: false, ffmpeg: true, settings: {},
   engines: [{ id: "maya2-native", label: "Maya 2 Native", environment: true, models_missing: [], installed: true, revisions: {},
     cpu: false, test_only: false, languages: { en: "supported", hi: "supported", gu: "experimental", ta: "untested" }, measured: {} }],
@@ -28,7 +28,7 @@ const status = (over: Partial<VoiceRuntimeStatus> = {}): VoiceRuntimeStatus => (
 });
 
 const summary = (over: Partial<VoiceProfileSummary> = {}): VoiceProfileSummary => ({
-  id: 1, name: "My voice", speaker_name: "Asha", description: "", default_language: "en", status: "draft", version: 2,
+  id: 1, name: "My voice", speaker_name: "Alex Example", description: "", default_language: "en", status: "draft", version: 2,
   folder: "Profiles/Profile_1", created_at: "", updated_at: "", last_backup_at: null, consent: null,
   coverage: { en: { recordings: 1, usable: 1, seconds: 6, reference: null } }, engines: {}, ...over,
 });
@@ -72,9 +72,9 @@ describe("Voice Studio", () => {
     api.addConsent.mockResolvedValue({} as never);
     render(<VoiceStudio projects={[]} />);
     await userEvent.click(await screen.findByText("My voice"));
-    await userEvent.type(await screen.findByLabelText(/Recorded by/), "Asha");
+    await userEvent.type(await screen.findByLabelText(/Recorded by/), "Alex Example");
     await userEvent.type(screen.getByLabelText(/Consent statement/), "I agree that my recorded voice may be used for training videos at work.");
-    await userEvent.click(screen.getByLabelText(/I confirm Asha gave this consent/));
+    await userEvent.click(screen.getByLabelText(/I confirm Alex Example gave this consent/));
     await userEvent.click(screen.getByRole("button", { name: /Record consent/ }));
     await waitFor(() => expect(api.addConsent).toHaveBeenCalled());
     const body = api.addConsent.mock.calls[0][1] as { confirm: boolean; scope: { languages: string[]; clone: boolean } };
@@ -83,8 +83,8 @@ describe("Voice Studio", () => {
     expect(body.scope.clone).toBe(true);
   });
 
-  it("offers only languages that passed CineForge's tests and are inside the consent", async () => {
-    const ready = summary({ status: "ready", consent: { id: 1, speaker_name: "Asha", relationship: "self", recorded_by: "Asha",
+  it("offers only languages that passed Cinesaturn's tests and are inside the consent", async () => {
+    const ready = summary({ status: "ready", consent: { id: 1, speaker_name: "Alex Example", relationship: "self", recorded_by: "Alex Example",
       statement: "x", method: "typed_attestation", scope: { clone: true, generate: true, languages: ["en", "gu", "ta"], uses: [] },
       granted_at: "", expires_at: null, revoked_at: null, revoked_reason: "", state: "active" } });
     api.profiles.mockResolvedValue([ready]);
@@ -114,7 +114,7 @@ describe("Voice Studio", () => {
   });
 
   it("shows an error state when the backend is unreachable", async () => {
-    api.profiles.mockRejectedValue(new Error("Could not connect to the CineForge backend."));
+    api.profiles.mockRejectedValue(new Error("Could not connect to the Cinesaturn backend."));
     render(<VoiceStudio projects={[]} />);
     expect(await screen.findByRole("alert")).toHaveTextContent(/Could not connect/);
   });

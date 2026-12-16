@@ -651,7 +651,7 @@ def export_dict(e: DesignExport) -> dict:
 def _metadata(d: DesignDocument, v: DesignVersion | None, doc: dict, facts: dict) -> dict:
     arts = sorted({l["image"].get("artwork_id") for l in doc["layers"] if l["type"] == "image"
                    and l["image"].get("artwork_id")})
-    return {"Software": "CineForge AI Studio 1.0.0 - Poster & Banner Studio", "Title": d.title,
+    return {"Software": "Cinesaturn 1.0.0 - Poster & Banner Studio", "Title": d.title,
             "CineForge-Design": str(d.id), "CineForge-Version": str(v.number) if v else "working copy",
             "CineForge-Created": facts["created"], "CineForge-Size": f"{facts['width']}x{facts['height']}",
             "CineForge-DPI": str(facts.get("dpi") or ""), "CineForge-Artwork": ",".join(map(str, arts)),
@@ -725,7 +725,7 @@ def _pdf(img, doc: dict, dpi: int | None, meta: dict) -> io.BytesIO:
     c = pdfcanvas.Canvas(buf, pagesize=(w_pt, h_pt), pageCompression=1)
     c.setTitle(meta["Title"])
     c.setCreator(meta["Software"])
-    c.setSubject(f"CineForge design {meta['CineForge-Design']}, version {meta['CineForge-Version']}")
+    c.setSubject(f"Cinesaturn design {meta['CineForge-Design']}, version {meta['CineForge-Version']}")
     c.drawImage(ImageReader(img), 0, 0, width=w_pt, height=h_pt)
     c.showPage()
     c.save()

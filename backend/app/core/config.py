@@ -1,5 +1,5 @@
 """
-Central configuration for the CineForge backend.
+Central configuration for the Cinesaturn backend.
 
 All paths can be overridden with environment variables so that the
 desktop build (Sprint 12) can place data and media on any drive.

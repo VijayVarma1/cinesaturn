@@ -1,4 +1,4 @@
-# CineForge AI Studio — Installation and deployment guide
+# Cinesaturn — Installation and deployment guide
 
 For end users and IT administrators. Version 1.0.0.
 
@@ -35,19 +35,19 @@ No Python, Node.js, conda, Git or development tools are needed on the user's com
 2. Run `CineForge-AI-Studio_<version>_x64-setup.exe` as the user. There is no UAC prompt. The installer is not
    code-signed, so on a computer that downloaded it Windows SmartScreen may say "Windows protected your PC": choose
    *More info → Run anyway* once the hash matches.
-3. Start **CineForge AI Studio** from the Start menu.
+3. Start **Cinesaturn** from the Start menu.
 
 **Later versions.** Install a newer version over this one. Projects and settings are kept. A settings file you never
 edited is updated to the new default (the old copy is kept beside it); a file you edited is never changed. Before any
 database change, the database is backed up and verified automatically.
 
-**Uninstall.** Use *Settings → Apps → Installed apps → CineForge AI Studio → Uninstall*. Only the program is removed;
+**Uninstall.** Use *Settings → Apps → Installed apps → Cinesaturn → Uninstall*. Only the program is removed;
 your data folder is kept. Reinstalling picks it up again.
 
 ### 3.2 Portable copy
 Unzip `CineForge-AI-Studio_<version>_x64-portable.zip` to any folder you can write to (for example a project drive)
 and run `CineForge AI Studio.exe`. The `portable.flag` file keeps all data in `CineForgeData` beside the program. A
-portable copy and an installed copy do not share data. Run only one copy of CineForge at a time.
+portable copy and an installed copy do not share data. Run only one copy of Cinesaturn at a time.
 
 ### 3.3 IT-managed deployment
 - The NSIS installer supports silent install for the current user: `CineForge-AI-Studio_<version>_x64-setup.exe /S`.
@@ -74,13 +74,13 @@ portable copy and an installed copy do not share data. Run only one copy of Cine
 | `config\voice_studio.json` | Voice Studio runtime folder and voice data folder (set in Voice Studio → Model & Runtime) |
 
 **Choosing the drive for your data.** Keep media off a nearly full system drive. On a new installation, before
-creating projects, either set the user environment variable `CINEFORGE_HOME` (for example `G:\CineForgeData`), or
+creating projects, either set the user environment variable `CINEFORGE_HOME` (for example `D:\CinesaturnData`), or
 save a location once with `relocate` (below); the location is stored in `%LOCALAPPDATA%\CineForgeStudio\location.json`.
-The reference workstation uses `G:\CineForgeData`. **Moving existing data:**
-1. Close CineForge.
+Example: `D:\CinesaturnData` on a data drive. **Moving existing data:**
+1. Close Cinesaturn.
 2. Open PowerShell and run
    `& "$env:LOCALAPPDATA\CineForge AI Studio\backend\cineforge-backend.exe" relocate --to "D:\CineForgeData"`.
-3. Every file is copied and its SHA-256 verified. CineForge then uses the new folder, and the old folder is **kept**:
+3. Every file is copied and its SHA-256 verified. Cinesaturn then uses the new folder, and the old folder is **kept**:
    delete it yourself once you have checked your projects.
 
 Settings → Storage locations shows every folder, its free space, and a warning when media is on the system drive.
@@ -95,7 +95,7 @@ Settings → Storage locations shows every folder, its free space, and a warning
 Tested GPU: NVIDIA GeForce RTX 3060 12 GB. Image generation runs SDXL (Juggernaut XL) with IP-Adapter Plus and needs
 about 7 GB of VRAM; Maya 2 Native about 7.5 GB. Text, image/video and voice engines never share the GPU; the GPU
 coordinator switches between them and measures the release.
-CineForge never installs drivers, CUDA or PyTorch. ComfyUI brings its own runtime. CineForge starts and stops
+Cinesaturn never installs drivers, CUDA or PyTorch. ComfyUI brings its own runtime. Cinesaturn starts and stops
 ComfyUI itself: in an installed or portable app choose the ComfyUI folder once in *Settings → Image engine*
 (see COMFYUI_LIFECYCLE.md).
 
@@ -103,9 +103,9 @@ ComfyUI itself: in an installed or portable app choose the ComfyUI folder once i
 
 | Command | Purpose |
 |---|---|
-| `paths` | Show where data is kept, and whether CineForge is running |
+| `paths` | Show where data is kept, and whether Cinesaturn is running |
 | `check` | Mode, storage, network policy and FFmpeg status (JSON) |
-| `relocate --to <folder>` | Move all data (verified copy; old folder kept). Close CineForge first. |
+| `relocate --to <folder>` | Move all data (verified copy; old folder kept). Close Cinesaturn first. |
 | `restore <backup.zip>` | Verify a studio backup (dry run) |
-| `restore <backup.zip> --apply` | Restore it (close CineForge first; the current state is kept as `*_before_restore_*`) |
+| `restore <backup.zip> --apply` | Restore it (close Cinesaturn first; the current state is kept as `*_before_restore_*`) |
 | `version` | Show the version |

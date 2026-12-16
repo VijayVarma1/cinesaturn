@@ -1,11 +1,11 @@
-"""Generate frontend/src/theme/themes.json: CineForge's built-in themes.
+"""Generate frontend/src/theme/themes.json: Cinesaturn's built-in themes.
 
 Each theme is designed from a curated seed (background, primary and secondary accent, chosen by hand per category in
 themes_seeds.txt) and expanded into the full semantic token set with fixed rules in OKLCH, so every theme has the same
 structure: a surface ladder, a text ladder, accent tints, status colours with fixed hues (green success, amber warning,
 red error, blue information - a theme never changes what a status means) and eight chart colours. Text and status
 tokens are adjusted at design time until they meet WCAG 2.2 AA (4.5:1) against the surfaces they are used on; the
-contrast results are stored with each theme. The default theme (CineForge Violet) is the original palette, unchanged.
+contrast results are stored with each theme. The default theme (Cinesaturn Violet) is the original palette, unchanged.
 
 Usage: python scripts/release/make_themes.py scripts/release/theme_seeds.txt frontend/src/theme/themes.json
 """
@@ -194,7 +194,7 @@ def checks(t):
              ("chart-1", "surface", 3.0), ("chart-2", "surface", 3.0)]
     return [{"fg": f, "bg": b, "ratio": round(contrast(t[f], t[b]), 2), "min": m} for f, b, m in pairs]
 
-# The default theme: the original CineForge palette, token by token (the most used original value of each token).
+# The default theme: the original Cinesaturn palette, token by token (the most used original value of each token).
 DEFAULT = {
     "bg-app": "#0b0a10", "bg-sidebar": "#0f0d15", "bg-header": "#0f0d15", "surface": "#121019", "surface-2": "#17141f",
     "surface-3": "#1b1824", "surface-modal": "#121019", "surface-input": "#17141f", "border": "#262230",
@@ -217,7 +217,7 @@ DEFAULT = {
 def slug(s): return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
 
 def main(seeds, out):
-    themes = [{"id": "cineforge-violet", "name": "CineForge Violet", "category": "Premium Dark", "mode": "dark",
+    themes = [{"id": "cineforge-violet", "name": "Cinesaturn Violet", "category": "Premium Dark", "mode": "dark",
                "default": True, "seed": {"background": "#0b0a10", "accent": "#8052eb", "accent2": "#78b7ff"},
                "tokens": DEFAULT}]
     for line in open(seeds, encoding="utf-8"):

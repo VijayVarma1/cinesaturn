@@ -49,7 +49,7 @@ export function ComfyUIStatusBar({ onOnline }: { onOnline?: () => void }) {
       <span className={`cf-brief-pill ${state === "online" ? "complete" : "pending"}`}>
         {state === "starting" ? <LoaderCircle className="cf-spinner" size={12} /> : <ImageIcon size={12} />}
         {" "}ComfyUI: {LABEL[state] ?? state}{state === "online" && st.version ? ` · ${st.version}` : ""}
-        {state === "online" ? (st.managed ? " · started by CineForge" : " · external") : ""}
+        {state === "online" ? (st.managed ? " · started by Cinesaturn" : " · external") : ""}
       </span>
       {state === "starting" && <span className="cf-muted"> Starting the image engine… other studios stay available.</span>}
       {(state === "offline" || state === "failed") && (
@@ -99,8 +99,8 @@ export function ComfyUIPanel() {
           </p>
           <label className="inline">
             <input type="checkbox" checked={st.auto_start} aria-label="Start ComfyUI automatically"
-              onChange={(e) => save({ auto_start: e.target.checked }, e.target.checked ? "ComfyUI will start with CineForge." : "Automatic start is off.")} />
-            {" "}Start ComfyUI automatically when CineForge starts
+              onChange={(e) => save({ auto_start: e.target.checked }, e.target.checked ? "ComfyUI will start with Cinesaturn." : "Automatic start is off.")} />
+            {" "}Start ComfyUI automatically when Cinesaturn starts
           </label>
           <div className="cf-dir-controls">
             <input className="cf-ed-note" placeholder="ComfyUI folder (the one with main.py)" value={dir} maxLength={400}
@@ -116,13 +116,13 @@ export function ComfyUIPanel() {
             <button className="cf-stage-btn" disabled={!timeout} onClick={() => save({ startup_timeout_seconds: Number(timeout) }, "Time-out saved.")}>Save</button>
           </div>
           {st.managed && st.state === "online" && (
-            <button className="cf-stage-btn" onClick={() => act(api.comfyuiStop)}><Square size={12} /> Stop ComfyUI (started by CineForge)</button>
+            <button className="cf-stage-btn" onClick={() => act(api.comfyuiStop)}><Square size={12} /> Stop ComfyUI (started by Cinesaturn)</button>
           )}
         </>
       )}
       {message && <small>{message}</small>}
       {error && <small className="cf-stage-error">{error}</small>}
-      <small className="cf-muted">CineForge stops ComfyUI when it closes only if it started it; a ComfyUI you started yourself keeps running.</small>
+      <small className="cf-muted">Cinesaturn stops ComfyUI when it closes only if it started it; a ComfyUI you started yourself keeps running.</small>
     </div>
   );
 }

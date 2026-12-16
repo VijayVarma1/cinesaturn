@@ -17,7 +17,7 @@ from app.voice import registry, segment, storage
 
 needs_ffmpeg = pytest.mark.skipif(not ffmpeg.discover().get("path"), reason="FFmpeg not installed")
 
-STATEMENT = "I, Test Speaker, agree that CineForge may use my recorded voice to generate speech for our training videos."
+STATEMENT = "I, Test Speaker, agree that Cinesaturn may use my recorded voice to generate speech for our training videos."
 
 
 def speechlike(seconds=6.0, rate=24000, noise=0.0005, seed=1) -> bytes:

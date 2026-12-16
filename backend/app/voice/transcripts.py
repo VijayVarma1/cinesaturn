@@ -6,9 +6,9 @@ import subprocess
 
 from app.core.config import BACKEND_DIR
 from app.voice import runtime, storage
+from app.portability.process import NO_WINDOW as _NO_WINDOW   # 0 outside Windows
 
 SCRIPT = BACKEND_DIR / "voice_runtime" / "transcribe.py"
-_NO_WINDOW = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
 
 
 def available() -> bool:

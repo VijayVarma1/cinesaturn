@@ -5,7 +5,7 @@ Application logging (Phase 8, H-01).
 - Every line carries the request id (X-Request-ID) of the API call that caused it, or "-".
 - **Content rule:** logs record identifiers, statuses, timings and error codes only. Briefs, prompts, screenplay text,
   transcripts, incident-report text and model output are never logged (LFI material can be confidential). Error
-  messages are logged only for codes whose messages are written by CineForge itself (SAFE_CODES).
+  messages are logged only for codes whose messages are written by Cinesaturn itself (SAFE_CODES).
 """
 
 import contextvars
@@ -19,7 +19,7 @@ LOG_DIR = DATA_DIR / "logs"
 LOG_FILE = LOG_DIR / "cineforge.log"
 request_id: contextvars.ContextVar[str] = contextvars.ContextVar("request_id", default="-")
 
-# messages for these codes are fixed text from CineForge, never echoes of user or model content
+# messages for these codes are fixed text from Cinesaturn, never echoes of user or model content
 SAFE_CODES = {"provider_unavailable", "provider_timeout", "gpu_unavailable", "model_not_found", "configuration_error",
               "reference_changed", "image_changed", "interrupted", "cancelled", "disk_space"}
 

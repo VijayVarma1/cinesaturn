@@ -6,7 +6,7 @@ Build the human acceptance (listening) package from an acceptance run's database
 Writes <pack>/README.md (what to listen to and for), samples/*.wav (copies; originals untouched), references/*.wav,
 FEEDBACK.csv (one row per sample to fill in), LANGUAGE_DECISIONS.md (the per-language sign-off form).
 Nothing here marks any voice or language as human-approved: that only happens when a listener fills the forms and
-the owner records the decision (docs/voice-studio/ACCEPTANCE_REPORT.md).
+the owner records the decision (docs/voice-studio/TEST_SUMMARY.md).
 """
 import argparse
 import csv

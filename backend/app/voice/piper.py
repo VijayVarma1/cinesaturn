@@ -1,5 +1,5 @@
 """
-Piper: optional, local, CPU text-to-speech managed by CineForge (runtime, voice library, synthesis).
+Piper: optional, local, CPU text-to-speech managed by Cinesaturn (runtime, voice library, synthesis).
 
 Piper is conventional text-to-speech with pre-trained voices. It is NOT voice cloning: it cannot speak in a person's
 voice (that is Voice Studio's consent-gated Maya 2 Native engine).
@@ -44,9 +44,9 @@ from pathlib import Path
 
 from app.core.config import DATA_DIR
 from app.core.logging import get_logger
+from app.portability.process import NO_WINDOW as _NO_WINDOW   # 0 outside Windows
 
 _log = get_logger("voice.piper")
-_NO_WINDOW = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
 
 PIPER_VERSION = "1.9.0"
 RUNTIME_ID = f"piper-tts-{PIPER_VERSION}+cp312-win_amd64"
@@ -74,7 +74,7 @@ WHEELS = [
 RUNTIME_LICENCE = {
     "engine": "piper-tts", "licence": "GPL-3.0-or-later", "source": "https://github.com/OHF-Voice/piper1-gpl",
     "licence_url": "https://www.gnu.org/licenses/gpl-3.0.html",
-    "note": "Downloaded by you from PyPI and run as a separate program; not bundled in the CineForge installer. "
+    "note": "Downloaded by you from PyPI and run as a separate program; not bundled in the Cinesaturn installer. "
             "Speech you generate is not covered by the GPL; the voice model's own licence applies to it.",
 }
 VOICES_BASE = "https://huggingface.co/rhasspy/piper-voices/resolve/main/"
@@ -307,7 +307,7 @@ if __name__ == "__main__":
 
 
 def _ensure_worker() -> None:
-    """The worker script ships with CineForge: refresh it in an installed runtime when this version's differs."""
+    """The worker script ships with Cinesaturn: refresh it in an installed runtime when this version's differs."""
     w = runtime_dir() / "worker.py"
     try:
         if runtime_dir().exists() and (not w.exists() or w.read_text(encoding="utf-8") != WORKER):
@@ -529,7 +529,7 @@ def classify_licence(card: str) -> dict:
                         else "restricted - see the licence", "status": "recognised", "note": note})
             return out
     out.update({"status": "not_recognised",
-                "note": "Licence not recognised by CineForge - read the model card and the licence before use."})
+                "note": "Licence not recognised by Cinesaturn - read the model card and the licence before use."})
     return out
 
 

@@ -1,6 +1,6 @@
 # Voice Studio — installing the voice runtime
 
-CineForge works without the voice runtime: profiles, consent, recordings and the library are available; only speech
+Cinesaturn works without the voice runtime: profiles, consent, recordings and the library are available; only speech
 generation and local transcription need it. Nothing is installed into the backend (`cineforge`) or ComfyUI
 (`cineforge-ai`) environments, and nothing is downloaded to the system drive.
 
@@ -9,12 +9,12 @@ generation and local transcription need it. Nothing is installed into the backen
 |---|---|
 | GPU | NVIDIA, driver supporting CUDA 12.8 (driver 570 or newer). Measured: RTX 3060 12 GB, driver 610.88 |
 | Free disk | about 35 GB on the target drive (environments ~16 GB incl. caches, models ~13 GB) |
-| Software | Miniconda/Anaconda (`conda` on PATH), FFmpeg (already required by CineForge), internet for the download only |
+| Software | Miniconda/Anaconda (`conda` on PATH), FFmpeg (already required by Cinesaturn), internet for the download only |
 | Rights | standard user; no administrator rights |
 
 ## Install
 ```powershell
-cd "<repository folder>"
+cd "<path to your Cinesaturn source folder>"
 .\scripts\windows\voice\probe-voice-host.ps1          # optional: read-only check (driver, disk, conda)
 .\scripts\windows\voice\install-voice-runtime.ps1      # default folder: <CineForge>\ai-engine\voice
 # another drive:  .\scripts\windows\voice\install-voice-runtime.ps1 -VoiceDir "H:\CineForgeVoice"
@@ -36,12 +36,12 @@ Each repository's revision is pinned at first install and recorded in `models\ma
 checked against the SHA-256 that Hugging Face publishes and refused on mismatch. Package lists with licences are
 written to `envs\<name>.packages.json`. Re-running the installer resumes and re-verifies.
 
-Then in CineForge: **Voice Studio → Model & Runtime** shows the engines, revisions and the measured language list.
+Then in Cinesaturn: **Voice Studio → Model & Runtime** shows the engines, revisions and the measured language list.
 The desktop build has no default runtime folder: set it there (Runtime folder) to the folder you installed into.
 Until it is set, Voice Studio stays usable (profiles, consent, recordings, library) and offers no generation; the
 language table shows "engine not installed". Verified with the packaged backend and the unpacked portable build:
 setting the folder discovers the engines and their pinned model revisions, and generation works without
-administrator rights. **Voice data**: for an installed app it defaults to the CineForge data folder under
+administrator rights. **Voice data**: for an installed app it defaults to the Cinesaturn data folder under
 `%LOCALAPPDATA%` (C:); move it to a data drive in Model & Runtime → Storage *before* creating the first profile
 (afterwards, move it with a backup and restore).
 
@@ -50,6 +50,6 @@ After installation nothing needs the network: the worker runs with `HF_HUB_OFFLI
 127.0.0.1. Validated by the acceptance run (no non-local connection from the backend).
 
 ## Remove
-Stop the engine (Model & Runtime → Stop and free the GPU), close CineForge, then delete the runtime folder
+Stop the engine (Model & Runtime → Stop and free the GPU), close Cinesaturn, then delete the runtime folder
 (`ai-engine\voice` by default) yourself. Your voice profiles and generated audio are in the **voice data folder**
 (shown on the same page) and are not affected.

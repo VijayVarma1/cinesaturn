@@ -150,7 +150,7 @@ export default function TutorialPanel({ activePage, workflows, projects, onClose
             <GraduationCap size={18} />
             <strong>Help &amp; Tutorial</strong>
           </div>
-          <small className="cf-tut-version" data-testid="tutorial-version">for CineForge AI Studio {TUTORIAL.app_version}</small>
+          <small className="cf-tut-version" data-testid="tutorial-version">for Cinesaturn {TUTORIAL.app_version}</small>
           <button className="icon-button" aria-label={wide ? "Narrow tutorial" : "Widen tutorial"} title={wide ? "Narrow" : "Widen for diagrams"}
             onClick={() => setWide((v) => !v)}>{wide ? <Minimize2 size={16} /> : <Maximize2 size={16} />}</button>
           <button className="icon-button" aria-label="Close tutorial" onClick={onClose}><X size={17} /></button>
@@ -173,7 +173,7 @@ export default function TutorialPanel({ activePage, workflows, projects, onClose
         <div className="cf-tut-body">
           {view === "home" && (
             <div className="cf-tut-home">
-              <h2>Learn CineForge by making one film</h2>
+              <h2>Learn Cinesaturn by making one film</h2>
               <p>
                 You will produce <strong>{TUTORIAL.example.project}</strong> with the {TUTORIAL.example.workflow} workflow:
                 {" "}{TUTORIAL.example.concept.charAt(0).toLowerCase() + TUTORIAL.example.concept.slice(1)}

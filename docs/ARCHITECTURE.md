@@ -1,4 +1,4 @@
-# CineForge AI Studio — Architecture
+# Cinesaturn — Architecture
 
 Version 1.0.0 · describes the implementation in this repository (checked against the source on 2026-12-16) ·
 audience: developers, IT and reviewers. Use and installation: [README](../README.md). Every diagram's source is also
@@ -106,7 +106,7 @@ sequenceDiagram
 
 - **CineForge-managed ComfyUI** (`app/ai/comfyui_runtime.py`): launched with its own Python (configured,
   `python_embeded`, venv or the named conda environment — never conda base), created suspended and placed in a Windows
-  Job Object (KILL_ON_JOB_CLOSE) before it runs, so it cannot outlive CineForge. States starting / online / offline /
+  Job Object (KILL_ON_JOB_CLOSE) before it runs, so it cannot outlive Cinesaturn. States starting / online / offline /
   failed at `GET /api/ai/comfyui`; `POST /api/ai/comfyui/start|stop`, `PUT /api/ai/comfyui/settings`.
 - **User-started ComfyUI**: any instance answering `/system_stats` is reused, marked external and left running.
 - `gpu.acquire("image")` calls `ensure_ready()` before refusing an offline ComfyUI.
@@ -279,7 +279,7 @@ the cached output of upstream nodes. When a later IPAdapter node ran again (diff
 an upstream one was served from ComfyUI's node cache, the new patch was appended to the cached one: adapters stacked
 from shot to shot, memory grew 2464 → 12160 MiB and images turned into colour noise from the 5th image.
 
-**Fix** (`backend/app/ai/providers/comfyui.py`, `prepare_reference_graph` / `reset_cache`). CineForge computes a
+**Fix** (`backend/app/ai/providers/comfyui.py`, `prepare_reference_graph` / `reset_cache`). Cinesaturn computes a
 signature of each graph's reference (IPAdapter) part. Before a graph whose signature differs from the previous one, or
 whose checkpoint differs from the previous checkpoint, it sends `POST /free` (unload models, free memory) and waits
 until ComfyUI is idle and memory came back (bounded; a reset that never settles fails the image rather than running it
@@ -295,7 +295,7 @@ Cost: 7–17 s extra on an image whose reference set or checkpoint differs from 
 reloaded). Regression tests: `backend/tests/test_comfyui_reference_cache.py` (signature ignores seed and prompt;
 reset only before a different reference graph; graphs without references never reset; a free elsewhere forces a clean
 start; the reset waits while ComfyUI is busy; a reset that never settles fails) and `test_image_models.py` (model
-switch unloads the previous checkpoint). Evidence: [release/IMAGE_QUALITY_CALIBRATION.md](release/IMAGE_QUALITY_CALIBRATION.md).
+switch unloads the previous checkpoint). Evidence: [release/IMAGE_QUALITY.md](release/IMAGE_QUALITY.md).
 
 ## 9. Image quality pipeline
 
@@ -623,7 +623,7 @@ colours, preview / apply / cancel / persistence / favourites / compare / custom 
 
 Image-specific regression tests: `test_comfyui_reference_cache.py`, `test_image_models.py`,
 `test_image_regeneration.py`, `test_image_validation.py`, `test_images_gpu.py`, `test_references.py`.
-Results of the current release: [release/ACCEPTANCE_REPORT.md](release/ACCEPTANCE_REPORT.md).
+Results of the current release: [release/TEST_SUMMARY.md](release/TEST_SUMMARY.md).
 
 ## 19. Deployment and packaging
 
@@ -961,7 +961,7 @@ flowchart TB
 - **Frontend**: `components/AboutMenu.tsx`, `DocViewer.tsx`, `markdown.ts`, `styles/about.css`. Printing adds
   `html.cf-printing-doc`, whose print stylesheet hides everything except the document.
 - **Credits provenance**: each entry carries `status` (`verified` — licence read on the official page or repository;
-  `recorded` — taken from a manifest CineForge ships; `unverified` — shown with that label) and the source it was
+  `recorded` — taken from a manifest Cinesaturn ships; `unverified` — shown with that label) and the source it was
   checked against. Appreciation paragraphs are separate fields and never mixed into facts. `make_credits.py --check`
   and `backend/tests/test_about_docs.py` fail if the JSON and the Markdown drift apart.
 - **Dashboard figures** come from `GET /api/system/summary` (`production.service.workspace_summary`: projects,

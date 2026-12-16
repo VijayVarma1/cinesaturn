@@ -2,8 +2,8 @@
 Image quality profiles for the RTX 3060 12 GB (image-quality transformation, Dec 2026).
 
 Each profile is a small set of overrides on top of the image task's settings in ai_providers.json. Only profiles that
-were run on the real GPU in the calibration suite (tools/image_calibration.py suite; results in
-docs/release/IMAGE_QUALITY_CALIBRATION.md) are offered: `tested` records that evidence, and an untested profile is
+were run on the real GPU in the calibration suite (maintainers' calibration tool, suite phase; results in
+docs/release/IMAGE_QUALITY.md) are offered: `tested` records that evidence, and an untested profile is
 never listed. All three use the installed Juggernaut XL checkpoint, the same reference (IPAdapter) settings and the
 same 1344x768 composition, so switching profile never changes what a shot shows - only how finely it is rendered.
 

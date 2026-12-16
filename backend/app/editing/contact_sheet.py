@@ -19,9 +19,9 @@ from app.editing import ffmpeg
 from app.editing.timeline import TimelineError
 from app.models import Project, RenderJob
 from app.models.gpu_asset import Asset
+from app.portability.process import NO_WINDOW as _NO_WINDOW   # 0 outside Windows
 
 WIDTH = 320
-_NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 
 def _job(db: Session, project: Project, job_id: str) -> RenderJob:

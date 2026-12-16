@@ -170,7 +170,7 @@ def to_fountain(title: str, scenes: list[tuple[int, SceneContent]], credit: str 
     lines = [f"Title: {title}"]
     if credit:
         lines.append(f"Credit: {credit}")
-    lines += ["Source: CineForge AI Studio", ""]
+    lines += ["Source: Cinesaturn", ""]
 
     for _, scene in scenes:
         heading = scene.heading if _HEADING.match(scene.heading) else f".{scene.heading}"

@@ -19,9 +19,9 @@ ai-engine/
 node_modules/
 frontend/dist/
 
-# IDE
-.idea/workspace.xml
-.idea/shelf/
+# IDE (whole folder; per-user settings)
+.idea/
+.vscode/
 
 # Restore staging (should never be committed)
 backend/restore_staging_*/
@@ -37,3 +37,52 @@ frontend/src-tauri/gen/
 backend/config/comfyui.json
 backend/config/voice_studio.json
 backend/config/image_model_state.json
+
+# Per-machine local settings (for example the build toolchains folder)
+.local/
+
+# Backup and temporary copies
+*.bak
+*.backup
+*.orig
+*.tmp
+*.swp
+
+# Local environment files (templates such as .env.example stay tracked)
+.env
+.env.*
+!.env.example
+!.env.template
+
+# Model weights and downloaded model artefacts (installed by the user, never committed)
+*.safetensors
+*.ckpt
+*.pt
+*.pth
+*.gguf
+*.onnx
+
+# Runtime caches, logs and coverage output
+.cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage/
+*.log
+
+# Generated media (fixtures are images/PDFs, which stay tracked)
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.wav
+*.mp3
+*.flac
+*.ogg
+*.m4a
+
+# Local toolchains and publication staging copies
+toolchains/
+*-publication-staging/

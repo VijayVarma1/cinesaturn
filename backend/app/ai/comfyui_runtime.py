@@ -1,13 +1,13 @@
 """
-ComfyUI lifecycle: CineForge starts the local ComfyUI itself and stops only what it started.
+ComfyUI lifecycle: Cinesaturn starts the local ComfyUI itself and stops only what it started.
 
 On backend start-up (`autostart()`, called from the application lifespan, never blocking it):
-  * ComfyUI already answering at the configured loopback address -> it is REUSED and marked external; CineForge
+  * ComfyUI already answering at the configured loopback address -> it is REUSED and marked external; Cinesaturn
     never stops an instance it did not start.
   * otherwise, when auto-start is on and an installation is found, ComfyUI is launched as a managed child process
     (its own Python environment, its own folder, `main.py --listen 127.0.0.1 --port <port>`), and the readiness
     endpoint `/system_stats` is polled until it answers or the start-up timeout expires.
-States: starting, online, offline, failed (+ `managed`: started by CineForge). Failures keep a readable reason and
+States: starting, online, offline, failed (+ `managed`: started by Cinesaturn). Failures keep a readable reason and
 the last lines of `<data>/logs/comfyui.log`.
 
 On backend shutdown (`shutdown()`) a managed ComfyUI is interrupted, asked to free its memory and then terminated
@@ -42,6 +42,7 @@ import httpx
 
 from app.core import config as cfg
 from app.core.logging import get_logger
+from app.portability import process as _process
 
 _log = get_logger("comfyui.runtime")
 SETTINGS_FILE = "comfyui.json"
@@ -130,7 +131,7 @@ def address() -> tuple[str, int, str]:
     u = urlparse(url)
     host = u.hostname or "127.0.0.1"
     if host not in ("127.0.0.1", "localhost", "::1"):
-        raise ComfyUIStartError(f"ComfyUI is configured at {url}; CineForge only starts ComfyUI on this computer.")
+        raise ComfyUIStartError(f"ComfyUI is configured at {url}; Cinesaturn only starts ComfyUI on this computer.")
     return ("127.0.0.1" if host == "localhost" else host), (u.port or 8188), url.rstrip("/")
 
 
@@ -259,54 +260,11 @@ def log_tail(lines: int = 15) -> str:
 
 def _job_for(pid: int):
     """Assign the (suspended) child to a Job Object that kills the whole tree when its handle closes."""
-    import ctypes
-    from ctypes import wintypes
-
-    k32 = ctypes.WinDLL("kernel32", use_last_error=True)
-
-    class IO_COUNTERS(ctypes.Structure):
-        _fields_ = [(n, ctypes.c_ulonglong) for n in ("r", "w", "o", "rb", "wb", "ob")]
-
-    class BASIC(ctypes.Structure):
-        _fields_ = [("PerProcessUserTimeLimit", ctypes.c_int64), ("PerJobUserTimeLimit", ctypes.c_int64),
-                    ("LimitFlags", wintypes.DWORD), ("MinimumWorkingSetSize", ctypes.c_size_t),
-                    ("MaximumWorkingSetSize", ctypes.c_size_t), ("ActiveProcessLimit", wintypes.DWORD),
-                    ("Affinity", ctypes.c_size_t), ("PriorityClass", wintypes.DWORD), ("SchedulingClass", wintypes.DWORD)]
-
-    class EXTENDED(ctypes.Structure):
-        _fields_ = [("Basic", BASIC), ("Io", IO_COUNTERS), ("ProcessMemoryLimit", ctypes.c_size_t),
-                    ("JobMemoryLimit", ctypes.c_size_t), ("PeakProcessMemoryUsed", ctypes.c_size_t),
-                    ("PeakJobMemoryUsed", ctypes.c_size_t)]
-
-    k32.CreateJobObjectW.restype = wintypes.HANDLE
-    k32.OpenProcess.restype = wintypes.HANDLE
-    h = k32.OpenProcess(0x0100 | 0x0001 | 0x0800 | 0x1000, False, pid)  # SET_QUOTA|TERMINATE|SUSPEND_RESUME|QUERY_LIMITED
-    job, ok = None, False
-    try:
-        job = k32.CreateJobObjectW(None, None)
-        info = EXTENDED()
-        info.Basic.LimitFlags = 0x2000  # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
-        k32.SetInformationJobObject(wintypes.HANDLE(job), 9, ctypes.byref(info), ctypes.sizeof(info))
-        ok = bool(k32.AssignProcessToJobObject(wintypes.HANDLE(job), wintypes.HANDLE(h)))
-    finally:   # the child was created suspended: always let it run, job or not
-        ctypes.WinDLL("ntdll").NtResumeProcess(wintypes.HANDLE(h))
-        k32.CloseHandle(wintypes.HANDLE(h))
-    if not ok:
-        _log.warning("could not assign ComfyUI to a job object (error %s); it will be stopped by PID",
-                     ctypes.get_last_error())
-        if job:
-            k32.CloseHandle(wintypes.HANDLE(job))
-        return None
-    return job
+    return _process.assign_kill_on_close_job(pid, _log, "ComfyUI")
 
 
 def _close_job(job, kill: bool) -> None:
-    import ctypes
-    from ctypes import wintypes
-    k32 = ctypes.WinDLL("kernel32")
-    if kill:
-        k32.TerminateJobObject(wintypes.HANDLE(job), 1)
-    k32.CloseHandle(wintypes.HANDLE(job))
+    _process.close_job(job, kill)
 
 
 # ------------------------------------------------------------------ lifecycle
@@ -336,7 +294,7 @@ def status(check: bool = True) -> dict:
         if live:
             if st["state"] != ONLINE:
                 _set(state=ONLINE, managed=_owned_alive(), detail="ComfyUI is online" + ("" if _owned_alive() else
-                     " (started outside CineForge; it is reused and never stopped by CineForge)."), error=None,
+                     " (started outside Cinesaturn; it is reused and never stopped by Cinesaturn)."), error=None,
                      version=(live.get("system") or {}).get("comfyui_version"))
         elif st["state"] == ONLINE:
             if _PROC.get("proc") is not None and not _owned_alive():
@@ -379,9 +337,7 @@ def _launch(timeout: float) -> None:
             except OSError:
                 pass                                  # still open elsewhere: append to it instead
         logf = open(_log_path(), "ab")
-        flags = 0
-        if _IS_WIN:
-            flags = subprocess.CREATE_NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP | 0x00000004  # CREATE_SUSPENDED
+        flags = _process.background_flags(new_group=True, suspended=True)   # 0 outside Windows
         args = [str(py), "main.py", "--listen", host, "--port", str(port), "--disable-auto-launch"]
         proc = subprocess.Popen(args, cwd=str(folder), env=_child_env(py), stdin=subprocess.DEVNULL, stdout=logf,
                                 stderr=subprocess.STDOUT, creationflags=flags, start_new_session=not _IS_WIN)
@@ -398,7 +354,7 @@ def _launch(timeout: float) -> None:
             live = probe(url)
             if live:
                 secs = time.monotonic() - _PROC["started"]
-                _set(state=ONLINE, managed=True, detail=f"ComfyUI is online (started by CineForge in {secs:.0f} s).",
+                _set(state=ONLINE, managed=True, detail=f"ComfyUI is online (started by Cinesaturn in {secs:.0f} s).",
                      error=None, startup_seconds=round(secs, 1), version=(live.get("system") or {}).get("comfyui_version"))
                 _log.info("ComfyUI online after %.0f s", secs)
                 return
@@ -449,7 +405,7 @@ def start(timeout: float | None = None, _from_autostart: bool = False) -> dict:
         live = probe(url)
         if live:
             _set(state=ONLINE, managed=_owned_alive(), error=None, version=(live.get("system") or {}).get("comfyui_version"),
-                 detail="ComfyUI is online" + ("" if _owned_alive() else " (started outside CineForge; reused, never stopped by CineForge)."))
+                 detail="ComfyUI is online" + ("" if _owned_alive() else " (started outside Cinesaturn; reused, never stopped by Cinesaturn)."))
             return dict(_STATE)
         _set(state=STARTING, managed=True, detail="Starting ComfyUI...", error=None, log_tail=None)
     t = threading.Thread(target=_launch, args=(float(timeout or settings()["startup_timeout_seconds"]),),
@@ -507,7 +463,7 @@ def _stop_owned(reason: str, timeout: float = 20.0) -> dict:
     with _LOCK:
         proc, job, logf = _PROC.get("proc"), _PROC.get("job"), _PROC.get("log")
     if proc is None:
-        return {"stopped": False, "reason": "not started by CineForge"}
+        return {"stopped": False, "reason": "not started by Cinesaturn"}
     if proc.poll() is None:
         try:   # finish politely: stop a running job and unload models before the process ends
             url = address()[2]
@@ -515,28 +471,15 @@ def _stop_owned(reason: str, timeout: float = 20.0) -> dict:
             httpx.post(f"{url}/free", json={"unload_models": True, "free_memory": True}, timeout=3)
         except (httpx.HTTPError, ComfyUIStartError):
             pass
-        if _IS_WIN:
-            if job:
-                _close_job(job, kill=True)
-                job = None
-            else:
-                subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"], capture_output=True,
-                               creationflags=subprocess.CREATE_NO_WINDOW)
+        if _IS_WIN and job:
+            _close_job(job, kill=True)
+            job = None
         else:
-            import signal
-            try:
-                os.killpg(proc.pid, signal.SIGTERM)
-            except (ProcessLookupError, PermissionError):
-                pass
+            _process.terminate_tree(proc)          # taskkill /T /F on Windows, SIGTERM to the group elsewhere
         try:
             proc.wait(timeout)
         except subprocess.TimeoutExpired:
-            if not _IS_WIN:
-                import signal
-                try:
-                    os.killpg(proc.pid, signal.SIGKILL)
-                except (ProcessLookupError, PermissionError):
-                    pass
+            _process.force_kill_group(proc)        # SIGKILL to the group outside Windows
             proc.kill()
             proc.wait(10)
     if job:
@@ -550,20 +493,20 @@ def _stop_owned(reason: str, timeout: float = 20.0) -> dict:
 
 
 def stop(reason: str = "requested") -> dict:
-    """Stop ComfyUI only if CineForge started it. An external ComfyUI is left running."""
+    """Stop ComfyUI only if Cinesaturn started it. An external ComfyUI is left running."""
     with _LOCK:
         managed = _PROC.get("proc") is not None
     if not managed:
-        return {"stopped": False, "reason": "ComfyUI was not started by CineForge; it is left running."}
+        return {"stopped": False, "reason": "ComfyUI was not started by Cinesaturn; it is left running."}
     out = _stop_owned(reason)
-    _set(state=OFFLINE, managed=False, detail="ComfyUI was stopped by CineForge.", error=None, pid=None)
+    _set(state=OFFLINE, managed=False, detail="ComfyUI was stopped by Cinesaturn.", error=None, pid=None)
     return out
 
 
 def shutdown() -> None:
     """Backend shutdown: stop the managed ComfyUI (if any). Never raises."""
     try:
-        stop("CineForge is closing")
+        stop("Cinesaturn is closing")
     except Exception:  # pragma: no cover
         _log.warning("stopping ComfyUI failed", exc_info=True)
 

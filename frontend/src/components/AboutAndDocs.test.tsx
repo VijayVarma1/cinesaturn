@@ -6,11 +6,11 @@ import DocViewer from "./DocViewer";
 import DashboardMetrics from "./DashboardMetrics";
 import { renderMarkdown } from "./markdown";
 
-const README = `# CineForge AI Studio
+const README = `# Cinesaturn
 
 Intro with a [web link](https://example.org/page) and a [doc link](docs/ARCHITECTURE.md#2-start-up).
 
-## 1. What CineForge is
+## 1. What Cinesaturn is
 
 Searchable studio text. Studio again.
 
@@ -60,7 +60,7 @@ describe("About menu", () => {
     const user = userEvent.setup();
     const onOpen = vi.fn();
     render(<div><AboutMenu onOpen={onOpen} /><p>outside</p></div>);
-    const button = screen.getByRole("button", { name: "About CineForge" });
+    const button = screen.getByRole("button", { name: "About Cinesaturn" });
     await user.click(button);
     const items = within(screen.getByRole("menu")).getAllByRole("menuitem");
     expect(items.map((i) => i.querySelector("strong")?.textContent)).toEqual(["README", "Architecture", "Acknowledgements & Credits"]);
@@ -84,7 +84,7 @@ describe("About menu", () => {
 describe("Markdown rendering", () => {
   it("sanitises, gives headings ids and splits out Mermaid", () => {
     const r = renderMarkdown(README);
-    expect(r.headings.map((h) => h.id)).toEqual(["cineforge-ai-studio", "1-what-cineforge-is", "2-install"]);
+    expect(r.headings.map((h) => h.id)).toEqual(["cinesaturn", "1-what-cinesaturn-is", "2-install"]);
     expect(r.segments.some((s) => s.kind === "mermaid" && s.source.startsWith("flowchart LR"))).toBe(true);
     expect(r.segments.map((s) => (s.kind === "html" ? s.html : "")).join("")).not.toContain("<script");
     const amp = renderMarkdown("## 8b. Theme & Colour Palette Studio\n");
@@ -98,7 +98,7 @@ describe("Document window", () => {
     const onClose = vi.fn();
     render(<DocViewer request={{ kind: "md", path: "README.md" }} onClose={onClose} />);
     const win = await screen.findByRole("dialog", { name: "Document: README" });
-    expect(await within(win).findByRole("heading", { name: "1. What CineForge is" })).toBeInTheDocument();
+    expect(await within(win).findByRole("heading", { name: "1. What Cinesaturn is" })).toBeInTheDocument();
     expect(calls.some((u) => u.includes("/api/docs/file?path=README.md"))).toBe(true);
     expect(within(win).getByRole("navigation", { name: "Contents" })).toHaveTextContent("2. Install");
     await user.type(within(win).getByLabelText("Search in this document"), "studio");
@@ -130,7 +130,7 @@ describe("Document window", () => {
     render(<DocViewer request={{ kind: "credits" }} onClose={() => undefined} />);
     expect(await screen.findByText("Thank you to everyone.")).toBeInTheDocument();
     expect(screen.getByText("Qwen3 14B")).toBeInTheDocument();
-    expect(screen.getByText(/from CineForge's licence records/)).toBeInTheDocument();
+    expect(screen.getByText(/from Cinesaturn's licence records/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /Runtime and infrastructure maintainers/ }));
     expect(screen.queryByText("Qwen3 14B")).toBeNull();
     expect(screen.getByText("ComfyUI")).toBeInTheDocument();

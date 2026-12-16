@@ -1,6 +1,6 @@
-# The complete production lifecycle (CineForge AI Studio 1.0.0)
+# The complete production lifecycle (Cinesaturn 1.0.0)
 
-This is the order in which a film is produced, using the tutorial's example project **"The Last Sunrise"**
+This is the order in which a film is produced, using the tutorial's example project **"The Lighthouse at Dawn"**
 (Creative Storytelling). The in-app tutorial shows the same sequence under **Lifecycle** and in lesson 15.
 
 ```
@@ -26,7 +26,7 @@ on changed work.
 
 | # | Where | What you do | Needs first | Approval |
 |---|---|---|---|---|
-| 1 | Workflow Library | Choose Creative Storytelling → *Start project*; title "The Last Sunrise" | — | — |
+| 1 | Workflow Library | Choose Creative Storytelling → *Start project*; title "The Lighthouse at Dawn" | — | — |
 | 2 | My Projects → project → Creative brief | Fill the brief, *Save new version* | project | Pipeline: Creative brief → *Submit for review* → *Approve* (gate) |
 | 3 | AI Director | *Generate concepts* → review → *Edit* / *Improve with AI* (accept or reject the proposal) / *Regenerate* one concept → compare *Versions* → *Select this concept (approve vN)* → *Generate plan* (made from that exact version) → *Approve plan* | approved brief | the exact concept version; Pipeline: Story development (gate) |
 | 4 | Screenplay Studio | *Write screenplay*, revise, *Approve screenplay* | approved plan | Pipeline: Screenplay (gate) |

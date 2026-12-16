@@ -1,4 +1,4 @@
-# Theme & Colour Palette Studio — technical reference (CineForge AI Studio 1.0.0)
+# Theme & Colour Palette Studio — technical reference (Cinesaturn 1.0.0)
 
 Architecture and diagrams: [../ARCHITECTURE.md §22](../ARCHITECTURE.md#22-theme-token-architecture-and-persistence).
 User guide: tutorial Module 18 ([../tutorial/02-path.md](../tutorial/02-path.md)).
@@ -18,7 +18,7 @@ Regenerate: `python scripts/release/make_themes.py scripts/release/theme_seeds.t
 
 ## Default theme
 
-All stylesheet colours are `var(--cf-<token>, <original>)`. CineForge Violet is applied by *removing* the `--cf-*`
+All stylesheet colours are `var(--cf-<token>, <original>)`. Cinesaturn Violet is applied by *removing* the `--cf-*`
 properties, so the 1.0.0 palette renders exactly as before. Its token values in `themes.json` (used for its card,
 the builder and the contrast report) are the most used original colour of each token.
 

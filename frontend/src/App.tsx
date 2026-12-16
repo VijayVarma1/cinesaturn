@@ -254,7 +254,7 @@ function App() {
               <Clapperboard size={23} />
             </div>
             <div>
-              <h2>CineForge</h2>
+              <h2>Cinesaturn</h2>
               <span>AI FILM STUDIO</span>
             </div>
           </div>
@@ -734,7 +734,7 @@ function App() {
             )}
 
             <footer className="footer">
-              <span>CineForge AI Studio · Version {__APP_VERSION__}</span>
+              <span>Cinesaturn · Version {__APP_VERSION__}</span>
               <span>Craft your vision.</span>
             </footer>
           </section>

@@ -6,7 +6,7 @@
 // Content is the actual current file, fetched from the local service (/api/docs) - no copy is kept in the interface.
 // Markdown is rendered with marked and sanitised with DOMPurify; Mermaid blocks are drawn by the tutorial's diagram
 // component. Links: #section scrolls, a link to another document opens it here, and web addresses are never opened
-// automatically (CineForge has no external-link opener): the address is shown with a Copy button.
+// automatically (Cinesaturn has no external-link opener): the address is shown with a Copy button.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import { ArrowLeft, Check, Copy, ExternalLink, HeartHandshake, List, Maximize2, Minimize2, Minus, Printer, Search,
@@ -202,7 +202,7 @@ export default function DocViewer({ request, onClose }: { request: DocRequest; o
       </div>
       {external && (
         <div className="cf-doc-external" role="alert">
-          <ExternalLink size={14} /> <span>CineForge does not open web pages. Address: <code>{external}</code></span>
+          <ExternalLink size={14} /> <span>Cinesaturn does not open web pages. Address: <code>{external}</code></span>
           <button className="cf-stage-btn" onClick={() => copy(external, "Address copied")}><Copy size={12} /> Copy</button>
           <button className="icon-button" onClick={() => setExternal(null)} aria-label="Dismiss"><X size={13} /></button>
         </div>
@@ -232,7 +232,7 @@ export default function DocViewer({ request, onClose }: { request: DocRequest; o
   );
 }
 
-const STATUS_TEXT = { verified: "verified", recorded: "from CineForge's licence records", unverified: "not yet verified" };
+const STATUS_TEXT = { verified: "verified", recorded: "from Cinesaturn's licence records", unverified: "not yet verified" };
 
 function CreditsView({ credits, query, onOpen, onExternal }: { credits: Credits; query: string;
   onOpen: (path: string) => void; onExternal: (url: string) => void }) {

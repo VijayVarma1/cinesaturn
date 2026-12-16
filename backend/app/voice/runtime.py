@@ -20,10 +20,10 @@ from pathlib import Path
 from app.core.config import BACKEND_DIR
 from app.core.logging import get_logger
 from app.voice import registry, storage
+from app.portability.process import NO_WINDOW as _NO_WINDOW   # 0 outside Windows
 
 _log = get_logger("voice.runtime")
 WORKER_SCRIPT = BACKEND_DIR / "voice_runtime" / "worker.py"
-_NO_WINDOW = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
 _LOCK = threading.RLock()
 _WORKER: dict = {}
 

@@ -12,7 +12,7 @@ const ITEMS: { id: AboutTarget; title: string; text: string; icon: typeof BookOp
   { id: "architecture", title: "Architecture", icon: Network,
     text: "Technical architecture, system components, workflows and diagrams." },
   { id: "credits", title: "Acknowledgements & Credits", icon: HeartHandshake,
-    text: "The people, projects, open-source software, model creators and communities that made CineForge possible." },
+    text: "The people, projects, open-source software, model creators and communities that made Cinesaturn possible." },
 ];
 
 export default function AboutMenu({ onOpen }: { onOpen: (target: AboutTarget) => void }) {
@@ -43,14 +43,14 @@ export default function AboutMenu({ onOpen }: { onOpen: (target: AboutTarget) =>
 
   return (
     <div className="cf-about" ref={wrap}>
-      <button ref={button} className={`icon-button about-button ${open ? "active" : ""}`} aria-label="About CineForge"
-        title="About CineForge" aria-haspopup="menu" aria-expanded={open} data-tutorial="header-about"
+      <button ref={button} className={`icon-button about-button ${open ? "active" : ""}`} aria-label="About Cinesaturn"
+        title="About Cinesaturn" aria-haspopup="menu" aria-expanded={open} data-tutorial="header-about"
         onClick={() => setOpen((o) => !o)}
         onKeyDown={(e) => { if (e.key === "ArrowDown") { e.preventDefault(); setOpen(true); } }}>
         <Info size={19} />
       </button>
       {open && (
-        <div className="cf-about-menu" role="menu" aria-label="About CineForge">
+        <div className="cf-about-menu" role="menu" aria-label="About Cinesaturn">
           {ITEMS.map((it, i) => (
             <button key={it.id} role="menuitem" ref={(el) => { items.current[i] = el; }} className="cf-about-item"
               onKeyDown={(e) => keys(e, i)} onClick={() => { setOpen(false); onOpen(it.id); }}>

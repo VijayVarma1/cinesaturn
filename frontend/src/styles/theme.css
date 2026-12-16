@@ -1,5 +1,5 @@
 /* Theme & Colour Palette Studio, and the global elements every theme colours (scrollbars, selection, focus).
-   All colours are semantic tokens; the fallbacks are the default CineForge Violet values. */
+   All colours are semantic tokens; the fallbacks are the default Cinesaturn Violet values. */
 
 ::selection { background: var(--cf-selection, #46316b); color: var(--cf-text, #f4f2fa); }
 * { scrollbar-color: var(--cf-scrollbar, #3a3347) transparent; }

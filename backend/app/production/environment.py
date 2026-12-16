@@ -105,7 +105,7 @@ PROBE_NAME = ".cineforge_write_check"
 
 
 def _writable(folder: Path) -> bool:
-    """Writable means CineForge can create and write a file there. One fixed, tiny probe file is overwritten each
+    """Writable means Cinesaturn can create and write a file there. One fixed, tiny probe file is overwritten each
     time and never deleted, so the check leaves no clutter and needs no delete permission."""
     try:
         folder.mkdir(parents=True, exist_ok=True)

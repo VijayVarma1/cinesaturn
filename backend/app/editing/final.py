@@ -390,7 +390,7 @@ def run_final(job_id: str, session_factory=None) -> None:
     from app.video.review import film_review, mark_review_running, needs_review
 
     # Decide inside the session. (Reading the job after the session closed raised DetachedInstanceError: the review
-    # was left "running" for ever and the film could never be approved - found on the Sunrise project.)
+    # was left "running" for ever and the film could never be approved - found during acceptance on a real project.)
     start_review = False
     with (session_factory or _Session)() as db:
         job = db.get(RenderJob, job_id)
@@ -642,7 +642,7 @@ MIN_WATCHED_SHARE = 0.95   # share of the film the player must report as played
 
 
 def reviewer_identity() -> dict:
-    """CineForge has one local, personal workspace and no user accounts: the reviewer is recorded as the Windows
+    """Cinesaturn has one local, personal workspace and no user accounts: the reviewer is recorded as the Windows
     account that ran the app, in that workspace."""
     import getpass
     try:

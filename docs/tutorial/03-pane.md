@@ -14,7 +14,7 @@ Every sidebar item in its order: what it shows, what you can do, mistakes and ne
 
 ### 21.1 Open the Dashboard
 
-Click Dashboard at the top of the left sidebar. It opens every time CineForge starts.
+Click Dashboard at the top of the left sidebar. It opens every time Cinesaturn starts.
 
 The header shows "Workspace / Dashboard". The large card offers "Start creating", and "New Project" at the top right creates a project with any workflow.
 
@@ -42,13 +42,13 @@ Settings → Diagnostics lists every engine and recent failures in one place.
 
 ### 21.5 Before you start a project
 
-Check three things once: Settings → Operating mode says GPU Production Mode (needed for images, video and Voice Studio's engine); Settings → Renderer (FFmpeg) says Ready (needed for editing and rendering); Settings → Image engine (ComfyUI) says Online or Starting (CineForge starts it for you).
+Check three things once: Settings → Operating mode says GPU Production Mode (needed for images, video and Voice Studio's engine); Settings → Renderer (FFmpeg) says Ready (needed for editing and rendering); Settings → Image engine (ComfyUI) says Online or Starting (Cinesaturn starts it for you).
 
 Ollama must be running for the AI Director, screenplay and storyboard writing; Settings → Providers shows it Online.
 
 Then go to Workflow Library to choose the right workflow.
 
-> **In "The Last Sunrise":** For "The Last Sunrise" you need all four: Ollama (writing), ComfyUI (frames and clips), a voice engine (narration) and FFmpeg (rendering).
+> **In "The Lighthouse at Dawn":** For "The Lighthouse at Dawn" you need all four: Ollama (writing), ComfyUI (frames and clips), a voice engine (narration) and FFmpeg (rendering).
 
 ### 21.6 Common mistakes and where to go next
 
@@ -70,7 +70,7 @@ Filter by workflow with "All workflows", tick "Show archived" to include archive
 
 "Open" opens a project's detail window. Active projects have a current stage; a finished project shows its final stage as done (100 %). Archived projects are read-only.
 
-> **In "The Last Sunrise":** Find "The Last Sunrise" (workflow Creative Storytelling, current stage Creative brief) and click Open.
+> **In "The Lighthouse at Dawn":** Find "The Lighthouse at Dawn" (workflow Creative Storytelling, current stage Creative brief) and click Open.
 
 ### 22.2 The project window: Pipeline
 
@@ -90,7 +90,7 @@ Click "Save new version" (an optional revision note is kept in History). The bri
 
 Back in Pipeline, click "Submit for review" and then "Approve". The AI Director only works from an approved brief.
 
-> **In "The Last Sunrise":** Story idea: Mira, a lighthouse painter who stopped painting after a hard year, climbs the coastal path one last time before moving away and watches the sunrise she used to paint. The light changes her mind. Form: Short story · Audience: Adults · Themes: hope; starting again; small daily courage Visual style: Cinematic realism · Duration: 3 minutes · Frame format: 16:9 · Language: English
+> **In "The Lighthouse at Dawn":** Story idea: Mira, a lighthouse painter who stopped painting after a hard year, climbs the coastal path one last time before moving away and watches the sunrise she used to paint. The light changes her mind. Form: Short story · Audience: Adults · Themes: hope; starting again; small daily courage Visual style: Cinematic realism · Duration: 3 minutes · Frame format: 16:9 · Language: English
 
 **You should see:** Creative brief shows Approved in the Pipeline; progress rises.
 
@@ -144,9 +144,9 @@ Our example is a narrated, emotional short story with a small cast: Creative Sto
 
 On the Creative Storytelling card, click "Start project". The "Create a film project" window opens with the workflow already selected and the genre set to the workflow's default.
 
-Fill in the Project title and, optionally, the Project description, then create the project. CineForge opens the project's detail window at its Pipeline.
+Fill in the Project title and, optionally, the Project description, then create the project. Cinesaturn opens the project's detail window at its Pipeline.
 
-> **In "The Last Sunrise":** Project title: The Last Sunrise Project description: A short cinematic film about a person rediscovering hope after a difficult period in life. Production workflow: Creative Storytelling (pre-selected).
+> **In "The Lighthouse at Dawn":** Project title: The Lighthouse at Dawn Project description: A short cinematic film about a person rediscovering hope after a difficult period in life. Production workflow: Creative Storytelling (pre-selected).
 
 **You should see:** The project appears on the Dashboard and in My Projects with progress 0 %.
 
@@ -178,7 +178,7 @@ Each concept shows its logline, structure, key scenes, visual style, the AI's ow
 
 The workflow's rules are applied: Creative Storytelling asks for original stories, a simple arc, at most three main characters and content suited to the audience.
 
-> **In "The Last Sunrise":** Ask for 3 concepts. Direction: "Keep it quiet and hopeful; most of the story is told by a narrator over images."
+> **In "The Lighthouse at Dawn":** Ask for 3 concepts. Direction: "Keep it quiet and hopeful; most of the story is told by a narrator over images."
 
 ### 24.3 Review and edit a concept
 
@@ -188,7 +188,7 @@ Edit opens a full-width editor for every field: title, short summary, the full n
 
 "Save as new version" keeps the earlier versions; the original AI concept is always recoverable. If the concept changed since you opened the editor, the save is refused instead of overwriting.
 
-> **In "The Last Sunrise":** Open C1, rename it, rewrite the narrative in your own words, set the tone to quiet pride and warmth, and save: C1 becomes version 2 (User-edited).
+> **In "The Lighthouse at Dawn":** Open C1, rename it, rewrite the narrative in your own words, set the tone to quiet pride and warmth, and save: C1 becomes version 2 (User-edited).
 
 ### 24.4 Improve with AI or regenerate one concept
 
@@ -196,7 +196,7 @@ Edit opens a full-width editor for every field: title, short summary, the full n
 
 "Regenerate" replaces just that concept with a new AI version; the other concepts are untouched and the replaced one stays in its history. "Duplicate" starts a new concept (C4, C5…) from a version to try a variation.
 
-> **In "The Last Sunrise":** Ask the AI to make C1's ending more impactful, review the proposed version 3 and accept it. Regenerate C2 if you dislike it; C1 and C3 stay as they are.
+> **In "The Lighthouse at Dawn":** Ask the AI to make C1's ending more impactful, review the proposed version 3 and accept it. Regenerate C2 if you dislike it; C1 and C3 stay as they are.
 
 ### 24.5 Compare versions and approve one
 
@@ -244,7 +244,7 @@ Each scene has a heading and elements: action, narration, character and dialogue
 
 Speaker names in dialogue and narration matter: Audio Studio later gives each speaker a voice, and lip-sync uses them.
 
-> **In "The Last Sunrise":** Scene 1 — Cottage, before dawn: the narrator introduces Mira and the unused easel. Scene 2 — Coastal path: Mira climbs; a short line of dialogue to herself. Scene 3 — Cliff top, sunrise: the light returns; the narrator closes on hope.
+> **In "The Lighthouse at Dawn":** Scene 1 — Cottage, before dawn: the narrator introduces Mira and the unused easel. Scene 2 — Coastal path: Mira climbs; a short line of dialogue to herself. Scene 3 — Cliff top, sunrise: the light returns; the narrator closes on hope.
 
 ### 25.3 Warnings and approval
 
@@ -278,7 +278,7 @@ Click Storyboards and choose the project. Under Visual identities, click "Propos
 
 This is the Characters & locations stage: Start it in the Pipeline. When every identity is locked, click Mark complete (or use Production → Bring stages up to date).
 
-> **In "The Last Sunrise":** Identities for the example: Mira (character), Cottage interior, Coastal path, Cliff top at dawn.
+> **In "The Lighthouse at Dawn":** Identities for the example: Mira (character), Cottage interior, Coastal path, Cliff top at dawn.
 
 ### 26.2 Reference images and locking
 
@@ -294,7 +294,7 @@ Per scene, "Re-plan scene" with revision notes changes only that scene; "Retry t
 
 Each shot carries an image-ready specification (the frozen prompt Image Studio uses). Downloads: "Image specs (JSON)" and "Shot list (CSV)".
 
-> **In "The Last Sunrise":** Scene 3, shot 2: medium close-up, Mira's face lit by the first sun, slow push-in, 5 s.
+> **In "The Lighthouse at Dawn":** Scene 3, shot 2: medium close-up, Mira's face lit by the first sun, slow push-in, 5 s.
 
 ### 26.4 Approve the storyboard
 
@@ -320,7 +320,7 @@ Next: Image Studio.
 
 ### 27.1 ComfyUI starts by itself
 
-Image Studio shows "ComfyUI: Starting / Online / Offline / Failed". CineForge starts ComfyUI automatically when it starts (and reuses one you started yourself); other studios stay usable meanwhile.
+Image Studio shows "ComfyUI: Starting / Online / Offline / Failed". Cinesaturn starts ComfyUI automatically when it starts (and reuses one you started yourself); other studios stay usable meanwhile.
 
 If it says Failed, the reason and the last lines of the ComfyUI log are shown, with "Try again". The ComfyUI folder and Python are set in Settings → Image engine (ComfyUI).
 
@@ -370,7 +370,7 @@ Choose the project and click "Animate n shot(s)", or tick selected shots. Each s
 
 Each clip takes several minutes on the GPU (about 4–6 min on an RTX 3060); text and image work wait meanwhile. Queue a batch and come back later.
 
-> **In "The Last Sunrise":** Animate only the cliff-top sunrise shots (waves, wind in Mira's hair). Keep the cottage scenes as stills.
+> **In "The Lighthouse at Dawn":** Animate only the cliff-top sunrise shots (waves, wind in Mira's hair). Keep the cottage scenes as stills.
 
 ### 28.3 Lip sync for speaking shots
 
@@ -406,7 +406,7 @@ Under Voices, click "Set up a voice for each speaker". For each speaker choose a
 
 If you want a studio voice (for example your own narrator voice), prepare it in Voice Studio first (next lesson) and come back.
 
-> **In "The Last Sunrise":** NARRATOR → voice-studio, profile "Narrator"; MIRA → a female SAPI or Piper voice, or a second authorised profile.
+> **In "The Lighthouse at Dawn":** NARRATOR → voice-studio, profile "Narrator"; MIRA → a female SAPI or Piper voice, or a second authorised profile.
 
 ### 29.2 Speech lines from the screenplay
 
@@ -420,7 +420,7 @@ Under "Music, ambience & effects", choose a file, its category and the licence b
 
 Approve the imports you want to use.
 
-> **In "The Last Sunrise":** Import a self-composed or licensed light orchestral piece as Music; a sea-and-wind ambience as Ambience.
+> **In "The Lighthouse at Dawn":** Import a self-composed or licensed light orchestral piece as Music; a sea-and-wind ambience as Ambience.
 
 ### 29.4 The mix (after the timeline exists)
 
@@ -458,7 +458,7 @@ Click "Record consent": who agreed, what they agreed to (cloning, generation), w
 
 "Revoke" ends the consent at once and blocks the voice; every consent, block, generation, export and deletion is logged (without audio or text).
 
-> **In "The Last Sunrise":** Profile "Narrator" for your own voice, speaker: you, language English, consent recorded by you for cloning and generation in English.
+> **In "The Lighthouse at Dawn":** Profile "Narrator" for your own voice, speaker: you, language English, consent recorded by you for cloning and generation in English.
 
 ### 30.3 Quick clone or guided training
 
@@ -470,7 +470,7 @@ Either way, "cloning" here means the engine listens to your prepared reference e
 
 ### 30.4 Languages and quality
 
-Only languages that passed CineForge's own tests are offered: English and Hindi are supported, Gujarati is experimental. Quality differs between languages and engines; listen to every result.
+Only languages that passed Cinesaturn's own tests are offered: English and Hindi are supported, Gujarati is experimental. Quality differs between languages and engines; listen to every result.
 
 Model & Runtime shows the engines, their status, the measured language table, the runtime folder and the voice data folder.
 
@@ -482,7 +482,7 @@ The Audio Library lists every result: play, rename, Export (WAV or MP3 to a fold
 
 For the film itself, the simplest path is to select the profile as the NARRATOR's voice in Audio Studio; the screenplay's narration lines are then spoken in that voice.
 
-> **In "The Last Sunrise":** Generate a test paragraph of Mira's narration, listen, then set NARRATOR → voice-studio / Narrator in Audio Studio.
+> **In "The Lighthouse at Dawn":** Generate a test paragraph of Mira's narration, listen, then set NARRATOR → voice-studio / Narrator in Audio Studio.
 
 **You should see:** Narration takes in Audio Studio are made with the Voice Studio profile.
 
@@ -553,7 +553,7 @@ Production QA checks black frames, freezes, silence, loudness, duration, frame r
 
 Each final render is numbered (render v1, v2 …) and shows its state: Render completed — awaiting full-film review, Ready for approval, Final Film Approved, QA failed, or Approval invalidated because a newer render exists.
 
-Three separate steps, none of which counts for another: 1. Contact-sheet review — open the contact sheet (one frame per second, marked moments) and tick that you looked through it. 2. Full-film review — play the complete film in the player; CineForge follows how much has actually played (skipping ahead does not count) and, at 95 % or more, lets you confirm "I have watched the complete final film and reviewed it for visual quality, audio, continuity and content." 3. Approve Final Film — the button below the player approves this exact render and records the render, its file fingerprint, the time, the reviewer and the QA result.
+Three separate steps, none of which counts for another: 1. Contact-sheet review — open the contact sheet (one frame per second, marked moments) and tick that you looked through it. 2. Full-film review — play the complete film in the player; Cinesaturn follows how much has actually played (skipping ahead does not count) and, at 95 % or more, lets you confirm "I have watched the complete final film and reviewed it for visual quality, audio, continuity and content." 3. Approve Final Film — the button below the player approves this exact render and records the render, its file fingerprint, the time, the reviewer and the QA result.
 
 Critical QA problems block approval. QA warnings and spoken-line findings must be acknowledged. If the spoken-line check did not finish, "Run the check again" re-runs it. Then "Complete Render & export stage" completes stage 11; "Download MP4" saves the film.
 
@@ -583,7 +583,7 @@ Opening a design shows three columns: Brief, Artwork and Layers on the left, the
 
 ### 32.2 How it works
 
-The image model paints the picture without any text. Every word is a text layer that CineForge draws itself with bundled fonts, so spelling is exactly what you typed — including Hindi, Gujarati, Bengali, Tamil, Telugu, Kannada, Malayalam, Punjabi and Odia.
+The image model paints the picture without any text. Every word is a text layer that Cinesaturn draws itself with bundled fonts, so spelling is exactly what you typed — including Hindi, Gujarati, Bengali, Tamil, Telugu, Kannada, Malayalam, Punjabi and Odia.
 
 Nothing is approved automatically: you save versions, run the checks and approve one.
 
@@ -604,7 +604,7 @@ flowchart TD
     X --> L[Asset Library]
 ```
 
-*Artwork comes from the Image Studio engine without text; words are drawn by CineForge from bundled fonts. The editor preview and every export use the same SVG.*
+*Artwork comes from the Image Studio engine without text; words are drawn by Cinesaturn from bundled fonts. The editor preview and every export use the same SVG.*
 
 *Next:* read [Topic 1 — Opening Poster & Banner Studio](06-design.md#lesson-ps01-open); read [Topic 7 — Generating artwork](06-design.md#lesson-ps07-artwork).
 
@@ -626,7 +626,7 @@ Click Asset Library. Filter by project and by status (all, approved, candidates,
 
 Images, video clips, speech takes and imported audio of a project all appear here; Voice Studio results become project assets when you save them to a project or use a studio voice in Audio Studio.
 
-> **In "The Last Sunrise":** Choose "The Last Sunrise" to see its frames, sunrise clips and narration takes.
+> **In "The Lighthouse at Dawn":** Choose "The Lighthouse at Dawn" to see its frames, sunrise clips and narration takes.
 
 ### 33.2 Provenance and integrity
 
@@ -638,7 +638,7 @@ Review decisions (approve/reject) are made in the studios, not here. Approved as
 
 ### 33.3 Storage
 
-Files live in the data folder shown in Settings → Storage locations; do not edit them by hand (CineForge checks fingerprints and refuses changed files).
+Files live in the data folder shown in Settings → Storage locations; do not edit them by hand (Cinesaturn checks fingerprints and refuses changed files).
 
 Settings → Storage clean-up moves superseded renders and duplicates you select into a recycle folder; nothing is deleted.
 
@@ -662,7 +662,7 @@ Click Production and choose the project. You see Stages (with progress and the c
 
 ### 34.2 Where rendering happens
 
-In CineForge 1.0.0 the final render settings (profile/resolution, aspect via the timeline format, frame rate via the timeline, codec, subtitles) are chosen in Editing Studio → Final film; the audio comes from the approved mix.
+In Cinesaturn 1.0.0 the final render settings (profile/resolution, aspect via the timeline format, frame rate via the timeline, codec, subtitles) are chosen in Editing Studio → Final film; the audio comes from the approved mix.
 
 Production lists every render with its status and approval. An approved production asset (an image, clip or take), an editing timeline (the arrangement) and a final rendered film (one encoded MP4 with QA and approval) are three different things.
 
@@ -674,7 +674,7 @@ Production lists every render with its status and approval. An approved producti
 
 A project is complete when every stage, including Quality review and Render & export, is approved or completed (progress 100 %).
 
-> **In "The Last Sunrise":** Export "The Last Sunrise" package as your archive copy and keep the MP4 for viewing.
+> **In "The Lighthouse at Dawn":** Export "The Lighthouse at Dawn" package as your archive copy and keep the MP4 for viewing.
 
 **You should see:** Progress 100 %; the film and the package are on your disk.
 
@@ -730,11 +730,11 @@ Diagnostics lists engines, GPU, disk and recent failures. Operating mode shows G
 
 Storage locations shows every folder (projects and media, database, backups, settings), its free space and a warning if media is on the system drive. All your generated data is in this storage root.
 
-Network and privacy lists every connection CineForge makes: all to this computer (127.0.0.1); no telemetry, no cloud.
+Network and privacy lists every connection Cinesaturn makes: all to this computer (127.0.0.1); no telemetry, no cloud.
 
 ### 36.4 Image engine and renderer
 
-Image engine (ComfyUI): status, "Start ComfyUI automatically when CineForge starts", the ComfyUI folder, its Python, the start-up time-out, and Stop (only for a ComfyUI that CineForge started).
+Image engine (ComfyUI): status, "Start ComfyUI automatically when Cinesaturn starts", the ComfyUI folder, its Python, the start-up time-out, and Stop (only for a ComfyUI that Cinesaturn started).
 
 Image models (below the image engine): every model found in ComfyUI's checkpoint folders with its status, Refresh models, Validate, Set as default and Details. See the Settings & system lessons.
 

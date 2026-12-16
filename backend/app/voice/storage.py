@@ -4,7 +4,7 @@ Voice data folder, settings and safe paths.
 Settings (config/voice_studio.json in the settings folder, editable in Voice Studio -> Runtime):
     data_dir     where recordings, references and generated speech are stored (default <data dir>/voice_studio)
     runtime_dir  where the optional voice runtime (environments + models) is installed
-                 (default <CineForge>/ai-engine/voice in development; must be chosen in the desktop build)
+                 (default <Cinesaturn>/ai-engine/voice in development; must be chosen in the desktop build)
 Environment variables CINEFORGE_VOICE_DATA_DIR / CINEFORGE_VOICE_RUNTIME_DIR override both.
 Every path stored in the database is relative to data_dir; resolve() refuses anything that escapes it.
 """
@@ -127,9 +127,9 @@ def export_target(folder: str) -> Path:
     if not p.is_dir():
         raise StorageError(f"Folder not found: {p}", 404)
     if p == BACKEND_DIR.resolve() or BACKEND_DIR.resolve() in p.parents:
-        raise StorageError("Choose a folder outside the CineForge program folder.", 403)
+        raise StorageError("Choose a folder outside the Cinesaturn program folder.", 403)
     if not os.access(p, os.W_OK):
-        raise StorageError("CineForge cannot write to that folder.", 403)
+        raise StorageError("Cinesaturn cannot write to that folder.", 403)
     return p
 
 

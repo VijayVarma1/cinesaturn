@@ -10,7 +10,7 @@ Image models, engines, storage, GPU, backups — and what to leave alone.
 
 ## 37. Image models: discovery, validation and the default
 
-*About 4 minutes.* Module: **Settings**. Settings → Image engine → Image models lists every model CineForge found and lets you validate it and choose the default.
+*About 4 minutes.* Module: **Settings**. Settings → Image engine → Image models lists every model Cinesaturn found and lets you validate it and choose the default.
 
 ### 37.1 What you see
 
@@ -45,11 +45,11 @@ flowchart TD
     SCAN --> GONE[File gone → File not found]
 ```
 
-*Discovery finds files that are already in ComfyUI's checkpoint folders; CineForge never downloads models. A model becomes selectable only after a real test generation passes.*
+*Discovery finds files that are already in ComfyUI's checkpoint folders; Cinesaturn never downloads models. A model becomes selectable only after a real test generation passes.*
 
 ### 37.3 Add a model (discovery, not download)
 
-Copy a compatible SDXL .safetensors file into ComfyUI's models/checkpoints folder (or a checkpoints folder in extra_model_paths.yaml), press "Refresh models", then "Validate": a real test image (plain and with a reference) runs on the GPU. CineForge never downloads or deletes model files.
+Copy a compatible SDXL .safetensors file into ComfyUI's models/checkpoints folder (or a checkpoints folder in extra_model_paths.yaml), press "Refresh models", then "Validate": a real test image (plain and with a reference) runs on the GPU. Cinesaturn never downloads or deletes model files.
 
 A model the catalogue does not know uses generic SDXL settings, shown as "not calibrated for this model".
 
@@ -61,23 +61,23 @@ A model the catalogue does not know uses generic SDXL settings, shown as "not ca
 
 ## 38. Image engine (ComfyUI) status and lifecycle
 
-*About 2 minutes.* Module: **Settings**. How CineForge starts, reuses and stops ComfyUI, and what you may change.
+*About 2 minutes.* Module: **Settings**. How Cinesaturn starts, reuses and stops ComfyUI, and what you may change.
 
 ### 38.1 Status and controls
 
-Settings → Image engine (ComfyUI) shows Starting / Online / Offline / Failed, the folder, its Python, the address and the start-up time-out; "Start ComfyUI automatically when CineForge starts"; "Stop ComfyUI (started by CineForge)".
+Settings → Image engine (ComfyUI) shows Starting / Online / Offline / Failed, the folder, its Python, the address and the start-up time-out; "Start ComfyUI automatically when Cinesaturn starts"; "Stop ComfyUI (started by Cinesaturn)".
 
 *Next:* open **Settings** in the app.
 
 ### 38.2 Who owns the process
 
-A ComfyUI that already answers is reused and left running when CineForge closes. One that CineForge started is stopped when CineForge closes. Leave the folder and Python unchanged unless ComfyUI moved.
+A ComfyUI that already answers is reused and left running when Cinesaturn closes. One that Cinesaturn started is stopped when Cinesaturn closes. Leave the folder and Python unchanged unless ComfyUI moved.
 
 **ComfyUI startup and shutdown**
 
 ```mermaid
 sequenceDiagram
-    participant App as CineForge backend
+    participant App as Cinesaturn backend
     participant C as ComfyUI 127.0.0.1:8188
     App->>App: start-up (lifespan) → autostart() in background
     App->>C: GET /system_stats
@@ -99,7 +99,7 @@ sequenceDiagram
     end
 ```
 
-*CineForge reuses a ComfyUI that is already running (and leaves it running); it only stops a ComfyUI it started itself.*
+*Cinesaturn reuses a ComfyUI that is already running (and leaves it running); it only stops a ComfyUI it started itself.*
 
 <a id="lesson-sys-ollama"></a>
 
@@ -233,7 +233,7 @@ flowchart TD
 
 ### 43.2 Restore
 
-Close CineForge and run cineforge-backend.exe restore <zip> to check a backup; add --apply to restore it. What is replaced is kept beside it. Database upgrades are protected by an automatic verified backup.
+Close Cinesaturn and run cineforge-backend.exe restore <zip> to check a backup; add --apply to restore it. What is replaced is kept beside it. Database upgrades are protected by an automatic verified backup.
 
 <a id="lesson-sys-about"></a>
 
@@ -243,7 +243,7 @@ Close CineForge and run cineforge-backend.exe restore <zip> to check a backup; a
 
 ### 44.1 Version and privacy
 
-This tutorial documents CineForge AI Studio 1.0.0 (the version is shown in Settings and at the top of the tutorial). Network and privacy lists every connection: all to this computer (127.0.0.1); no telemetry, no cloud.
+This tutorial documents Cinesaturn 1.0.0 (the version is shown in Settings and at the top of the tutorial). Network and privacy lists every connection: all to this computer (127.0.0.1); no telemetry, no cloud.
 
 *Next:* open **Settings** in the app.
 
@@ -282,7 +282,7 @@ flowchart TD
 
 ### 45.2 Install the runtime
 
-Settings → Piper text-to-speech → Install Piper. CineForge downloads the official Python 3.12.10 embeddable package (python.org) and piper-tts 1.9.0 with its packages (PyPI), checks every SHA-256 and installs them in the data folder (data\piper) — no administrator rights. Validate, Repair, Update and Uninstall runtime are on the same card; uninstalling keeps the voices.
+Settings → Piper text-to-speech → Install Piper. Cinesaturn downloads the official Python 3.12.10 embeddable package (python.org) and piper-tts 1.9.0 with its packages (PyPI), checks every SHA-256 and installs them in the data folder (data\piper) — no administrator rights. Validate, Repair, Update and Uninstall runtime are on the same card; uninstalling keeps the voices.
 
 The engine (piper-tts) is GPL-3.0-or-later and is downloaded by you, not bundled.
 
@@ -310,13 +310,13 @@ flowchart TD
 
 ### 45.3 Voices
 
-Refresh catalogue downloads the official voice list once (cached for offline use). Search, filter by language and quality, and Install only the voices you want. CineForge checks size and MD5, records SHA-256, reads the voice's config and synthesises a test phrase; only then is the voice Ready. Test, Validate and Remove are on each voice.
+Refresh catalogue downloads the official voice list once (cached for offline use). Search, filter by language and quality, and Install only the voices you want. Cinesaturn checks size and MD5, records SHA-256, reads the voice's config and synthesises a test phrase; only then is the voice Ready. Test, Validate and Remove are on each voice.
 
 Languages, regions, quality and speaker counts come from the catalogue and the voice's own configuration.
 
 ### 45.4 Licences
 
-Each voice has its own dataset licence, read from its MODEL_CARD: commercial use, attribution, share-alike, redistribution and the licence URL are shown, with "Not verified" when CineForge does not recognise the terms. Some voices are non-commercial (for example CC BY-NC-SA or research-only datasets). CineForge does not give legal advice: read the licence before publishing.
+Each voice has its own dataset licence, read from its MODEL_CARD: commercial use, attribution, share-alike, redistribution and the licence URL are shown, with "Not verified" when Cinesaturn does not recognise the terms. Some voices are non-commercial (for example CC BY-NC-SA or research-only datasets). Cinesaturn does not give legal advice: read the licence before publishing.
 
 ### 45.5 Speed and resources
 

@@ -370,7 +370,7 @@ def test_asset_library_lists_details_and_verifies(client, make_project, engines)
     detail = client.get(f"/api/assets/{asset_id}", params={"verify": True}).json()
     assert detail["file_exists"] and detail["integrity"]["ok"] is True
     assert detail["spec"]["prompt"] == shots[0]["prompt"] and detail["generation"]["checkpoint"] == "juggernautXL_ragnarok.safetensors"
-    (DATA_DIR / detail["relative_path"]).write_bytes(png(8, 8))  # file replaced outside CineForge
+    (DATA_DIR / detail["relative_path"]).write_bytes(png(8, 8))  # file replaced outside Cinesaturn
     tampered = client.get(f"/api/assets/{asset_id}", params={"verify": True}).json()
     assert tampered["integrity"]["ok"] is False and "differs" in tampered["integrity"]["detail"]
     assert client.get("/api/assets/999999").status_code == 404

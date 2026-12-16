@@ -6,7 +6,7 @@ sequenceDiagram
     participant B as cineforge-backend
     participant DB as SQLite
     participant C as ComfyUI
-    U->>T: start CineForge AI Studio
+    U->>T: start Cinesaturn AI Studio
     T->>B: serve --watch-stdin --parent-pid
     B->>B: resolve storage root, instance lock, bind 127.0.0.1:38100-38149
     B->>DB: safe migrations (verified backup first), recover interrupted jobs
@@ -18,4 +18,4 @@ sequenceDiagram
     U->>T: close window
     T->>B: stdin "shutdown" (15 s, then kill)
     B->>B: stop voice worker
-    B->>C: stop only if CineForge started it
+    B->>C: stop only if Cinesaturn started it

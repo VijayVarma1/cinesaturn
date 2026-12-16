@@ -120,7 +120,7 @@ def test_brief_guard_removes_invented_facts():
     req = 'Safety week poster, 15/12/2026 at Gate 2 canteen. Call 98250 12345. Headline "Safety starts with me"'
     clean, removed = briefs.guard(req, {
         "headline": "Safety starts with me", "date_time": "15 December 2026", "venue": "Gate 2 canteen",
-        "contact": "98250 12345, safety@plant.com", "price": "Rs 499", "cta": "Join us on 20 Jan",
+        "contact": "98250 12345, safety@example.com", "price": "Rs 499", "cta": "Join us on 20 Jan",
         "body": "May everyone stay safe"})
     assert clean["headline"] == "Safety starts with me" and clean["date_time"] == "15 December 2026"
     assert clean["venue"] == "Gate 2 canteen" and clean["body"] == "May everyone stay safe"

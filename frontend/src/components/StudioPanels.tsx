@@ -95,7 +95,7 @@ export function BackupsPanel() {
           ))}
         </ul>
       )}
-      <small className="cf-muted">To restore: close CineForge, then run <code>cineforge-backend restore &lt;backup.zip&gt; --apply</code> from the program's <code>backend</code> folder (development: <code>python -m app.tools.restore_backup &lt;backup.zip&gt; --apply</code>) — the current state is kept as a safety copy.</small>
+      <small className="cf-muted">To restore: close Cinesaturn, then run <code>cineforge-backend restore &lt;backup.zip&gt; --apply</code> from the program's <code>backend</code> folder (development: <code>python -m app.tools.restore_backup &lt;backup.zip&gt; --apply</code>) — the current state is kept as a safety copy.</small>
     </div>
   );
 }
@@ -296,7 +296,7 @@ export function StorageLocationsPanel() {
               </li>
             ))}
           </ul>
-          <small className="cf-muted">To move everything to another drive: close CineForge, then run <code>cineforge-backend relocate --to D:\CineForgeData</code>. Files are copied and verified; the old folder is kept.</small>
+          <small className="cf-muted">To move everything to another drive: close Cinesaturn, then run <code>cineforge-backend relocate --to D:\CineForgeData</code>. Files are copied and verified; the old folder is kept.</small>
         </>
       )}
     </div>
@@ -331,7 +331,7 @@ export function NetworkPolicyPanel() {
   );
 }
 
-/** Phase 9: FFmpeg is not bundled; the user points CineForge at an approved copy. */
+/** Phase 9: FFmpeg is not bundled; the user points Cinesaturn at an approved copy. */
 export function RendererPanel() {
   const [h, setH] = useState<RendererHealth | null>(null);
   const [path, setPath] = useState("");
@@ -350,7 +350,7 @@ export function RendererPanel() {
       const next = await api.setFfmpegPath(value);
       setH(next);
       setPath("");
-      setMessage(value ? "Saved." : "Cleared: CineForge will look for FFmpeg on PATH.");
+      setMessage(value ? "Saved." : "Cleared: Cinesaturn will look for FFmpeg on PATH.");
     } catch (err) {
       setMessage(err instanceof Error ? err.message : "Could not save the path.");
     } finally {
@@ -373,7 +373,7 @@ export function RendererPanel() {
         {h?.configured && <button className="cf-stage-btn" disabled={busy} onClick={() => save(null)}>Clear</button>}
       </div>
       {message && <small>{message}</small>}
-      <small className="cf-muted">FFmpeg is not included with CineForge. Use the copy approved by your IT department.</small>
+      <small className="cf-muted">FFmpeg is not included with Cinesaturn. Use the copy approved by your IT department.</small>
     </div>
   );
 }

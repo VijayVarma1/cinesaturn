@@ -45,7 +45,7 @@ def render(data: dict) -> str:
     out += [p + "\n" for p in data["appreciation"]]
     out += ["## Credits", "",
             "Verification: **verified** = checked against the component's own licence file, model card or "
-            "download manifest; **recorded** = taken from CineForge's licensing records (THIRD_PARTY_NOTICES.md, "
+            "download manifest; **recorded** = taken from Cinesaturn's licensing records (THIRD_PARTY_NOTICES.md, "
             "LICENSING_REVIEW.md, lockfiles, model catalogue); **unverified** = not yet checked. Legal notices and "
             "full licence texts: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).", ""]
     for cat in data["categories"]:

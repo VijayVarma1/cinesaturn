@@ -189,7 +189,7 @@ def test_autostart_never_blocks_and_restart_works(fake, monkeypatch):
     first = rt.status()["pid"]
     rt.shutdown()
     assert wait_for(lambda: not alive(first), 30)
-    rt.autostart()                                              # CineForge started again
+    rt.autostart()                                              # Cinesaturn started again
     assert rt.ensure_ready(timeout=60)
     second = rt.status()["pid"]
     assert second != first and rt.status()["managed"]
@@ -277,7 +277,7 @@ def test_comfyui_api(client, monkeypatch, tmp_path):
     assert st["state"] in ("offline", "online") and "auto_start" in st and "python_source" in st
     r = client.put("/api/ai/comfyui/settings", json={"comfyui_dir": "relative"})
     assert r.status_code == 422
-    assert client.post("/api/ai/comfyui/stop").json()["stopped"] is False   # nothing started by CineForge
+    assert client.post("/api/ai/comfyui/stop").json()["stopped"] is False   # nothing started by Cinesaturn
 
 
 def test_image_provider_reports_starting_and_failed(monkeypatch):

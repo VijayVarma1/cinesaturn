@@ -108,7 +108,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     });
   } catch {
     throw new ApiError(
-      "Could not connect to CineForge backend. Make sure the FastAPI server is running on port 8000.",
+      "Could not connect to Cinesaturn backend. Make sure the FastAPI server is running on port 8000.",
       0,
     );
   }

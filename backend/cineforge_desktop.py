@@ -1,5 +1,5 @@
 """
-CineForge AI Studio - desktop backend launcher (Phase 9).
+Cinesaturn - desktop backend launcher (Phase 9).
 
 This is the entry point of the packaged backend (cineforge-backend.exe). The desktop shell starts it; it can also be
 run by hand for administration. Development keeps using `uvicorn main:app`.
@@ -55,8 +55,8 @@ def bundle_dir() -> Path:
 
 
 def pointer_file() -> Path:
-    base = os.environ.get("LOCALAPPDATA") or str(Path.home() / ".local" / "share")
-    return Path(base) / APP_FOLDER / "location.json"
+    from app.portability.paths import storage_pointer_file   # same location as 1.0.0 (LOCALAPPDATA or ~/.local/share)
+    return storage_pointer_file()
 
 
 def resolve_root(cli_home: str | None = None) -> tuple[Path, str]:
@@ -289,7 +289,7 @@ def serve(args) -> int:
             info = json.loads((paths["runtime"] / "runtime.json").read_text(encoding="utf-8"))
         except (OSError, ValueError):
             pass
-        emit(FAILED, {"code": "already_running", "message": "CineForge is already running for this storage folder.",
+        emit(FAILED, {"code": "already_running", "message": "Cinesaturn is already running for this storage folder.",
                       "port": info.get("port")})
         return EXIT_RUNNING
     settings = read_settings(root)
@@ -412,7 +412,7 @@ def cmd_relocate(args) -> int:
     root, _ = resolve_root(args.home)
     target = Path(args.to).expanduser().resolve()
     if held_by_another(root):
-        print("REFUSED: CineForge is running. Close the application first.")
+        print("REFUSED: Cinesaturn is running. Close the application first.")
         return EXIT_RUNNING
     if target == root or root in target.parents:
         print("REFUSED: the new folder must not be the current folder or inside it.")
@@ -444,7 +444,7 @@ def cmd_relocate(args) -> int:
     pointer.parent.mkdir(parents=True, exist_ok=True)
     pointer.write_text(json.dumps({"root": str(target), "previous_root": str(root),
                                    "relocated_at": datetime.now().isoformat()}, indent=2), encoding="utf-8")
-    print(f"Done: {len(files)} files verified. CineForge now uses {target}. The previous folder {root} was NOT deleted; "
+    print(f"Done: {len(files)} files verified. Cinesaturn now uses {target}. The previous folder {root} was NOT deleted; "
           "remove it yourself once you have checked your projects.")
     if os.environ.get("CINEFORGE_HOME") or (program_dir() / "portable.flag").exists():
         print("Note: CINEFORGE_HOME or portable mode overrides the saved location; update it to use the new folder.")
@@ -452,7 +452,7 @@ def cmd_relocate(args) -> int:
 
 
 def cmd_rollback_location(args) -> int:
-    """Undo a relocate: point CineForge back at the previous folder recorded by relocate. Copies and deletes nothing."""
+    """Undo a relocate: point Cinesaturn back at the previous folder recorded by relocate. Copies and deletes nothing."""
     root, _ = resolve_root(args.home)
     pointer = pointer_file()
     try:
@@ -465,11 +465,11 @@ def cmd_rollback_location(args) -> int:
         print(f"REFUSED: the previous folder {previous!r} is not available. Nothing changed.")
         return EXIT_FAILED
     if held_by_another(root):
-        print("REFUSED: CineForge is running. Close the application first.")
+        print("REFUSED: Cinesaturn is running. Close the application first.")
         return EXIT_RUNNING
     pointer.write_text(json.dumps({"root": previous, "previous_root": saved.get("root"),
                                    "rolled_back_at": datetime.now().isoformat()}, indent=2), encoding="utf-8")
-    print(f"Done: CineForge uses {previous} again. {saved.get('root')} was not deleted.")
+    print(f"Done: Cinesaturn uses {previous} again. {saved.get('root')} was not deleted.")
     return 0
 
 
@@ -477,7 +477,7 @@ def cmd_restore(args) -> int:
     root, _ = resolve_root(args.home)
     prepare(root)
     if args.apply and held_by_another(root):
-        print("REFUSED: CineForge is running. Close the application first.")
+        print("REFUSED: Cinesaturn is running. Close the application first.")
         return EXIT_RUNNING
     apply_environment(root, read_settings(root))
     from app.tools import restore_backup
@@ -485,7 +485,7 @@ def cmd_restore(args) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    ap = argparse.ArgumentParser(prog="cineforge-backend", description="CineForge AI Studio local service")
+    ap = argparse.ArgumentParser(prog="cineforge-backend", description="Cinesaturn local service")
     ap.add_argument("--home", help="storage root (overrides every other setting)")
     sub = ap.add_subparsers(dest="command")
     s = sub.add_parser("serve")

@@ -17,7 +17,7 @@ vi.mock("./api/client", () => ({
 const mocked = vi.mocked(api);
 
 const project: Project = {
-  id: 5, title: "The Last Sunrise", genre: "Short Film", description: "", status: "active", created_at: "2026-12-09T00:00:00Z",
+  id: 5, title: "The Lighthouse at Dawn", genre: "Short Film", description: "", status: "active", created_at: "2026-12-09T00:00:00Z",
   workflow_id: "creative_storytelling", workflow_name: "Creative Storytelling", updated_at: null, archived_at: null,
   progress: 10, current_stage: "story_development",
 };
@@ -43,7 +43,7 @@ function directorState(over: Partial<DirectorState> = {}): DirectorState {
   return {
     project_id: 5, workflow_id: "creative_storytelling", workflow_name: "Creative Storytelling", enabled: true,
     disabled_reason: null, concept_stage: "story_development", concept_stage_status: "in_progress", locked: false,
-    brief: { approved: true, version: 1, data: { story_idea: "An oil refinery at sunrise" } }, last_job: null,
+    brief: { approved: true, version: 1, data: { story_idea: "A lighthouse painter returns to the coast at dawn" } }, last_job: null,
     concepts: { id: 40, kind: "concepts", version: 1, status: "draft", brief_version: 1, stale: false, based_on_output_id: null,
       selected_concept_id: null, job_id: null, model_id: "qwen3-14b", direction: "", created_at: "2026-12-09T10:00:00Z",
       approved_at: null, content: { concepts: [] } },

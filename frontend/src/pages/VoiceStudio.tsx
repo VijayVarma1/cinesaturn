@@ -109,7 +109,7 @@ function useMicrophones() {
 function micError(e: unknown): string {
   const name = e instanceof DOMException ? e.name : "";
   if (name === "NotAllowedError" || name === "SecurityError")
-    return "Microphone access was refused. Allow it when CineForge asks, and check Windows Settings → Privacy & security → Microphone (\"Let desktop apps access your microphone\").";
+    return "Microphone access was refused. Allow it when Cinesaturn asks, and check Windows Settings → Privacy & security → Microphone (\"Let desktop apps access your microphone\").";
   if (name === "NotFoundError" || name === "OverconstrainedError") return "No microphone was found (or the chosen one was disconnected). Connect one and choose it again.";
   if (name === "NotReadableError") return "The microphone is in use by another program or could not be opened. Close the other program and try again.";
   return `Microphone not available: ${msg(e)}`;
@@ -295,7 +295,7 @@ function ProfileDetail({ id, status, onChanged }: { id: number; status: VoiceRun
       {p.recordings.map((r) => <RecordingRow key={r.id} p={p} r={r} onChange={() => { load(); onChanged(); }} canTranscribe={!!status?.transcription} />)}
       <h4>Export, restore, delete</h4>
       <div className="cf-vs-row">
-        <label className="grow">Folder on this computer<input value={folder} onChange={(e) => setFolder(e.target.value)} placeholder="e.g. G:\Backups\Voices" /></label>
+        <label className="grow">Folder on this computer<input value={folder} onChange={(e) => setFolder(e.target.value)} placeholder="e.g. D:\Backups\Voices" /></label>
         <button className="cf-stage-btn" disabled={!folder} onClick={() => run(async () => { const r = await voiceApi.exportProfile(p.id, folder); setInfo(`Exported to ${r.path}`); })}><Download size={12} /> Export profile</button>
       </div>
       <div className="cf-vs-row">
@@ -576,7 +576,7 @@ function ProfileTextToVoice({ profiles, status, projects, initialProfile }: { pr
           {g.has_audio && <small>{secs(g.duration_s)}{g.checks.flags?.length ? ` · check: ${g.checks.flags.join("; ")}` : ""}</small>}
           {g.segments.map((s) => <SegmentRow key={s.i} g={g} s={s} onChanged={setG} />)}
           {g.status === "ready" && <div className="cf-vs-row">
-            <input className="grow" value={folder} onChange={(e) => setFolder(e.target.value)} placeholder="Export folder, e.g. G:\Exports" />
+            <input className="grow" value={folder} onChange={(e) => setFolder(e.target.value)} placeholder="Export folder, e.g. D:\Exports" />
             <select value={fmt} onChange={(e) => setFmt(e.target.value as "wav" | "mp3")}><option value="wav">WAV</option><option value="mp3">MP3</option></select>
             <button className="cf-stage-btn" disabled={!folder} onClick={() => voiceApi.exportAudio(g.id, { folder, format: fmt }).then((r) => setInfo(`Saved ${r.path}`)).catch((e) => setError(msg(e)))}><Download size={12} /> Export</button>
             <select value={project} onChange={(e) => setProject(Number(e.target.value) || "")}><option value="">Project…</option>
@@ -679,7 +679,7 @@ function PiperTextToVoice({ projects }: { projects: Project[] }) {
           {g.has_audio && <small>{secs(g.duration_s)}{perf ? ` · generated in ${perf.wall_s ?? "?"} s on the CPU (real-time factor ${perf.real_time_factor ?? "?"}${perf.peak_ram_mb ? `, peak RAM ${perf.peak_ram_mb} MB` : ""})` : ""}{g.checks.flags?.length ? ` · check: ${g.checks.flags.join("; ")}` : ""}</small>}
           {g.segments.map((s) => <SegmentRow key={s.i} g={g} s={s} onChanged={setG} />)}
           {g.status === "ready" && <div className="cf-vs-row">
-            <input className="grow" value={folder} onChange={(e) => setFolder(e.target.value)} placeholder="Export folder, e.g. G:\Exports" />
+            <input className="grow" value={folder} onChange={(e) => setFolder(e.target.value)} placeholder="Export folder, e.g. D:\Exports" />
             <select value={fmt} onChange={(e) => setFmt(e.target.value as "wav" | "mp3")}><option value="wav">WAV</option><option value="mp3">MP3</option></select>
             <button className="cf-stage-btn" disabled={!folder} onClick={() => voiceApi.exportAudio(g.id, { folder, format: fmt }).then((r) => setInfo(`Saved ${r.path}`)).catch((e) => setError(msg(e)))}><Download size={12} /> Export</button>
             <select value={project} onChange={(e) => setProject(Number(e.target.value) || "")}><option value="">Project…</option>
@@ -741,7 +741,7 @@ function RuntimePanel({ status, reload }: { status: VoiceRuntimeStatus | null; r
     <div className="cf-vs-runtime">
       <div className="cf-vs-card">
         <h3><Cpu size={15} /> Voice runtime {status.installed ? <span className="cf-vs-badge supported">installed</span> : <span className="cf-vs-badge unsupported">not installed</span>}</h3>
-        <p className="cf-vs-help">Optional. CineForge works without it. Everything runs on this computer; nothing is sent to the internet.
+        <p className="cf-vs-help">Optional. Cinesaturn works without it. Everything runs on this computer; nothing is sent to the internet.
           Install with <code>scripts\windows\voice\install-voice-runtime.ps1</code> (about 35 GB on the drive you choose; see docs/voice-studio/INSTALLATION.md).</p>
         <table className="cf-vs-table"><thead><tr><th>Engine</th><th>Environment</th><th>Models</th><th>CPU mode</th><th>Licence</th></tr></thead>
           <tbody>{status.engines.map((e) => <tr key={e.id}><td>{e.label}</td><td>{e.environment ? "yes" : "no"}</td>
@@ -751,8 +751,8 @@ function RuntimePanel({ status, reload }: { status: VoiceRuntimeStatus | null; r
           {status.worker.running && <button className="cf-stage-btn" onClick={() => voiceApi.stopRuntime().then(reload).catch((e) => setError(msg(e)))}><Square size={12} /> Stop and free the GPU</button>}</p>
       </div>
       <div className="cf-vs-card">
-        <h3>Languages (measured by CineForge)</h3>
-        {langs.length === 0 ? <p className="cf-vs-help">No language has passed CineForge's tests on this installation yet.</p> :
+        <h3>Languages (measured by Cinesaturn)</h3>
+        {langs.length === 0 ? <p className="cf-vs-help">No language has passed Cinesaturn's tests on this installation yet.</p> :
           <table className="cf-vs-table"><thead><tr><th>Language</th><th>Status</th><th>Engine</th><th>Notes</th></tr></thead>
             <tbody>{langs.map(([k, r]) => <tr key={k}><td>{r.name}</td><td><LangBadge row={r} />{!status.languages[k] && <span className="cf-vs-help"> · engine not installed</span>}</td><td>{r.default_engine}</td><td>{r.notes}</td></tr>)}</tbody></table>}
       </div>

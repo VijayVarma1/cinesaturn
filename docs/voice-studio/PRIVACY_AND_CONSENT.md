@@ -21,12 +21,12 @@
 ## Where data lives
 | What | Where |
 |---|---|
-| Profiles, consents, recording metadata, audit | CineForge database |
+| Profiles, consents, recording metadata, audit | Cinesaturn database |
 | Original recordings (never modified), working copies, prepared references, transcripts, versions | voice data folder `Profiles\Profile_<id>\` |
 | Generated audio (segments, stitched takes) | voice data folder `GeneratedAudio\` |
 | Exports | only the folder you choose |
 The voice data folder defaults to `<data folder>\voice_studio` and can be placed on any drive (Model & Runtime).
-It is included in CineForge studio backups even when it is on another drive.
+It is included in Cinesaturn studio backups even when it is on another drive.
 
 ## Deleting
 * **Remove a recording**: its files move to the profile's `Versions\removed` folder (recoverable until the profile is deleted).
@@ -36,7 +36,7 @@ It is included in CineForge studio backups even when it is on another drive.
 * **Delete library audio**: confirm; only that item's folder is removed.
 
 ## Human approval is never automatic
-Generated speech is never marked as human-approved by CineForge. Benchmark scores (character error rate, speaker
+Generated speech is never marked as human-approved by Cinesaturn. Benchmark scores (character error rate, speaker
 similarity) are measurements, not approval. Acceptance of a voice or a language is recorded only by a person, in the
 human acceptance package's FEEDBACK.csv / LANGUAGE_DECISIONS.md, and Gujarati stays *experimental* until a
 Gujarati-speaking listener has validated it.

@@ -190,7 +190,7 @@ storage root, and the user can change them in Settings → Storage locations.
 | 2 — production features | brand kits (multiple), templates + saved layouts, Super HD / Ultra HD, PDF and print-ready PDF (bleed, crop marks), multilingual fonts, icon set, style library previews | medium–large |
 | 3 — advanced | CMYK with ICC profiles and soft-proof; infographic blocks (charts reusing the tutorial's SVG chart code); optional diffusion refine pass | medium |
 
-Acceptance (§18 of the requirement) runs in a separate test workspace and never inside Sunrise. Version stays 1.0.0.
+Acceptance (§18 of the requirement) runs in a separate test workspace and never inside a user's existing project. Version stays 1.0.0.
 The migration is additive.
 
 ## 12. Decisions needed
