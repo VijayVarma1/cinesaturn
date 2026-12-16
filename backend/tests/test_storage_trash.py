@@ -304,7 +304,10 @@ def test_temporary_cleanup_protects_running_jobs(client, make_project):
         db.add(job)
         db.commit()
         jid = job.id
-    assert not any(i["kind"] == "render_work" for i in client.get("/api/storage/temporary").json()["items"])
+    busy = [i for i in client.get("/api/storage/temporary").json()["items"] if i["kind"] == "render_work"]
+    assert busy and all(i["in_use"] for i in busy)         # listed, but locked while a render runs
+    res = client.post("/api/storage/temporary/clean", json={"ids": [busy[0]["id"]], "confirm": True}).json()
+    assert res["removed"] == 0 and res["skipped"] and work.exists()
     with SessionLocal() as db:
         db.get(RenderJob, jid).status = "failed"
         db.commit()

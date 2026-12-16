@@ -138,6 +138,22 @@ app.include_router(workspace_router)
 app.include_router(storage_router)
 app.include_router(progress_router)
 
+_PROJECT_PATH = re.compile(r"^/api/projects/(\d+)(?:/|$)")
+
+
+@app.middleware("http")
+async def trashed_projects_are_hidden(request: Request, call_next):
+    """A project in Trash is hidden everywhere (its studios, stages, files) until it is restored from Storage
+    Manager; only the Storage Manager's Trash endpoints can reach it."""
+    m = _PROJECT_PATH.match(request.url.path)
+    if m:
+        with SessionLocal() as db:
+            deleted = db.scalar(select(Project.deleted_at).where(Project.id == int(m.group(1))))
+        if deleted is not None:
+            return JSONResponse(status_code=404, content={"detail": "Project not found (it is in Trash)."})
+    return await call_next(request)
+
+
 @app.middleware("http")
 async def request_logging(request: Request, call_next):
     """Request id + one log line per request: method, path (never the query string), status, duration."""
@@ -267,15 +283,22 @@ def get_project(project_id: int, db: Session = Depends(get_db)):
 
 @app.delete("/api/projects/{project_id}")
 def delete_project(project_id: int, db: Session = Depends(get_db)):
+    """Moves the project to Trash through the same safe deletion service as Storage Manager (files and records are
+    kept until the Trash is emptied). It never removes only the database row and leaves files behind."""
+    from app.storage import trash as storage_trash
+    from app.storage.safety import StorageError
+
     project = db.get(Project, project_id)
-
-    if not project:
+    if not project or project.deleted_at is not None:
         raise HTTPException(status_code=404, detail="Project not found")
-
-    db.delete(project)
-    db.commit()
-
+    try:
+        result = storage_trash.to_trash(db, [{"kind": "project", "id": project_id}])
+    except StorageError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
+    if not result["trashed"]:
+        raise HTTPException(status_code=409, detail=result["refused"][0]["reason"])
     return {
-        "message": "Project deleted successfully",
+        "message": "Project moved to Trash",
         "project_id": project_id,
+        "trash_id": result["trashed"][0]["trash_id"],
     }

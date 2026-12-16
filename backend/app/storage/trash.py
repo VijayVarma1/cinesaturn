@@ -9,6 +9,11 @@ Kinds and the rules each one checks before anything moves:
 * timeline: not the current (latest) version, not approved, no render or audio mix built on it.
 * design (Poster & Banner Studio): no artwork job running. Its whole folder moves.
 * design_export: one exported file of a design.
+* document: an uploaded project document (and its search passages); refused while it is cited as evidence.
+* file: a file in a project folder that no database record owns or names (for example a leftover from an older
+  version); refused while a job runs for its project.
+* backup: a backup file. The only backup of its kind and the newest one are always kept, upgrade reports are audit
+  records and are kept; trashed backups wait in BACKUP_DIR/.trash and need a second confirmation to delete for good.
 * project: no job running. The project is marked deleted (rows kept, so a restore brings back every relationship);
   its own folders and uploaded documents move to Trash. Files that another project's assets point to stay in place.
 
@@ -28,14 +33,17 @@ from sqlalchemy.orm import Session
 
 from app.models import (AudioMix, DesignArtwork, DesignDocument, DesignExport, DesignVersion, GenerationJob, Project,
                         ProjectDocument, RenderJob, Timeline)
+from app.models.document import DocumentChunk
+from app.models.lfi import EvidenceItem
 from app.models.gpu_asset import Asset
 from app.models.project import utc_now
 from app.models.trash import TrashItem
 from app.storage import references
-from app.storage.safety import (StorageError, data_root, free_target, inside, move, remove_empty_dirs, resolve_managed,
-                                sha256, size_of, trash_root)
+from app.storage.safety import (BACKUP_TRASH_DIRNAME, StorageError, backup_root, data_root, free_target, inside, move,
+                                remove_empty_dirs, resolve_managed, root_for, sha256, size_of, trash_root,
+                                trash_root_for)
 
-KINDS = ("asset", "render", "timeline", "design", "design_export", "project")
+KINDS = ("asset", "render", "timeline", "design", "design_export", "document", "file", "backup", "project")
 ACTIVE = ("queued", "running")
 TYPE_LABEL = {"image": "Image", "video": "Video clip", "audio": "Audio file", "document": "Document"}
 ASSET_LOCATION = {"image": "Image Studio", "video": "Video Studio", "audio": "Audio Studio", "document": "Documents"}
@@ -62,7 +70,8 @@ def load(model, data: dict):
 
 
 MODELS = {"assets": Asset, "render_jobs": RenderJob, "timelines": Timeline, "design_documents": DesignDocument,
-          "design_versions": DesignVersion, "design_artworks": DesignArtwork, "design_exports": DesignExport}
+          "design_versions": DesignVersion, "design_artworks": DesignArtwork, "design_exports": DesignExport,
+          "project_documents": ProjectDocument, "document_chunks": DocumentChunk}
 
 
 # ---------------------------------------------------------------- plans
@@ -83,6 +92,7 @@ class Plan:
     warnings: list[str] = field(default_factory=list)
     details: dict = field(default_factory=dict)
     apply: Callable[[Session], None] | None = None
+    root_key: str = "data"                                  # which storage root the files live under
 
     @property
     def bytes(self) -> int:
@@ -232,6 +242,162 @@ def _plan_design_export(db: Session, eid: int) -> Plan:
     return p
 
 
+def _plan_document(db: Session, did: int) -> Plan:
+    d = db.get(ProjectDocument, did)
+    p = Plan("document", str(did))
+    if d is None:
+        return p.refuse("Already in Trash." if _in_trash(db, "document", str(did)) else "This item no longer exists.")
+    proj = _project(db, d.project_id)
+    p.label, p.item_type, p.location = d.original_filename, f"{d.format.upper()} document", "Project documents"
+    p.project_id, p.project_title = d.project_id, proj.title if proj else ""
+    p.details = {"status": d.status, "role": d.role}
+    if proj is not None and proj.deleted_at is not None:
+        return p.refuse("Its project is in Trash; restore or delete the project instead.")
+    cited = db.scalar(select(func.count()).select_from(EvidenceItem).where(EvidenceItem.document_id == d.document_id))
+    if cited:
+        return p.refuse(f"Cited {cited} time(s) as evidence in the investigation; it is kept.")
+    path = resolve_managed(f"incident_documents/{d.stored_filename}")
+    p.files = [path] if path.exists() else []
+    if not path.exists():
+        p.warnings.append("The file is already missing from disk; only the record is removed.")
+    chunks = list(db.scalars(select(DocumentChunk).where(DocumentChunk.document_id == d.document_id)))
+    if chunks:
+        p.warnings.append(f"Its {len(chunks)} search passage(s) are removed with it and come back if it is restored.")
+    p.warnings.append("Text already taken from it into briefs or screenplays is not changed.")
+    p.rows = {"project_documents": [dump(d)], "document_chunks": [dump(c) for c in chunks]}
+    doc_id = d.document_id
+
+    def remove(s: Session) -> None:
+        for c in s.scalars(select(DocumentChunk).where(DocumentChunk.document_id == doc_id)):
+            s.delete(c)
+        s.delete(s.get(ProjectDocument, did))
+    p.apply = remove
+    return p
+
+
+FILE_FOLDERS = ("assets", "audio", "renders", "incident_documents")             # where untracked files may be offered for deletion
+
+
+def _project_of(rel: str) -> int | None:
+    for part in Path(rel).parts[1:2]:
+        if part.startswith("project_") and part[8:].isdigit():
+            return int(part[8:])
+    return None
+
+
+def _plan_file(db: Session, fid: str, mentions: dict | None) -> Plan:
+    """A file in a project folder that no record owns or names. The reference checks are repeated here, so a stale
+    list in the browser can never delete a file that has since become used."""
+    p = Plan("file", fid)
+    key, _, rel = fid.partition(":")
+    if key != "data" or not rel:
+        return p.refuse("Only files in project folders can be deleted this way.")
+    path = resolve_managed(rel)
+    rel = path.relative_to(data_root()).as_posix()
+    p.ref_id, p.label, p.item_type, p.location = f"data:{rel}", path.name, "File without a record", "Project folders"
+    parts = Path(rel).parts
+    if parts[0] not in FILE_FOLDERS or any(x.startswith("work_") for x in parts):
+        return p.refuse("This file is not in a project folder Cinesaturn manages this way.")
+    if not path.is_file():
+        return p.refuse("Already in Trash." if _in_trash(db, "file", p.ref_id) else "This file no longer exists.")
+    pid = _project_of(rel)
+    proj = _project(db, pid)
+    p.project_id, p.project_title = pid, proj.title if proj else ""
+    if proj is not None and proj.deleted_at is not None:
+        return p.refuse("Its project is in Trash; restore or delete the project instead.")
+    if db.scalar(select(func.count()).select_from(Asset).where(Asset.relative_path == rel)):
+        return p.refuse("An asset record owns this file; delete the asset instead.")
+    for r in db.scalars(select(RenderJob).where(RenderJob.relative_path.is_not(None))):
+        film = Path(r.relative_path)
+        if rel == film.as_posix() or rel.startswith((film.parent / "contact" / film.stem).as_posix() + "/"):
+            return p.refuse("Part of a render; delete the render instead.")
+    if mentions is None:
+        return p.refuse("The database could not be checked completely, so this file is kept.")
+    if mentions.get(path.name):
+        return p.refuse("Still named by " + ", ".join(sorted(mentions[path.name])[:3]) + ".")
+    if pid is not None:
+        busy = db.scalar(select(func.count()).select_from(GenerationJob)
+                         .where(GenerationJob.project_id == pid, GenerationJob.status.in_(ACTIVE)))
+        busy += db.scalar(select(func.count()).select_from(RenderJob)
+                          .where(RenderJob.project_id == pid, RenderJob.status.in_(ACTIVE)))
+        if busy:
+            return p.refuse("A job is running for this project and may be using its files.")
+    p.warnings.append("No record refers to this file, so Cinesaturn cannot tell where it came from.")
+    p.files = [path]
+    p.apply = lambda _s: None
+    return p
+
+
+BACKUP_GROUPS = (("studio", "Studio backup"), ("pre_upgrade", "Pre-upgrade database copy"),
+                 ("export", "Project export"), ("upgrade_report", "Upgrade report"), ("other", "Backup file"))
+
+
+def backup_group(rel: str) -> tuple[str, str]:
+    """(group key, label) of a file under the backup folder; the group decides which copy is the newest."""
+    path = Path(rel)
+    if path.parts[0] == "studio" and path.name.startswith("cineforge_studio_") and path.suffix == ".zip":
+        return "studio", "Studio backup"
+    if len(path.parts) == 1 and path.suffix == ".db" and "_pre_" in path.name:
+        return "pre_upgrade", "Pre-upgrade database copy"
+    if path.parts[0] == "exports" and path.suffix == ".zip":
+        project = path.name.rsplit("_", 1)[0]               # project_<id>_<stamp>.zip
+        return f"export:{project}", "Project export"
+    if path.parts[0] == "upgrade_reports":
+        return "upgrade_report", "Upgrade report"
+    return "other", "Backup file"
+
+
+def backup_files() -> list[Path]:
+    root = backup_root()
+    if not root.exists():
+        return []
+    from app.production.environment import PROBE_NAME
+    return sorted(f for f in root.rglob("*") if f.is_file() and BACKUP_TRASH_DIRNAME not in f.relative_to(root).parts
+                  and f.name != PROBE_NAME)
+
+
+def backup_protection(rel: str, files: list[Path] | None = None) -> str:
+    """Why a backup must stay ('' when it may go to Trash)."""
+    root = backup_root()
+    path = Path(rel)
+    if path.name.startswith("."):
+        return "A backup is being written; it is in use."
+    group, label = backup_group(rel)
+    if group == "upgrade_report":
+        return "Upgrade reports are audit records of database upgrades; they are kept."
+    if group == "other":
+        return ""
+    files = files if files is not None else backup_files()
+    same = [f for f in files if not f.name.startswith(".") and backup_group(f.relative_to(root).as_posix())[0] == group]
+    if len(same) <= 1:
+        return f"This is the only {label.lower()}; it is always kept."
+    newest = max(same, key=lambda f: (f.stat().st_mtime, f.name))
+    if newest.relative_to(root).as_posix() == path.as_posix():
+        return f"This is the newest {label.lower()}; it is always kept."
+    return ""
+
+
+def _plan_backup(db: Session, fid: str) -> Plan:
+    p = Plan("backup", fid, root_key="backups")
+    key, _, rel = fid.partition(":")
+    if key != "backups" or not rel:
+        return p.refuse("Not a backup file.")
+    root = backup_root()
+    path = resolve_managed(rel, root)
+    rel = path.relative_to(root).as_posix()
+    p.ref_id, p.label, p.location = f"backups:{rel}", path.name, "Backups"
+    p.item_type = backup_group(rel)[1]
+    if not path.is_file():
+        return p.refuse("Already in Trash." if _in_trash(db, "backup", p.ref_id) else "This backup no longer exists.")
+    reason = backup_protection(rel)
+    if reason:
+        return p.refuse(reason)
+    p.warnings.append("Deleting a backup from the Trash later needs a second confirmation.")
+    p.files = [path]
+    p.apply = lambda _s: None
+    return p
+
+
 def project_folders(pid: int) -> list[Path]:
     root = data_root()
     return [root / "assets" / f"project_{pid}", root / "audio" / f"project_{pid}", root / "renders" / f"project_{pid}"]
@@ -310,6 +476,15 @@ def plan(db: Session, kind: str, ref, *, _cache: dict | None = None) -> Plan:
         return _plan_design(db, int(ref))
     if kind == "design_export":
         return _plan_design_export(db, int(ref))
+    if kind == "document":
+        return _plan_document(db, int(ref))
+    if kind == "file":
+        cache = _cache if _cache is not None else {}
+        if "mentions" not in cache:
+            cache["mentions"] = references.file_mentions(db)
+        return _plan_file(db, str(ref), cache["mentions"])
+    if kind == "backup":
+        return _plan_backup(db, str(ref))
     return _plan_project(db, int(ref))
 
 
@@ -322,22 +497,30 @@ def preview(db: Session, items: list[dict]) -> dict:
     return {"items": plans, "count": len(ok), "bytes": sum(x["bytes"] for x in ok), "refused": len(plans) - len(ok)}
 
 
-def _rel(path: Path) -> str:
-    return path.resolve().relative_to(data_root()).as_posix()
+def _rel(path: Path, root: Path | None = None) -> str:
+    return path.resolve().relative_to(root or data_root()).as_posix()
+
+
+def _root(entry: dict) -> Path:
+    """Root of a trash file entry: the data folder unless recorded otherwise (backups)."""
+    return root_for(entry.get("root", "data"))
 
 
 def _move_to_trash(p: Plan, token: str) -> list[dict]:
     moved: list[dict] = []
+    root = root_for(p.root_key)
     try:
         for src in p.files:
             if not src.exists():
                 continue
-            entry = {"original": _rel(src), "bytes": size_of(src), "sha256": sha256(src), "dir": src.is_dir()}
-            dst = trash_root() / token / entry["original"]
+            entry = {"original": _rel(src, root), "bytes": size_of(src), "sha256": sha256(src), "dir": src.is_dir()}
+            if p.root_key != "data":
+                entry["root"] = p.root_key
+            dst = trash_root_for(p.root_key) / token / entry["original"]
             move(src, dst)
-            entry["trash"] = _rel(dst)
+            entry["trash"] = _rel(dst, root)
             moved.append(entry)
-            remove_empty_dirs(src.parent, data_root())
+            remove_empty_dirs(src.parent, root)
     except OSError as exc:
         _move_back(moved)
         raise StorageError(f"Could not move '{src.name}' to Trash: {exc.strerror or exc}. Nothing was deleted.", 409)
@@ -348,14 +531,15 @@ def _move_back(moved: list[dict]) -> dict[str, str]:
     """Move files back to their original place; returns {original: restored_as} for renamed ones."""
     renamed: dict[str, str] = {}
     for e in reversed(moved):
-        src = data_root() / e["trash"]
+        root = _root(e)
+        src = root / e["trash"]
         if not src.exists():
             continue
-        target = free_target(data_root() / e["original"])
+        target = free_target(root / e["original"])
         move(src, target)
-        remove_empty_dirs(src.parent, trash_root())
-        if _rel(target) != e["original"]:
-            renamed[e["original"]] = _rel(target)
+        remove_empty_dirs(src.parent, trash_root_for(e.get("root", "data")))
+        if _rel(target, root) != e["original"]:
+            renamed[e["original"]] = _rel(target, root)
     return renamed
 
 
@@ -399,7 +583,8 @@ def list_trash(db: Session) -> dict:
     items = [serialize(t) for t in db.scalars(select(TrashItem).where(TrashItem.status == "trashed")
                                               .order_by(TrashItem.deleted_at.desc()))]
     return {"items": items, "count": len(items), "bytes": sum(i["bytes"] for i in items),
-            "on_disk_bytes": size_of(trash_root()), "location": str(trash_root())}
+            "on_disk_bytes": size_of(trash_root()) + size_of(trash_root_for("backups")), "location": str(trash_root()),
+            "backup_location": str(trash_root_for("backups"))}
 
 
 def _reinsert(db: Session, table: str, rows: list[dict], id_map: dict) -> None:
@@ -425,7 +610,7 @@ def restore(db: Session, ids: list[int]) -> dict:
         if t is None or t.status != "trashed":
             results.append({"id": tid, "ok": False, "reason": "Not in Trash."})
             continue
-        if t.kind in ("asset", "render", "timeline") and t.project_id is not None:
+        if t.kind in ("asset", "render", "timeline", "document", "file") and t.project_id is not None:
             proj = db.get(Project, t.project_id)
             if proj is None:
                 results.append({"id": tid, "ok": False, "reason": "Its project no longer exists."})
@@ -447,7 +632,7 @@ def restore(db: Session, ids: list[int]) -> dict:
         try:
             id_map: dict = {}
             for table in ("design_documents", "design_versions", "design_artworks", "design_exports",
-                          "assets", "render_jobs", "timelines"):
+                          "assets", "render_jobs", "timelines", "project_documents", "document_chunks"):
                 if table in (t.rows or {}):
                     _reinsert(db, table, t.rows[table], id_map)
             if t.kind == "project":
@@ -468,9 +653,9 @@ def restore(db: Session, ids: list[int]) -> dict:
         except Exception as exc:
             db.rollback()
             for e in files:                                 # put the files back into Trash
-                orig = data_root() / renamed.get(e["original"], e["original"])
+                orig = _root(e) / renamed.get(e["original"], e["original"])
                 if orig.exists():
-                    move(orig, data_root() / e["trash"])
+                    move(orig, _root(e) / e["trash"])
             results.append({"id": tid, "ok": False, "reason": f"Restore failed: {exc}"})
             continue
         results.append({"id": tid, "ok": True, "label": t.label, "renamed": renamed})
@@ -489,8 +674,9 @@ def purge(db: Session, ids: list[int]) -> dict:
             continue
         failed, remaining = [], []
         for e in t.files or []:
-            path = data_root() / e["trash"]
-            if not inside(path, trash_root()):
+            path = _root(e) / e["trash"]
+            troot = trash_root_for(e.get("root", "data"))
+            if not inside(path, troot):
                 failed.append(e["original"])
                 remaining.append(e)
                 continue
@@ -500,7 +686,7 @@ def purge(db: Session, ids: list[int]) -> dict:
                 elif path.exists():
                     path.unlink()
                 freed += e["bytes"]
-                remove_empty_dirs(path.parent, trash_root())
+                remove_empty_dirs(path.parent, troot)
             except OSError:
                 failed.append(e["original"])
                 remaining.append(e)

@@ -25,6 +25,36 @@ def trash_root() -> Path:
     return data_root() / TRASH_DIRNAME
 
 
+BACKUP_TRASH_DIRNAME = ".trash"
+
+
+def backup_root() -> Path:
+    from app.core.config import BACKUP_DIR
+    return Path(BACKUP_DIR).resolve()
+
+
+def voice_root() -> Path:
+    from app.voice import storage as voice_storage
+    return voice_storage.data_dir().resolve()
+
+
+def root_for(key: str) -> Path:
+    """The storage roots the Storage Manager may list: studio data, backups and Voice Studio data."""
+    if key == "data":
+        return data_root()
+    if key == "backups":
+        return backup_root()
+    if key == "voice":
+        return voice_root()
+    raise StorageError(f"Unknown storage location '{key}'.", 400)
+
+
+def trash_root_for(key: str) -> Path:
+    """Where trashed files of a root wait: data files in DATA_DIR/trash, backups in BACKUP_DIR/.trash (same drive,
+    so moving a large backup to Trash is a rename, not a copy)."""
+    return backup_root() / BACKUP_TRASH_DIRNAME if key == "backups" else trash_root()
+
+
 def inside(path: Path, root: Path) -> bool:
     try:
         path.resolve().relative_to(root.resolve())
@@ -40,8 +70,9 @@ def resolve_managed(relative: str | Path, root: Path | None = None) -> Path:
     full = (candidate if candidate.is_absolute() else root / candidate).resolve()
     if not inside(full, root) or full == root:
         raise StorageError(f"Refusing to touch a path outside the Cinesaturn data folder: {relative}", 400)
-    if inside(full, trash_root()) and root != trash_root():
-        raise StorageError("Refusing to treat a file already in Trash as an original.", 400)
+    for t in (trash_root(), backup_root() / BACKUP_TRASH_DIRNAME):
+        if inside(full, t) and root != t.resolve():
+            raise StorageError("Refusing to treat a file already in Trash as an original.", 400)
     return full
 
 

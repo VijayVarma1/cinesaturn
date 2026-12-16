@@ -7,9 +7,10 @@ the result as uncertain.
 """
 from __future__ import annotations
 
+import re
 from collections import defaultdict
 
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from app.models import AudioMix, RenderJob, Storyboard, StoryboardScene, Timeline, VisualIdentity
@@ -64,3 +65,37 @@ def shared_files(db: Session) -> dict[str, list[int]]:
     for aid, path in db.execute(select(Asset.id, Asset.relative_path)):
         by_path[path].append(aid)
     return {p: ids for p, ids in by_path.items() if len(ids) > 1}
+
+
+# ---------------------------------------------------------------- file names recorded anywhere in the database
+
+TABLE_LABELS = {
+    "assets": "an asset record", "render_jobs": "a render", "audio_mixes": "an audio mix", "timelines": "an editing timeline",
+    "storyboards": "the storyboard", "storyboard_scenes": "the storyboard", "visual_identities": "a character or location",
+    "generation_jobs": "a generation job", "design_documents": "a poster design", "design_versions": "a poster design",
+    "design_artworks": "a poster design", "design_exports": "a poster design", "project_documents": "a project document",
+    "screenplays": "the screenplay", "projects": "the project",
+}
+_SKIP_TABLES = {"trash_items", "alembic_version", "document_chunks", "document_chunks_fts"}
+_NAME = re.compile(r"[^/\\\"'\s:*?<>|]+\.[A-Za-z0-9]{2,5}")
+
+
+def file_mentions(db: Session) -> dict[str, set[str]] | None:
+    """{file name: {where}} for every file name that appears in any database value (JSON included). Files whose name
+    is recorded somewhere are still in use even when no asset row owns them (QA frames, references, mix renders).
+    None when the database cannot be read completely: callers then treat untracked files as uncertain."""
+    out: dict[str, set[str]] = defaultdict(set)
+    try:
+        tables = [r[0] for r in db.execute(text("SELECT name FROM sqlite_master WHERE type='table'"))]
+        for t in tables:
+            if t in _SKIP_TABLES or t.startswith("sqlite_") or t.startswith("document_chunks_fts"):
+                continue
+            where = TABLE_LABELS.get(t, f"the '{t}' records")
+            for row in db.execute(text(f'SELECT * FROM "{t}"')):
+                for v in row:
+                    if isinstance(v, str) and "." in v:
+                        for name in _NAME.findall(v):
+                            out[name].add(where)
+    except Exception:  # noqa: BLE001 - unreadable means uncertain, never "unused"
+        return None
+    return out

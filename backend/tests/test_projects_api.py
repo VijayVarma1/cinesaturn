@@ -56,7 +56,8 @@ def test_list_get_delete(client, make_project):
     assert client.get(f"/api/projects/{project['id']}").json()["title"] == "To Delete"
 
     deleted = client.delete(f"/api/projects/{project['id']}")
-    assert deleted.json() == {"message": "Project deleted successfully", "project_id": project["id"]}
+    body = deleted.json()
+    assert body["message"] == "Project moved to Trash" and body["project_id"] == project["id"] and body["trash_id"]
     assert client.get(f"/api/projects/{project['id']}").status_code == 404
     assert client.get(f"/api/projects/{project['id']}/stages").status_code == 404
 

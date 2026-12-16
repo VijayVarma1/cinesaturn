@@ -10,7 +10,6 @@ Archived projects count as projects: their assets are checked exactly like activ
 """
 from __future__ import annotations
 
-import os
 import time
 from pathlib import Path
 
@@ -97,26 +96,29 @@ def _piper_busy() -> bool:
 
 
 def temporary(db: Session) -> dict:
-    """Disposable files only: leftover render work folders, the app's temp folder, Voice Studio temporary files and
-    partial downloads - each skipped while a job that could be using it is running."""
+    """Disposable files: leftover render work folders, the app's temp folder, Voice Studio temporary files and partial
+    downloads. Anything a running job could be using - or that changed in the last hour - is listed as in use and
+    cannot be removed."""
     now, busy, items = time.time(), _busy(db), []
     data = Path(DATA_DIR)
 
-    def add(path: Path, kind: str, reason: str) -> None:
+    def add(path: Path, kind: str, reason: str, busy_reason: str = "") -> None:
         if not inside(path, data.parent) or inside(path, trash_root()):
             return
         try:
             mtime = path.stat().st_mtime
         except OSError:
             return
-        if now - mtime < TEMP_MIN_AGE_S:
-            return
-        items.append({"id": f"{kind}:{path.relative_to(data.parent).as_posix()}", "kind": kind, "name": path.name,
-                      "path": str(path), "bytes": size_of(path), "modified": _iso(mtime), "reason": reason})
+        in_use = busy_reason or ("Changed in the last hour; it may still be in use." if now - mtime < TEMP_MIN_AGE_S
+                                 else "")
+        items.append({"id": f"{kind}:{path.relative_to(data.parent).as_posix()}", "kind": kind, "name": path.name, "path": str(path),
+                      "bytes": size_of(path), "modified": _iso(mtime), "reason": in_use or reason,
+                      "in_use": bool(in_use)})
 
     for work in sorted((data / "renders").glob("project_*/work_*")):
-        if work.is_dir() and not busy["renders"]:          # never while any render is running
-            add(work, "render_work", "Working folder of a finished or failed render")
+        if work.is_dir():
+            add(work, "render_work", "Working folder of a finished or failed render",
+                "A render is running; working folders are kept until it ends." if busy["renders"] else "")
     temp = data.parent / "temp"
     if temp.exists() and temp != data:
         from app.production.environment import PROBE_NAME  # the write probe is kept on purpose; never list it
@@ -126,20 +128,22 @@ def temporary(db: Session) -> dict:
     try:
         from app.voice import storage as voice_storage
         vt = voice_storage.data_dir() / "Temporary"
-        if vt.exists() and not busy["voice"]:
+        if vt.exists():
             for f in vt.iterdir():
-                add(f, "voice_temp", "Voice Studio temporary file (no voice job running)")
+                add(f, "voice_temp", "Voice Studio temporary file (no voice job running)",
+                    "Voice Studio is generating speech and may be using it." if busy["voice"] else "")
     except Exception:  # noqa: BLE001
         pass
-    if not busy["piper"]:
-        try:
-            from app.voice import piper
-            for pat in ("*.part", "*.tmp", "*.partial"):
-                for f in piper.root().rglob(pat):
-                    add(f, "partial_download", "Incomplete download (no install running)")
-        except Exception:  # noqa: BLE001
-            pass
-    return {"items": items, "bytes": sum(i["bytes"] for i in items)}
+    try:
+        from app.voice import piper
+        for pat in ("*.part", "*.tmp", "*.partial"):
+            for f in piper.root().rglob(pat):
+                add(f, "partial_download", "Incomplete download (no install running)",
+                    "A Piper download is running." if busy["piper"] else "")
+    except Exception:  # noqa: BLE001
+        pass
+    return {"items": items, "bytes": sum(i["bytes"] for i in items),
+            "in_use": sum(1 for i in items if i["in_use"])}
 
 
 def clean_temporary(db: Session, ids: list[str]) -> dict:
@@ -152,6 +156,9 @@ def clean_temporary(db: Session, ids: list[str]) -> dict:
         item = current.get(cid)
         if item is None:
             skipped.append({"id": cid, "reason": "No longer a temporary file that is safe to remove."})
+            continue
+        if item["in_use"]:
+            skipped.append({"id": cid, "reason": f"{item['name']}: {item['reason']}"})
             continue
         path = Path(item["path"])
         if not inside(path, Path(DATA_DIR).parent):
