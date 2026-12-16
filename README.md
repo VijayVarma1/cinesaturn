@@ -1067,7 +1067,8 @@ Click the **storage meter** at the bottom of the sidebar to open **Storage Manag
   spare variant of a shot that has an approved one. *Uncertain* = not reviewed yet, or a file with no record — review
   first; never recommended for deletion. Nothing is deleted automatically.
 - **Temporary files**: render working folders, Cinesaturn and Voice Studio temporary files and incomplete downloads.
-  Files a running job could be using, or that changed in the last hour, are shown as *in use* and cannot be removed.
+  Files a running job or ComfyUI could be using, or that changed in the last hour, are shown as *in use* and cannot be
+  removed.
   Removal is permanent and asks first.
 
 The old `DELETE /api/projects/{id}` route now moves the project to Trash as well; a project in Trash is hidden from

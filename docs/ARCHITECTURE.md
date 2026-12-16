@@ -1127,8 +1127,9 @@ download, only under the studio folders, backups or voice data, never from Trash
 runtimes are reported apart. Unused assets: not approved, unreferenced, no running job, project not in Trash; *safe* (rejected,
 or a spare variant of a shot with an approved one) versus *uncertain* (unreviewed, or a file with no record).
 Temporary files: render `work_*` folders, the app `temp` folder, Voice Studio `Temporary` and partial Piper downloads;
-an item is `in_use` (listed, never removed) while a render, the voice worker or a Piper download runs, or when it
-changed in the last hour.
+an item is `in_use` (listed, never removed) while a render, the voice worker or a Piper download runs, while ComfyUI
+or a generation job runs (for the app `temp` folder, which holds PyTorch's compile cache), or when it changed in the
+last hour.
 
 **Shared progress** (`app/progress/service.py`, `GET /api/jobs`): a read-only view over existing records — AI jobs
 (grouped per project and task into batches by creation time; percentage = finished items / items), render jobs

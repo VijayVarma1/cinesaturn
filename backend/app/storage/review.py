@@ -76,7 +76,32 @@ def unused(db: Session) -> dict:
 
 def _busy(db: Session) -> dict:
     return {"renders": {j.id[:8] for j in db.scalars(select(RenderJob).where(RenderJob.status.in_(("queued", "running"))))},
-            "voice": _voice_busy(), "piper": _piper_busy()}
+            "voice": _voice_busy(), "piper": _piper_busy(), "engine": _engine_busy(db)}
+
+
+def _engine_busy(db: Session) -> str:
+    """Why the shared temp folder may be in use right now ('' when it is not): any generation job queued or running,
+    or ComfyUI running (its PyTorch compile cache lives there)."""
+    return _generation_busy(db) or _comfyui_busy()
+
+
+def _generation_busy(db: Session) -> str:
+    if db.scalar(select(GenerationJob.id).where(GenerationJob.status.in_(("queued", "running"))).limit(1)):
+        return "A generation job is running and may be using it."
+    return ""
+
+
+def _comfyui_busy() -> str:
+    try:
+        from app.ai import comfyui_runtime as rt
+        if rt.status(check=False).get("state") in (rt.STARTING, rt.ONLINE):
+            return "ComfyUI is running and may be using it."
+        host, port, _url = rt.address()
+        if rt._listening(host, port):
+            return "ComfyUI is running and may be using it."
+    except Exception:  # noqa: BLE001 - unknown means in use: never clean what might be in use
+        return "Cinesaturn cannot tell whether ComfyUI is using it."
+    return ""
 
 
 def _voice_busy() -> bool:
@@ -124,7 +149,7 @@ def temporary(db: Session) -> dict:
         from app.production.environment import PROBE_NAME  # the write probe is kept on purpose; never list it
         for f in temp.iterdir():
             if f.name != PROBE_NAME:
-                add(f, "app_temp", "Cinesaturn temporary file")
+                add(f, "app_temp", "Cinesaturn temporary file", busy["engine"])
     try:
         from app.voice import storage as voice_storage
         vt = voice_storage.data_dir() / "Temporary"

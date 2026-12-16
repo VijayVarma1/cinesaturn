@@ -318,6 +318,29 @@ def test_temporary_cleanup_protects_running_jobs(client, make_project):
     assert res["removed"] == 1 and res["freed_bytes"] == 300 and not work.exists()
 
 
+def test_app_temp_files_are_locked_while_comfyui_runs(client, monkeypatch):
+    from app.ai import comfyui_runtime as rt
+    temp_dir = DATA.parent / "temp"
+    cache = temp_dir / "torchinductor_test"
+    cache.mkdir(parents=True, exist_ok=True)
+    (cache / "kernel.bin").write_bytes(b"x" * 64)
+    old = 1_000_000_000
+    os.utime(cache, (old, old))
+    from app.storage import review
+    monkeypatch.setattr(review, "_generation_busy", lambda db: "")   # jobs left by other tests are not this test's
+    monkeypatch.setattr(rt, "_listening", lambda *a, **k: False)
+    monkeypatch.setattr(rt, "status", lambda check=True: {"state": rt.ONLINE})
+    item = next(i for i in client.get("/api/storage/temporary").json()["items"] if i["name"] == "torchinductor_test")
+    assert item["in_use"] and "ComfyUI" in item["reason"]
+    res = client.post("/api/storage/temporary/clean", json={"ids": [item["id"]], "confirm": True}).json()
+    assert res["removed"] == 0 and cache.exists()
+    monkeypatch.setattr(rt, "status", lambda check=True: {"state": rt.OFFLINE})
+    item = next(i for i in client.get("/api/storage/temporary").json()["items"] if i["name"] == "torchinductor_test")
+    assert not item["in_use"]
+    res = client.post("/api/storage/temporary/clean", json={"ids": [item["id"]], "confirm": True}).json()
+    assert res["removed"] == 1 and not cache.exists()
+
+
 def test_temporary_list_never_offers_the_write_probe(client):
     from app.production.environment import PROBE_NAME
     temp_dir = DATA.parent / "temp"

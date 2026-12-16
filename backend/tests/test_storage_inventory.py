@@ -42,8 +42,9 @@ def _inv(client, category):
     return r.json()
 
 
-def _by_name(inv):
-    return {i["name"]: i for i in inv["items"]}
+def _by_name(inv, pid=None):
+    """Items by file name; with pid, only that project's (tests share one data folder)."""
+    return {i["name"]: i for i in inv["items"] if pid is None or i["project_id"] == pid}
 
 
 def _trash(client, items):
@@ -84,7 +85,7 @@ def test_image_statuses_and_eligibility(client, make_project):
     _asset(pid, f"{base}/clip.mp4", kind="video", status="candidate", generation={"qa": {"frames": ["qa_frame_01.png"]}})
     _file(DATA / f"{base}/video/qa/qa_frame_01.png")
     _file(DATA / f"{base}/leftover_old.png", 777)          # nothing records it
-    items = _by_name(_inv(client, "image"))
+    items = _by_name(_inv(client, "image"), pid)
     assert items["approved.png"]["status"] == "approved" and not items["approved.png"]["ok"]
     assert items["rejected.png"]["ok"] and items["rejected.png"]["ref"] == {"kind": "asset", "id": rejected}
     assert items["used.png"]["status"] == "referenced" and not items["used.png"]["ok"]
@@ -148,12 +149,12 @@ def test_file_deletion_safeguards(client, make_project):
         db.add(job)
         db.commit()
         jid = job.id
-    item = _by_name(_inv(client, "image"))["busy.png"]
+    item = _by_name(_inv(client, "image"), pid)["busy.png"]
     assert item["in_use"] and not item["ok"] and item["status"] == "in_use"
     with SessionLocal() as db:
         db.get(RenderJob, jid).status = "failed"
         db.commit()
-    assert _by_name(_inv(client, "image"))["busy.png"]["ok"]
+    assert _by_name(_inv(client, "image"), pid)["busy.png"]["ok"]
 
 
 def test_projects_explorer_counts_each_file_once(client, make_project):
@@ -194,7 +195,7 @@ def test_documents_delete_and_restore_with_search_passages(client, make_project)
                             evidence_type="FACT", category="chronology"))
         db.commit()
         ids = (free.id, cited.id)
-    items = _by_name(_inv(client, "documents"))
+    items = _by_name(_inv(client, "documents"), pid)
     assert items[f"{did_free}.pdf"]["ok"] and items[f"{did_free}.pdf"]["preview"]
     assert not items[f"{did_cited}.pdf"]["ok"] and "evidence" in items[f"{did_cited}.pdf"]["reason"]
     out = _trash(client, [{"kind": "document", "id": ids[0]}, {"kind": "document", "id": ids[1]}])
@@ -260,7 +261,7 @@ def test_renders_map_to_their_render_and_approved_films_are_kept(client, make_pr
         db.add(r)
         db.commit()
         rid = r.id
-    items = _by_name(_inv(client, "renders"))
+    items = _by_name(_inv(client, "renders"), pid)
     assert items["film_a.mp4"]["ref"] == {"kind": "render", "id": rid}
     assert items["frame_001.jpg"]["ref"] == {"kind": "render", "id": rid}
     assert items["film_a.mp4"]["status"] == "approved" and not items["frame_001.jpg"]["ok"]
