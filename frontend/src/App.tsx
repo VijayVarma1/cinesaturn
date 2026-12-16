@@ -615,7 +615,7 @@ function App() {
           ) : activePage === "assets" ? (
               <AssetLibrary projects={projects} onOpenImages={() => setActivePage("images")} />
           ) : activePage === "storage" ? (
-              <StorageManager />
+              <StorageManager onOpenTarget={(t) => void openTarget(t)} />
           ) : activePage === "settings" ? (
               <SettingsPage />
           ) : activePage === "projects" ? (

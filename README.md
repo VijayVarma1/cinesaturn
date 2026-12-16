@@ -1038,6 +1038,22 @@ Click the **storage meter** at the bottom of the sidebar to open **Storage Manag
   with measured sizes for projects, images, video clips, audio, renders, posters and banners, voice data, documents,
   backups, Trash and temporary files. Models and runtimes (ComfyUI models, Ollama models, Piper, the Voice Studio
   runtime) are listed separately and are never deleted here.
+- **Category inventories**: click any category row to see every file in it — name, type, size on disk, created and
+  modified dates, project, workflow, status (approved, referenced, shared, in use, not reviewed, rejected, unused,
+  missing) and location. Search by name, sort by name, size, date or type, filter by project, workflow or status,
+  select files (or **Select all eligible**) and see the selected size; **Move selected to Trash** or the bin on a row
+  uses the same safe Trash as the studios. Click a name for details and a preview (images, video, audio, PDF) or to
+  download the file. A breadcrumb leads back to the overview. Counts and sizes are the same figures the overview shows;
+  each physical file is counted once.
+- **Projects** opens a project explorer: each project with its workflow, file count and size; expand it to see its
+  documents, images, video, audio, preview renders, final films, posters and other files, delete single files, or
+  delete the whole project (the dialog lists its contents and warns about approved assets).
+- **Protected files** have no checkbox and show why: approved, used by a timeline, audio mix, identity, render,
+  storyboard or another asset, shared by several records, named in a record (QA frames, references), part of an
+  active job, or cited as investigation evidence. A file in a project folder that no record owns or names can be moved
+  to Trash. Voice data is listed but deleted only in **Voice Studio** (consent rules). In **Backups** the newest and the
+  only backup of each kind always stay and upgrade reports are audit records; deleting a trashed backup for good needs
+  a second confirmation.
 - **Delete**: a Delete button next to Reject in Image, Video and Audio Studio; on preview renders, older unapproved
   film renders and older timeline versions in Editing Studio; on designs and exports in Poster & Banner Studio; the bin
   icon on a project in My Projects; multi-select with **Delete selected** in the Asset Library. A dialog shows what
@@ -1050,8 +1066,12 @@ Click the **storage meter** at the bottom of the sidebar to open **Storage Manag
 - **Unused assets**: unapproved assets that nothing uses, in active and archived projects. *Safe* = rejected, or a
   spare variant of a shot that has an approved one. *Uncertain* = not reviewed yet, or a file with no record — review
   first; never recommended for deletion. Nothing is deleted automatically.
-- **Temporary files**: render working folders, Cinesaturn and Voice Studio temporary files and incomplete downloads
-  older than an hour and not used by a running job. Removal is permanent and asks first.
+- **Temporary files**: render working folders, Cinesaturn and Voice Studio temporary files and incomplete downloads.
+  Files a running job could be using, or that changed in the last hour, are shown as *in use* and cannot be removed.
+  Removal is permanent and asks first.
+
+The old `DELETE /api/projects/{id}` route now moves the project to Trash as well; a project in Trash is hidden from
+every project route until it is restored.
 
 Voice recordings and generated speech are deleted in Voice Studio, where the consent rules apply (§15).
 

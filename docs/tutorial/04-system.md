@@ -424,25 +424,39 @@ If a file is in use by another program and cannot be removed, the item stays in 
 
 ## 99. Understanding Storage Manager
 
-*About 4 minutes.* See where your disk space goes, measured from the files themselves.
+*About 6 minutes.* See where your disk space goes, file by file, measured from the files themselves, and clean up safely.
 
 ### 99.1 What the figures mean
 
 Overview shows the drive (capacity, used, free), the space Cinesaturn uses (studio data plus backups) and where it is stored.
 
-Categories: projects, images, video clips, audio, renders, posters and banners, voice data, documents, backups, Trash and temporary files. Every number is measured on disk; a file missing from disk is counted and reported, not estimated.
+Categories: projects, images, video clips, audio, renders, posters and banners, voice data, documents, backups, Trash and temporary files. Every number is measured on disk and is exactly what opening the category lists; each file is counted once. A file missing from disk is reported, not estimated.
 
 Models and runtimes (ComfyUI models, Ollama models, Piper, the Voice Studio runtime) are listed separately. They are software, not media, and are never deleted here.
 
 Voice recordings and generated speech are counted under Voice data; delete them in Voice Studio, where the consent rules apply.
 
-### 99.2 Step by step
+### 99.2 Looking inside a category
+
+Click any category row (it says View files). The list shows every file with its type, size, created and modified dates, project, workflow, status and location. Chips at the top count the files, the space, how many can be deleted, how many are protected and how many are in use.
+
+Search by name, sort by name, size, date or type, and filter by project, workflow or status. Click a name for its details and a preview of images, video, audio and PDFs, or to download it.
+
+Protected files have a lock instead of a checkbox and say why: approved, used by a timeline, mix, identity, render, storyboard or another asset, shared by several records, named in a record, part of a running job, or cited as evidence. Voice data is shown but deleted in Voice Studio. The newest and the only backup of each kind always stay.
+
+Projects opens an explorer: expand a project to see its documents, images, clips, audio, renders, final films and posters; delete single files, or the whole project with its own confirmation.
+
+### 99.3 Step by step
 
 1. Click the storage meter at the bottom of the sidebar.
 
 2. Read Overview; press Refresh after deleting or cleaning to measure again.
 
-3. Use the tabs: Trash, Unused assets, Temporary files.
+3. Click a category, tick the files you no longer need (or Select all eligible) and check the selected size.
+
+4. Press Move selected to Trash, read the dialog (what moves, what is kept and why, the space involved) and confirm.
+
+5. Use the breadcrumb (Storage Manager › Overview) to go back. Trash, Unused assets and Temporary files have their own tabs; space is freed when you delete from Trash for good.
 
 <a id="lesson-sys-unused"></a>
 

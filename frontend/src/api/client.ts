@@ -536,10 +536,15 @@ export const api = {
   restoreTrash: (ids: number[]) =>
     request<{ restored: number; results: { id: number; ok: boolean; reason?: string; label?: string }[] }>(
       "/api/storage/trash/restore", { method: "POST", body: JSON.stringify({ ids }) }),
-  purgeTrash: (ids: number[]) =>
-    request<PurgeResult>("/api/storage/trash/purge", { method: "POST", body: JSON.stringify({ ids, confirm: true }) }),
-  emptyTrash: (confirm: string) =>
-    request<PurgeResult>("/api/storage/trash/empty", { method: "POST", body: JSON.stringify({ confirm }) }),
+  purgeTrash: (ids: number[], confirmBackups = false) =>
+    request<PurgeResult>("/api/storage/trash/purge",
+      { method: "POST", body: JSON.stringify({ ids, confirm: true, confirm_backups: confirmBackups }) }),
+  emptyTrash: (confirm: string, confirmBackups = false) =>
+    request<PurgeResult>("/api/storage/trash/empty",
+      { method: "POST", body: JSON.stringify({ confirm, confirm_backups: confirmBackups }) }),
+  storageInventory: (category: string) => request<StorageInventory>(`/api/storage/inventory/${encodeURIComponent(category)}`),
+  storageFileUrl: (id: string, download = false) =>
+    `${API_URL}/api/storage/file?id=${encodeURIComponent(id)}${download ? "&download=true" : ""}`,
   unusedAssets: () => request<UnusedList>("/api/storage/unused"),
   temporaryFiles: () => request<TempList>("/api/storage/temporary"),
   cleanTemporary: (ids: string[]) =>
@@ -551,7 +556,10 @@ export const api = {
   cancelJob: (id: string) => request<{ job: JobEntry | null }>(`/api/jobs/${encodeURIComponent(id)}/cancel`, { method: "POST" }),
 };
 
-export type DeleteRef = { kind: "asset" | "render" | "timeline" | "design" | "design_export" | "project"; id: number | string };
+export type DeleteRef = {
+  kind: "asset" | "render" | "timeline" | "design" | "design_export" | "document" | "file" | "backup" | "project";
+  id: number | string;
+};
 export type DeletePlan = {
   kind: string; id: string; label: string; type: string; project_id: number | null; project: string; location: string;
   bytes: number; files: number; ok: boolean; reason: string; warnings: string[]; details: Record<string, number | boolean | string | null>;
@@ -562,9 +570,13 @@ export type TrashEntry = {
   id: number; kind: string; ref_id: string; label: string; type: string; project_id: number | null; project: string;
   location: string; bytes: number; files: number; status: string; note: string; deleted_at: string | null;
 };
-export type TrashList = { items: TrashEntry[]; count: number; bytes: number; on_disk_bytes: number; location: string };
+export type TrashList = {
+  items: TrashEntry[]; count: number; bytes: number; on_disk_bytes: number; location: string; backup_location?: string;
+};
 export type PurgeResult = { purged: number; freed_bytes: number; results: { id: number; ok: boolean; reason?: string }[] };
-export type StorageCategory = { key: string; label: string; count: number; bytes: number; note: string; path: string };
+export type StorageCategory = {
+  key: string; label: string; count: number; bytes: number; note: string; path: string; unit?: "files" | "items";
+};
 export type StorageReport = {
   drive: { total: number; used: number; free: number; path: string }; managed_bytes: number; data_dir: string;
   backup_dir: string; categories: StorageCategory[];
@@ -575,8 +587,25 @@ export type UnusedItem = {
   modified: string | null; project: string; status: string; reason: string; safe: boolean; missing?: boolean;
 };
 export type UnusedList = { items: UnusedItem[]; safe_count: number; safe_bytes: number; uncertain_count: number };
-export type TempItem = { id: string; kind: string; name: string; path: string; bytes: number; modified: string; reason: string };
-export type TempList = { items: TempItem[]; bytes: number };
+export type TempItem = {
+  id: string; kind: string; name: string; path: string; bytes: number; modified: string; reason: string; in_use?: boolean;
+};
+export type TempList = { items: TempItem[]; bytes: number; in_use?: number };
+export type InventoryItem = {
+  id: string; name: string; ext: string; media: string; bytes: number; created: string | null; modified: string | null;
+  path: string; project_id: number | null; project: string; workflow: string; category: string; section: string;
+  missing: boolean; ref: DeleteRef | null; ok: boolean; reason: string; status: string; status_label: string;
+  in_use: boolean; note: string; record: string; preview: boolean; warnings?: string[];
+};
+export type InventoryTotals = { files: number; bytes: number; eligible: number; protected: number; in_use: number; missing: number };
+export type InventoryProject = {
+  id: number; title: string; workflow: string; archived: boolean; files: number; bytes: number; approved: number;
+  sections: { key: string; label: string; files: number; bytes: number }[];
+};
+export type StorageInventory = {
+  category: string; label: string; items: InventoryItem[]; totals: InventoryTotals; root: string;
+  projects?: InventoryProject[];
+};
 export type JobStatus = "queued" | "starting" | "preparing" | "processing" | "validating" | "finalising" | "completed" | "failed" | "cancelled";
 export type JobEntry = {
   id: string; source: string; project_id: number | null; project: string; operation: string; module: string;

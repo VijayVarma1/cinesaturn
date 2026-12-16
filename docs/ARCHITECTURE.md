@@ -532,7 +532,7 @@ total; `document_chunks` also has the FTS5 index `document_chunks_fts`.
 
 ## 15. API
 
-260 routes (OpenAPI at `/docs` in development; the in-app document API is `/api/docs`). Groups as tagged in the routers:
+262 routes (OpenAPI at `/docs` in development; the in-app document API is `/api/docs`). Groups as tagged in the routers:
 
 | Group | Routes | Main paths |
 |---|---|---|
@@ -556,7 +556,7 @@ total; `document_chunks` also has the FTS5 index `document_chunks_fts`.
 | Quality & search | 3 | quality-checks, search, `/api/ai/embeddings` |
 | system | 6 | `/api/system/mode`, `/paths`, `/network`, `/storage-setup` (+ `/plan`, `/decision`; section 27) |
 | Documentation | 4 | `/api/docs` (index), `/file?path=`, `/named/{readme\|architecture\|notices\|acknowledgements}`, `/credits` (section 26) |
-| Storage | 10 | `/api/storage/report`, `/preview`, `/trash` (move, list), `/trash/restore`, `/trash/purge`, `/trash/empty`, `/unused`, `/temporary` (+ `/clean`) (section 28) |
+| Storage | 12 | `/api/storage/report`, `/inventory/{category}`, `/file`, `/preview`, `/trash` (move, list), `/trash/restore`, `/trash/purge`, `/trash/empty`, `/unused`, `/temporary` (+ `/clean`) (section 28) |
 | Progress | 2 | `/api/jobs`, `/api/jobs/{id}/cancel` (section 28) |
 
 ## 16. Storage, backup and restore
@@ -1100,7 +1100,9 @@ flowchart LR
 ## 28. Trash, storage management and shared progress
 
 **Trash** (`app/storage/trash.py`, table `trash_items`, migration 0018). Deletable kinds: asset, render, timeline
-version, design, design export, project. Each item is planned first (`/api/storage/preview`): references are found by a
+version, design, design export, document (with its search passages; refused while cited as evidence), file (a file in
+a project folder that no record owns or names), backup (never the newest or the only one of its kind; upgrade reports
+are kept), project. Each item is planned first (`/api/storage/preview`): references are found by a
 deep scan of every JSON field whose key contains `asset_id` (timelines of all versions, audio mixes, identity
 references, renders, storyboards, other assets' specs — `app/storage/references.py`), plus approval state, files
 shared with another asset row and running jobs. Eligible items move their files into `data/trash/<token>/<original
@@ -1108,14 +1110,25 @@ path>` (every path is resolved and checked against the data folder) and their ro
 moved before the commit and moved back if the commit fails. A project in Trash keeps its rows (`projects.deleted_at`)
 and is hidden from lists, search, notifications and dashboard counts; restore clears the flag. Restore re-inserts rows
 (a new id if the old one was taken) and moves files back without overwriting (`name (restored N).ext`, rows updated).
-Permanent deletion removes the files (a project's rows cascade) and keeps the record as `purged`. Voice Studio data is
+Permanent deletion removes the files (a project's rows cascade) and keeps the record as `purged`. Trashed backups wait
+in `<backups>/.trash` (same drive) and need `confirm_backups` to be purged. `DELETE /api/projects/{id}` goes through
+the same Trash; a middleware answers 404 for every `/api/projects/{id}/…` route of a project in Trash. Voice Studio data is
 not a Trash kind: its own deletion keeps consent and audit records and removes personal recordings immediately.
 
-**Storage Manager** (`app/storage/usage.py`, `review.py`): category sizes are measured on disk; models and runtimes
-are reported apart. Unused assets: not approved, unreferenced, no running job, project not in Trash; *safe* (rejected,
+**Storage Manager** (`app/storage/usage.py`, `inventory.py`, `review.py`). `inventory.collect` walks the studio
+folders (assets, audio, renders without `work_*`, design, incident_documents), the Voice Studio folder (without
+`Temporary`) and the backup folder, and classifies each physical file once: its owner (asset row, render and its
+contact sheet, design or design export, project document, or none), project, workflow and measured size and dates.
+`inventory.inventory(category)` adds status and eligibility from the owner's Trash plan (one deletion engine), and for
+`projects` a per-project summary with sections. Files without an asset row are checked against every file name stored
+anywhere in the database (`references.file_mentions`); named files stay protected. The overview's counts and sizes
+come from the same collection. `/api/storage/file` serves a listed file inline (images, video, audio, PDF) or as a
+download, only under the studio folders, backups or voice data, never from Trash, runtimes, models or logs. Models and
+runtimes are reported apart. Unused assets: not approved, unreferenced, no running job, project not in Trash; *safe* (rejected,
 or a spare variant of a shot with an approved one) versus *uncertain* (unreviewed, or a file with no record).
-Temporary files: render `work_*` folders (only while no render runs), the app `temp` folder, Voice Studio `Temporary`
-(only while the voice worker is stopped) and partial Piper downloads, each older than an hour.
+Temporary files: render `work_*` folders, the app `temp` folder, Voice Studio `Temporary` and partial Piper downloads;
+an item is `in_use` (listed, never removed) while a render, the voice worker or a Piper download runs, or when it
+changed in the last hour.
 
 **Shared progress** (`app/progress/service.py`, `GET /api/jobs`): a read-only view over existing records — AI jobs
 (grouped per project and task into batches by creation time; percentage = finished items / items), render jobs
@@ -1126,5 +1139,6 @@ queued, starting, preparing, processing, validating, finalising, completed, fail
 for counted units; remaining time only from a measured rate (at least 5 % or two finished items); a running job with no
 update for 15 minutes is flagged, never failed. Cancel (`POST /api/jobs/{id}/cancel`) calls the existing render and
 voice-generation cancel functions only. Frontend: `ActiveJobs` (top-bar tray, polls every 2 s while something runs,
-15 s otherwise), `ProgressBar`, `DeleteDialog`/`DeleteButton`, `pages/StorageManager.tsx`.
+15 s otherwise), `ProgressBar`, `DeleteDialog`/`DeleteButton`, `pages/StorageManager.tsx`, `components/StorageInventory.tsx` (category
+inventories, project explorer, file details and preview).
 

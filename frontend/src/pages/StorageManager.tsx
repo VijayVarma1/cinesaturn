@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { HardDrive, LoaderCircle, RefreshCw, RotateCcw, Trash2 } from "lucide-react";
+import { ChevronRight, HardDrive, LoaderCircle, Lock, RefreshCw, RotateCcw, Trash2 } from "lucide-react";
 
-import { api, type DeleteRef, type StorageReport, type TempList, type TrashList, type UnusedList } from "../api/client";
+import {
+  api, type DeleteRef, type StorageReport, type TempList, type TrashList, type UnusedList, type WorkspaceTarget,
+} from "../api/client";
 import { DeleteDialog } from "../components/DeleteDialog";
+import CategoryInventory from "../components/StorageInventory";
 import { bytes } from "../utils/format";
 
-type Tab = "overview" | "trash" | "unused" | "temporary";
+type Tab = "overview" | "category" | "trash" | "unused" | "temporary";
 const fmtDate = (iso: string | null) => (iso ? new Date(iso).toLocaleString() : "—");
 
 function useSelection<T extends string | number>() {
@@ -14,8 +17,9 @@ function useSelection<T extends string | number>() {
   return { sel, toggle, set: (ids: T[]) => setSel(new Set(ids)), clear: () => setSel(new Set()) };
 }
 
-function Overview({ report, onRefresh, loading, measuringModels = false }: {
+function Overview({ report, onRefresh, loading, measuringModels = false, onOpen }: {
   report: StorageReport | null; onRefresh: () => void; loading: boolean; measuringModels?: boolean;
+  onOpen?: (key: string) => void;
 }) {
   if (!report) return <p className="cf-muted"><LoaderCircle className="cf-spinner" size={16} /> Measuring storage…</p>;
   const d = report.drive;
@@ -35,10 +39,15 @@ function Overview({ report, onRefresh, loading, measuringModels = false }: {
       </div>
       <h3>Your studio data</h3>
       <table className="cf-sm-table" data-testid="storage-categories">
-        <thead><tr><th>Category</th><th>Items</th><th>On disk</th><th>Notes</th></tr></thead>
+        <thead><tr><th>Category</th><th>Files / items</th><th>On disk</th><th>Notes</th><th /></tr></thead>
         <tbody>{report.categories.map((c) => (
-          <tr key={c.key}><td>{c.label}</td><td>{c.count}</td><td>{bytes(c.bytes)}</td>
-            <td><small>{c.note}</small><br /><small className="cf-muted"><code>{c.path}</code></small></td></tr>))}</tbody>
+          <tr key={c.key} className="cf-sm-cat-row" role="button" tabIndex={0} aria-label={`Open ${c.label}`}
+            data-testid={`category-${c.key}`} onClick={() => onOpen?.(c.key)}
+            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen?.(c.key); } }}>
+            <td><strong>{c.label}</strong></td><td>{c.count} {c.unit === "items" ? "item(s)" : "file(s)"}</td>
+            <td>{bytes(c.bytes)}</td>
+            <td><small>{c.note}</small><br /><small className="cf-muted"><code>{c.path}</code></small></td>
+            <td className="cf-sm-open"><span>View files</span> <ChevronRight size={15} /></td></tr>))}</tbody>
       </table>
       <h3>Models and runtimes</h3>
       <p className="cf-muted">Installed software and AI models, shown separately from your media. They are not deleted
@@ -62,16 +71,18 @@ function TrashView({ onChanged }: { onChanged: () => void }) {
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState<"purge" | "empty" | null>(null);
   const [typed, setTyped] = useState("");
+  const [backupsOk, setBackupsOk] = useState(false);
   const s = useSelection<number>();
   const load = useCallback(() => api.listTrash().then(setList).catch((e) => setMsg(String(e.message ?? e))), []);
   useEffect(() => { void load(); }, [load]);
   const selected = list?.items.filter((i) => s.sel.has(i.id)) ?? [];
   const selBytes = selected.reduce((n, i) => n + i.bytes, 0);
+  const backups = (confirm === "empty" ? list?.items ?? [] : selected).filter((i) => i.kind === "backup").length;
   const run = async (fn: () => Promise<string>) => {
     setBusy(true);
     try { setMsg(await fn()); s.clear(); await load(); onChanged(); }
     catch (e) { setMsg(e instanceof Error ? e.message : String(e)); }
-    finally { setBusy(false); setConfirm(null); setTyped(""); }
+    finally { setBusy(false); setConfirm(null); setTyped(""); setBackupsOk(false); }
   };
   if (!list) return <p className="cf-muted"><LoaderCircle className="cf-spinner" size={16} /> Loading Trash…</p>;
   return (
@@ -98,11 +109,17 @@ function TrashView({ onChanged }: { onChanged: () => void }) {
             record of what was deleted is kept.</p>
           {confirm === "empty" && <label>Type EMPTY to confirm <input value={typed} onChange={(e) => setTyped(e.target.value)}
             aria-label="Type EMPTY to confirm" /></label>}
+          {backups > 0 && <label className="cf-sm-backup-confirm"><input type="checkbox" checked={backupsOk}
+            onChange={(e) => setBackupsOk(e.target.checked)} aria-label="Confirm deleting backups" /> This includes
+            <strong> {backups} backup(s)</strong>. I understand they will be deleted for good and cannot be used to
+            restore the studio.</label>}
           <div className="cf-form-actions">
             <button className="cf-cancel-button" onClick={() => { setConfirm(null); setTyped(""); }}>Cancel</button>
-            <button className="danger-button" disabled={busy || (confirm === "empty" && typed !== "EMPTY")}
+            <button className="danger-button"
+              disabled={busy || (confirm === "empty" && typed !== "EMPTY") || (backups > 0 && !backupsOk)}
               onClick={() => run(async () => {
-                const r = confirm === "empty" ? await api.emptyTrash(typed) : await api.purgeTrash([...s.sel]);
+                const r = confirm === "empty" ? await api.emptyTrash(typed, backupsOk)
+                  : await api.purgeTrash([...s.sel], backupsOk);
                 const failed = r.results.filter((x) => !x.ok);
                 return `Permanently deleted ${r.purged} item(s); ${bytes(r.freed_bytes)} freed.`
                   + (failed.length ? ` ${failed.length} could not be removed: ${failed.map((f) => f.reason).join(" ")}` : "");
@@ -183,15 +200,17 @@ function TemporaryView({ onChanged }: { onChanged: () => void }) {
   const load = useCallback(() => api.temporaryFiles().then(setList).catch((e) => setMsg(String(e.message ?? e))), []);
   useEffect(() => { void load(); }, [load]);
   const selBytes = list?.items.filter((i) => s.sel.has(i.id)).reduce((n, i) => n + i.bytes, 0) ?? 0;
+  const free = list?.items.filter((i) => !i.in_use) ?? [];
   if (!list) return <p className="cf-muted"><LoaderCircle className="cf-spinner" size={16} /> Looking for temporary files…</p>;
   return (
     <div className="cf-sm-temp">
       <p className="cf-muted">Only disposable files: leftover render working folders, Cinesaturn temporary files, Voice
-        Studio temporary files and incomplete downloads, older than an hour and not used by a running job. Models,
-        ComfyUI working data and your originals are never listed. Removal is permanent.</p>
+        Studio temporary files and incomplete downloads. Files a running job could be using, or that changed in the
+        last hour, are shown as in use and cannot be removed. Models, ComfyUI working data and your originals are never
+        listed. Removal is permanent.</p>
       <div className="cf-sm-toolbar">
-        <span><strong>{list.items.length}</strong> file(s) · {bytes(list.bytes)}</span>
-        <button className="text-button" onClick={() => s.set(list.items.map((i) => i.id))} disabled={!list.items.length}>Select all</button>
+        <span><strong>{list.items.length}</strong> file(s) · {bytes(list.bytes)} · {list.items.length - free.length} in use</span>
+        <button className="text-button" onClick={() => s.set(free.map((i) => i.id))} disabled={!free.length}>Select all</button>
         <button className="text-button" onClick={s.clear} disabled={!s.sel.size}>Deselect all</button>
         <span className="cf-sm-sel">{s.sel.size} selected · {bytes(selBytes)}</span>
         <button className="cf-stage-btn danger" disabled={!s.sel.size} onClick={() => setConfirming(true)}>Remove selected</button>
@@ -216,9 +235,12 @@ function TemporaryView({ onChanged }: { onChanged: () => void }) {
       {list.items.length === 0 ? <p className="cf-muted">No temporary files to clean.</p> : (
         <table className="cf-sm-table"><thead><tr><th /><th>Item</th><th>Size</th><th>Modified</th><th>Why</th></tr></thead>
           <tbody>{list.items.map((i) => (
-            <tr key={i.id}><td><input type="checkbox" checked={s.sel.has(i.id)} onChange={() => s.toggle(i.id)}
-              aria-label={`Select ${i.name}`} /></td><td>{i.name}<br /><small className="cf-muted"><code>{i.path}</code></small></td>
-              <td>{bytes(i.bytes)}</td><td>{fmtDate(i.modified)}</td><td><small>{i.reason}</small></td></tr>))}</tbody>
+            <tr key={i.id} className={i.in_use ? "cf-sm-locked" : ""}><td>{i.in_use
+              ? <span title={i.reason} aria-label={`In use: ${i.reason}`}><Lock size={12} /></span>
+              : <input type="checkbox" checked={s.sel.has(i.id)} onChange={() => s.toggle(i.id)}
+                aria-label={`Select ${i.name}`} />}</td><td>{i.name}<br /><small className="cf-muted"><code>{i.path}</code></small></td>
+              <td>{bytes(i.bytes)}</td><td>{fmtDate(i.modified)}</td><td>{i.in_use && <span className="cf-brief-pill running">In use</span>}
+              <small> {i.reason}</small></td></tr>))}</tbody>
         </table>
       )}
     </div>
@@ -226,8 +248,9 @@ function TemporaryView({ onChanged }: { onChanged: () => void }) {
 }
 
 /** Storage Manager: actual disk use by category, Trash, unused-asset review and temporary-file clean-up. */
-export default function StorageManager() {
+export default function StorageManager({ onOpenTarget }: { onOpenTarget?: (t: WorkspaceTarget) => void } = {}) {
   const [tab, setTab] = useState<Tab>("overview");
+  const [category, setCategory] = useState<string | null>(null);
   const [report, setReport] = useState<StorageReport | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -253,6 +276,13 @@ export default function StorageManager() {
   const trashCat = useMemo(() => report?.categories.find((c) => c.key === "trash"), [report]);
   const tabs: [Tab, string][] = [["overview", "Overview"], ["trash", `Trash${trashCat ? ` (${trashCat.count})` : ""}`],
     ["unused", "Unused assets"], ["temporary", "Temporary files"]];
+  const openCategory = (key: string) => {
+    if (key === "trash" || key === "temporary") { setTab(key); setCategory(null); return; }
+    setCategory(key);
+    setTab("category");
+  };
+  const catLabel = report?.categories.find((c) => c.key === category)?.label ?? category ?? "";
+  const crumb = tab === "category" ? catLabel : tab === "overview" ? null : tabs.find(([id]) => id === tab)?.[1] ?? "";
   return (
     <section className="content cf-storage-manager" data-testid="storage-manager">
       <div className="welcome-row"><div>
@@ -263,11 +293,20 @@ export default function StorageManager() {
       <div className="cf-sm-tabs" role="tablist" aria-label="Storage Manager">
         {tabs.map(([id, label]) => (
           <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? "active" : ""}
-            onClick={() => setTab(id)}>{label}</button>))}
+            onClick={() => { setTab(id); setCategory(null); }}>{label}</button>))}
       </div>
+      {crumb && (
+        <nav className="cf-sm-crumbs" aria-label="Breadcrumb">
+          <button className="text-button" onClick={() => { setTab("overview"); setCategory(null); }}>Storage Manager</button>
+          <ChevronRight size={13} />
+          <button className="text-button" onClick={() => { setTab("overview"); setCategory(null); }}>Overview</button>
+          <ChevronRight size={13} /><span aria-current="page">{crumb}</span>
+        </nav>)}
       {error && <p className="cf-alert" role="alert">{error}</p>}
       {tab === "overview" && <Overview report={report} onRefresh={refresh} loading={loading}
-        measuringModels={measuringModels} />}
+        measuringModels={measuringModels} onOpen={openCategory} />}
+      {tab === "category" && category && <CategoryInventory key={category} category={category} onChanged={refresh}
+        onOpenTarget={onOpenTarget} />}
       {tab === "trash" && <TrashView onChanged={refresh} />}
       {tab === "unused" && <UnusedView onChanged={refresh} />}
       {tab === "temporary" && <TemporaryView onChanged={refresh} />}
