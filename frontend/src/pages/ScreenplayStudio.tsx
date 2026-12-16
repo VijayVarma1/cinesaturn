@@ -22,6 +22,7 @@ import type {
   ScreenplaySceneView,
   ScreenplayState,
 } from "../types";
+import { takeRequestedProject } from "../navigation";
 
 type Props = {
   projects: Project[];
@@ -284,7 +285,7 @@ function SceneCard({
 
 export default function ScreenplayStudio({ projects, projectsLoading, projectsError, onOpenProject }: Props) {
   const active = useMemo(() => projects.filter((p) => !p.archived_at), [projects]);
-  const [projectId, setProjectId] = useState<number | null>(null);
+  const [projectId, setProjectId] = useState<number | null>(() => takeRequestedProject("screenplay"));
   const effectiveId = projectId ?? active[0]?.id ?? null;
   const project = active.find((p) => p.id === effectiveId) ?? null;
 

@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUp, Check, Clapperboard, Film, LoaderCircle, Play, Refr
 import { api, API_URL } from "../api/client";
 import FinalRenderPanel from "../components/FinalRenderPanel";
 import type { EditingState, Project, TimelineClip, TimelineContent, TimelineView } from "../types";
+import { takeRequestedProject } from "../navigation";
 
 type Props = {
   projects: Project[];
@@ -22,7 +23,7 @@ function totalDuration(c: TimelineContent) {
 
 export default function EditingStudio({ projects, projectsLoading, projectsError }: Props) {
   const active = useMemo(() => projects.filter((p) => !p.archived_at), [projects]);
-  const [projectId, setProjectId] = useState<number | null>(null);
+  const [projectId, setProjectId] = useState<number | null>(() => takeRequestedProject("editing"));
   const effectiveId = projectId ?? active[0]?.id ?? null;
   const [state, setState] = useState<EditingState | null>(null);
   const [draft, setDraft] = useState<TimelineContent | null>(null);

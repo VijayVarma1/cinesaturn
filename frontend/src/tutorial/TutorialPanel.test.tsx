@@ -326,6 +326,23 @@ describe("TutorialPanel", () => {
     expect(within(zoom).getByTestId("mermaid-svg")).toBeInTheDocument();
     const close = within(zoom).getByRole("button", { name: "Close enlarged diagram" });
     expect(close).toHaveFocus();
+    // zoom controls: opens fitted; + and − change the level; 100% and Fit restore it
+    const level = within(zoom).getByTestId("zoom-level");
+    const fitted = level.textContent;
+    await user.click(within(zoom).getByRole("button", { name: "Zoom in" }));
+    expect(level.textContent).not.toBe(fitted);
+    expect(parseInt(level.textContent!)).toBeGreaterThan(parseInt(fitted!));
+    await user.click(within(zoom).getByRole("button", { name: "Zoom out" }));
+    await user.click(within(zoom).getByRole("button", { name: "Zoom out" }));
+    expect(parseInt(level.textContent!)).toBeLessThan(parseInt(fitted!));
+    await user.click(within(zoom).getByRole("button", { name: "Reset zoom to 100%" }));
+    expect(level).toHaveTextContent("100%");
+    await user.click(within(zoom).getByRole("button", { name: "Fit to screen" }));
+    expect(level.textContent).toBe(fitted);
+    fireEvent.wheel(within(zoom).getByTestId("zoom-viewport"), { deltaY: -100, clientX: 10, clientY: 10 });
+    expect(parseInt(level.textContent!)).toBeGreaterThan(parseInt(fitted!));
+    const svgEl = within(zoom).getByTestId("mermaid-svg");
+    expect(Number(svgEl.getAttribute("width"))).toBeGreaterThan(0);     // vector resized, not a bitmap
     await user.click(within(zoom).getByTestId("mermaid-svg")); // clicking the diagram keeps it open
     expect(screen.getByTestId("tutorial-diagram-zoom")).toBeInTheDocument();
     await user.click(close);

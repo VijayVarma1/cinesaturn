@@ -3,6 +3,7 @@ import { CheckCircle2, ExternalLink, FolderOpen, LoaderCircle, Search, ShieldAle
 
 import { api, API_URL } from "../api/client";
 import type { AssetDetail, AssetLibraryPage, Project } from "../types";
+import { takeRequestedProject } from "../navigation";
 
 type Props = {
   projects: Project[];
@@ -27,7 +28,7 @@ function fmtBytes(n: number | null) {
 }
 
 export default function AssetLibrary({ projects, onOpenImages }: Props) {
-  const [projectId, setProjectId] = useState<number | "">("");
+  const [projectId, setProjectId] = useState<number | "">(() => takeRequestedProject("assets") ?? "");
   const [status, setStatus] = useState("");
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState("");

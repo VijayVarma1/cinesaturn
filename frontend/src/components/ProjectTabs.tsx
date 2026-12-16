@@ -12,10 +12,12 @@ type Props = {
   project: Project;
   workflow: WorkflowSummary | undefined;
   onChange: () => void;
+  /** Tab to open first (global search opens a document's project on Documents). */
+  initialTab?: Tab;
 };
 
-export default function ProjectTabs({ project, workflow, onChange }: Props) {
-  const [tab, setTab] = useState<Tab>("pipeline");
+export default function ProjectTabs({ project, workflow, onChange, initialTab }: Props) {
+  const [tab, setTab] = useState<Tab>(initialTab ?? "pipeline");
   const readOnly = project.archived_at !== null;
   const needsReport = workflow?.required_inputs.includes("incident_investigation_report") ?? false;
 

@@ -517,4 +517,23 @@ export const api = {
   gpuRecover: () => request<GpuOwnership>("/api/ai/gpu/recover", { method: "POST" }),
   storyboardCsvUrl: (projectId: number, storyboardId: number) =>
     `${API_URL}/api/projects/${projectId}/storyboard/${storyboardId}/shot-list.csv`,
+
+  // Top bar: global search and the notification centre (local database only).
+  globalSearch: (q: string, signal?: AbortSignal) =>
+    request<SearchResponse>(`/api/search?q=${encodeURIComponent(q)}`, { signal }),
+  notifications: () => request<NotificationList>("/api/notifications"),
+  markNotificationsRead: (ids: string[]) =>
+    request<{ marked: number }>("/api/notifications/read", { method: "POST", body: JSON.stringify({ ids }) }),
+  markAllNotificationsRead: () => request<{ marked: number }>("/api/notifications/read-all", { method: "POST" }),
 };
+
+/** Where a search result or notification leads: a studio page and, when it belongs to one, a project. */
+export type WorkspaceTarget = { page: string; project_id: number | null };
+export type SearchResult = { id: string; title: string; description: string; target: WorkspaceTarget };
+export type SearchGroup = { key: string; label: string; results: SearchResult[] };
+export type SearchResponse = { query: string; groups: SearchGroup[]; total: number };
+export type AppNotification = {
+  id: string; category: "approval" | "job" | "render" | "system"; severity: "action" | "success" | "error" | "warning";
+  title: string; detail: string; at: string | null; target: WorkspaceTarget; read: boolean;
+};
+export type NotificationList = { items: AppNotification[]; unread: number };

@@ -3,6 +3,7 @@ import { AudioLines, Check, Download, LoaderCircle, Lock, LockOpen, Mic, Play, R
 
 import { api, API_URL } from "../api/client";
 import type { AudioState, MixClip, MixContent, MixView, Project, VoiceProfileView } from "../types";
+import { takeRequestedProject } from "../navigation";
 
 type Props = { projects: Project[]; projectsLoading: boolean; projectsError: string };
 
@@ -63,7 +64,7 @@ function VoiceRow({ profile, state, disabled, onSave }: {
 
 export default function AudioStudio({ projects, projectsLoading, projectsError }: Props) {
   const active = useMemo(() => projects.filter((p) => !p.archived_at), [projects]);
-  const [projectId, setProjectId] = useState<number | null>(null);
+  const [projectId, setProjectId] = useState<number | null>(() => takeRequestedProject("audio"));
   const effectiveId = projectId ?? active[0]?.id ?? null;
   const [state, setState] = useState<AudioState | null>(null);
   const [draft, setDraft] = useState<MixContent | null>(null);

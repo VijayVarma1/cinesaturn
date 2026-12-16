@@ -157,9 +157,9 @@ def activity(db: Session, project: Project, limit: int = 60) -> list[dict]:
     return [{"at": e[0], "event": e[1], "detail": e[2]} for e in ev[:limit]]
 
 
-def overview(db: Session, project: Project) -> dict:
-    from app.services.project_service import serialize_project
-
+def pending_approvals(db: Session, project: Project) -> list[dict]:
+    """Decisions waiting for the human reviewer in one project. Each item has the text and studio shown in the
+    Production overview, plus a stable `key` and `kind`/`at` for the notification centre."""
     counts: dict[str, dict[str, int]] = {}
     for kind, status, n in db.execute(select(Asset.kind, Asset.status, func.count()).where(Asset.project_id == project.id)
                                       .group_by(Asset.kind, Asset.status)):
@@ -167,16 +167,34 @@ def overview(db: Session, project: Project) -> dict:
     pending = []
     for kind, c in counts.items():
         if c.get("candidate"):
+            latest = db.scalar(select(func.max(Asset.created_at)).where(Asset.project_id == project.id,
+                                                                       Asset.kind == kind, Asset.status == "candidate"))
             pending.append({"item": f"{c['candidate']} {kind} candidate(s) awaiting review",
-                            "where": "Image Studio" if kind == "image" else "Audio Studio"})
+                            "where": "Image Studio" if kind == "image" else "Audio Studio",
+                            "key": f"{kind}-candidates:{c['candidate']}", "kind": kind, "at": latest})
     for model, where in ((Timeline, "Editing Studio"), (AudioMix, "Audio Studio")):
         draft = db.scalars(select(model).where(model.project_id == project.id).order_by(model.version.desc())).first()
         if draft is not None and draft.status == "draft":
-            pending.append({"item": f"{model.__name__} v{draft.version} is a draft (not approved)", "where": where})
+            pending.append({"item": f"{model.__name__} v{draft.version} is a draft (not approved)", "where": where,
+                            "key": f"{model.__name__.lower()}:v{draft.version}", "kind": model.__name__.lower(),
+                            "at": draft.created_at})
     finals = list(db.scalars(select(RenderJob).where(RenderJob.project_id == project.id, RenderJob.kind == "final",
                                                     RenderJob.status == "succeeded")))
     if finals and not any(f.output.get("approved_at") for f in finals):
-        pending.append({"item": "A final render is waiting to be watched and approved", "where": "Editing Studio"})
+        last = max(finals, key=lambda f: f.finished_at or f.created_at)
+        pending.append({"item": "A final render is waiting to be watched and approved", "where": "Editing Studio",
+                        "key": f"final:{last.id}", "kind": "final", "at": last.finished_at or last.created_at})
+    return pending
+
+
+def overview(db: Session, project: Project) -> dict:
+    from app.services.project_service import serialize_project
+
+    counts: dict[str, dict[str, int]] = {}
+    for kind, status, n in db.execute(select(Asset.kind, Asset.status, func.count()).where(Asset.project_id == project.id)
+                                      .group_by(Asset.kind, Asset.status)):
+        counts.setdefault(kind, {})[status] = n
+    pending = [{"item": p["item"], "where": p["where"]} for p in pending_approvals(db, project)]
     jobs = {f"{t}:{s}": n for t, s, n in db.execute(select(GenerationJob.task, GenerationJob.status, func.count())
                                                      .where(GenerationJob.project_id == project.id)
                                                      .group_by(GenerationJob.task, GenerationJob.status))}

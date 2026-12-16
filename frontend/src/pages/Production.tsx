@@ -4,6 +4,7 @@ import { Archive, ArchiveRestore, CheckCircle2, CircleDashed, Copy, Download, Ga
 import { api, API_URL } from "../api/client";
 import type { ProductionOverview, Project } from "../types";
 import { bytes } from "../utils/format";
+import { takeRequestedProject } from "../navigation";
 
 type Props = {
   projects: Project[];
@@ -15,7 +16,7 @@ type Props = {
 
 
 export default function Production({ projects, projectsLoading, projectsError, onProjectsChanged, onOpenProject }: Props) {
-  const [projectId, setProjectId] = useState<number | null>(null);
+  const [projectId, setProjectId] = useState<number | null>(() => takeRequestedProject("production"));
   const effectiveId = projectId ?? projects[0]?.id ?? null;
   const project = useMemo(() => projects.find((p) => p.id === effectiveId) ?? null, [projects, effectiveId]);
   const [ov, setOv] = useState<ProductionOverview | null>(null);

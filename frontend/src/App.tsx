@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 
 import {
   Clapperboard,
@@ -10,7 +10,6 @@ import {
   Settings,
   Plus,
   Search,
-  Bell,
   Play,
   Clock3,
   FolderOpen,
@@ -40,8 +39,12 @@ import "./styles/assets.css";
 import "./styles/editing.css";
 import "./styles/audio.css";
 import "./styles/voice.css";
+import "./styles/workspace.css";
 import AIDirector from "./AIDirector";
-import { api } from "./api/client";
+import { api, type WorkspaceTarget } from "./api/client";
+import GlobalSearch from "./components/GlobalSearch";
+import NotificationCenter from "./components/NotificationCenter";
+import { requestProject } from "./navigation";
 import ProjectTabs from "./components/ProjectTabs";
 import MyProjects from "./pages/MyProjects";
 import ScreenplayStudio from "./pages/ScreenplayStudio";
@@ -138,6 +141,10 @@ function App() {
   const [createError, setCreateError] = useState("");
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  // Global search and notifications open a project (optionally on its Documents tab) or a studio page.
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [projectTab, setProjectTab] = useState<{ id: number; tab: "documents" } | null>(null);
+  const [navSeq, setNavSeq] = useState(0);
   const [refreshKey, setRefreshKey] = useState(0);
   // Help & Tutorial drawer. Opening it never changes activePage, so the current page (and any unsaved edit) stays mounted.
   const [tutorialOpen, setTutorialOpen] = useState(false);
@@ -171,10 +178,43 @@ function App() {
     }
   }
 
+  // Closing the project window also forgets a tab requested by search (normal opening starts on the pipeline).
+  function closeProject() {
+    setSelectedProject(null);
+    setProjectTab(null);
+  }
+
   function refreshAll() {
     setRefreshKey((key) => key + 1);
     loadProjects();
   }
+
+  // Open what a search result or notification points at: a project (optionally its Documents tab) or a studio,
+  // with that studio's project selected (see navigation.ts). Changing navSeq remounts the page with the selection.
+  async function openTarget(target: WorkspaceTarget) {
+    setThemeOpen(false);
+    if (target.page === "project" || target.page === "project-documents") {
+      let project = projects.find((p) => p.id === target.project_id);
+      if (!project && target.project_id !== null) {
+        try {
+          project = (await api.listProjects({ includeArchived: true })).find((p) => p.id === target.project_id);
+        } catch {
+          project = undefined;
+        }
+      }
+      if (project) {
+        setProjectTab(target.page === "project-documents" ? { id: project.id, tab: "documents" } : null);
+        setSelectedProject(project);
+      }
+      return;
+    }
+    if (!(target.page in PAGE_TITLES)) return;
+    requestProject(target.page, target.project_id);
+    setSelectedProject(null);
+    setActivePage(target.page as Page);
+    setNavSeq((n) => n + 1);
+  }
+
 
   useEffect(() => {
     let cancelled = false;
@@ -464,7 +504,7 @@ function App() {
             </a>
 
             <div className="profile">
-              <div className="avatar">CF</div>
+              <div className="avatar" aria-label="Cinesaturn">CS</div>
               <div>
                 <strong>Studio Creator</strong>
                 <small>Personal workspace</small>
@@ -502,17 +542,16 @@ function App() {
               >
                 <GraduationCap size={18} /> <span>Tutorial</span>
               </button>
-              <button className="icon-button" aria-label="Search">
+              <button className={`icon-button ${searchOpen ? "active" : ""}`} aria-label="Search" title="Search"
+                aria-haspopup="dialog" aria-expanded={searchOpen} onClick={() => setSearchOpen(true)}>
                 <Search size={19} />
               </button>
-              <button className="icon-button" aria-label="Notifications">
-                <Bell size={19} />
-              </button>
-              <div className="avatar small-avatar">CF</div>
+              <NotificationCenter onOpen={(t) => void openTarget(t)} />
+              <div className="avatar small-avatar" aria-label="Cinesaturn">CS</div>
             </div>
           </header>
 
-          {activePage === "ai-director" ? (
+          <Fragment key={navSeq}>{activePage === "ai-director" ? (
               <AIDirector
                   projects={projects}
                   projectsLoading={loading}
@@ -738,8 +777,9 @@ function App() {
               <span>Craft your vision.</span>
             </footer>
           </section>
-          )}
+          )}</Fragment>
         </main>
+        {searchOpen && <GlobalSearch onClose={() => setSearchOpen(false)} onOpen={(t) => void openTarget(t)} />}
 
         {tutorialOpen && (
           <TutorialPanel
@@ -876,7 +916,7 @@ function App() {
                 className="cf-modal-backdrop"
                 onMouseDown={(event) => {
                   if (event.target === event.currentTarget) {
-                    setSelectedProject(null);
+                    closeProject();
                   }
                 }}
             >
@@ -889,7 +929,7 @@ function App() {
                   </div>
                   <button
                       className="cf-close-button"
-                      onClick={() => setSelectedProject(null)}
+                      onClick={() => closeProject()}
                       aria-label="Close"
                   >
                     <X size={20} />
@@ -920,7 +960,8 @@ function App() {
                 </div>
 
                 <ProjectTabs
-                    key={selectedProject.id}
+                    key={`${selectedProject.id}-${projectTab?.id === selectedProject.id ? projectTab.tab : "default"}`}
+                    initialTab={projectTab?.id === selectedProject.id ? projectTab.tab : undefined}
                     project={selectedProject}
                     workflow={workflows.find((w) => w.id === selectedProject.workflow_id)}
                     onChange={refreshAll}
@@ -929,7 +970,7 @@ function App() {
                 <div className="cf-form-actions">
                   <button
                       className="cf-cancel-button"
-                      onClick={() => setSelectedProject(null)}
+                      onClick={() => closeProject()}
                   >
                     Close
                   </button>

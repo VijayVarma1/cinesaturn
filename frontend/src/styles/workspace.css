@@ -1,0 +1,36 @@
+/* Top bar: global search dialog and notification centre. Theme tokens with fallbacks; glass variants in glass.css
+   are not needed because both surfaces use the solid modal surface for readability. */
+.cf-search-backdrop { position: fixed; inset: 0; z-index: 1350; background: color-mix(in srgb, var(--cf-bg-app, #050409) 60%, transparent); display: flex; justify-content: center; align-items: flex-start; padding: 10vh 16px 16px; }
+.cf-search { width: min(720px, 100%); max-height: 76vh; display: flex; flex-direction: column; background: var(--cf-solid-surface-modal, var(--cf-surface, #13111b)); border: 1px solid var(--cf-border-strong, #2d2939); border-radius: 14px; box-shadow: var(--cf-glass-shadow-modal, 0 24px 60px rgba(0, 0, 0, 0.5)); overflow: hidden; }
+.cf-search-bar { display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 16px; border-bottom: 1px solid var(--cf-border, #2d2939); color: var(--cf-text-muted, #a39cb3); }
+.cf-search-bar input { flex: 1; min-width: 0; background: transparent; border: 0; outline: none; color: var(--cf-text, #ece7f6); font-size: 15px; padding: 6px 0; }
+.cf-search-body { overflow-y: auto; padding: 6px 8px 10px; }
+.cf-search-hint { color: var(--cf-text-muted, #a39cb3); font-size: 13px; padding: 14px 10px; margin: 0; }
+.cf-search-group h3 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--cf-text-muted, #8f889c); margin: 10px 8px 4px; }
+.cf-search-result { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; text-align: left; background: transparent; border: 1px solid transparent; border-radius: 8px; padding: 7px 10px; color: var(--cf-text, #ece7f6); cursor: pointer; }
+.cf-search-result small { color: var(--cf-text-muted, #a39cb3); font-size: 12px; }
+.cf-search-result.active { background: var(--cf-accent-bg, #241d38); border-color: var(--cf-accent-border, #8052eb); }
+
+.cf-notify { position: relative; }
+.cf-notify-button { position: relative; }
+.cf-notify-badge { position: absolute; top: -3px; right: -4px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: var(--cf-danger, #e0566f); color: #fff; font-size: 10px; font-weight: 700; line-height: 17px; text-align: center; pointer-events: none; }
+.cf-notify-panel { position: absolute; top: calc(100% + 10px); right: -8px; z-index: 1300; width: min(400px, calc(100vw - 24px)); max-height: min(560px, 75vh); display: flex; flex-direction: column; background: var(--cf-solid-surface-modal, var(--cf-surface, #13111b)); border: 1px solid var(--cf-border-strong, #2d2939); border-radius: 12px; box-shadow: var(--cf-glass-shadow-modal, 0 24px 60px rgba(0, 0, 0, 0.5)); overflow: hidden; }
+.cf-notify-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-bottom: 1px solid var(--cf-border, #2d2939); }
+.cf-notify-head .text-button { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; }
+.cf-notify-list { overflow-y: auto; }
+.cf-notify-empty { margin: 0; padding: 18px 14px; color: var(--cf-text-muted, #a39cb3); font-size: 13px; line-height: 1.5; }
+.cf-notify-item { display: flex; align-items: stretch; border-bottom: 1px solid var(--cf-border, #2d2939); }
+.cf-notify-item.unread { background: color-mix(in srgb, var(--cf-accent-bg, #241d38) 55%, transparent); }
+.cf-notify-main { flex: 1; display: flex; gap: 10px; text-align: left; background: transparent; border: 0; padding: 10px 6px 10px 12px; color: var(--cf-text, #ece7f6); cursor: pointer; min-width: 0; }
+.cf-notify-icon { flex: none; margin-top: 2px; color: var(--cf-text-muted, #a39cb3); }
+.sev-error .cf-notify-icon { color: var(--cf-danger, #e0566f); }
+.sev-warning .cf-notify-icon { color: var(--cf-warning, #e0a84b); }
+.sev-success .cf-notify-icon { color: var(--cf-success, #3fb6a8); }
+.sev-action .cf-notify-icon { color: var(--cf-accent, #8f6cf2); }
+.cf-notify-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cf-notify-text strong { font-size: 13px; }
+.cf-notify-text small { color: var(--cf-text-muted, #a39cb3); font-size: 12px; overflow-wrap: anywhere; }
+.cf-notify-text time { color: var(--cf-text-faint, #8f889c); font-size: 11px; }
+.cf-notify-mark { flex: none; width: 34px; background: transparent; border: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.cf-notify-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--cf-accent, #8f6cf2); }
+.cf-notify-mark:hover .cf-notify-dot { box-shadow: 0 0 0 4px color-mix(in srgb, var(--cf-accent, #8f6cf2) 30%, transparent); }

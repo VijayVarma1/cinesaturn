@@ -4,6 +4,7 @@ import { Check, Clapperboard, Cpu, Eye, LoaderCircle, Mic, RefreshCw, ShieldAler
 import { api, API_URL } from "../api/client";
 import { ComfyUIStatusBar } from "../components/ComfyUIStatus";
 import type { DialogueCoverage, Project, VideoClip, VideoShot, VideoState } from "../types";
+import { takeRequestedProject } from "../navigation";
 
 type Props = {
   projects: Project[];
@@ -144,7 +145,7 @@ function DialoguePanel({ projectId, state, working, act }: {
 
 export default function VideoStudio({ projects, projectsLoading, projectsError, onOpenProject }: Props) {
   const active = useMemo(() => projects.filter((p) => !p.archived_at), [projects]);
-  const [projectId, setProjectId] = useState<number | null>(null);
+  const [projectId, setProjectId] = useState<number | null>(() => takeRequestedProject("video"));
   const effectiveId = projectId ?? active[0]?.id ?? null;
   const project = active.find((p) => p.id === effectiveId) ?? null;
   const [state, setState] = useState<VideoState | null>(null);

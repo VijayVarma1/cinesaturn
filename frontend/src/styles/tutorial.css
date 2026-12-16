@@ -143,15 +143,20 @@
 .cf-tut-diagram.loading { color: var(--cf-text-muted, #8f889c); font-size: 12px; padding: 12px; }
 .cf-tut-diagram-src { white-space: pre-wrap; font-size: 11px; color: var(--cf-text-muted, #b6aecb); max-height: 260px; overflow: auto; }
 .cf-tut-caption { margin: 6px 0 0; color: var(--cf-text-muted, #a39cb3); font-size: 12px; line-height: 1.45; }
-/* Full-screen diagram (portalled to <body>): covers the whole window above every surface; the diagram is scaled to
-   fit (like object-fit: contain) through its viewBox, never cropped, stretched or scrolled. Sized in viewport units,
-   so it refits when the window is resized. */
+/* Full-screen diagram (portalled to <body>): covers the whole window above every surface. It opens fitted to the
+   window (like object-fit: contain), can be zoomed and panned, and refits on resize while in fit mode. */
 .cf-tut-zoom { position: fixed; inset: 0; z-index: 1400; background: color-mix(in srgb, var(--cf-bg-app, #050409) 82%, transparent); display: flex; align-items: center; justify-content: center; padding: 16px; }
 .cf-tut-zoom-inner { display: flex; flex-direction: column; width: calc(100vw - 32px); height: calc(100vh - 32px); overflow: hidden; background: var(--cf-solid-surface-modal, var(--cf-surface, #13111b)); border: 1px solid var(--cf-border-strong, #2d2939); border-radius: 12px; box-shadow: var(--cf-glass-shadow-modal, 0 24px 60px rgba(0, 0, 0, 0.5)); }
 .cf-tut-zoom-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 10px 8px 16px; border-bottom: 1px solid var(--cf-border, #2d2939); font-size: 14px; flex: none; }
 .cf-tut-zoom-close { width: 34px; height: 34px; border: 1px solid var(--cf-border-strong, #2d2939); }
-.cf-tut-zoom-diagram { flex: 1; min-height: 0; padding: 16px; display: flex; align-items: center; justify-content: center; }
-.cf-tut-zoom-diagram svg { width: 100% !important; height: 100% !important; max-width: none !important; max-height: 100%; display: block; }
+.cf-tut-zoom-tools { display: flex; align-items: center; gap: 4px; }
+.cf-tut-zoom-tool { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; padding: 4px 8px; }
+.cf-tut-zoom-pct { min-width: 52px; text-align: center; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--cf-text-secondary, #c5bfd1); }
+/* Zoom and pan: the viewport clips, the holder moves; the SVG is resized as a vector (never a scaled bitmap). */
+.cf-tut-zoom-view { flex: 1; min-height: 0; position: relative; overflow: hidden; cursor: grab; touch-action: none; user-select: none; }
+.cf-tut-zoom-view.dragging { cursor: grabbing; }
+.cf-tut-zoom-holder { position: absolute; left: 0; top: 0; will-change: transform; }
+.cf-tut-zoom-holder svg { display: block; max-width: none !important; }
 .cf-tut-chart { width: 100%; height: auto; display: block; }
 .cf-tut-axis { fill: var(--cf-text-muted, #8f889c); font-size: 9px; }
 .cf-tut-legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; font-size: 11.5px; color: var(--cf-text-secondary, #c9c2d8); }

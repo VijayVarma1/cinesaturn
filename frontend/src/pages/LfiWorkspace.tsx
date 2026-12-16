@@ -3,6 +3,7 @@ import { AlertTriangle, BookOpenCheck, Check, FileSearch, FileText, History, Loa
 
 import { api, API_URL } from "../api/client";
 import type { LfiEvidence, LfiNarrativeContent, LfiState, Project } from "../types";
+import { takeRequestedProject } from "../navigation";
 
 type Props = { projects: Project[]; projectsLoading: boolean; projectsError: string };
 type Tab = "documents" | "evidence" | "discrepancies" | "record" | "narrative" | "audit";
@@ -48,7 +49,7 @@ function PageViewer({ projectId, view, onClose }: { projectId: number; view: Pag
 
 export default function LfiWorkspace({ projects, projectsLoading, projectsError }: Props) {
   const lfiProjects = useMemo(() => projects.filter((p) => p.workflow_id === "industrial_safety_lfi"), [projects]);
-  const [projectId, setProjectId] = useState<number | null>(null);
+  const [projectId, setProjectId] = useState<number | null>(() => takeRequestedProject("lfi"));
   const effectiveId = projectId ?? lfiProjects[0]?.id ?? null;
   const project = lfiProjects.find((p) => p.id === effectiveId) ?? null;
   const readOnly = !!project?.archived_at;

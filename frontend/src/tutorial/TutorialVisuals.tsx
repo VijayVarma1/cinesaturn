@@ -1,9 +1,10 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Maximize2, X } from "lucide-react";
+import { Maximize, Maximize2, Minus, Plus, X } from "lucide-react";
 
 import type { TutorialChart, TutorialDiagram } from "./lessons";
 import { THEME_EVENT, tokenValue } from "../theme/theme";
+import { MAX_ZOOM, MIN_ZOOM, STEP, actualSize, fitView, svgNaturalSize, type View, zoomAround } from "./zoom";
 
 // Mermaid is bundled with the app and loaded only when a diagram is shown: no network access, works offline.
 let mermaidReady: Promise<typeof import("mermaid").default> | null = null;
@@ -45,6 +46,108 @@ function useThemeKey(): string {
     return () => window.removeEventListener(THEME_EVENT, on);
   }, []);
   return key;
+}
+
+/** Full-screen diagram: zoom in/out, fit, 100 %, mouse-wheel zoom and drag to pan. The SVG itself is resized
+ *  (width/height over its viewBox), so text and connectors are redrawn as vectors and stay sharp at every zoom. */
+function ZoomedDiagram({ svg, title, closeRef, onClose }: {
+  svg: string; title: string; closeRef: React.RefObject<HTMLButtonElement | null>; onClose: () => void;
+}) {
+  const viewRef = useRef<HTMLDivElement>(null);
+  const holderRef = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState<{ w: number; h: number } | null>(null);
+  const [view, setView] = useState<View>({ scale: 1, x: 0, y: 0, fit: true });
+  const [dragging, setDragging] = useState(false);
+  const drag = useRef<{ px: number; py: number; x: number; y: number } | null>(null);
+  const fitRef = useRef(true);
+  useEffect(() => { fitRef.current = view.fit; }, [view.fit]);
+
+  const box = () => {
+    const r = viewRef.current?.getBoundingClientRect();
+    return { width: r?.width || window.innerWidth, height: r?.height || window.innerHeight };
+  };
+  const fit = useCallback(() => { if (size) setView(fitView(box(), size)); }, [size]);
+
+  useLayoutEffect(() => {                                           // every opening starts fitted to the screen
+    const el = holderRef.current?.querySelector("svg");
+    if (!el) return;
+    const natural = svgNaturalSize(el);
+    const r = viewRef.current?.getBoundingClientRect();
+    const b = { width: r?.width || window.innerWidth, height: r?.height || window.innerHeight };
+    setSize(natural);
+    setView(fitView(b, natural));
+  }, [svg]);
+  useLayoutEffect(() => {                                           // resize the vector drawing, not a bitmap
+    const el = holderRef.current?.querySelector("svg");
+    if (!el || !size) return;
+    el.setAttribute("width", String(size.w * view.scale));
+    el.setAttribute("height", String(size.h * view.scale));
+    el.style.maxWidth = "none";
+  }, [size, view.scale]);
+  useEffect(() => {                                                 // window resized: stay fitted if fitted
+    const on = () => { if (fitRef.current) fit(); };
+    window.addEventListener("resize", on);
+    return () => window.removeEventListener("resize", on);
+  }, [fit]);
+  useEffect(() => {                                                 // wheel zoom (non-passive, so the page never scrolls)
+    const el = viewRef.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const r = el.getBoundingClientRect();
+      setView((v) => zoomAround(v, e.deltaY < 0 ? 1.1 : 1 / 1.1, e.clientX - r.left, e.clientY - r.top));
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, []);
+
+  const zoomBy = (f: number) => { const b = box(); setView((v) => zoomAround(v, f, b.width / 2, b.height / 2)); };
+  const reset = () => { if (size) setView(actualSize(box(), size)); };
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "+" || e.key === "=") { e.preventDefault(); zoomBy(STEP); }
+    else if (e.key === "-" || e.key === "_") { e.preventDefault(); zoomBy(1 / STEP); }
+    else if (e.key === "0") { e.preventDefault(); reset(); }
+    else if (e.key.toLowerCase() === "f") { e.preventDefault(); fit(); }
+  };
+  const pct = Math.round(view.scale * 100);
+
+  return (
+    <div className="cf-tut-zoom-inner" onMouseDown={(e) => e.stopPropagation()} onKeyDown={onKeyDown}>
+      <div className="cf-tut-zoom-bar">
+        <strong>{title}</strong>
+        <div className="cf-tut-zoom-tools" role="toolbar" aria-label="Diagram zoom">
+          <button className="icon-button" aria-label="Zoom out" title="Zoom out (−)" onClick={() => zoomBy(1 / STEP)}
+            disabled={view.scale <= MIN_ZOOM}><Minus size={16} /></button>
+          <output className="cf-tut-zoom-pct" aria-live="polite" aria-label="Zoom level" data-testid="zoom-level">{pct}%</output>
+          <button className="icon-button" aria-label="Zoom in" title="Zoom in (+)" onClick={() => zoomBy(STEP)}
+            disabled={view.scale >= MAX_ZOOM}><Plus size={16} /></button>
+          <button className="text-button cf-tut-zoom-tool" aria-label="Fit to screen" title="Fit to screen (F)"
+            onClick={fit}><Maximize size={14} /> Fit</button>
+          <button className="text-button cf-tut-zoom-tool" aria-label="Reset zoom to 100%" title="Actual size (0)"
+            onClick={reset}>100%</button>
+          <button ref={closeRef} className="icon-button cf-tut-zoom-close" aria-label="Close enlarged diagram"
+            title="Close (Esc)" onClick={onClose}><X size={18} /></button>
+        </div>
+      </div>
+      <div ref={viewRef} className={`cf-tut-zoom-view ${dragging ? "dragging" : ""}`} data-testid="zoom-viewport"
+        onPointerDown={(e) => {
+          if (e.button !== 0) return;
+          drag.current = { px: e.clientX, py: e.clientY, x: view.x, y: view.y };
+          setDragging(true);
+          e.currentTarget.setPointerCapture?.(e.pointerId);
+        }}
+        onPointerMove={(e) => {
+          const d = drag.current;
+          if (!d) return;
+          setView((v) => ({ ...v, x: d.x + e.clientX - d.px, y: d.y + e.clientY - d.py, fit: false }));
+        }}
+        onPointerUp={() => { drag.current = null; setDragging(false); }}
+        onPointerCancel={() => { drag.current = null; setDragging(false); }}>
+        <div ref={holderRef} className="cf-tut-zoom-holder" style={{ transform: `translate(${view.x}px, ${view.y}px)` }}
+          dangerouslySetInnerHTML={{ __html: svg }} />
+      </div>
+    </div>
+  );
 }
 
 export function MermaidDiagram({ diagram, id }: { diagram: TutorialDiagram; id: string }) {
@@ -103,14 +206,7 @@ export function MermaidDiagram({ diagram, id }: { diagram: TutorialDiagram; id: 
       {zoom && svg && createPortal(
         <div className="cf-tut-zoom" role="dialog" aria-modal="true" aria-label={diagram.title} data-testid="tutorial-diagram-zoom"
           onMouseDown={() => setZoom(false)}>
-          <div className="cf-tut-zoom-inner" onMouseDown={(e) => e.stopPropagation()}>
-            <div className="cf-tut-zoom-bar">
-              <strong>{diagram.title}</strong>
-              <button ref={closeRef} className="icon-button cf-tut-zoom-close" aria-label="Close enlarged diagram"
-                title="Close (Esc)" onClick={() => setZoom(false)}><X size={18} /></button>
-            </div>
-            <div className="cf-tut-zoom-diagram" dangerouslySetInnerHTML={{ __html: svg }} />
-          </div>
+          <ZoomedDiagram svg={svg} title={diagram.title} closeRef={closeRef} onClose={() => setZoom(false)} />
         </div>,
         document.body,
       )}

@@ -25,6 +25,7 @@ import {
   VersionHistory,
 } from "./director/ConceptPanels";
 import type { ConceptVersion, DirectorState, GenerationJob, Project } from "./types";
+import { takeRequestedProject } from "./navigation";
 
 type ConceptPanel =
   | { kind: "view"; version: ConceptVersion }
@@ -80,7 +81,7 @@ function Elapsed({ since }: { since: string }) {
 
 export default function AIDirector({ projects, projectsLoading, projectsError, onOpenProject, onCreateProject }: Props) {
   const activeProjects = useMemo(() => projects.filter((p) => !p.archived_at), [projects]);
-  const [projectId, setProjectId] = useState<number | null>(null);
+  const [projectId, setProjectId] = useState<number | null>(() => takeRequestedProject("ai-director"));
   const effectiveId = projectId ?? activeProjects[0]?.id ?? null;
   const project = activeProjects.find((p) => p.id === effectiveId) ?? null;
 

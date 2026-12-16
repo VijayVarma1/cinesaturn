@@ -6,6 +6,7 @@ import { ComfyUIStatusBar } from "../components/ComfyUIStatus";
 import ImageVariantCard from "../components/ImageVariantCard";
 import ShotGenerationSettings from "../components/ShotGenerationSettings";
 import type { ImageModel, ImageProfile, ImageState, Project } from "../types";
+import { takeRequestedProject } from "../navigation";
 
 type Props = {
   projects: Project[];
@@ -33,7 +34,7 @@ function poll(id: number, timer: { current: number | undefined }, onState: (s: I
 
 export default function ImageStudio({ projects, projectsLoading, projectsError, onOpenProject }: Props) {
   const active = useMemo(() => projects.filter((p) => !p.archived_at), [projects]);
-  const [projectId, setProjectId] = useState<number | null>(null);
+  const [projectId, setProjectId] = useState<number | null>(() => takeRequestedProject("images"));
   const effectiveId = projectId ?? active[0]?.id ?? null;
   const project = active.find((p) => p.id === effectiveId) ?? null;
   const [state, setState] = useState<ImageState | null>(null);

@@ -17,6 +17,7 @@ import {
 
 import { api, API_URL } from "../api/client";
 import type { Project, StoryboardShot, StoryboardState, VisualIdentityView } from "../types";
+import { takeRequestedProject } from "../navigation";
 
 type Props = {
   projects: Project[];
@@ -186,7 +187,7 @@ function ShotCard({ shot, index }: { shot: StoryboardShot; index: number }) {
 
 export default function StoryboardStudio({ projects, projectsLoading, projectsError, onOpenProject }: Props) {
   const active = useMemo(() => projects.filter((p) => !p.archived_at), [projects]);
-  const [projectId, setProjectId] = useState<number | null>(null);
+  const [projectId, setProjectId] = useState<number | null>(() => takeRequestedProject("storyboard"));
   const effectiveId = projectId ?? active[0]?.id ?? null;
   const project = active.find((p) => p.id === effectiveId) ?? null;
   const [state, setState] = useState<StoryboardState | null>(null);
