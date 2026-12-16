@@ -2,7 +2,7 @@
 
 <!-- Generated from frontend/src/tutorial/content.json by scripts/release/export_tutorial_docs.py. Do not edit by hand. -->
 
-The written form of the in-app **Help & Tutorial** (the *Tutorial* button in the top bar of every screen, next to the search icon). Both come from the same registry. 96 lessons, about 380 minutes; estimates are based on the lessons' length.
+The written form of the in-app **Help & Tutorial** (the *Tutorial* button in the top bar of every screen, next to the search icon). Both come from the same registry. 103 lessons, about 405 minutes; estimates are based on the lessons' length.
 
 Example project used throughout: **The Lighthouse at Dawn** (Creative Storytelling) — A short cinematic film about a person rediscovering hope after a difficult period in life.
 
@@ -62,7 +62,7 @@ Every sidebar item in its order: what it shows, what you can do, mistakes and ne
 
 ### [Settings & system](04-system.md)
 
-Image models, engines, storage, GPU, backups — and what to leave alone. (9 lessons, about 24 min)
+Image models, engines, storage, GPU, backups — and what to leave alone. (16 lessons, about 49 min)
 
 - [37. Image models: discovery, validation and the default](04-system.md#lesson-sys-models) — 4 min
 - [38. Image engine (ComfyUI) status and lifecycle](04-system.md#lesson-sys-comfyui) — 2 min
@@ -73,6 +73,13 @@ Image models, engines, storage, GPU, backups — and what to leave alone. (9 les
 - [43. Backup and restore](04-system.md#lesson-sys-backup) — 2 min
 - [44. Application information and what to leave alone](04-system.md#lesson-sys-about) — 2 min
 - [45. Piper text-to-speech: install, voices, licences](04-system.md#lesson-sys-piper) — 6 min
+- [96. Deleting projects and assets](04-system.md#lesson-sys-delete) — 4 min
+- [97. Using Trash and restoring items](04-system.md#lesson-sys-trash) — 3 min
+- [98. Deleting permanently and emptying Trash](04-system.md#lesson-sys-purge) — 3 min
+- [99. Understanding Storage Manager](04-system.md#lesson-sys-storage-manager) — 4 min
+- [100. Finding unused assets safely](04-system.md#lesson-sys-unused) — 4 min
+- [101. Processing progress and job statuses](04-system.md#lesson-sys-progress) — 4 min
+- [102. Failed and cancelled jobs](04-system.md#lesson-sys-failed-jobs) — 3 min
 
 ### [Troubleshooting](05-trouble.md)
 

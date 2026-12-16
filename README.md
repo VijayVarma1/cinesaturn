@@ -529,6 +529,15 @@ Overview of every stage, deliverables, completion and archive. **Sync stages** u
 **Export package** writes a zip of the project's approved deliverables and records; **Duplicate setup** starts a new
 project from this brief; **Archive** makes a project read-only (restorable).
 
+**Processing progress.** The **Processing** button in the top bar (after the bell) lists every running and recently
+finished operation — AI generation (batches as "item 3 of 10"), renders (stages: preparing timeline, resolving media,
+encoding, writing, verifying), Voice Studio speech, poster artwork, backups, Piper installs, image-model validation and
+ComfyUI start-up — with its studio, project, stage, elapsed time and, when measured, a percentage and remaining time.
+Statuses: Queued, Starting, Preparing, Processing, Validating, Finalising, Completed, Failed, Cancelled. A percentage
+appears only for counted work; otherwise the bar is indeterminate. Cancel appears only where the operation can stop
+safely (renders, Voice Studio speech) and asks first. The tray reads the studio's job records, so it survives
+navigation and reloads; **Clear finished** hides entries without changing their history.
+
 ## 21. Asset Library
 
 Every image, clip and audio file with its provenance (project, stage, model, settings, seed) and an integrity check
@@ -1021,6 +1030,31 @@ runs automatically. **Never** removed by clean-up: projects, approved deliverabl
 yourself: delete old recycle folders after checking, copy old backups to an HDD, remove unused models from ComfyUI
 (change the default first, §36), or remove unused Piper voices (§38).
 
+### Storage Manager, Trash and deletion
+
+Click the **storage meter** at the bottom of the sidebar to open **Storage Manager**:
+
+- **Overview**: drive capacity, used and free space, the space Cinesaturn uses (data and backups) and where it lives,
+  with measured sizes for projects, images, video clips, audio, renders, posters and banners, voice data, documents,
+  backups, Trash and temporary files. Models and runtimes (ComfyUI models, Ollama models, Piper, the Voice Studio
+  runtime) are listed separately and are never deleted here.
+- **Delete**: a Delete button next to Reject in Image, Video and Audio Studio; on preview renders, older unapproved
+  film renders and older timeline versions in Editing Studio; on designs and exports in Poster & Banner Studio; the bin
+  icon on a project in My Projects; multi-select with **Delete selected** in the Asset Library. A dialog shows what
+  moves, what is kept and why (approved, used by a timeline, audio mix, identity, render or another asset, shared file,
+  running job) and the space involved. Deleting a project lists its images, clips, audio, documents and renders; files
+  other projects use and linked designs stay.
+- **Trash**: deleted items move to `data\trash\` with their records. Restore puts them back with their project,
+  approvals and history (a name clash restores as `name (restored 2).ext`, never overwriting). **Delete permanently**
+  and **Empty Trash** (type EMPTY) remove the files; a short audit record stays.
+- **Unused assets**: unapproved assets that nothing uses, in active and archived projects. *Safe* = rejected, or a
+  spare variant of a shot that has an approved one. *Uncertain* = not reviewed yet, or a file with no record — review
+  first; never recommended for deletion. Nothing is deleted automatically.
+- **Temporary files**: render working folders, Cinesaturn and Voice Studio temporary files and incomplete downloads
+  older than an hour and not used by a running job. Removal is permanent and asks first.
+
+Voice recordings and generated speech are deleted in Voice Studio, where the consent rules apply (§15).
+
 ## 44. Models and task routing
 
 Cinesaturn keeps a **model registry** (what each model can do, which provider runs it, its VRAM) and a **task
@@ -1143,4 +1177,4 @@ cd frontend ; npm ci ; cd .. ; .\scripts\windows\start-frontend.ps1
 Automated tests: backend pytest suite (`backend/tests`, runtimes mocked), frontend Vitest suite, tutorial consistency
 checks (`export_tutorial_docs.py --check`), credits check (`make_credits.py --check`), plus live checks on the studio
 PC (`scripts/windows/images/*`, `scripts/windows/voice/*`). The version lives in `VERSION` (1.0.0). Database schema:
-Alembic migrations `0001`–`0017` (additive only).
+Alembic migrations `0001`–`0018` (additive only).

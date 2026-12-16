@@ -349,3 +349,171 @@ After the runtime and a voice are installed, generating speech needs no internet
 
 *Conditions:* Sizes of the pinned runtime downloads and of each installed voice (model + config + model card).  
 *Measured data:* `backend/data/test_output/backend/data/test_output/piper_live/piper_live_report.json (11 Dec 2026)`
+
+<a id="lesson-sys-delete"></a>
+
+## 96. Deleting projects and assets
+
+*About 4 minutes.* Remove unwanted projects, images, clips, takes, renders and designs safely, one at a time or in bulk.
+
+### 96.1 What deletion does
+
+Delete never destroys anything straight away: the item's files move into Trash (inside your data folder) and the item disappears from its studio. You can restore it from Storage Manager → Trash.
+
+Before anything moves, Cinesaturn checks every reference. Approved items, items used by a timeline, audio mix, identity, render or another asset, files shared with another item, and items with a running job are kept, and the dialog says why.
+
+Deleting a project shows how many images, clips, audio files, documents and renders it holds and the space involved. Files that another project uses, and linked poster designs, stay where they are.
+
+### 96.2 Step by step
+
+1. Find the item: a Delete button sits next to Reject in Image, Video and Audio Studio; on preview renders and older timeline versions in Editing Studio; on designs and exports in Poster & Banner Studio; the bin icon on a project in My Projects.
+
+2. For many items: open the Asset Library, tick the cards (or Select all shown) and press Delete selected — the count shows how many are selected.
+
+3. Read the dialog: what moves to Trash, what is kept and why, and the space involved.
+
+4. Press Move to Trash. The result names what moved and what was kept; press Done.
+
+Space is freed only when you delete permanently or empty the Trash.
+
+<a id="lesson-sys-trash"></a>
+
+## 97. Using Trash and restoring items
+
+*About 3 minutes.* See what you deleted and bring it back exactly as it was.
+
+### 97.1 What Trash shows
+
+Open Storage Manager (click the storage meter at the bottom of the sidebar) → Trash. Each entry shows the name, type, the project and studio it came from, when it was deleted and its size; the total is at the top.
+
+Restoring puts the files back and the item back in its studio with its project, approvals and history. If a new file with the same name was made in the meantime, the restored one gets a '(restored 2)' name — nothing is overwritten.
+
+An item from a project that is itself in Trash can be restored only after the project.
+
+### 97.2 Step by step
+
+1. Open Storage Manager → Trash.
+
+2. Press Restore on one row — or tick several (Select all works too) and press Restore selected.
+
+3. The message confirms what came back; it is in its studio again.
+
+<a id="lesson-sys-purge"></a>
+
+## 98. Deleting permanently and emptying Trash
+
+*About 3 minutes.* Free disk space for good — deliberately, with a confirmation you cannot click through by accident.
+
+### 98.1 What happens
+
+Delete permanently removes the selected items' files from disk; a deleted project's records are removed as well. A short record of what was deleted stays for your audit trail.
+
+Empty Trash does the same for everything in Trash and asks you to type EMPTY first.
+
+If a file is in use by another program and cannot be removed, the item stays in Trash and the message says so; try again after closing that program.
+
+### 98.2 Step by step
+
+1. Storage Manager → Trash.
+
+2. Tick the items, press Delete permanently, read the warning (count and size) and confirm — or press Empty Trash and type EMPTY.
+
+3. The message reports how much space was freed; the drive figures on Overview update after Refresh.
+
+<a id="lesson-sys-storage-manager"></a>
+
+## 99. Understanding Storage Manager
+
+*About 4 minutes.* See where your disk space goes, measured from the files themselves.
+
+### 99.1 What the figures mean
+
+Overview shows the drive (capacity, used, free), the space Cinesaturn uses (studio data plus backups) and where it is stored.
+
+Categories: projects, images, video clips, audio, renders, posters and banners, voice data, documents, backups, Trash and temporary files. Every number is measured on disk; a file missing from disk is counted and reported, not estimated.
+
+Models and runtimes (ComfyUI models, Ollama models, Piper, the Voice Studio runtime) are listed separately. They are software, not media, and are never deleted here.
+
+Voice recordings and generated speech are counted under Voice data; delete them in Voice Studio, where the consent rules apply.
+
+### 99.2 Step by step
+
+1. Click the storage meter at the bottom of the sidebar.
+
+2. Read Overview; press Refresh after deleting or cleaning to measure again.
+
+3. Use the tabs: Trash, Unused assets, Temporary files.
+
+<a id="lesson-sys-unused"></a>
+
+## 100. Finding unused assets safely
+
+*About 4 minutes.* Find files you no longer need without risking anything your film uses.
+
+### 100.1 How 'unused' is decided
+
+An asset is listed only if it is not approved and nothing uses it: no timeline of any version, audio mix, identity reference, render, storyboard or other asset — in active and archived projects alike — and no job is running for it.
+
+Safe: rejected by you, or an alternative variant of a shot that already has an approved one.
+
+Uncertain: a candidate you have not reviewed yet, or a file with no record in the studio. Cinesaturn cannot tell whether you still want these, so it never recommends deleting them; review them in their studio first.
+
+### 100.2 Step by step
+
+1. Storage Manager → Unused assets.
+
+2. Read each row: file, type, project, size, last change and why it is listed.
+
+3. Select all safe (or tick rows), press Move selected to Trash and confirm. Nothing is ever deleted automatically.
+
+4. Temporary files (render working folders, temporary and partial downloads not used by a running job) are cleaned on the Temporary files tab; that removal is permanent and asks first.
+
+<a id="lesson-sys-progress"></a>
+
+## 101. Processing progress and job statuses
+
+*About 4 minutes.* Know what is running, how far it is, and what happens next — from any screen.
+
+### 101.1 Reading a progress bar
+
+The Processing button in the top bar (after the bell) shows how many operations are running. Open it to see each one: what it is, which studio started it, its project, the current stage and the elapsed time. Click an entry to open that studio.
+
+Statuses: Queued, Starting, Preparing, Processing, Validating, Finalising, then Completed, Failed or Cancelled.
+
+A percentage appears only when real work is counted — images finished in a batch, seconds of film encoded, bytes written to a backup or downloaded, speech segments made. Otherwise the bar moves without a number and says no measurable progress is reported.
+
+Remaining time appears only once enough has been measured; before that it says Estimating remaining time. A render reaches 100% only after its file has been written and verified.
+
+Progress lives in the studio, not the window: leave the screen or reload and the tray shows the same state.
+
+### 101.2 Step by step
+
+1. Start something long (a batch of images, a render, a backup).
+
+2. Open Processing in the top bar and watch the stage and units.
+
+3. Go to another studio — the tray keeps showing it.
+
+4. When it finishes, Clear finished hides it from the tray; the history in the studio is kept.
+
+<a id="lesson-sys-failed-jobs"></a>
+
+## 102. Failed and cancelled jobs
+
+*About 3 minutes.* Understand what went wrong, what was kept and what to do next.
+
+### 102.1 What a failed job shows
+
+The stage where it stopped (for example Failed while encoding video), a short explanation, whether anything was kept (for a batch: how many items were saved) and whether you can retry.
+
+A job that stops reporting for a long time is marked as possibly stuck; it is never declared failed by guesswork. Jobs interrupted when Cinesaturn closes are marked failed at the next start, so no bar keeps running for ever.
+
+Cancel appears only for operations that can stop safely (renders and Voice Studio speech). You confirm first; the tray changes only after Cinesaturn confirms the cancellation. Partial output of a cancelled render is removed; approved work is never touched.
+
+### 102.2 Step by step
+
+1. Open Processing; read the error and the note under it.
+
+2. Fix the cause (free disk space, start ComfyUI, close other GPU programs).
+
+3. Retry from the studio named in the note.

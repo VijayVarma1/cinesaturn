@@ -15,7 +15,8 @@ Contents: [1 High level](#1-high-level-architecture) · [2 Start-up and shutdown
 [22 Themes](#22-theme-token-architecture-and-persistence) · [23 Logging and diagnostics](#23-logging-and-diagnostics) ·
 [24 Poster & Banner Studio](#24-poster--banner-studio) · [25 Appearance and glass](#25-appearance-glassmorphism-and-design-tokens) ·
 [26 About menu and documents](#26-about-menu-in-app-documents-and-credits) ·
-[27 Components and storage setup](#27-components-storage-locations-and-storage-recommendations)
+[27 Components and storage setup](#27-components-storage-locations-and-storage-recommendations) ·
+[28 Trash, storage and progress](#28-trash-storage-management-and-shared-progress)
 
 ---
 
@@ -452,7 +453,7 @@ refuses image and video generation with a reason. API: `GET /api/ai/gpu`, `POST 
 
 ## 14. Database
 
-SQLite through SQLAlchemy 2; schema owned by Alembic migrations `0001`–`0017` (additive only). The desktop service
+SQLite through SQLAlchemy 2; schema owned by Alembic migrations `0001`–`0018` (additive only). The desktop service
 upgrades a database only through `app/core/migrations.py`: free-space check → verified backup → marker → migrate →
 validate (revision, integrity, row counts) → automatic restore on failure; an upgrade report is written.
 
@@ -527,10 +528,11 @@ total; `document_chunks` also has the FTS5 index `document_chunks_fts`.
 | 0015 | `director_concept_versions` (+ `director_outputs.selected_concept_version_id`) |
 | 0016 | `shot_image_settings` |
 | 0017 | `design_documents`, `design_versions`, `design_artworks`, `design_exports` (Poster & Banner Studio) |
+| 0018 | `trash_items` (+ `projects.deleted_at`) — Trash and storage management (section 28) |
 
 ## 15. API
 
-248 routes (OpenAPI at `/docs` in development; the in-app document API is `/api/docs`). Groups as tagged in the routers:
+260 routes (OpenAPI at `/docs` in development; the in-app document API is `/api/docs`). Groups as tagged in the routers:
 
 | Group | Routes | Main paths |
 |---|---|---|
@@ -554,6 +556,8 @@ total; `document_chunks` also has the FTS5 index `document_chunks_fts`.
 | Quality & search | 3 | quality-checks, search, `/api/ai/embeddings` |
 | system | 6 | `/api/system/mode`, `/paths`, `/network`, `/storage-setup` (+ `/plan`, `/decision`; section 27) |
 | Documentation | 4 | `/api/docs` (index), `/file?path=`, `/named/{readme\|architecture\|notices\|acknowledgements}`, `/credits` (section 26) |
+| Storage | 10 | `/api/storage/report`, `/preview`, `/trash` (move, list), `/trash/restore`, `/trash/purge`, `/trash/empty`, `/unused`, `/temporary` (+ `/clean`) (section 28) |
+| Progress | 2 | `/api/jobs`, `/api/jobs/{id}/cancel` (section 28) |
 
 ## 16. Storage, backup and restore
 
@@ -1092,3 +1096,35 @@ flowchart LR
 - **Tests**: `backend/tests/test_storage_setup.py` (isolated temporary root and config: new vs existing detection,
   keep/skip/custom never touch files, unsafe destinations, insufficient space, unavailable drive, relative paths,
   rollback) and `frontend/src/components/StorageSetup.test.tsx`.
+
+## 28. Trash, storage management and shared progress
+
+**Trash** (`app/storage/trash.py`, table `trash_items`, migration 0018). Deletable kinds: asset, render, timeline
+version, design, design export, project. Each item is planned first (`/api/storage/preview`): references are found by a
+deep scan of every JSON field whose key contains `asset_id` (timelines of all versions, audio mixes, identity
+references, renders, storyboards, other assets' specs — `app/storage/references.py`), plus approval state, files
+shared with another asset row and running jobs. Eligible items move their files into `data/trash/<token>/<original
+path>` (every path is resolved and checked against the data folder) and their rows into the trash record; files are
+moved before the commit and moved back if the commit fails. A project in Trash keeps its rows (`projects.deleted_at`)
+and is hidden from lists, search, notifications and dashboard counts; restore clears the flag. Restore re-inserts rows
+(a new id if the old one was taken) and moves files back without overwriting (`name (restored N).ext`, rows updated).
+Permanent deletion removes the files (a project's rows cascade) and keeps the record as `purged`. Voice Studio data is
+not a Trash kind: its own deletion keeps consent and audit records and removes personal recordings immediately.
+
+**Storage Manager** (`app/storage/usage.py`, `review.py`): category sizes are measured on disk; models and runtimes
+are reported apart. Unused assets: not approved, unreferenced, no running job, project not in Trash; *safe* (rejected,
+or a spare variant of a shot with an approved one) versus *uncertain* (unreviewed, or a file with no record).
+Temporary files: render `work_*` folders (only while no render runs), the app `temp` folder, Voice Studio `Temporary`
+(only while the voice worker is stopped) and partial Piper downloads, each older than an hour.
+
+**Shared progress** (`app/progress/service.py`, `GET /api/jobs`): a read-only view over existing records — AI jobs
+(grouped per project and task into batches by creation time; percentage = finished items / items), render jobs
+(stage recorded in `output.stage` at preparing / resolving / encoding / writing / verifying; percentage from encoded
+time, capped below 100 until the job succeeds), Voice Studio assets (segments), design artworks, the studio backup
+(`BACKUP_PROGRESS`: bytes written), the Piper task, image-model validation and ComfyUI start-up. Common statuses:
+queued, starting, preparing, processing, validating, finalising, completed, failed, cancelled. Percentages exist only
+for counted units; remaining time only from a measured rate (at least 5 % or two finished items); a running job with no
+update for 15 minutes is flagged, never failed. Cancel (`POST /api/jobs/{id}/cancel`) calls the existing render and
+voice-generation cancel functions only. Frontend: `ActiveJobs` (top-bar tray, polls every 2 s while something runs,
+15 s otherwise), `ProgressBar`, `DeleteDialog`/`DeleteButton`, `pages/StorageManager.tsx`.
+
