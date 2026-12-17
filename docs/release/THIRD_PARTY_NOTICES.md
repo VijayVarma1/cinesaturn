@@ -1,6 +1,6 @@
 # Cinesaturn - third-party notices
 
-Generated 2026-12-16 by scripts/release/make_notices.py from the components that ship in the package. Licence identifiers are as declared by each component; full licence texts are in each component's distribution (for Python packages, in the bundled *.dist-info folders).
+Generated 2026-12-17 by scripts/release/make_notices.py from the components that ship in the package. Licence identifiers are as declared by each component; full licence texts are in each component's distribution (for Python packages, in the bundled *.dist-info folders).
 
 ## Bundled fonts (Poster & Banner Studio)
 
