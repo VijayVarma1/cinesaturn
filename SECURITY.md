@@ -2,16 +2,30 @@
 
 ## Reporting a vulnerability
 
-Please **do not open a public issue** for security problems.
+Please **do not report security vulnerabilities through public GitHub issues, discussions or pull requests.**
 
-Report privately through **GitHub private vulnerability reporting** (Security → Report a vulnerability) once the
-public repository exists. An additional contact address will be published here by the maintainer:
+Report them privately with GitHub's **private vulnerability reporting**, which is enabled for this repository:
 
-> **Security contact: _to be confirmed by the maintainer before publication_**
+1. Open the repository on GitHub: <https://github.com/VijayVarma1/cinesaturn>.
+2. Select the **Security** tab.
+3. Select **Report a vulnerability** (or go straight to
+   <https://github.com/VijayVarma1/cinesaturn/security/advisories/new>).
+4. Fill in the form and submit it. You need to be signed in to GitHub. Only you and the maintainer can see the report.
 
-Include the version, Windows build, the component affected, steps to reproduce and the impact you expect. We aim to
-acknowledge a report within 7 days and to agree a disclosure date with you. Please give us a reasonable time to fix
-the problem before public disclosure.
+A useful report contains:
+
+- the Cinesaturn version (see **About**, or the `VERSION` file) and your Windows version and build;
+- the component affected (for example the local service, the desktop shell, file and backup handling, Voice Studio,
+  the Piper installer, or the installer);
+- the steps to reproduce, with a minimal proof of concept if you have one;
+- what an attacker could achieve and under which conditions (for example "another program on the same computer");
+- any suggested fix or mitigation.
+
+Do not include real project content, voice recordings, consent records or other personal data in a report.
+
+The maintainer will acknowledge the report, assess it, keep you informed in the private advisory and agree on
+disclosure with you. Please allow reasonable time for a fix before disclosing the problem publicly. There is no
+bug-bounty programme.
 
 ## Supported versions
 
