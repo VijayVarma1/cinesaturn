@@ -24,19 +24,38 @@ jobs:
       CINEFORGE_IMAGE_MODEL_WATCH: "0"
       PYTHONUTF8: "1"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: backend/requirements.txt
+      - name: Install FFmpeg 8.1 (Gyan.dev essentials build, pinned version and SHA-256)
+        # The build ffmpeg.org links for Windows; the hash is the one GitHub publishes for this release asset.
+        shell: pwsh
+        env:
+          FFMPEG_URL: https://github.com/GyanD/codexffmpeg/releases/download/8.1/ffmpeg-8.1-essentials_build.zip
+          FFMPEG_SHA256: 8748283d821613d930b0e7be685aaa9df4ca6f0ad4d0c42fd02622b3623463c6
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP 'ffmpeg.zip'
+          Invoke-WebRequest -Uri $env:FFMPEG_URL -OutFile $zip
+          $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $zip).Hash.ToLowerInvariant()
+          if ($hash -ne $env:FFMPEG_SHA256) { throw "FFmpeg download does not match the pinned SHA-256 ($hash)" }
+          $dest = Join-Path $env:RUNNER_TEMP 'ffmpeg'
+          Expand-Archive -LiteralPath $zip -DestinationPath $dest
+          $bin = (Get-ChildItem -LiteralPath $dest -Recurse -Filter ffmpeg.exe | Select-Object -First 1).DirectoryName
+          Add-Content -LiteralPath $env:GITHUB_PATH -Value $bin
+      - name: Check FFmpeg
+        run: |
+          ffmpeg -hide_banner -version
+          ffprobe -hide_banner -version
       - name: Install dependencies
         run: python -m pip install -r backend/requirements.txt
       - name: Migration check
         run: python scripts/ci/check_migrations.py
-      - name: Tests
+      - name: Tests (skips are listed in the log)
         working-directory: backend
-        run: python -m pytest -p no:cacheprovider
+        run: python -m pytest -p no:cacheprovider -rs
 
   backend-linux:
     # Portability X1: the backend unit tests on Linux with every runtime mocked. This checks that the code stays
@@ -48,14 +67,17 @@ jobs:
       CINEFORGE_IMAGE_MODEL_WATCH: "0"
       PYTHONUTF8: "1"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: backend/requirements.txt
       - name: Install FFmpeg (free, from the distribution) so media tests run instead of skipping
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+          ffmpeg -hide_banner -version
+          ffprobe -hide_banner -version
       - name: Install dependencies
         run: python -m pip install -r backend/requirements.txt
       - name: Migration check
@@ -71,8 +93,8 @@ jobs:
       run:
         working-directory: frontend
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
           cache: npm
@@ -93,8 +115,8 @@ jobs:
     env:
       PYTHONUTF8: "1"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Tutorial export is up to date
