@@ -4,7 +4,7 @@ import { Activity, LoaderCircle, X } from "lucide-react";
 import { api, type JobEntry, type JobList, type WorkspaceTarget } from "../api/client";
 import ProgressBar from "./ProgressBar";
 
-const DISMISSED_KEY = "cineforge.jobs.dismissed.v1";
+const DISMISSED_KEY = "cineforge.jobs.dismissed.v1"; // gitleaks:allow (localStorage key name, not a credential)
 const FAST_MS = 2000;
 const SLOW_MS = 15000;
 

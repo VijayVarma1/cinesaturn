@@ -1,0 +1,6 @@
+# Gitleaks findings reviewed and confirmed as false positives. One exact fingerprint per finding; nothing broader.
+# Both are browser localStorage key names (where the app keeps UI preferences), not credentials for any service.
+# The same lines carry an inline "gitleaks:allow" comment from 2026-12-17 on, which covers later commits and the
+# working tree; these entries cover the two historical commits that introduced them.
+10e91038bfdcfddec250135e7f224ed19d2c4a37:frontend/src/components/ActiveJobs.tsx:generic-api-key:7
+8479ab6513273b6e8b0fb9bd0d45bdbcbed652a4:frontend/src/theme/appearance.ts:generic-api-key:20

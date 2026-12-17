@@ -17,7 +17,7 @@ export type Appearance = "glass" | "classic";
 export type Intensity = "subtle" | "balanced" | "strong";
 export interface AppearanceState { appearance: Appearance; intensity: Intensity }
 
-const KEY = "cineforge.appearance.v1";
+const KEY = "cineforge.appearance.v1"; // gitleaks:allow (localStorage key name, not a credential)
 export const DEFAULT_APPEARANCE: AppearanceState = { appearance: "glass", intensity: "balanced" };
 export const APPEARANCE_EVENT = "cineforge-appearance";
 
