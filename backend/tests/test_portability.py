@@ -67,13 +67,67 @@ def test_background_flags_match_1_0_0():
 
 
 def _alive(pid: int) -> bool:
+    """Does a process with this id exist? Never sends anything to it.
+
+    POSIX: ``os.kill(pid, 0)`` is the standard existence check (signal 0 is not delivered). It must NOT be used on
+    Windows, where ``os.kill`` with 0 (``signal.CTRL_C_EVENT``) sends a real Ctrl+C to the console process group -
+    which interrupted the whole pytest run. Windows asks the kernel instead: open the process for a limited query and
+    read its exit code (``STILL_ACTIVE`` while it runs).
+    """
+    if os.name == "nt":
+        return _alive_windows(pid)
     try:
         os.kill(pid, 0)
     except ProcessLookupError:
         return False
-    except PermissionError:
+    except PermissionError:                        # it exists but belongs to someone else
         return True
     return True
+
+
+def _alive_windows(pid: int) -> bool:
+    import ctypes
+    from ctypes import wintypes
+
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel32.OpenProcess.restype = wintypes.HANDLE
+    kernel32.OpenProcess.argtypes = (wintypes.DWORD, wintypes.BOOL, wintypes.DWORD)
+    kernel32.GetExitCodeProcess.argtypes = (wintypes.HANDLE, ctypes.POINTER(wintypes.DWORD))
+    kernel32.CloseHandle.argtypes = (wintypes.HANDLE,)
+    process_query_limited_information, still_active = 0x1000, 259
+    error_access_denied = 5
+    handle = kernel32.OpenProcess(process_query_limited_information, False, pid)
+    if not handle:
+        # access denied means the process exists but we may not query it; anything else (87: no such process) means
+        # it is gone
+        return ctypes.get_last_error() == error_access_denied
+    try:
+        code = wintypes.DWORD()
+        if not kernel32.GetExitCodeProcess(handle, ctypes.byref(code)):
+            return True                            # it exists; its state could not be read
+        return code.value == still_active
+    finally:
+        kernel32.CloseHandle(handle)
+
+
+def test_alive_check_tells_running_from_finished_processes():
+    assert _alive(os.getpid())
+    p = subprocess.Popen([sys.executable, "-c", "pass"])
+    p.wait(timeout=30)
+    deadline = time.monotonic() + 10               # a finished child disappears once it has been reaped
+    while _alive(p.pid) and time.monotonic() < deadline:
+        time.sleep(0.1)
+    assert not _alive(p.pid)
+
+
+def test_alive_check_never_sends_a_signal_on_windows(monkeypatch):
+    """On Windows os.kill(pid, 0) is Ctrl+C for the whole console: the check must not call it."""
+    def forbidden(*_a, **_k):
+        raise AssertionError("os.kill must not be used to test for a process on Windows")
+    if os.name != "nt":
+        pytest.skip("Windows behaviour; the POSIX check uses signal 0 by design")
+    monkeypatch.setattr(os, "kill", forbidden)
+    assert _alive(os.getpid())
 
 
 def test_supervisor_stops_the_child_and_its_tree(tmp_path):
