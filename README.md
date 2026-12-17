@@ -74,7 +74,7 @@ Seven workflows share 11 stages; Industrial Safety LFI has 15. Definitions live 
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TD
     B["Creative brief"] --> D["AI Director<br/>concepts and plan"]
     D --> S["Screenplay"]
     S --> SB["Storyboard<br/>and shot plan"]
