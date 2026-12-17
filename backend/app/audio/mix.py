@@ -384,7 +384,11 @@ def build_mix_command(ffmpeg_path: str, clips: list[tuple[dict, str]], content: 
         parts.append(f"{finals[0]}anull[mix]")
     else:
         parts.append("".join(finals) + f"amix=inputs={len(finals)}:normalize=0:dropout_transition=0[mix]")
-    parts.append(f"[mix]apad=whole_dur={length:.3f},atrim=duration={length:.3f}[out]")
+    # FFmpeg 8 can hand the mix frames with missing or invalid timestamps (amix in 8.0.x, depending on thread
+    # timing; adelay before a trimmed clip in 8.0 and 8.1). apad then stamps its padding with invalid timestamps
+    # and atrim discards it, so the mix ends early. The mix always starts at 0, so rebuilding the timestamps from
+    # the sample count gives exactly the timestamps of a correct mix.
+    parts.append(f"[mix]asetpts=N/SR/TB,apad=whole_dur={length:.3f},atrim=duration={length:.3f}[out]")
     return args + ["-filter_complex", ";".join(parts), "-map", "[out]", "-c:a", "pcm_s16le", "-ar", "48000",
                    "-ac", "2", str(out_path)]
 
