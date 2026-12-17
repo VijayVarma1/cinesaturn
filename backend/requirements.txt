@@ -32,7 +32,7 @@ python-dotenv==1.2.4
 python-multipart==0.0.34
 reportlab==5.1.0
 resvg-py==0.5.0
-setuptools==83.0.0
+setuptools==84.1.0
 SQLAlchemy==2.1.9
 starlette==1.10.0
 typing-inspection==0.4.5
