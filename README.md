@@ -1,69 +1,200 @@
 # Cinesaturn
 
-**Free, open-source AI film production with human approval at every step.**
+**A local-first AI filmmaking and production studio for Windows — from a brief to an approved film, with a person
+signing off every creative step.**
 
-Version 1.0.0 · Apache License 2.0 · Windows 10/11 x64 (validated on Windows 11) · local-first, no account, no
-subscription, no telemetry
+Making a short film with AI usually means stitching together a chat model, an image tool, a video tool, a voice tool
+and an editor — with prompts, files and approvals scattered between them. **Cinesaturn puts that whole production in
+one desktop application on your own computer.** Local models draft the concept, screenplay, storyboard, images,
+motion clips and narration; you review and approve each step; Cinesaturn assembles, renders and checks the film and
+records exactly which file was approved.
 
-Cinesaturn takes a film from an idea, a brief or a source document to a finished, reviewed and approved film on your
-own computer. Local AI models draft the concept, screenplay, storyboard, images, motion and narration; **a person
-reviews and approves every creative step**, and the final approval records the exact film file.
+- **Version 1.0.0** · **Apache License 2.0** · **Windows 10/11 x64** (validated on Windows 11)
+- No account, no subscription, no paid API, no telemetry. Models and runtimes run on your machine.
+- Eight production workflows — from original short films to training, documentary and incident-learning films —
+  on one shared production engine.
 
 > Cinesaturn was developed under the working name *CineForge AI Studio*. Version 1.0.0 still uses that name for its
 > installer, Start-menu entry, program folder, executables and storage folders, so existing installations keep
-> working.
+> working. The user manual further down this page is the same one the application shows under **About → README**.
 
-## Why Cinesaturn
+**Jump to:** [Capabilities](#key-capabilities) · [Workflows](#eight-workflows-one-engine) ·
+[How it works](#how-it-works) · [Architecture](#architecture) · [Privacy](#local-first-and-privacy) ·
+[Requirements](#system-requirements) · [Getting started](#getting-started) · [Project structure](#project-structure) ·
+[Testing](#testing-and-quality) · [Limitations](#known-limitations-and-roadmap) · [Contributing](#contributing) ·
+[User manual](#user-manual)
 
-- **Eight production workflows, one shared engine** — AI Filmmaking, Product Explainer, Corporate Films, Education &
-  Training, Documentaries, Marketing & Promotional, Creative Storytelling and **Industrial Safety LFI** (learning from
-  incidents, with evidence verification before any creative work). Each workflow decides what the brief asks for,
-  which rules the AI must follow and where a person must sign off.
-- **Human approval and traceability** — approval gates in every project pipeline, per-asset approval, and an
-  exact-file final-film approval. Every generated item records its model, settings, seed and SHA-256.
-- **Image, video, voice, audio and editing** — SDXL images with reference consistency and per-shot model choice,
-  Wan 2.2 movement and lip-sync clips, consent-based voice cloning, Piper and Windows voices, timelines, rendering,
-  and production QA (black frames, freezes, silence, loudness) on the finished film.
-- **Local-first** — text with Ollama, images and video with ComfyUI, speech with Piper or Windows SAPI, rendering with
-  FFmpeg, all on your computer. The application makes network requests only when you start a download.
+## Key capabilities
 
-## Free and open source
+Everything listed here is implemented in 1.0.0. Items marked *optional* need extra models or a suitable GPU; items
+marked *experimental* or *limited* are described honestly in [Known limitations](#known-limitations-and-roadmap).
 
-- Cinesaturn's code is licensed under the [Apache License 2.0](LICENSE) ([NOTICE](NOTICE)): use, study, modify, fork
-  and redistribute it, including commercially.
-- **No subscription, paid API, cloud account or credits are required.** See the
-  [free and open-source policy](docs/policy/FREE_AND_OPEN_SOURCE_POLICY.md).
-- **Models, voices and runtimes are not part of Cinesaturn and keep their own licences.** Some restrict commercial
-  use (for example CC BY-NC-SA Piper voices) or carry use-based restrictions (for example SDXL's CreativeML Open
-  RAIL++-M). Check each licence before professional use — see the
+| Area | What Cinesaturn does |
+|---|---|
+| **Creative development** | Versioned creative briefs per workflow; uploaded source documents (PDF/DOCX with a text layer) with passage search. |
+| **AI Director** | Drafts several film concepts and a production plan from the brief; edit, refine, regenerate and approve an exact concept version. |
+| **Screenplay** | Scene-by-scene screenplay generation and revision, editable text, Fountain export, approval gate. |
+| **Storyboard and shot planning** | Shot lists with camera, transitions and timing; locked character and location identities; per-scene retry. |
+| **Visual consistency** | Reference images per character and location (IP-Adapter), face references, identity checks before approval. |
+| **AI image generation** | SDXL checkpoints through ComfyUI, several models side by side with per-shot model choice, seeds and settings recorded, automatic quality checks as evidence for the reviewer. |
+| **AI video (image-to-video)** — *optional, limited* | Wan 2.2 TI2V 5B animates an approved frame into a short clip; Wan 2.2 S2V 14B lip-syncs an approved speech take. Clips are a few seconds long. Shots without a clip are rendered as stills with camera motion. |
+| **Voice Studio** — *optional* | Consent-based voice profiles for authorised speakers only (Maya 2, NVIDIA GPU), quick clone and guided trainer, long-script Text-to-Voice, audited consent and revocation. English and Hindi measured; Gujarati *experimental*. |
+| **Text-to-speech** | Piper voices (CPU, installed from Settings) and Windows SAPI. |
+| **Audio production** | Narration and dialogue takes, imported music and effects, versioned mixes, loudness and silence checks, subtitles. |
+| **Editing and timeline** | Versioned timelines built from approved shots and clips, preview renders, history of every version. |
+| **Rendering and final film** | FFmpeg render with stages and measured progress, production QA (black frames, freezes, silence, loudness), contact sheet, exact-file final-film approval by SHA-256. |
+| **Poster & Banner Studio** | Print and digital posters, banners and social sizes; AI artwork without text; text drawn with bundled fonts (English and nine Indian scripts); technical checks; PNG/JPEG/WebP/PDF export. |
+| **Asset Library** | Every image, clip and audio file with provenance (project, stage, model, settings, seed) and an SHA-256 integrity check. |
+| **Storage Manager** | Measured disk use per category with file-level inventories, previews, search and filters; protected files (approved, referenced, in use) explain why they stay. |
+| **Trash and restore** | Deleting moves items to Trash with their records; restore puts them back without overwriting; permanent deletion and Empty Trash ask for confirmation. |
+| **Models and runtimes** | Image-model discovery and validation, automatic ComfyUI start/stop, GPU hand-over between Ollama, ComfyUI and the voice worker, Piper runtime and voice manager, task routing between text models. |
+| **Backup and recovery** | Studio backups (database snapshot + data, SHA-256 manifest), verification, automatic backup before every database upgrade, command-line restore; project export packages. |
+| **Processing tray** | One place for running and finished jobs across studios, with real progress only where it is measured. |
+| **Help and appearance** | Built-in interactive tutorial with diagrams, in-app README and architecture viewer, global search, notifications, Theme Studio and a glass appearance. |
+
+## Eight workflows, one engine
+
+All eight workflows use the same studios, data model and approval pipeline. A workflow defines what its brief asks
+for, which rules the AI must follow and where a person must sign off — not a separate application.
+
+| Workflow | What it is for |
+|---|---|
+| **AI Filmmaking** | Original films and short films from a story concept, with a small cast and no real people or franchises. |
+| **Industrial Safety LFI** | Learning-from-incidents films built from an incident investigation report: facts are extracted and verified by a person before any creative work, and individuals are never blamed. |
+| **Product Explainer** | A product's features and benefits, using only the claims in the brief and the product images supplied. |
+| **Corporate Films** | Company overviews, culture, change and recruitment films limited to approved messages; real executives are not depicted. |
+| **Education & Training** | Instructional films with learning objectives, plain language, recaps, knowledge checks and burned-in subtitles. |
+| **Documentaries** | Factual films from sources: only source-supported facts, no invented quotes, AI imagery labelled as illustration. |
+| **Marketing & Promotional** | Campaign and social films with approved claims, on-screen disclaimers and vertical 9:16 output by default. |
+| **Creative Storytelling** | Narrated original or public-domain stories with at most three main characters. |
+
+Seven workflows share 11 stages; Industrial Safety LFI has 15. Definitions live in
+[`backend/app/workflows/definitions/`](backend/app/workflows/definitions).
+
+## How it works
+
+```mermaid
+flowchart LR
+    B["Creative brief"] --> D["AI Director<br/>concepts and plan"]
+    D --> S["Screenplay"]
+    S --> SB["Storyboard<br/>and shot plan"]
+    SB --> A["Characters, locations<br/>and reference assets"]
+    A --> IV["Image generation<br/>and optional video clips"]
+    IV --> VA["Voice and<br/>audio mix"]
+    VA --> E["Editing<br/>timeline"]
+    E --> R["Render and<br/>production QA"]
+    R --> F["Approved<br/>final film"]
+```
+
+Every creative stage ends with a human decision: drafts can be edited, regenerated or rejected, and nothing moves on
+until it is approved. Automatic checks (identity, image quality, clip consistency, audio levels, black frames and
+freezes) are evidence for the reviewer — they never approve anything themselves. Each generated item records its
+model, settings, seed and SHA-256, and the final approval names the exact film file.
+
+## Architecture
+
+```mermaid
+flowchart TB
+    subgraph Desktop["Desktop application (Windows)"]
+        UI["React 19 + TypeScript interface"]
+        Shell["Tauri 2 shell (Rust)"]
+    end
+    subgraph Service["Local service (Python 3.12, FastAPI)"]
+        Engines["Shared engines: director, screenplay, storyboard,<br/>images, video, voice, audio, editing, render, QA"]
+        GPU["GPU coordinator and job runner"]
+        DB[("SQLite database<br/>Alembic migrations")]
+        Files[("Local storage root:<br/>data, backups, config")]
+    end
+    subgraph Runtimes["Local runtimes (installed separately)"]
+        Ollama["Ollama<br/>text and vision models"]
+        Comfy["ComfyUI<br/>image and video models"]
+        Voice["Voice Studio worker"]
+        Piper["Piper (CPU)"]
+        FFmpeg["FFmpeg"]
+    end
+    Shell -- "starts and stops" --> Service
+    UI -- "HTTP on 127.0.0.1" --> Engines
+    Engines --> GPU
+    GPU --> Ollama
+    GPU --> Comfy
+    GPU --> Voice
+    Engines --> Piper
+    Engines --> FFmpeg
+    Engines --> DB
+    Engines --> Files
+```
+
+| Layer | Technology |
+|---|---|
+| Desktop shell and installer | Tauri 2 (Rust, WebView2), per-user NSIS installer, single-instance window that starts and stops the local service |
+| Interface | React 19, TypeScript, Vite; Mermaid for tutorial diagrams |
+| Local service | Python 3.12, FastAPI, SQLAlchemy 2, Pydantic, packaged with PyInstaller; listens on the loopback address only |
+| Data | SQLite with additive Alembic migrations (`0001`–`0018`); a verified backup is taken before every upgrade |
+| Text and vision AI | Ollama (for example `qwen3:14b`, `qwen2.5vl:7b`) with task routing between models |
+| Images and video | ComfyUI with IPAdapter Plus; Cinesaturn starts ComfyUI when needed and stops only the instance it started |
+| Voice | Isolated Voice Studio worker (Maya 2), Piper in a separate CPU process, Windows SAPI |
+| GPU | One owner at a time: the coordinator hands the GPU between Ollama, ComfyUI and the voice worker |
+| Rendering | FFmpeg / ffprobe for previews, final films, QA and contact sheets |
+| Storage | One storage root (data, backups, config) that can live on any drive; models and runtimes stay in their own folders |
+
+The full technical description — data model, API, GPU orchestration, storage, security and testing — is in
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Local-first and privacy
+
+- **Runs on your computer.** Text, image, video and voice generation, editing and rendering use local runtimes. No
+  cloud service, account, API key or subscription is required.
+- **No automatic uploads, telemetry, accounts or update checks.** Projects, documents, media and voice recordings
+  stay in your storage folder. The internet is used only for downloads you start (model scripts, `ollama pull`,
+  Piper runtime and voices); generating text, images, video, speech and films works offline. The service listens on
+  the loopback address only.
+- **Remote AI services are off.** Every provider talks to `127.0.0.1` or a local process. A remote API would have to
+  be enabled deliberately (`allow_remote_providers` in the provider settings file), and offline mode blocks it
+  regardless. Settings → Network and privacy lists every connection with its address and purpose.
+- **Voice cloning is consent-gated.** A voice profile cannot be prepared or used until the speaker's consent is
+  recorded; revocation blocks it at once, and consent events are audited.
+- **Know the limits.** Backups are not encrypted, the local service has no per-session token, and the installer is
+  not code-signed. Models and voices you download keep their own licences, some of them non-commercial — see the
   [component inventory](docs/policy/COMPONENT_INVENTORY.md).
 
-## Supported systems and hardware
+## System requirements
 
-| | Status |
-|---|---|
-| Windows 11 x64 | **validated** (standard user, no administrator rights) |
-| Windows 10 22H2 x64 | expected to work, **not tested** |
-| Linux, macOS | **not supported yet** — see the portability roadmap |
-| GPU for image and video generation | NVIDIA with at least 8000 MiB enables GPU Production Mode; **tested on an RTX 3060 12 GB**; smaller cards are untested for SDXL with references, and not every model runs on every GPU |
-| Without a suitable GPU | Standard Mode: everything except image and video generation (text generation is slower on a CPU) |
-| Disk | about 80 MB for the application; the full measured set of models and runtimes is about 110 GB plus the ComfyUI runtime |
+The development and test machine is a Windows 11 PC with an **NVIDIA RTX 3060 12 GB**. That is the tested example,
+not a minimum.
 
-Not every workflow step is offline on a fresh install: models, the Piper runtime and voices are downloaded once.
-After that, generation, editing and rendering run without an internet connection.
+| | Standard Mode | GPU Production Mode |
+|---|---|---|
+| What works | Everything except image and video generation: briefs, AI Director, screenplay, storyboard, Piper and SAPI speech, audio, editing, rendering, Storage Manager | All of Standard Mode plus image generation, video clips and Voice Studio cloning |
+| Operating system | Windows 11 x64 (validated); Windows 10 22H2 x64 expected to work but untested | same |
+| GPU | Not needed (text generation on the CPU is slower) | NVIDIA GPU with at least 8000 MiB of video memory enables the mode; tested on an RTX 3060 12 GB; cards under 12 GB are untested for SDXL with references |
+| CPU and RAM | Not measured; the test PC has a Core i9-12900K and 64 GB RAM | same |
+| Rights | Standard user, no administrator rights | same |
 
-## Quick start
+| Component | Needed for | Approximate size |
+|---|---|---|
+| Cinesaturn application | everything | about 80 MB |
+| Ollama + text and vision models | AI Director, screenplay, storyboard, reviews | several GB per model |
+| ComfyUI + SDXL checkpoints and adapters | image generation | several GB per checkpoint, plus the ComfyUI runtime |
+| Wan 2.2 video models | *optional* video clips and lip sync | large; see the component matrix |
+| Voice Studio runtime | *optional* voice cloning (NVIDIA GPU, about 7.6 GB of video memory) | about 35 GB |
+| Piper runtime and voices | *optional* CPU narration | about 164 MB plus voices |
+| FFmpeg | rendering | separate download |
 
-1. Install Cinesaturn from a release (installers are published only after clean-machine acceptance) or build it from
-   source (below).
-2. Set **FFmpeg** in Settings → Renderer; install **Ollama** and pull `qwen3:14b` and `qwen2.5vl:7b`.
-3. For images and video: install **ComfyUI** with the IPAdapter Plus nodes and at least one SDXL checkpoint.
-4. Open the Workflow Library and start a project. The rest of this README is the full user manual.
+The complete measured set of models and runtimes is about **110 GB**, plus the ComfyUI runtime. Exact sources,
+sizes and storage advice are in the [component download matrix](#5-component-download-matrix) and
+[recommended storage architecture](#6-recommended-storage-architecture).
 
-## Build from source
+## Getting started
+
+**No installer has been published on GitHub yet.** Installers will be published only after acceptance on a clean
+computer. Until then, Cinesaturn is built from source on Windows.
+
+### Developer setup (from source)
+
+Prerequisites: Git, Python 3.12 (conda or venv), Node.js 22 and npm.
 
 ```powershell
-git clone <repository URL>
+git clone https://github.com/VijayVarma1/cinesaturn.git
 cd cinesaturn
 conda create -n cineforge python=3.12 ; conda activate cineforge   # the helper scripts expect this env name
 pip install -r backend\requirements.txt
@@ -73,14 +204,104 @@ cd frontend ; npm ci ; cd ..
 # without conda: (in a Python 3.12 venv) cd backend ; python -m uvicorn main:app --host 127.0.0.1 --port 8000
 ```
 
-Desktop packaging (Tauri + PyInstaller) uses `scripts\windows\build\`. Tests and checks: see
-[CONTRIBUTING.md](CONTRIBUTING.md).
+### Building the desktop application
+
+The Windows installer and portable package are built locally with the scripts in `scripts\windows\build\`
+(PyInstaller for the service, Tauri for the shell). Build-tool setup and the release process are described in
+[CONTRIBUTING.md](CONTRIBUTING.md) and [INSTALLATION_AND_DEPLOYMENT.md](docs/release/INSTALLATION_AND_DEPLOYMENT.md).
+
+### AI models and runtimes (set up separately)
+
+Cinesaturn does not ship models. For a working studio:
+
+1. **FFmpeg** — set its location in Settings → Renderer.
+2. **Ollama** — install it and pull `qwen3:14b` and `qwen2.5vl:7b`.
+3. **ComfyUI** with the IPAdapter Plus nodes and at least one SDXL checkpoint — for images.
+4. *Optional:* Wan 2.2 models for video clips, the Voice Studio runtime for voice cloning, Piper for CPU narration.
+
+The [first-time setup](#4-first-time-setup) and [component matrix](#5-component-download-matrix) in the manual below
+list every download, its licence and where to store it.
+
+## Screenshots and demonstrations
+
+Screenshots and a short demonstration film are being prepared and will be added here. Until then, the
+[tutorial in written form](docs/tutorial/README.md) walks through every screen with diagrams.
+
+## Project structure
+
+```text
+cinesaturn/
+├── backend/            Local service: FastAPI app, engines, migrations, tests, packaging
+│   ├── app/            API routers and engines (director, screenplay, storyboard, images, video, voice,
+│   │                   audio, editing, quality, lfi, storage, progress, workflows, ...)
+│   ├── migrations/     Alembic migrations 0001–0018
+│   └── tests/          Backend test suite (pytest)
+├── frontend/           Desktop interface: React + TypeScript (src/), Tauri shell (src-tauri/)
+├── scripts/
+│   ├── ci/             Repository checks: privacy, links, licences, migrations, .gitignore
+│   ├── release/        Notices, credits, tutorial export, version tools
+│   └── windows/        Start, build, test and runtime set-up scripts
+├── docs/               Architecture, tutorial, user guide, technical notes, policies, release records
+├── VERSION             1.0.0
+└── LICENSE, NOTICE, CONTRIBUTING.md, CODE_OF_CONDUCT.md, SECURITY.md, CHANGELOG.md
+```
+
+## Testing and quality
+
+| Check | Command |
+|---|---|
+| Backend tests (pytest; runtimes are mocked, data goes to a temporary folder) | `.\scripts\windows\run-tests.ps1` or `cd backend ; python -m pytest` |
+| Frontend tests (Vitest), type check, lint, build | `cd frontend ; npm test ; npx tsc -b ; npm run lint ; npm run build` |
+| Tutorial consistency | `python scripts/release/export_tutorial_docs.py --check` |
+| Repository checks | `python scripts/ci/privacy_scan.py`, `check_links.py`, `check_license.py`, `check_migrations.py`, `check_gitignore.py` |
+
+At the time of writing the backend suite has more than 500 tests and the frontend suite about 190. Live checks with
+real models (image calibration, video feasibility, voice acceptance) are scripts under `scripts/windows/` and run on
+a GPU workstation. Acceptance records for the reference workstation are in [docs/release/](docs/release). 1.0.0 has
+not yet been accepted on a separate, clean Windows computer.
+
+## Known limitations and roadmap
+
+**Limitations in 1.0.0**
+
+- Windows only. Linux and macOS desktop builds are not supported; groundwork for portability exists in the backend.
+- No published installer yet, and the installer is not code-signed (Windows SmartScreen may ask once).
+- Image generation is validated on one GPU (RTX 3060 12 GB); other GPUs are untested. Only SDXL checkpoints are
+  supported for multi-model generation.
+- Video clips are a few seconds long; faces can drift; lip sync is approximate.
+- Voice cloning needs an NVIDIA GPU and is measured for English and Hindi; Gujarati is experimental.
+- No OCR: scanned documents need a text layer.
+- Backups are not encrypted; the local service has no per-session token.
+
+The complete list is in [Known limitations](#47-known-limitations) in the manual.
+
+**Roadmap** (no dates promised): a published, verified Windows installer after clean-machine acceptance;
+screenshots and a demonstration film; broader GPU validation; continued portability work.
 
 ## Contributing
 
-Contributions are welcome — read [CONTRIBUTING.md](CONTRIBUTING.md) (development setup, tests, DCO sign-off,
-licence rules) and the [Code of Conduct](CODE_OF_CONDUCT.md). Report security problems privately as described in
-[SECURITY.md](SECURITY.md). Changes are recorded in [CHANGELOG.md](CHANGELOG.md).
+Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) for development setup, tests, the Developer
+Certificate of Origin sign-off ([DCO](DCO)) and licence rules, and follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+- Bugs and ideas: open a GitHub issue with steps to reproduce, your Windows version and GPU.
+- Code: fork, create a branch, keep the backend and frontend tests passing, and open a pull request.
+- Security problems: report privately as described in [SECURITY.md](SECURITY.md), not in a public issue.
+
+Changes are recorded in [CHANGELOG.md](CHANGELOG.md).
+
+## Licence and acknowledgements
+
+Cinesaturn's own code is licensed under the [Apache License 2.0](LICENSE) (see [NOTICE](NOTICE)) and is free to use,
+study, modify and redistribute, including commercially — see the
+[free and open-source policy](docs/policy/FREE_AND_OPEN_SOURCE_POLICY.md). Models, voices and runtimes are not part
+of Cinesaturn and keep their own licences.
+
+Cinesaturn is built on many open-source projects, model authors and dataset contributors. The categorised inventory
+is in the application (**About → Acknowledgements & Credits**) and in
+[ACKNOWLEDGEMENTS.md](docs/release/ACKNOWLEDGEMENTS.md); licence texts are in
+[THIRD_PARTY_NOTICES.md](docs/release/THIRD_PARTY_NOTICES.md).
+
+Project home: [github.com/VijayVarma1/cinesaturn](https://github.com/VijayVarma1/cinesaturn).
 
 ---
 
@@ -209,6 +430,9 @@ an SDXL checkpoint with references (about 7 GB plus working memory) do not fit t
 to one engine at a time (§29). Expect model hand-overs of a few seconds between writing and image generation.
 
 ## 3. Installation
+
+No installer has been published on GitHub yet; until one is, build Cinesaturn from source (see
+[Getting started](#getting-started)). For an installer built locally or provided to you:
 
 **To install Cinesaturn:**
 
@@ -1152,7 +1376,6 @@ log `<storage root>\data\logs\cineforge.log` · Settings → Diagnostics.
 - Glassmorphism blur cost was not measured on low-end integrated graphics; use *Classic* if the interface feels slow.
 - Theme Studio and glass recolour the interface, not generated media.
 - Poster & Banner Studio: sRGB only; PDF holds the rendered image; no brand kits or templates; no right-to-left scripts.
-- The toolbar Search and Notifications icons have no action yet.
 - No OCR engine; scanned documents need a text layer.
 - Backups are not encrypted; the local service has no per-session token. Not code-signed. No clean-machine test on a
   separate computer has been recorded for 1.0.0.
